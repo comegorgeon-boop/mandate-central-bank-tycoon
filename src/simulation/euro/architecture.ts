@@ -24,11 +24,34 @@ export interface Architecture {
   readonly fiscalRules: number
   /** Lender of last resort: 0 none, 1 conditional, 2 unconditional. */
   readonly lastResort: number
+  /** Common debt: 0 none, 1 a one-off recovery fund, 2 permanent eurobonds. */
+  readonly commonDebt: number
+  /** EU unemployment reinsurance: 0 none, 1 loans in a crisis, 2 permanent. */
+  readonly unemploymentReinsurance: number
+  /** Labour mobility: 0 free movement on paper, 1 portable rights, 2 full portability. */
+  readonly mobility: number
+  /** Structural funds: 0 none, 1 cohesion funds, 2 doubled. */
+  readonly structuralFunds: number
+  /** Wage floor: 0 none, 1 an adequate-minimum-wage framework. */
+  readonly wageFloor: number
 }
 
 export type Lever = keyof Architecture
 
 export const LEVERS: readonly Lever[] = [
+  'federalBudget',
+  'bankingUnion',
+  'fiscalRules',
+  'lastResort',
+  'commonDebt',
+  'unemploymentReinsurance',
+  'mobility',
+  'structuralFunds',
+  'wageFloor',
+]
+
+/** The levers the rate game's member engine reads (`effectsOf`). */
+export const ENGINE_LEVERS: readonly Lever[] = [
   'federalBudget',
   'bankingUnion',
   'fiscalRules',
@@ -40,14 +63,11 @@ export const LEVER_MAX: Readonly<Record<Lever, number>> = {
   bankingUnion: 3,
   fiscalRules: 2,
   lastResort: 2,
-}
-
-/** What the area had at the euro's launch: a pact, nothing else. */
-export const LAUNCH_ARCHITECTURE: Architecture = {
-  federalBudget: 0,
-  bankingUnion: 0,
-  fiscalRules: 1,
-  lastResort: 0,
+  commonDebt: 2,
+  unemploymentReinsurance: 2,
+  mobility: 2,
+  structuralFunds: 2,
+  wageFloor: 1,
 }
 
 /** Nothing at all: the reference the effects are measured against. */
@@ -56,6 +76,18 @@ export const NO_ARCHITECTURE: Architecture = {
   bankingUnion: 0,
   fiscalRules: 0,
   lastResort: 0,
+  commonDebt: 0,
+  unemploymentReinsurance: 0,
+  mobility: 0,
+  structuralFunds: 0,
+  wageFloor: 0,
+}
+
+/** What the area had at the euro's launch: a pact and the cohesion funds. */
+export const LAUNCH_ARCHITECTURE: Architecture = {
+  ...NO_ARCHITECTURE,
+  fiscalRules: 1,
+  structuralFunds: 1,
 }
 
 /**
@@ -71,6 +103,11 @@ const SOVEREIGNTY_PER_LEVEL: Readonly<Record<Lever, readonly number[]>> = {
   bankingUnion: [0, 1, 2, 3],
   fiscalRules: [0, 1, 2],
   lastResort: [0, 1, 3],
+  commonDebt: [0, 3, 4],
+  unemploymentReinsurance: [0, 2, 2],
+  mobility: [0, 1, 1],
+  structuralFunds: [0, 1, 2],
+  wageFloor: [0, 2],
 }
 
 /** Total sovereignty the architecture costs, in tenths of a rung. */
@@ -162,11 +199,14 @@ export function effectsOf(architecture: Architecture): ArchitectureEffects {
   const rules = clampLevel('fiscalRules', architecture.fiscalRules)
   const resort = clampLevel('lastResort', architecture.lastResort)
 
-  const discipline = 1 - 0.1 * rules
+  const pooled = clampLevel('commonDebt', architecture.commonDebt)
+  const reinsurance = clampLevel('unemploymentReinsurance', architecture.unemploymentReinsurance)
+  const mobility = clampLevel('mobility', architecture.mobility)
+  const discipline = (1 - 0.1 * rules) * (1 - 0.12 * pooled)
   const laxity = 1 + 0.2 * resort * (1 - rules / LEVER_MAX.fiscalRules)
 
   return {
-    transfers: 0.22 * budget,
+    transfers: 0.22 * budget + 0.08 * reinsurance + 0.04 * mobility,
     fragmentationLoading: 1 - 0.2 * banking,
     localLoop: 1 - 0.22 * banking,
     debtLoading: discipline * laxity,
@@ -189,19 +229,20 @@ function clampLevel(lever: Lever, level: number): number {
   return Math.max(0, Math.min(LEVER_MAX[lever], Math.round(level)))
 }
 
-/** Compact, replay-safe encoding: four digits, one per lever, in `LEVERS` order. */
+/**
+ * Compact, replay-safe encoding: one digit per lever, in `LEVERS` order.
+ * Four-digit codes from before the last five levers existed still decode,
+ * with those five at zero.
+ */
 export function encodeArchitecture(architecture: Architecture): string {
   return LEVERS.map((lever) => String(clampLevel(lever, architecture[lever]))).join('')
 }
 
 export function decodeArchitecture(text: string): Architecture | null {
-  if (!/^\d{4}$/.test(text)) return null
-  const [federalBudget, bankingUnion, fiscalRules, lastResort] = [...text].map(Number)
-  const decoded: Architecture = {
-    federalBudget: federalBudget ?? 0,
-    bankingUnion: bankingUnion ?? 0,
-    fiscalRules: fiscalRules ?? 0,
-    lastResort: lastResort ?? 0,
-  }
+  if (!/^\d+$/.test(text) || (text.length !== 4 && text.length !== LEVERS.length)) return null
+  const digits = [...text].map(Number)
+  const decoded = Object.fromEntries(
+    LEVERS.map((lever, index) => [lever, digits[index] ?? 0]),
+  ) as unknown as Architecture
   return LEVERS.every((lever) => decoded[lever] <= LEVER_MAX[lever]) ? decoded : null
 }

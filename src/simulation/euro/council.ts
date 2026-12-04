@@ -44,6 +44,18 @@ function stepSupport(lever: Lever, level: number, creditor: number): number {
       return 0.8 * creditor
     case 'lastResort':
       return -0.9 * creditor
+    case 'commonDebt':
+      return -1.1 * creditor
+    case 'unemploymentReinsurance':
+      return -0.7 * creditor
+    case 'mobility':
+      return 0.12
+    case 'structuralFunds':
+      return -0.5 * creditor
+    case 'wageFloor':
+      // High-wage members want a floor under competition; low-wage ones fear
+      // it prices them out. Debt position is the economic proxy here.
+      return 0.3 * creditor
   }
 }
 

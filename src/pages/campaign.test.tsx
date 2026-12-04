@@ -45,7 +45,7 @@ describe('the campaign', () => {
     press('Put it to the Council')
     expect(screen.getByRole('status').textContent).toBe('Adopted.')
     const stored = JSON.parse(globalThis.localStorage.getItem('mandate.campaign.v1') ?? '{}')
-    expect(stored.architecture).toBe('0021')
+    expect(stored.architecture).toBe('002100010')
   })
 
   it('plays the chapter on the adopted architecture', () => {
@@ -55,6 +55,6 @@ describe('the campaign', () => {
     fireEvent.click(document.querySelector('[data-play-chapter]') as HTMLElement)
     expect(screen.getByRole('button', { name: 'Enter the first meeting' })).toBeInTheDocument()
     const save = JSON.parse(globalThis.localStorage.getItem('mandate.campaign.v1') ?? '{}')
-    expect(save.architecture).toBe('0110')
+    expect(save.architecture).toBe('011000010')
   })
 })

@@ -1,0 +1,547 @@
+/**
+ * The construction mode's economy: the euro area year by year, member by
+ * member, from 1999 to 2024, under the architecture the player builds.
+ *
+ * The rate game's engine steers one aggregate with member dispersion around
+ * it; that is the right model for a chair and the wrong one for an architect,
+ * because what an architecture decides is precisely whether a member's crisis
+ * stays a member's crisis. So this is a small, separate, transparent model —
+ * a yearly step, seven members, six state variables each — whose every
+ * channel is one mechanism from the course, named where it is written:
+ *
+ *   - One rate for all (Walters): the common rate follows the area; a member
+ *     with inflation above the area's borrows at a lower real rate and booms.
+ *   - The boom builds bank fragility where credit feeds housing; 2008 turns
+ *     it into stress, and stressed banks load their state (the doom loop).
+ *   - Spreads price debt, banks and the slump — and, without a lender of last
+ *     resort, can jump to a bad equilibrium on fear alone (De Grauwe).
+ *   - Losing market access forces austerity; fiscal rules force it earlier.
+ *     Austerity in a slump deepens it (the policy mix, IS shifted left).
+ *   - Without a devaluation, the only adjustment is internal: wages fall
+ *     slowly, unemployment carries the rest.
+ *   - Okun's law turns the output gap into unemployment, member by member;
+ *     long slumps raise structural unemployment (hysteresis).
+ *   - Under unbearable stress a member can leave; leaving revalues its debt
+ *     upward and frightens markets about the others (the exit cost).
+ *
+ * The ECB follows a rule here: the player is the architect, not the chair.
+ *
+ * Calibration: with the architecture that was actually built, at the dates
+ * it was built, the model reproduces the order of magnitude of what happened
+ * (the targets and their sources are in docs/EURO.md, "What actually
+ * happened", and `history.test.ts` holds the model to them). Starting
+ * positions are rounded 1999 values; parameters are chosen, and say so.
+ *
+ * Pure and deterministic. No React, no network, no randomness.
+ */
+
+import type { Architecture } from './architecture.ts'
+
+export type HistoryMemberId = 'de' | 'fr' | 'it' | 'es' | 'nl' | 'gr' | 'rest'
+
+export interface HistoryMemberProfile {
+  readonly id: HistoryMemberId
+  readonly name: string
+  readonly short: string
+  /** Share of the area's GDP when in. */
+  readonly weight: number
+  /** Structural unemployment at the start, %. */
+  readonly naturalUnemployment: number
+  /** Unemployment points per point of negative output gap (Okun, by member). */
+  readonly okun: number
+  /** Government debt at the start, % of GDP. */
+  readonly debt: number
+  /** Primary deficit before the cycle and interest, % of GDP (negative = surplus). */
+  readonly structuralDeficit: number
+  /** How much a cheap real rate feeds housing credit and bank fragility, 0-1. */
+  readonly housing: number
+  /** Dependence on imported energy, relative to average. */
+  readonly energy: number
+  /** Inflation differential the member carries in the boom, points. */
+  readonly inflationDrift: number
+  /** The year it joins, if it is not a founder (subject to admission). */
+  readonly joins: number | null
+}
+
+/**
+ * Rounded 1999 positions (Eurostat, AMECO); the "rest" bloc stands for the
+ * other founders and later small members at average structure, with Ireland
+ * and Portugal's housing and debt exposure folded in.
+ */
+export const HISTORY_MEMBERS: readonly HistoryMemberProfile[] = [
+  { id: 'de', name: 'Germany', short: 'DE', weight: 0.27, naturalUnemployment: 8.5, okun: 0.35, debt: 60, structuralDeficit: -1.2, housing: 0.1, energy: 1.2, inflationDrift: -0.6, joins: null },
+  { id: 'fr', name: 'France', short: 'FR', weight: 0.2, naturalUnemployment: 9, okun: 0.45, debt: 60, structuralDeficit: -0.5, housing: 0.35, energy: 0.8, inflationDrift: 0, joins: null },
+  { id: 'it', name: 'Italy', short: 'IT', weight: 0.16, naturalUnemployment: 9, okun: 0.45, debt: 110, structuralDeficit: -2.4, housing: 0.25, energy: 1.25, inflationDrift: 0.4, joins: null },
+  { id: 'es', name: 'Spain', short: 'ES', weight: 0.11, naturalUnemployment: 11, okun: 1.45, debt: 62, structuralDeficit: -1.8, housing: 1.0, energy: 1.05, inflationDrift: 1.2, joins: null },
+  { id: 'nl', name: 'Netherlands', short: 'NL', weight: 0.06, naturalUnemployment: 4, okun: 0.35, debt: 60, structuralDeficit: -1.5, housing: 0.45, energy: 0.9, inflationDrift: 0.3, joins: null },
+  { id: 'gr', name: 'Greece', short: 'GR', weight: 0.02, naturalUnemployment: 10, okun: 1.1, debt: 104, structuralDeficit: -1.8, housing: 0.4, energy: 1.1, inflationDrift: 1.4, joins: 2001 },
+  { id: 'rest', name: 'Rest of the area', short: 'Rest', weight: 0.18, naturalUnemployment: 7, okun: 0.6, debt: 60, structuralDeficit: -1, housing: 0.6, energy: 1, inflationDrift: 0.3, joins: null },
+]
+
+/** The years the model runs, inclusive. */
+export const FIRST_YEAR = 1999
+export const LAST_YEAR = 2024
+
+/**
+ * What happened to the world, by year: the shocks the area did not choose.
+ * Sizes are output-gap or inflation points, rounded from the record.
+ */
+export interface YearShock {
+  /** Demand shock to every member's output gap. */
+  readonly common: number
+  /** Extra shock by member (asymmetric part). */
+  readonly asymmetric?: Partial<Record<HistoryMemberId, number>>
+  /** Imported energy inflation, points, loaded by each member's exposure. */
+  readonly energy?: number
+  /** The housing bust: fragility turns into bank stress this year. */
+  readonly bust?: boolean
+  /**
+   * Job-retention schemes: the share of Okun's law that still applies this
+   * year (furlough kept workers employed through the 2020 lockdowns).
+   */
+  readonly okunShare?: number
+  /** A member's hidden deficit is revealed: debt and deficit jump. */
+  readonly revision?: { readonly member: HistoryMemberId; readonly debt: number; readonly deficit: number }
+}
+
+export type ShockHistory = Readonly<Record<number, YearShock>>
+
+export const HISTORICAL_SHOCKS: ShockHistory = {
+  2001: { common: -1.2 },
+  2002: { common: -0.6 },
+  2008: { common: -1.6, bust: true },
+  2009: { common: -2.6, asymmetric: { de: -1.2, it: -0.6 } },
+  2010: { common: 1.4, revision: { member: 'gr', debt: 20, deficit: 6 } },
+  2011: { common: 0.3, energy: 1 },
+  2012: { common: -1.2 },
+  2013: { common: -0.4 },
+  2020: { common: -6, asymmetric: { it: -2, es: -3, fr: -1 }, okunShare: 0.3 },
+  2021: { common: 4, okunShare: 0.5 },
+  2022: { common: 0.8, energy: 6 },
+  2023: { common: -0.5, energy: 1.5 },
+}
+
+/** A decade with no global crisis: where insurance only costs its price. */
+export const CALM_SHOCKS: ShockHistory = {
+  2001: { common: -1.2 },
+  2002: { common: -0.6 },
+}
+
+/** Architecture in force from a year on: the timeline the player builds. */
+export type ArchitectureTimeline = ReadonlyArray<{ readonly from: number; readonly architecture: Architecture }>
+
+export interface HistoryChoices {
+  readonly timeline: ArchitectureTimeline
+  /** Members whose admission was refused (they never join). */
+  readonly refused: readonly HistoryMemberId[]
+}
+
+export interface MemberYear {
+  readonly id: HistoryMemberId
+  readonly inArea: boolean
+  /** Has been a member at some point (an exit or a breakup does not undo it). */
+  readonly joined: boolean
+  readonly exited: boolean
+  readonly outputGap: number
+  readonly unemployment: number
+  readonly inflation: number
+  readonly debt: number
+  readonly deficit: number
+  readonly spread: number
+  /** Bank stress, 0 (sound) to 1 (failing). */
+  readonly bankStress: number
+  /** Price-level gap against the area since 1999, %: lost competitiveness. */
+  readonly competitiveness: number
+}
+
+export interface AreaYear {
+  readonly year: number
+  readonly rate: number
+  readonly members: readonly MemberYear[]
+  /** The union broke this year or earlier. */
+  readonly broken: boolean
+}
+
+export interface HistoryOutcome {
+  readonly years: readonly AreaYear[]
+  readonly exits: readonly HistoryMemberId[]
+  readonly broken: boolean
+  /** Highest unemployment any member in the area reached, and who. */
+  readonly peakUnemployment: { readonly member: HistoryMemberId; readonly value: number; readonly year: number }
+  /** Highest spread any member in the area reached, bp. */
+  readonly peakSpread: { readonly member: HistoryMemberId; readonly value: number; readonly year: number }
+  /** GDP-weighted sum of output lost below potential, gap-point-years. */
+  readonly outputLost: number
+  /**
+   * GDP-weighted unemployment above each member's 1999 natural rate, summed
+   * over the years: the slumps and the structural damage (hysteresis,
+   * postponed reforms) that output lost does not see.
+   */
+  readonly excessUnemployment: number
+}
+
+/** Model parameters — chosen, not estimated; see the header. */
+const P = {
+  neutralRate: { before: 2, after: -1, switchYear: 2009 },
+  gapPersistence: 0.6,
+  realRateEffect: 0.3,
+  creditBoom: 0.55,
+  fragilityBuild: 0.035,
+  bankDrag: 6,
+  spreadDrag: 0.004,
+  /** Output-gap points per point of price-level gap (both ways). */
+  competitivenessDrag: 0.09,
+  stabilisers: 0.35,
+  phillips: 0.25,
+  calmPricing: { until: 2010, factor: 0.18 },
+  debtPremium: 4.5,
+  slumpPremium: 26,
+  bankPremium: 420,
+  fearThreshold: 170,
+  fearMultiplier: 1.9,
+  marketLoss: 520,
+  forcedAusterity: 1.4,
+  internalDevaluation: 0.9,
+  hysteresis: 0.12,
+  exitSpread: 950,
+  exitUnemployment: 24,
+  potentialGrowth: 1.5,
+  /** Structural unemployment added per year per unit of moral hazard. */
+  reformDelay: 0.08,
+  exitDevaluation: 30,
+  /** Impact multiplier; with gap persistence the long-run one is about 1.3. */
+  fiscalMultiplier: 0.5,
+  sustainableDebt: 150,
+  termPremium: 2.2,
+} as const
+
+function rateRule(inflation: number, gap: number, year: number): number {
+  const neutral =
+    year >= P.neutralRate.switchYear ? P.neutralRate.after : P.neutralRate.before
+  return Math.max(0, neutral + inflation + 0.5 * (inflation - 2) + 0.5 * gap)
+}
+
+function architectureIn(timeline: ArchitectureTimeline, year: number): Architecture {
+  let current = timeline[0]?.architecture
+  for (const entry of timeline) if (entry.from <= year) current = entry.architecture
+  if (current === undefined) throw new Error('An architecture timeline needs at least one entry.')
+  return current
+}
+
+interface Working {
+  inArea: boolean
+  exited: boolean
+  gap: number
+  natural: number
+  unemployment: number
+  inflation: number
+  debt: number
+  deficit: number
+  spread: number
+  fragility: number
+  stress: number
+  competitiveness: number
+  hiddenDeficit: number
+  restructured: boolean
+  strainYears: number
+  lostRevenue: number
+  joined: boolean
+}
+
+/** Runs the area from FIRST_YEAR to LAST_YEAR. */
+export function runHistory(choices: HistoryChoices, shocks: ShockHistory = HISTORICAL_SHOCKS): HistoryOutcome {
+  const work = new Map<HistoryMemberId, Working>(
+    HISTORY_MEMBERS.map((m) => [
+      m.id,
+      {
+        inArea: m.joins === null,
+        exited: false,
+        gap: 0,
+        natural: m.naturalUnemployment,
+        unemployment: m.naturalUnemployment,
+        inflation: 2 + m.inflationDrift,
+        debt: m.debt,
+        deficit: m.structuralDeficit + 1.5,
+        spread: 20,
+        fragility: 0,
+        stress: 0,
+        competitiveness: 0,
+        // Greece's deficit was understated on entry; revealed in 2009-10.
+        hiddenDeficit: m.id === 'gr' ? 3 : 0,
+        restructured: false,
+        strainYears: 0,
+        lostRevenue: 0,
+        joined: m.joins === null,
+      },
+    ]),
+  )
+  const profile = new Map(HISTORY_MEMBERS.map((m) => [m.id, m]))
+  const years: AreaYear[] = []
+  const exits: HistoryMemberId[] = []
+  let broken = false
+  let fear = 0
+
+  for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 1) {
+    const arch = architectureIn(choices.timeline, year)
+    const shock = shocks[year] ?? { common: 0 }
+
+    // Admissions.
+    for (const m of HISTORY_MEMBERS) {
+      const w = work.get(m.id)
+      if (w === undefined || m.joins !== year || choices.refused.includes(m.id)) continue
+      w.inArea = true
+      w.joined = true
+    }
+
+    const inArea = HISTORY_MEMBERS.filter((m) => work.get(m.id)?.inArea && !broken)
+    const totalWeight = inArea.reduce((s, m) => s + m.weight, 0) || 1
+    const mean = (read: (w: Working) => number): number =>
+      inArea.reduce((s, m) => s + m.weight * read(work.get(m.id) as Working), 0) / totalWeight
+    const areaInflation = mean((w) => w.inflation)
+    const areaGap = mean((w) => w.gap)
+    const rate = rateRule(areaInflation, areaGap, year)
+    const neutral = year >= P.neutralRate.switchYear ? P.neutralRate.after : P.neutralRate.before
+
+    // Moral hazard: a guarantee loosens budgets and postpones reforms. Rules
+    // hold back part of it, never all: a rule is enforced by the same
+    // governments it binds.
+    const hazard =
+      0.3 * arch.lastResort + 0.35 * arch.commonDebt + 0.3 * arch.federalBudget +
+      0.2 * arch.unemploymentReinsurance + (arch.bankingUnion === 3 ? 0.3 : 0)
+    const laxity = hazard * (1 - 0.3 * arch.fiscalRules)
+    const discipline = 0.35 * arch.fiscalRules
+    const commonImpulse = 0.35 * arch.commonDebt * Math.max(0, -areaGap)
+
+    for (const m of HISTORY_MEMBERS) {
+      const w = work.get(m.id) as Working
+      // Outside the area (refused, not yet joined, or left): its own currency
+      // absorbs part of the shock; it is followed loosely, for the record.
+      const member = w.inArea && !broken
+      const own = (shock.asymmetric?.[m.id] ?? 0) + shock.common
+
+      if (shock.revision !== undefined && shock.revision.member === m.id && w.hiddenDeficit > 0) {
+        w.debt += shock.revision.debt
+        w.deficit += shock.revision.deficit
+        w.hiddenDeficit = 0
+      }
+      if (shock.bust) {
+        w.stress = Math.min(1, w.stress + w.fragility)
+        w.fragility = 0
+        // The tax revenue the property boom was paying vanishes with it.
+        w.lostRevenue = 4.5 * m.housing * (w.inArea ? 1 : 0.5)
+      }
+
+      const realGap = member ? rate - w.inflation - neutral : 0
+      const boom = member && year < 2008 ? P.creditBoom * m.housing * Math.max(0, -realGap) : 0
+      // A single supervisor sees the housing boom the national ones did not
+      // (macroprudential policy leans against it).
+      w.fragility = Math.min(
+        1,
+        w.fragility +
+          P.fragilityBuild * (1 - 0.25 * arch.bankingUnion) * m.housing * Math.max(0, -realGap) * (member ? 1 : 0),
+      )
+
+      // National fiscal stance.
+      let fiscal = P.stabilisers * Math.max(0, -w.gap)
+      const overDeficit = Math.max(0, w.deficit - 3)
+      if (member) fiscal -= discipline * overDeficit * (w.gap < 0 ? 1 : 0.4)
+      const cappedByLastResort = arch.lastResort > 0 && w.debt < P.sustainableDebt
+      if (member && w.spread > P.marketLoss && !cappedByLastResort) {
+        // Lost market access: a programme, or nothing — austerity either way,
+        // sized by how far the deficit is from what lenders will finance.
+        fiscal -= Math.min(2, P.forcedAusterity * 0.4 * Math.max(0, w.deficit - 3)) * (arch.lastResort > 0 ? 0.6 : 1)
+      }
+
+      // Kenen: a federal budget and unemployment reinsurance pull a member's
+      // slump toward the area's.
+      const transfers = member
+        ? (0.16 * arch.federalBudget + (w.gap < -1 ? 0.12 * arch.unemploymentReinsurance : 0)) * (areaGap - w.gap)
+        : 0
+
+      const gap =
+        P.gapPersistence * w.gap -
+        P.realRateEffect * realGap +
+        boom +
+        P.fiscalMultiplier * fiscal +
+        (member ? commonImpulse : 0) -
+        P.bankDrag * w.stress -
+        P.spreadDrag * Math.min(900, Math.max(0, w.spread - 60)) -
+        P.competitivenessDrag * w.competitiveness +
+        transfers +
+        own * (member ? 1 : 0.7)
+
+      // Inflation: the area's, the member's boom, its energy exposure.
+      const energy = (shock.energy ?? 0) * m.energy
+      const inflation = Math.max(-1, 0.4 * w.inflation + 0.6 * (2 + (member ? m.inflationDrift * (year < 2008 ? 1 : 0.2) : 0)) + P.phillips * gap + energy)
+
+      // Competitiveness: the price level drifts with the differential; a
+      // slump forces wages down slowly (internal devaluation), slower with a
+      // wage floor; structural funds narrow the gap.
+      let competitiveness = w.competitiveness + (member ? inflation - areaInflation : 0)
+      if (gap < -2 && competitiveness > 0) {
+        competitiveness -= P.internalDevaluation * (1 - 0.35 * arch.wageFloor)
+      }
+      competitiveness -= 0.06 * arch.structuralFunds * Math.max(0, competitiveness) * (member ? 1 : 0)
+      if (!member) competitiveness *= 0.85
+
+      // Okun, with labour mobility damping the member's unemployment gap, and
+      // hysteresis raising the natural rate in a long slump.
+      const unemployment = Math.max(
+        2,
+        w.natural - m.okun * (shock.okunShare ?? 1) * gap * (1 - 0.12 * arch.mobility),
+      )
+      const natural = w.natural +
+        P.hysteresis * Math.max(0, unemployment - w.natural - 3) -
+        0.06 * Math.max(0, w.natural - m.naturalUnemployment) * (gap > -1 ? 1 : 0) +
+        (member && w.natural > 7 ? P.reformDelay * hazard : 0) -
+        0.08 * arch.structuralFunds * (w.natural > 8 ? 1 : 0) -
+        0.05 * arch.mobility * (w.natural > 8 ? 1 : 0)
+
+      // The budget and the debt. Interest is paid on the stock at a long rate
+      // that follows the policy rate slowly and the member's spread in part
+      // (only maturing debt reprices).
+      const interest = (P.termPremium + 0.5 * rate + 0.3 * (w.spread / 100)) * (w.debt / 100)
+      const bailout = shock.bust ? 12 * w.stress * (1 - 0.25 * arch.bankingUnion) : 0
+      const deficit =
+        m.structuralDeficit + w.hiddenDeficit + w.lostRevenue + 0.5 * Math.max(0, -gap) + fiscal + laxity -
+        (m.debt > 90 ? discipline * 0.5 : 0) + interest + bailout * 0.25
+      const nominalGrowth = P.potentialGrowth + inflation + (gap - w.gap)
+      const debt = Math.max(0, w.debt + deficit + bailout * 0.75 - (nominalGrowth * w.debt) / 100)
+
+      // Spreads. Before 2008 markets price almost nothing (the convergence);
+      // after, they price debt, the slump and the banks, and without a lender
+      // of last resort fear can double it (De Grauwe). A banking union cuts
+      // the bank channel; common debt lightens the debt channel.
+      const pricing = year < P.calmPricing.until ? P.calmPricing.factor : 1
+      const fundamentals =
+        P.debtPremium * Math.max(0, debt - 60) * (1 - 0.25 * arch.commonDebt) * (1 + laxity * 0.15) +
+        P.slumpPremium * Math.max(0, -gap) +
+        P.bankPremium * w.stress * (1 - 0.25 * arch.bankingUnion)
+      let spread = 15 + pricing * fundamentals * (1 + fear)
+      if (pricing === 1 && arch.lastResort === 0 && fundamentals > P.fearThreshold) {
+        spread *= P.fearMultiplier
+      }
+      if (cappedByLastResort) spread = Math.min(spread, arch.lastResort === 1 ? 450 : 220)
+      if (!member) spread = Math.min(spread, 400)
+
+      // The doom loop: a high spread damages the banks that hold the debt.
+      const stress = Math.max(
+        0,
+        Math.min(1, w.stress * 0.62 + 0.0004 * Math.max(0, spread - 150) * (1 - 0.3 * arch.bankingUnion)),
+      )
+
+      // A Greek-style restructuring once debt is beyond rescue under a programme.
+      let restructuredDebt = debt
+      if (member && arch.lastResort > 0 && debt > 160 && !w.restructured) {
+        restructuredDebt = debt * 0.7
+        w.restructured = true
+      }
+
+      w.lostRevenue *= 0.85
+      Object.assign(w, {
+        gap,
+        inflation,
+        competitiveness,
+        unemployment,
+        natural,
+        deficit,
+        debt: restructuredDebt,
+        spread,
+        stress,
+      })
+
+      // Exit: unbearable spreads, or mass unemployment with no market access,
+      // and nobody standing behind the debt.
+      if (member && arch.lastResort === 0) {
+        const strained = spread > P.exitSpread || (unemployment > P.exitUnemployment && spread > P.marketLoss)
+        w.strainYears = strained ? w.strainYears + 1 : 0
+        if (w.strainYears >= 2) {
+          w.inArea = false
+          w.exited = true
+          // Redenomination: the debt held abroad is in euros, the new currency
+          // is worth less. Markets ask who is next.
+          w.debt *= 1.3
+          // The new currency falls: competitiveness returns at a stroke, and
+          // depositors who saw it coming have already run from the banks.
+          w.competitiveness -= P.exitDevaluation
+          w.stress = Math.min(1, w.stress + 0.15)
+          exits.push(m.id)
+          fear += 0.35 + m.weight * 2
+          if (m.weight >= 0.1 || exits.length >= 2) broken = true
+        }
+      }
+    }
+
+    fear *= 0.6
+    years.push({
+      year,
+      rate,
+      broken,
+      members: HISTORY_MEMBERS.map((m) => {
+        const w = work.get(m.id) as Working
+        return {
+          id: m.id,
+          inArea: w.inArea && !broken,
+          joined: w.joined,
+          exited: w.exited,
+          outputGap: w.gap,
+          unemployment: w.unemployment,
+          inflation: w.inflation,
+          debt: w.debt,
+          deficit: w.deficit,
+          spread: w.spread,
+          bankStress: w.stress,
+          competitiveness: w.competitiveness,
+        }
+      }),
+    })
+  }
+
+  return summarise(years, exits, broken, profile)
+}
+
+function summarise(
+  years: readonly AreaYear[],
+  exits: readonly HistoryMemberId[],
+  broken: boolean,
+  profile: ReadonlyMap<HistoryMemberId, HistoryMemberProfile>,
+): HistoryOutcome {
+  let peakU = { member: 'de' as HistoryMemberId, value: 0, year: FIRST_YEAR }
+  let peakS = { member: 'de' as HistoryMemberId, value: 0, year: FIRST_YEAR }
+  let lost = 0
+  let excess = 0
+  for (const y of years) {
+    for (const m of y.members) {
+      // A member that left, or a union that broke, is still counted: the slump
+      // that follows is the exit's cost.
+      const counted = m.joined
+      if (!counted) continue
+      if (m.unemployment > peakU.value) peakU = { member: m.id, value: m.unemployment, year: y.year }
+      if (m.inArea && m.spread > peakS.value) peakS = { member: m.id, value: m.spread, year: y.year }
+      const p = profile.get(m.id)
+      lost += (p?.weight ?? 0) * Math.max(0, -m.outputGap)
+      excess += (p?.weight ?? 0) * Math.max(0, m.unemployment - (p?.naturalUnemployment ?? 0))
+    }
+  }
+  return {
+    years,
+    exits,
+    broken,
+    peakUnemployment: peakU,
+    peakSpread: peakS,
+    outputLost: lost,
+    excessUnemployment: excess,
+  }
+}
+
+/** A member's path through one series, for charts and recaps. */
+export function memberPath(
+  outcome: HistoryOutcome,
+  member: HistoryMemberId,
+  read: (year: MemberYear) => number,
+): Array<{ readonly year: number; readonly value: number }> {
+  return outcome.years.map((y) => {
+    const m = y.members.find((candidate) => candidate.id === member)
+    return { year: y.year, value: m === undefined ? NaN : read(m) }
+  })
+}
