@@ -7,7 +7,7 @@ import type {
   RunSession,
   ScoreBreakdown,
 } from '../../simulation/index.ts'
-import type { ScenarioId } from '../../simulation/index.ts'
+import type { Architecture, ScenarioId } from '../../simulation/index.ts'
 import type { LedgerEntry } from '../policy/instrumentLedger.ts'
 import type { SettledPromise } from '../policy/settledPromise.ts'
 import type { CounterfactualArms } from './counterfactualRun.ts'
@@ -100,6 +100,8 @@ export interface StartRunOptions {
   readonly scenario?: ScenarioId | null
   /** `false`: the full desk from the first meeting. See `RunConfig.opening`. */
   readonly opening?: false
+  /** The euro-area campaign's architecture. See `RunConfig.architecture`. */
+  readonly architecture?: Architecture
 }
 
 /** How a resume turned out, so the home page can say why it failed. */

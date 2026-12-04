@@ -147,6 +147,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
       simulationVersion: SIMULATION_VERSION,
       scenario: options.scenario ?? null,
       ...(options.opening === false ? { opening: false as const } : {}),
+      ...(options.architecture === undefined ? {} : { architecture: options.architecture }),
     })
     const session = startRun(config)
     setActive({
@@ -274,6 +275,9 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
           seed: session.state.config.seed,
           decisions: session.decisions,
           ...(session.state.config.opening === false ? { opening: false as const } : {}),
+          ...(session.state.config.architecture === undefined
+            ? {}
+            : { architecture: session.state.config.architecture }),
         })
       }
 

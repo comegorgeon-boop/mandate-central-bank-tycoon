@@ -322,3 +322,21 @@ export * from './explain/indicators.ts'
 export * from './explain/liveShocks.ts'
 export * from './explain/ranks.ts'
 export * from './explain/mandate.ts'
+
+// The euro-area campaign (docs/EURO.md).
+export {
+  LADDER,
+  LAUNCH_ARCHITECTURE,
+  LEVERS,
+  LEVER_MAX,
+  MONETARY_UNION,
+  NO_ARCHITECTURE,
+  effectsOf,
+  encodeArchitecture,
+  decodeArchitecture,
+  ladderPosition,
+  rungOf,
+  sovereigntyCost,
+  withLever,
+} from './euro/architecture.ts'
+export type { Architecture, Lever, Rung } from './euro/architecture.ts'
