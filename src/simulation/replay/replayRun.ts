@@ -277,12 +277,17 @@ export function submitMeeting(
    * same interruptions as the original run, which a decision taken in a
    * component would not.
    */
+  // Observed before the bulletin is composed, because the bulletin reads what
+  // was published. `observe` is a pure function of the state and the seed, so
+  // computing it here rather than below changes nothing else.
+  const observation = observe(advanced, newswire, resolution.clues)
   const bulletin = readBulletin(
     advanced,
     majorEvent,
     outcome.warnings,
     session.outcome.warnings,
     session.bulletinsShown,
+    { now: observation, before: session.observation },
   )
 
   return {
@@ -290,7 +295,7 @@ export function submitMeeting(
     validation: applied.validation,
     session: {
       state: advanced,
-      observation: observe(advanced, newswire, resolution.clues),
+      observation,
       previousObservation: session.observation,
       previousOutcome: session.outcome,
       onTheDay,

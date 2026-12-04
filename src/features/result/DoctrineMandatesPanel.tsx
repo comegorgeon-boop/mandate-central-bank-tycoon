@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { RunSession } from '../../simulation/index.ts'
 import type { Scoreboard } from '../game/doctrineScoreboard.ts'
 import { compareMandates } from './doctrineMandates.ts'
+import { SCOREBOARD_HORIZON } from '../game/doctrineScoreboard.ts'
 
 /**
  * The committee, in retrospect.
@@ -202,7 +203,7 @@ export function DoctrineMandatesPanel({
       <p className="mt-3 text-xs text-ink-faint">
         Right when it differed counts only the meetings where a school argued
         for a rate you did not take: that meeting replayed with its rate, the
-        same shocks, judged four meetings later on the mandate&rsquo;s own loss.
+        same shocks, judged {SCOREBOARD_HORIZON} meetings later on the mandate&rsquo;s own loss.
         Its own mandate gave each school the policy rate and nothing else — the
         balance sheet was left alone and no guidance was issued, because none of
         these is a theory about those. Each total is points banked meeting by

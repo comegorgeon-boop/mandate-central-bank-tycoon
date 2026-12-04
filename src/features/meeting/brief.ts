@@ -203,8 +203,10 @@ export function buildMeetingBrief(
       kind: 'warning' as const,
       headline: warning.label,
       detail:
-        `${warning.message} Held for ${warning.meetingsHeld} of the ` +
-        `${warning.meetingsToTrigger} consecutive meetings that would end the mandate.`,
+        warning.meetingsToTrigger === null
+          ? `${warning.message} A warning, not an ending.`
+          : `${warning.message} Held for ${warning.meetingsHeld} of the ` +
+            `${warning.meetingsToTrigger} consecutive meetings that would end the mandate.`,
     }))
 
   const news: BriefItem[] = observation.newswire.map((headline, index) => ({

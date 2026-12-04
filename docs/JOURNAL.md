@@ -1561,3 +1561,135 @@ a different direction. Four of the five were found that way this week. The
 fifth — the end conditions — was found by my refusing to write a sentence I had
 not verified, which is a habit and not a mechanism, and habits are what this
 journal keeps recording as insufficient.
+
+---
+
+## 28 — Phase 1, first sweep: the soak, and four endings nothing could reach
+
+**Did.** Built `src/soak/` — eight chairs (competent, passive, stubborn, dove,
+seeded chaos over every instrument and channel, two wreckers at the dial's
+limit, and a promise keeper) playing every bucket to its end, auditing every
+meeting's order line, consequences, press, bulletin, vote, debate,
+dispatches, mandate board, report and score for `undefined`, `NaN`,
+`Infinity`, `[object` and blanks. `soak.test.ts` runs a sample on every
+`npm test`; `npx tsx src/soak/run.ts 30` is the long soak (≈2,600 mandates,
+30 s). Added `scenarios/historySurvives.test.ts` and three dev probes
+(`deadEndings`, `endingCandidates`, `historyFate`).
+
+**Measured.**
+
+| | before | after |
+| --- | --- | --- |
+| crashes / broken strings over 1,950 mandates | 0 / **24** (1929 press: "gains Infinity %") | 0 / **0** |
+| endings no chair could reach, wreckers included | **4** (deflation, depression, fragmentation, loss of control) | **0** — three reachable, one a declared warning |
+| ECB fragmentation crisis, fictional | unreachable (best run 1 of 2) | competent 0 %, max-tight wrecker 13 % |
+| …in the 2010 scenario named after it | unreachable (600 bp × 4) | competent / passive / history 0 %, tightening through 2011 **77 %** |
+| historical path survives its scenario (20 seeds) | never measured — 1929 13, 1972 13, 1979 **9** | 1979 **15**; floors now tested |
+| events / advisers / bulletins never seen | 0 / 0 / 0 | 0 / 0 / 0 (now asserted) |
+| tests | 1177 | **1192** |
+
+**The defects, each with the check that would have caught it.**
+1. *Infinity on screen* — the equity index is a product of linear factors; two
+   cross zero in 1929 and the press divided by a zero base. Factors floored at
+   0.1 (no change in normal ranges), press guards a non-positive base. Caught
+   by: the soak's string audit.
+2. *Four dead endings* (the council_lost defect, four more times). Fragmentation
+   (fictional 500→400 bp; 2010 600×4→480×3), 1929 depression (−30/+30×8 →
+   −14/+9×6) and deflation (−13→−10) recalibrated to "worse than history",
+   each measured per chair before choosing. Loss of monetary control fired in
+   ~1 % of mandates under every chair, competence included — a coin — so it is
+   now `warnsOnly`: the warning stays, says it is not an ending, and
+   `meetingsToTrigger` is `null` so no screen can print a countdown for it.
+   Caught by: `soak.test.ts` reachability.
+3. *Volcker's capitulation bar had drifted back* — raised once to 8 so history
+   survives, later engine changes made history give in on 6 of 20 seeds, all
+   at meeting 32. Now 9. Caught by: `historySurvives.test.ts`.
+4. *A hand-written score threshold* — achievement "Eight thousand" compared
+   against a literal 8000 under a comment claiming it was derived. Now
+   `BANKED.meetingPoints × TENURE.fed.term`, name included.
+
+**Bothers me.** The historical path survives only 60-75 % of seeds in 1929,
+1972 and 1979 even after the repair: random minor shocks on top of the dated
+calendar push history over. The test holds the floor; raising it is
+scenario-by-scenario calibration, deferred (QUESTIONS #29). And at ecb/medium
+credibility erodes under *every* chair — competent included ends on a banking
+crisis or inflation spiral by meeting 8-16 on several seeds — which the
+balance work of phase 3 will have to look at, because the euro mode is built
+on that institution.
+
+---
+
+## 29 — Phase 1, second sweep: hand-written figures, inert levers, the engine's two rules, and the architecture
+
+**Did.** Four probes, each now a test. `src/copyFigures.test.ts` scans every
+screen-facing string literal and JSX text for a figure about the game's clock
+or dial (digits *or* number words + meetings / years / months / quarters / bp)
+and fails unless it is allowed with a reason; it checks itself. `src/simulation/inert.test.ts`
+plays the same seed twice differing in one lever at one meeting — every
+instrument at every difficulty, every tone, commitment, channel and emphasis —
+and requires the economy to differ. `src/simulation/layering.test.ts` turns
+CLAUDE.md's two engine rules (no React, no network) from sentences into a
+check. `tools/soak.mjs` plays whole mandates in a real browser and audits the
+*painted* text of every screen plus the console.
+
+**Measured.**
+
+| | found | now |
+| --- | --- | --- |
+| the first lesson's lag ("about a year … six meetings") | engine says **1.5 / 3.5 / 7** meetings by difficulty — wrong at all three | derived from `lagInMeetings`, with months |
+| other mechanics typed into copy | "eight years" (ECB term), "25 bp steps", "four meetings" (scoreboard horizon ×2), three dynamic claims ("two meetings", "three meetings", "two or three meetings") | derived (`TENURE`, `range.increment`, `SCOREBOARD_HORIZON`) or rephrased without a number; 7 allowed with reasons |
+| levers that move nothing | 0 of 80 | guarded |
+| engine files importing React/screens or the network | 0 | guarded |
+
+**Architecture — what I would restructure, and what I did.**
+1. *Layering is sound* — the engine imports nothing from the screens (only
+   comments mention them); tests and dev scripts read the pure builders of
+   `features/` on purpose. Now enforced. **Done.**
+2. *`endConditions.ts` is one 800-line evaluator* mixing catastrophes, the
+   tutorial goal and the two survival structures (council, hearing). Worth
+   splitting into three evaluators — but phase 3 adds the union's break-up
+   to exactly this file, so the split happens then, at identical behaviour,
+   with `endConditions.test.ts` and the soak as the parity proof. **Deferred,
+   with a reason.**
+3. *One 965 kB bundle.* The build warns; the obvious fix (route-level
+   `React.lazy`) would **break the offline rule** — a lazily-loaded result page
+   fetched after the wire is cut is exactly what `check:offline` forbids.
+   Splitting is only safe with every chunk preloaded at arrival, which buys
+   nothing on a first visit. **Not done, deliberately.**
+4. *The euro mode needs a layer the engine does not have*: an architecture
+   (institutions created, budget, rules) that persists across eras and changes
+   what the existing member model does. It belongs in `src/simulation/` as a
+   pure state + transition, consumed by the existing step — designed in phase 3
+   on top of `engine/members.ts`, not beside it.
+5. *`QuickMeeting.tsx` / `MeetingScreen.tsx`* carry the meeting surface and
+   are what phase 2 rebuilds; restructuring them now would be done twice.
+
+**Bothers me.** The copy scanner only knows the units I listed; a mechanic
+stated in another unit ("a quarter-point", "half the effect") passes it. It is
+a net, not a proof — the same shape as every guard this journal has found
+holes in, written down so the hole is known.
+
+---
+
+## 30 — The screen was showing the truth
+
+**Did.** Found while designing the phase-2 gauges: `readMandate` takes a
+`LatentState`, and the quick surface passed it `state.latent`. So did the order
+line, the dispatches and the bulletin. Built `explain/published.ts` — a
+`LatentState`-shaped view with the displayable fields replaced by what was
+published — and routed all four through it; the bulletin now gets the
+meeting's observation from the run loop (`observe` moved above it, pure, no
+other change). `features/noLatentOnScreen.test.ts` fails on any screen-facing
+source reading `.latent` that is not allowed with a reason.
+
+**Measured.** Tests 1288 green; the order-only reader still 40/40 on easy;
+soak clean. In the walk's first capture the gauge said 4.9 % and the Prices
+panel 5.1 % — the same quantity, the true one and the measured one, three
+inches apart.
+
+**Bothers me.** This is the original specification's first rule about
+information ("never leak latent state through the client UI"), it was broken
+on the most-read line of the game, and the briefing told the player the
+opposite in so many words. No check existed because the rule was never
+written as anything but a sentence — the same pattern as the engine's two
+rules in CLAUDE.md, which had no test either until entry 29.

@@ -1037,3 +1037,58 @@ folder, the content is realigned on them** (authors, examples, emphasis, how
 debates are framed). To check: `ls docs/sources/zone-euro/`.
 
 **Update, 2026-12-04.** `La_construction_europeenne_V2026.pdf` (50 pages) is now in the folder and BRIEF names it. It is read in full at the start of phase 3; the theory list follows BRIEF's updated order (the handout's core first, Walters / De Grauwe / doom loop / internal devaluation as discreet complements).
+
+## 29. Four endings that could not happen, and what each became (APPLIED — each reversible in one line)
+
+Found by the soak (JOURNAL 28): with eight chairs including two wreckers at
+the dial's limit, these never ended a mandate in ~2,600 runs.
+
+| ending | was | now | measured after | to reverse |
+| --- | --- | --- | --- | --- |
+| fragmentation_crisis (fictional ECB) | 500 bp × 2 | **400 bp × 2** | competent 0 %, max-tight 13 % | `config/thresholds.ts` |
+| fragmentation_crisis (2010) | 600 bp × 4 | **480 bp × 3** | history 0/20, tightening through 2011 77 % | `scenarios/euroCrisis.ts` |
+| depression (1929) | −30 gap / +30 u × 8 | **−14 / +9 × 6** | history 0/20, neglect 7 %, chaos 10 % | `scenarios/greatContraction.ts` |
+| deflation_spiral (1929) | −13 % × 4 | **−10 % × 4** | history 0/20, neglect 7 % | same |
+| loss_of_monetary_control | an ending | **a warning only** (`warnsOnly`) | fired ~1 % under every chair, competence included | delete `warnsOnly: true` |
+
+**Why loss of control became a warning rather than being recalibrated.** No
+threshold I measured separated good play from bad: the inflation spiral
+already ends a mandate on long-run expectations, and what was left fired as
+often for a competent chair as for a wrecker. A dead ending is a lie and a
+random one is a coin; the warning — the anchor slipping — is worth keeping.
+
+**The historical path, measured for the first time** (`dev/historyFate.ts`,
+20 seeds): 1929 13, 1972-74 13, 1979-83 9 → 15 after Volcker's capitulation
+bar went 8 → 9 (the drift was six give-ins, all at meeting 32), Lehman 19,
+2010 18, 2021 Fed 17, 2021 ECB 18. `historySurvives.test.ts` holds these as
+floors. **Open:** should history survive ~100 %? Raising 1929/1972 means
+per-scenario calibration of dismissal and the inflation spiral against
+random minor shocks; I have deferred it as lower priority than the euro mode.
+
+**Also noted, not changed:** the ECB can end on "Forced resignation"
+(credibility collapse) while the briefing says "Nobody can remove you". Not
+false — a resignation is not a removal — but a player will read it as a
+contradiction. To be rewritten with the phase-2 copy pass.
+
+## 30. The meeting screen was reading the true economy (FIXED) — and the inflation breakdown still does (DECIDED, applied in phase 2)
+
+**Fixed.** The board's gauges, the order line, the dispatches and the
+bulletin read `state.latent` — the true economy, including the natural rate of
+unemployment no agency publishes — while every panel read the published
+figures. One screen, two inflations (4.9 % on the gauge, 5.1 % on Prices). They
+now read `publishedView` (`simulation/explain/published.ts`): latest published
+value, else the previous, else the published trend; the unemployment objective
+is the estimate in force at the opening. The bulletin decides *and* displays
+on published figures, so it cannot announce a crossing the gauge does not
+show. `features/noLatentOnScreen.test.ts` guards it; the result page, the
+achievements and the replays keep the truth, each with its reason (after the
+mandate, the reveal is the lesson). The order-only reader still serves 40/40.
+
+**Decided, applied with the phase-2 meeting rebuild.** The breakdown "what is
+pushing inflation" and the order line's "N of those points will not answer
+to the rate — it is mostly energy" are computed from the true drivers. At
+hard, the information ladder deliberately withholds the shock diagnosis
+(`showsShockEvidence: false`), and these two hand it back. **My choice:** they
+follow `showsShockEvidence` — easy and medium keep them, hard does not; the
+player at hard reads the newswire and the published core/headline split, as
+the ladder intends. **To reverse:** drop the gate in the two components.

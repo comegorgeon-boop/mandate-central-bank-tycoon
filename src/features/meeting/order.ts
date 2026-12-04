@@ -3,6 +3,7 @@ import {
   inflationTargetFor,
   unemploymentGap,
   type RunSession,
+  publishedView,
 } from '../../simulation/index.ts'
 
 /**
@@ -61,7 +62,11 @@ const MATERIAL = 0.5
 
 export function readOrder(session: RunSession): MeetingOrder {
   const { state } = session
-  const { latent, config } = state
+  const { config } = state
+  // The published economy, as on every other screen: the order is the line
+  // the player is told is the only one to read, so it cannot be the one line
+  // that reads the truth. `explain/published.ts`.
+  const latent = publishedView(state, session.observation)
   const target = inflationTargetFor(config)
   const inflation = explainInflation(latent, config)
   const jobsGap = unemploymentGap(latent)
@@ -126,7 +131,7 @@ export function readOrder(session: RunSession): MeetingOrder {
     const drift = Math.abs(latent.expectedInflationLong - target)
     if (drift > 0.3) {
       parts.push(
-        `Expectations are already ${drift.toFixed(1)} off. Left alone, that is where the next three meetings start from.`,
+        `Expectations are already ${drift.toFixed(1)} off. Left alone, that is where the next meetings start from.`,
       )
     } else if (rising && absPrice > 1.5) {
       parts.push('Left alone, this is the meeting the anchor starts to move.')
@@ -146,7 +151,7 @@ export function readOrder(session: RunSession): MeetingOrder {
         `${absJobs.toFixed(1)} points ${slack ? 'above' : 'below'} the sustainable rate. ` +
         (slack
           ? 'Every meeting it stays there is a cohort that does not get hired back.'
-          : 'Pay is being bid up, and that arrives in prices two or three meetings later.'),
+          : 'Pay is being bid up, and that arrives in prices a few meetings later.'),
       severity,
     }
   }

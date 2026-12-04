@@ -79,6 +79,19 @@ interface ConditionDefinition {
   readonly fail: (latent: LatentState, leniency: number, target: number) => boolean
   readonly summary: string
   readonly warning: string
+  /**
+   * A condition the player is warned about that does not end the mandate.
+   *
+   * `loss_of_monetary_control` is the one, since winter 2026: on every chair
+   * the soak plays — competent, passive, the wreckers — it held for its run
+   * in about 1 % of mandates, competence included, and it was otherwise
+   * pre-empted by the inflation spiral, which already ends a mandate on
+   * long-run expectations. An ending that does not separate good play from
+   * bad is a coin, and a dead one is a lie; its *warning* is neither — the
+   * anchor slipping is worth knowing — so the warning stays and says so.
+   * QUESTIONS #29.
+   */
+  readonly warnsOnly?: true
 }
 
 /**
@@ -236,6 +249,7 @@ function conditionsFor(THRESHOLDS: ThresholdSet): readonly ConditionDefinition[]
       'Long-run expectations came unpinned from the target. Once the anchor is ' +
       'gone the policy rate no longer sets the inflation the economy plans for.',
     warning: 'Long-run inflation expectations are slipping away from the target.',
+    warnsOnly: true,
   },
   {
     id: 'dismissed',
@@ -617,7 +631,7 @@ export function evaluateEndConditions(
 
     const needed = condition.meetingsToFail + difficulty.breachPatience
 
-    if (held >= needed && triggered === null) {
+    if (condition.warnsOnly !== true && held >= needed && triggered === null) {
       triggered = condition
       continue
     }
@@ -627,9 +641,11 @@ export function evaluateEndConditions(
         id: condition.id,
         label: condition.label,
         message: condition.warning,
-        severity: failing ? 'severe' : 'watch',
+        // A warning that cannot end the mandate is never "severe": severe is
+        // what interrupts the screen with "your position".
+        severity: failing && condition.warnsOnly !== true ? 'severe' : 'watch',
         meetingsHeld: held,
-        meetingsToTrigger: needed,
+        meetingsToTrigger: condition.warnsOnly === true ? null : needed,
       })
     }
   }

@@ -69,6 +69,8 @@ const EQUITY = {
   creditSpread: 0.14,
   /** Per index point of volatility above its base. */
   volatility: 0.004,
+  /** No factor may take the index below this share of itself. See `read`. */
+  floor: 0.1,
 } as const
 
 export const SERIES: readonly SeriesDefinition[] = [
@@ -480,12 +482,19 @@ export const SERIES: readonly SeriesDefinition[] = [
     // where valuations sit against fundamentals, how the real economy is
     // doing, what capital costs, and how frightened the market is. It carries
     // no state of its own and cannot drift from the economy underneath it.
+    //
+    // Each factor is floored at EQUITY.floor. Linear factors cross zero in a
+    // deep enough slump — 1929's output gap and spreads take two of them there
+    // — and a product of two negative factors is a *positive* price: the index
+    // printed 0, then "gains Infinity % on the quarter" in the press. A price
+    // of listed shares cannot reach zero, so the floor is the model admitting
+    // its own range rather than a tuning. Inside that range nothing moves.
     read: (latent) =>
       EQUITY_BASE *
-      (1 + latent.assetPricePressure / 100) *
-      (1 + EQUITY.outputGap * latent.outputGap) *
-      (1 - EQUITY.creditSpread * Math.max(0, latent.creditSpread - SPREADS.base)) *
-      (1 - EQUITY.volatility * Math.max(0, latent.marketVolatility - VOLATILITY.base)),
+      Math.max(EQUITY.floor, 1 + latent.assetPricePressure / 100) *
+      Math.max(EQUITY.floor, 1 + EQUITY.outputGap * latent.outputGap) *
+      Math.max(EQUITY.floor, 1 - EQUITY.creditSpread * Math.max(0, latent.creditSpread - SPREADS.base)) *
+      Math.max(EQUITY.floor, 1 - EQUITY.volatility * Math.max(0, latent.marketVolatility - VOLATILITY.base)),
     category: 'market_data',
     publicationLagMeetings: 0,
     revisionLagMeetings: 0,

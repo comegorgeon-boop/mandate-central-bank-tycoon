@@ -604,9 +604,16 @@ export const GREAT_CONTRACTION_1929: Scenario = {
     deflationSpiral: {
       // The engine's bar describes a 2 % economy sliding to -1. This one
       // printed -10.74 % in October 1932 and the Federal Reserve was still
-      // there in 1933. Thirteen points below the objective is the bar at which
-      // the price level is genuinely coming apart rather than falling.
-      failInflation: -13,
+      // there in 1933.
+      //
+      // **Ten, held four meetings — moved from thirteen in winter 2026.** At
+      // thirteen it could not fire under any chair, the wreckers included
+      // (`dev/deadEndings.ts`): the model's deflation bottoms out near -13.5
+      // for a single meeting. At ten held four it ends 7 % of neglectful
+      // mandates, no competent one, and never the historical path
+      // (`dev/endingCandidates.ts`, `scenarios/historySurvives.test.ts`): the
+      // printed -10.74 was one month, not four meetings.
+      failInflation: -10,
       watchInflation: -3,
     },
     bankingCrisis: {
@@ -643,16 +650,21 @@ export const GREAT_CONTRACTION_1929: Scenario = {
       // measured, ten of twelve replays of the historical discount-rate path
       // ended here. The Federal Reserve served the whole period.
       //
-      // So the bar sits below the model's own floor on the output gap and is
-      // effectively unreachable, and the watch tier sits where the slump
-      // became undeniable, so the player is warned from early 1930 onward and
-      // never stops being warned. What ends this mandate badly is the banking
-      // system, which is both the right mechanic and what actually happened.
+      // The bar used to sit below the model's own floor (-30 / +30, eight
+      // meetings) and was unreachable by any chair — an ending the game lists
+      // and cannot produce. **Winter 2026: a depression worse than the one
+      // that happened.** Output 14 below potential and unemployment 9 above
+      // its natural rate, held six meetings: the historical path never
+      // reaches it on twenty seeds, neglect does in 7 % of mandates and a
+      // random chair in 10 %, competence never (`dev/endingCandidates.ts`).
+      // The watch tier still sits where the slump became undeniable, so the
+      // player is warned from early 1930 onward. The banking system remains
+      // what ends most bad mandates here, which is what actually happened.
       watchOutputGap: -4,
       watchUnemploymentGap: 3,
-      failOutputGap: -30,
-      failUnemploymentGap: 30,
-      meetingsToFail: 8,
+      failOutputGap: -14,
+      failUnemploymentGap: 9,
+      meetingsToFail: 6,
     },
     lossOfMonetaryControl: {
       // Expectations open half a point from the objective and the risk here is

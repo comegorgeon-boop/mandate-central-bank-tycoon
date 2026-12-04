@@ -61,10 +61,14 @@ const MUST_BE_REACHABLE: readonly EndConditionId[] = [
  *   *other* direction for years. Reachable — 1929-33 is built on them — but
  *   not by any rule a fictional mandate would plausibly run, so demanding them
  *   here would mean writing a rule whose only purpose is to satisfy this test.
- * - `fragmentation_crisis`, `currency_dysfunction` and
- *   `loss_of_monetary_control` fire in the tail rather than the median and do
- *   appear in `npm run sim:sweep`'s outcome tallies; a bound on them at this
- *   sample size would be a coin that fails the build.
+ * - `fragmentation_crisis` and `currency_dysfunction` fire in the tail rather
+ *   than the median; `src/soak/soak.test.ts` reaches them on purpose, with
+ *   wrecker chairs, on the buckets built for them.
+ * - `loss_of_monetary_control` is a warning and not an ending since winter
+ *   2026 (QUESTIONS #29).
+ *
+ * The wider guarantee — every event, adviser, bulletin, achievement, and no
+ * broken text on any screen — is `src/soak/soak.test.ts`.
  */
 const NOT_IN_THIS_SAMPLE: readonly EndConditionId[] = [
   'gave_in',

@@ -1,5 +1,7 @@
 import type { EndConditionWarning } from '../types/scoring.ts'
 import type { ResolvedEventRecord } from '../types/events.ts'
+import type { ObservationSet } from '../types/observation.ts'
+import { publishedView } from './published.ts'
 import type { LatentState, SimulationState } from '../types/state.ts'
 import { readMandate } from './mandate.ts'
 import { inflationTargetFor } from '../scenarios/scenarios.ts'
@@ -179,6 +181,13 @@ export function readBulletin(
    * because a replay goes through `submitMeeting`.
    */
   spent: number,
+  /**
+   * What was published at this meeting and the last. The bulletin reads the
+   * published economy for its trigger and its readings alike, like every
+   * screen — `explain/published.ts`. Before winter 2026 it read the latent
+   * state and could announce a crossing the gauges beside it did not show.
+   */
+  observed: { readonly now: ObservationSet; readonly before: ObservationSet },
 ): Bulletin | null {
   const history = state.history
   if (history.length < 2) {
@@ -192,8 +201,8 @@ export function readBulletin(
   // `PER_MANDATE_CAP`.
   if (spent >= PER_MANDATE_CAP) return null
 
-  const now = history[history.length - 1].latent
-  const before = history[history.length - 2].latent
+  const now = publishedView(state, observed.now)
+  const before = publishedView(state, observed.before)
   const target = inflationTargetFor(state.config)
 
   /*
@@ -225,7 +234,7 @@ export function readBulletin(
   }
 
   // 2. A major event: the system, or the world, doing something.
-  if (majorEvent !== null) return majorBulletin(state, majorEvent)
+  if (majorEvent !== null) return majorBulletin(state, majorEvent, now, before)
 
   // 3. The guard. Growth crossing below the floor is the one reading the board
   //    calls "the cost of reaching the other two".
@@ -303,17 +312,16 @@ function boardReadings(
 function majorBulletin(
   state: SimulationState,
   event: ResolvedEventRecord,
+  now: LatentState,
+  before: LatentState,
 ): Bulletin {
-  const history = state.history
-  const now = history[history.length - 1]?.latent
-  const before = history[history.length - 2]?.latent ?? now
 
   return {
     kind: 'major_event',
     severity: 'urgent',
     label: 'Newswire',
     headline: event.title,
-    readings: now === undefined ? [] : boardReadings(state, now, before),
+    readings: boardReadings(state, now, before),
     // The wire line is what a newsroom published; it is already written for
     // this exact purpose and writing a second description here would be the
     // same event narrated twice, which is how two screens come to disagree.

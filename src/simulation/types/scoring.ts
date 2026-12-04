@@ -122,8 +122,14 @@ export interface EndConditionWarning {
   readonly severity: 'watch' | 'severe'
   /** Consecutive meetings the failing test has already held. */
   readonly meetingsHeld: number
-  /** Consecutive meetings required before the run actually ends. */
-  readonly meetingsToTrigger: number
+  /**
+   * Consecutive meetings required before the run actually ends — or **null
+   * for a warning that never ends it**. Null rather than a large number,
+   * because a large number gets printed ("held for 2 of the 99 meetings") and
+   * because the type then makes every screen that states a countdown decide
+   * what to say about one that does not exist.
+   */
+  readonly meetingsToTrigger: number | null
 }
 
 export interface EndConditionResult {
