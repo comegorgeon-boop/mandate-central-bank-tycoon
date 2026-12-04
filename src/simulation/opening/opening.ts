@@ -103,7 +103,9 @@ export const OPENING: readonly OpeningStep[] = [
  * schedule is kept as data (the arrival sentences, and old decision logs that
  * carry `opening: false`), but nothing arrives later than meeting zero.
  */
-function arrivesAt(_step: OpeningStep, _config: RunConfig): number {
+function arrivesAt(step: OpeningStep, config: RunConfig): number {
+  void step
+  void config
   return 0
 }
 
