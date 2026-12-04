@@ -17,7 +17,8 @@
     "board": "node tools/board.mjs",
     "check:classes": "node tools/classes.mjs",
     "check:words": "node tools/words.mjs",
-    "check:figures": "node tools/figures.mjs"
+    "check:figures": "node tools/figures.mjs",
+    "check:campaign": "node tools/campaign.mjs"
   },
   "dependencies": {
     "motion": "^14.4.0",
