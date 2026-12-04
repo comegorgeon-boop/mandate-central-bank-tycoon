@@ -340,3 +340,13 @@ export {
   withLever,
 } from './euro/architecture.ts'
 export type { Architecture, Lever, Rung } from './euro/architecture.ts'
+export { putToCouncil, creditorPosition, QUALIFIED_MAJORITY } from './euro/council.ts'
+export type { CouncilResult, Vote } from './euro/council.ts'
+export {
+  CHAPTERS,
+  STRAIN_SPREAD,
+  campaignFigures,
+  chapterOfScenario,
+  getChapter,
+} from './euro/campaign.ts'
+export type { CampaignFigures, Chapter, ChapterId } from './euro/campaign.ts'
