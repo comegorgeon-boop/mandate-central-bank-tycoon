@@ -11,6 +11,7 @@ import MeetingPage from './pages/MeetingPage.tsx'
 import ResultPage from './pages/ResultPage.tsx'
 import SetupPage from './pages/SetupPage.tsx'
 import MotionLab from './pages/MotionLab.tsx'
+import CampaignPage from './pages/CampaignPage.tsx'
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/glossary" element={<GlossaryPage />} />
           <Route path="/records" element={<RecordsPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/campaign" element={<CampaignPage />} />
           <Route path="/play/setup" element={<SetupPage />} />
           <Route path="/play/briefing" element={<BriefingPage />} />
           <Route path="/play/meeting/:turn" element={<MeetingPage />} />

@@ -7,6 +7,7 @@ import {
 } from '../simulation/index.ts'
 import { LineChart, type ChartSeries } from '../components/LineChart.tsx'
 import { useRun } from '../features/game/runContext.ts'
+import { CampaignResult } from '../features/campaign/CampaignResult.tsx'
 import { buildMandateReport } from '../features/result/report.ts'
 import { Mascot } from '../components/Mascot.tsx'
 import { closingLine } from '../features/meeting/mascotLine.ts'
@@ -128,6 +129,8 @@ export default function ResultPage() {
           {verdict}
         </p>
       )}
+
+      <CampaignResult session={session} />
 
       {/* The banked total: both halves, always. The total alone is a
           leaderboard of length and the rate alone is the average this whole

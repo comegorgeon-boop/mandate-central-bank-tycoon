@@ -125,6 +125,14 @@ export default function HomePage() {
         {saved === null ? 'Start a mandate' : 'Start a new one instead'}
       </Link>
 
+      <Link
+        data-campaign-link="true"
+        to="/campaign"
+        className="mt-4 block text-sm font-semibold text-accent-onwood underline underline-offset-2"
+      >
+        The euro-area campaign: build the union, chapter by chapter
+      </Link>
+
       <section aria-labelledby="what-heading" className="mt-10">
         <h2 id="what-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
           Two kinds of mandate
