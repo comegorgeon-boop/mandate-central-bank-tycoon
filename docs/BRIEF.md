@@ -227,6 +227,59 @@ réunion. Le reste des écrans peut suivre en phase 4. Fusionne, déploie.
 
 ---
 
+## PHASE 2bis — CORRECTIONS DU JOUEUR (4 déc. 2026, PRIORITAIRES sur la phase 3)
+
+Décisions du joueur après avoir joué la version déployée (BCE, moyen, fictif).
+Elles priment sur la phase 2 là où elles la contredisent, et la campagne zone
+euro les hérite. Ne pas les rediscuter.
+
+1. **La zone euro est un des deux grands choix de l'accueil**, au même niveau
+   que « Start a mandate » — pas un lien souligné.
+2. **Tous les outils dès la première réunion.** La complexité progressive
+   (l'ouverture qui distribue les instruments réunion par réunion) est
+   abandonnée : huit réunions avec le seul taux face à une inflation surtout
+   énergétique, puis tout d'un coup, c'est l'ennui puis la noyade. On garde
+   les jauges avec zone d'arrivée, les récaps et les félicitations.
+3. **La difficulté, c'est l'information et l'accompagnement — plus les
+   outils.** L'écart entre la vraie économie et les chiffres publiés devient
+   le curseur :
+   - FACILE = un vrai tutoriel : un conseiller dit tout ce qu'il faut faire à
+     chaque réunion ; l'appliquer à la lettre fait gagner. Test : un joueur
+     automatique qui suit le conseiller gagne 100 % des mandats faciles.
+   - MOYEN = information omnisciente : la vraie économie en temps réel, sans
+     bruit, sans retard de publication, sans révision. Bien jouer fait
+     gagner. Test : la stratégie compétente tient la grande majorité des
+     mandats moyens.
+   - DIFFICILE = l'information avec les complexités du réel : bruit,
+     retards, révisions, publications manquantes.
+   Les états de départ par difficulté restent tels que décidés.
+4. **Des résumés qui se déroulent.** Chaque grand sujet (prix, chômage,
+   croissance, marchés, le reste) est un bloc résumé avec ses chiffres clés ;
+   un petit onglet déroule le détail. Par défaut la page ne montre que les
+   résumés. Interface épurée.
+5. **Le délai de réaction selon la difficulté.** Délai réaliste seulement en
+   difficile ; en facile et moyen un délai très court mais pas nul (sinon
+   c'est un thermostat). Dans tous les modes, une réaction immédiate et
+   visible à chaque décision (marchés dans la seconde, projection qui se
+   plie). Nommer la leçon quand le délai mord en difficile : les délais
+   longs et variables de Friedman.
+6. **Difficile oui, impuissant jamais.** Toute situation dure vient avec
+   quelque chose à faire, même imparfait. Un vrai choix à chaque réunion :
+   monter fort fait baisser l'inflation plus vite mais coûte des emplois, et
+   c'est le joueur qui choisit le rythme.
+7. **La révocation du jeu compétent vers la réunion 11 en BCE moyen doit
+   disparaître** avec l'information omnisciente ; la mesurer et donner le
+   chiffre.
+8. **Puis la campagne zone euro avec ces règles** : chaque institution
+   arrive comme la réponse à une crise qu'on vient de vivre (c'est
+   l'histoire, pas un outil caché), et la même échelle de difficulté s'y
+   applique.
+
+Avant de déployer : l'épreuve des cinq premières minutes ET une partie
+complète en BCE moyen fictif, jouée en regardant les captures.
+
+---
+
 ## PHASE 3 — LA ZONE EURO : LE PROJET PHARE
 
 Le côté BCE devient en même temps un vrai outil pour comprendre la zone
