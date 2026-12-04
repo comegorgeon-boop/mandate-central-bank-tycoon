@@ -47,6 +47,36 @@ export default function BriefingPage() {
         {institution.name}
       </h1>
 
+      {/*
+          **Three lines and the door** (BRIEF phase 2a/2b).
+
+          The five-minute walk measured this page at 453 words — before a
+          first meeting that, since the opening, shows one figure and one
+          dial. The briefing was explaining two objectives, the lag, the
+          endings and the measurement problem to a player about to be shown
+          one of them, and then re-explaining each as it arrived. Now it says
+          the one thing meeting one asks, and the full brief is folded below
+          for whoever wants it — open by default for a player who chose the
+          full desk, who is being handed all of it at once.
+      */}
+      <p className="mt-4 text-base text-onwood">
+        {config.opening === false
+          ? 'The whole desk is yours from the first meeting.'
+          : 'Your first job: bring inflation into its zone. The rest of the desk arrives meeting by meeting.'}
+      </p>
+      <button
+        type="button"
+        onClick={() => navigate('/play/meeting/1')}
+        className="mt-6 rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
+      >
+        Enter the first meeting
+      </button>
+
+      <details className="mt-8" open={config.opening === false}>
+        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-onwood-soft">
+          The whole brief
+        </summary>
+
       <section className="mt-6" aria-labelledby="mandate-heading">
         {/*
             **The orientation replaces the mandate prose rather than joining
@@ -153,14 +183,8 @@ export default function BriefingPage() {
           {openingLine(config.difficulty)}
         </p>
       </aside>
+      </details>
 
-      <button
-        type="button"
-        onClick={() => navigate('/play/meeting/1')}
-        className="mt-8 rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
-      >
-        Enter the first meeting
-      </button>
 
       <p className="mt-8 text-xs text-onwood-faint">
         The economy, its data and its news are fictional and generated locally from

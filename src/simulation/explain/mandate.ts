@@ -108,7 +108,9 @@ export function readMandate(latent: LatentState, config: RunConfig): MandateBoar
     decimals: 1,
     rank: ecb ? 'primary' : 'equal',
     zone: { low: target - TOLERANCE.inflation, high: target + TOLERANCE.inflation },
-    track: { min: target - 6, max: target + 6 },
+    // ±4, not ±6: wide enough for any miss the game produces at the gauge's
+    // resolution, narrow enough that the zone is a place and not a hairline.
+    track: { min: target - 4, max: target + 4 },
     meaning:
       'What a week of shopping costs against a year ago. Above the objective ' +
       'for long enough and people stop believing it will come back.',
@@ -129,7 +131,7 @@ export function readMandate(latent: LatentState, config: RunConfig): MandateBoar
       low: latent.naturalUnemployment - TOLERANCE.unemployment,
       high: latent.naturalUnemployment + TOLERANCE.unemployment,
     },
-    track: { min: latent.naturalUnemployment - 5, max: latent.naturalUnemployment + 5 },
+    track: { min: latent.naturalUnemployment - 4, max: latent.naturalUnemployment + 4 },
     meaning: ecb
       ? 'People who want work and cannot find it. The Treaty puts this after ' +
         'price stability — pursued without prejudice to it, never instead.'

@@ -326,7 +326,7 @@ async function walk({
     await page.goto(`${base}/`)
   }
 
-  await startMandate(page, { seed, scenario, institution, difficulty })
+  await startMandate(page, { seed, scenario, institution, difficulty, fullDesk: true })
   await audit(page, `${direction}:${tag}:setup`)
   await audit(page, `${direction}:${tag}:briefing`)
 

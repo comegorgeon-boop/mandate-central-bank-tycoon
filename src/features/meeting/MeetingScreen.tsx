@@ -493,7 +493,7 @@ export function MeetingScreen({
           {because !== null && (
             <p
               data-because=""
-              className="mt-3 text-sm text-onwood-soft"
+              className="mt-3 px-2 text-sm text-onwood-soft"
             >
               {because}
             </p>

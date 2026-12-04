@@ -606,6 +606,9 @@ export function MandateGauges({
               <span className="truncate font-mono text-2xs uppercase tracking-[0.16em] text-ink-faint">
                 {reading.label}
               </span>
+              {/* A rank compares objectives; with one on the board (the
+                  opening's first meetings) there is nothing to compare. */}
+              {board.readings.length > 1 && (
               <span
                 className={`shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] ${
                   reading.rank === 'primary'
@@ -623,6 +626,7 @@ export function MandateGauges({
                       ? 'do not break'
                       : 'equal'}
               </span>
+              )}
             </div>
 
             <p className="flex items-baseline gap-2">
@@ -663,7 +667,7 @@ export function MandateGauges({
             >
               <span
                 aria-hidden="true"
-                className="absolute inset-y-0 border-x border-good bg-good-surface"
+                className="absolute inset-y-0 border-x-2 border-good bg-good-surface"
                 style={{ left: `${zoneLeft}%`, width: `${Math.max(1, zoneRight - zoneLeft)}%` }}
               />
               <motion.span
@@ -689,8 +693,8 @@ export function MandateGauges({
                 : met
                   ? 'in the zone'
                   : reading.distance > 0
-                    ? 'above'
-                    : 'below'}
+                    ? 'above the zone'
+                    : 'below the zone'}
             </p>
           </div>
         )

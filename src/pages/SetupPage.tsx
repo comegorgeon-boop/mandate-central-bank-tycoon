@@ -25,37 +25,25 @@ import { SettingsPanel } from '../features/settings/SettingsPanel.tsx'
  * multipliers are not the choice the player is making.
  */
 
+/*
+ * One line each (BRIEF phase 2b). The five-minute walk measured this screen
+ * at 418 words, most of it these three paragraphs and the two institution
+ * summaries, read before a game whose first meeting has sixteen. What each
+ * mode *contains* is learnt by playing it — the opening introduces it — and
+ * what the choice is about fits in a line.
+ */
 const DIFFICULTY_COPY: Readonly<
   Record<Difficulty, { readonly name: string; readonly summary: string }>
 > = {
-  easy: {
-    name: 'Easy',
-    summary:
-      'The mode where you learn that the instrument works. Demand shocks in a ' +
-      'large majority — the kind a rate move addresses whole — with supply shocks ' +
-      'rare, moderate and never landing on top of one another. The rate and ' +
-      'forward guidance. The shock is named, the evidence is laid out, and the ' +
-      'staff advice is reliable.',
-  },
-  medium: {
-    name: 'Medium',
-    summary:
-      'The mode where you meet the trade-off. The first real supply shock, and ' +
-      'the conflict between the two halves of the mandate. The balance sheet and ' +
-      'the refinancing facilities open. The evidence is still shown but the shock ' +
-      'is no longer named, and the staff can be wrong.',
-  },
-  hard: {
-    name: 'Hard',
-    summary:
-      'The real job. Stagflation, shocks that pile onto one another, ' +
-      'expectations that come unanchored, and tail risks. The full toolkit, and ' +
-      'a statement whose tone you choose — so you can say one thing and do ' +
-      'another, at a price. Nothing is named, nothing is read for you, and no ' +
-      'recommendation is put to you: the committee argues and you decide. ' +
-      'Returning inflation to the objective is not on the table here; ' +
-      'defending the anchor while it is out of reach is the whole job.',
-  },
+  easy: { name: 'Easy', summary: 'Learn that the rate works. Ends when the job is done.' },
+  medium: { name: 'Medium', summary: 'Meet the trade-off between your two objectives.' },
+  hard: { name: 'Hard', summary: 'The real job: stacked shocks, nothing named, no advice.' },
+}
+
+/** One line per institution; the mandate itself is in the brief. */
+const INSTITUTION_LINE: Readonly<Record<Institution, string>> = {
+  fed: 'Two equal objectives: prices and jobs.',
+  ecb: 'Price stability first, the rest after it.',
 }
 
 const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard']
@@ -114,9 +102,6 @@ export default function SetupPage() {
         <legend className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
           Mandate
         </legend>
-        <p className="mt-1 text-sm text-onwood-soft">
-          An economy this build invents, or one that happened.
-        </p>
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
             type="button"
@@ -134,8 +119,7 @@ export default function SetupPage() {
           >
             <span className="font-medium text-onwood">A fictional mandate</span>
             <span className="mt-1 block text-sm text-onwood-soft">
-              A seeded economy, an institution you pick and a difficulty you
-              set. No two seeds are the same mandate.
+              An invented economy, from a seed.
             </span>
           </button>
           <button
@@ -151,8 +135,7 @@ export default function SetupPage() {
           >
             <span className="font-medium text-onwood">One that happened</span>
             <span className="mt-1 block text-sm text-onwood-soft">
-              Seven dated records, with the figures that were published at the
-              time rather than the ones we have now.
+              {SCENARIOS.length} real crises, with the data of the day.
             </span>
           </button>
         </div>
@@ -215,9 +198,6 @@ export default function SetupPage() {
         <legend className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
           Institution
         </legend>
-        <p className="mt-1 text-sm text-onwood-soft">
-          The mandate you serve, and therefore what you are judged on.
-        </p>
         <div className="mt-2 flex flex-col gap-2">
           {INSTITUTIONS.map((id) => {
             const selected = id === institution
@@ -241,7 +221,7 @@ export default function SetupPage() {
                   {config.name}
                 </span>
                 <span className="mt-1 block text-sm text-onwood-soft">
-                  {config.mandateSummary}
+                  {INSTITUTION_LINE[id]}
                 </span>
               </button>
             )
@@ -255,9 +235,6 @@ export default function SetupPage() {
         <legend className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
           Difficulty
         </legend>
-        <p className="mt-1 text-sm text-onwood-soft">
-          Not three settings of one dial. Each serves a different kind of problem.
-        </p>
         <div className="mt-2 flex flex-col gap-2">
           {DIFFICULTIES.map((id) => {
             const selected = id === difficulty
@@ -294,9 +271,7 @@ export default function SetupPage() {
         <h2 id="seed-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
           Scenario seed
         </h2>
-        <p className="mt-1 text-sm text-onwood-soft">
-          The seed generates the economy. The same seed always produces the same run.
-        </p>
+        <p className="mt-1 text-sm text-onwood-soft">Same seed, same game.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="seed-input">
             Scenario seed

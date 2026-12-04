@@ -45,7 +45,13 @@ async function shot(name, note = '') {
   await writeFile(`${OUT}/${file}.txt`, text)
   const words = (text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []).length
   const figures = (text.match(/\d+(?:[.,]\d+)?/g) ?? []).length
-  shots.push({ file, name, note, url: page.url(), words, figures })
+  // The two questions the five-minute page asks of every screen: is there a
+  // thing to do (a primary button), and is it said what to do now (an order,
+  // or the one-line reason a new element has arrived)?
+  const order = (await page.locator('[data-order]').first().textContent().catch(() => null)) ?? null
+  const because = (await page.locator('[data-because]').first().textContent().catch(() => null)) ?? null
+  const action = (await page.locator('button:visible').first().textContent().catch(() => null)) ?? null
+  shots.push({ file, name, note, url: page.url(), words, figures, order, because, action })
   console.log(`${file}  words=${words} figures=${figures}`)
 }
 
@@ -86,12 +92,6 @@ try {
     if (await bulletin.isVisible().catch(() => false)) {
       await shot('bulletin')
       await bulletin.click()
-      continue
-    }
-    const guide = page.locator('[data-guide-next]')
-    if (await guide.isVisible().catch(() => false)) {
-      await shot('guide')
-      await guide.click()
       continue
     }
     const interval = page.locator('button:has-text("Open the meeting"), button:has-text("Skip to the meeting")')
