@@ -13,15 +13,11 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now
+## Now (2026-12-04)
 
-- **Phase 1 — mega check.** Started 2026-12-04. Next: extend reachability to everything, soak test, hand-written figures, architecture.
-- Blocked on: nothing.
-
----
-
-
-Where this is, in one page, for whoever picks it up next — including me.
+- **Phase 1 DONE**: merged into `main` (`5ba8caf`) and pushed; full finish line green incl. contrast and browser soak. **NOT DEPLOYED**: Cloudflare token expired. The user must run `! npx wrangler login`, then `npm run deploy` and `MANDATE_URL=<site> npm run check:offline` (QUESTIONS #31).
+- **Phase 2 IN PROGRESS** on `winter/phase-2-foundations` (`3c56616`): opening, zone gauges, recaps, cheers and word cap 65 are done and committed. Still to do: contrast on the phase 2 build (was running at the cut-off: rerun `MANDATE_URL=http://localhost:4190 npm run check:contrast` after `npx vite build --outDir dist-p2` and `npx vite preview --outDir dist-p2 --port 4190`), update `tools/firstFive.mjs` (the guide is gone) and write `tools/firstFivePage.mjs` (2g), redo the interface (2f), then merge and deploy.
+- Phase 3 next: read the euro-area handout in full first. Balance alert: the rule chair rarely finishes ECB medium/hard (JOURNAL 32).
 
 ## The branch
 
