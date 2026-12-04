@@ -1,3 +1,4 @@
+import type { Architecture } from '../euro/architecture.ts'
 import type { ScenarioId } from './scenario.ts'
 
 /** The two playable institutions. They differ in mandate, tools and scoring. */
@@ -40,6 +41,13 @@ export interface RunConfig {
    * replay, and it travels in the decision log.
    */
   readonly opening?: false
+  /**
+   * What the governments have built around the currency, in the euro-area
+   * campaign (`euro/architecture.ts`). Absent everywhere else, which is the
+   * engine exactly as it was. Part of the config because it changes the
+   * dynamics, so it must replay.
+   */
+  readonly architecture?: Architecture
 }
 
 /**

@@ -1,3 +1,4 @@
+import { NEUTRAL_EFFECTS, type ArchitectureEffects } from '../euro/architecture.ts'
 import type { Institution } from '../types/core.ts'
 import type { LatentState, MemberLatent } from '../types/state.ts'
 import { clamp } from '../config/bounds.ts'
@@ -168,6 +169,7 @@ export function advanceMembers(
   latent: LatentState,
   restriction: number,
   dt: number,
+  effects: ArchitectureEffects = NEUTRAL_EFFECTS,
 ): readonly MemberLatent[] {
   if (members.length === 0) return members
 
@@ -200,23 +202,31 @@ export function advanceMembers(
     const gapDrift = -cfg.industrialTransmission * industrialGap * restriction * reach
     const energyDrift = cfg.energyPassThrough * energyGap * latent.supplyShock
     const localPhillips = cfg.localPhillips * member.outputGapOffset
+    // Fiscal rules make a member in a downturn consolidate, which deepens it;
+    // a federal budget transfers toward it, which closes it faster.
+    const memberGap = latent.outputGap + member.outputGapOffset
+    const consolidation = -effects.procyclical * Math.max(0, -memberGap)
+    const convergence = cfg.convergence + effects.transfers
 
     const inflationOffset =
       member.inflationOffset +
       (energyDrift + localPhillips - cfg.convergence * member.inflationOffset) * dt
     const outputGapOffset =
       member.outputGapOffset +
-      (gapDrift - cfg.convergence * member.outputGapOffset) * dt
+      (gapDrift + consolidation - convergence * member.outputGapOffset) * dt
     const unemploymentOffset =
       member.unemploymentOffset +
-      (unemploymentDrift - cfg.convergence * member.unemploymentOffset) * dt
+      (unemploymentDrift - convergence * member.unemploymentOffset) * dt
 
     // The spread is a level rather than an offset: it is a price, and it is
     // the one member quantity with no reason to average to zero. The area's
     // fragmentation is the common factor and debt is the loading.
     const spreadTarget =
-      Math.max(0, latent.fragmentation) * (1 + cfg.spreadLoading * debtGap) +
-      cfg.spreadGapSensitivity * Math.max(0, -(latent.outputGap + outputGapOffset))
+      stressedFragmentation(latent.fragmentation, effects.fragmentationLoading) *
+        (1 + cfg.spreadLoading * debtGap * effects.debtLoading) +
+      cfg.spreadGapSensitivity *
+        effects.localLoop *
+        Math.max(0, -(latent.outputGap + outputGapOffset))
     const spread =
       member.spread + cfg.spreadAdjustment * (spreadTarget - member.spread) * dt
 
@@ -225,11 +235,26 @@ export function advanceMembers(
       inflationOffset,
       outputGapOffset,
       unemploymentOffset,
-      spread: clamp(spread, SPREAD_BOUND[0], SPREAD_BOUND[1]),
+      spread: clamp(Math.min(spread, effects.spreadCap), SPREAD_BOUND[0], SPREAD_BOUND[1]),
     }
   })
 
   return renormalise(next)
+}
+
+/**
+ * Area fragmentation with a banking union's discount applied to the stressed
+ * part only. Calm-time fragmentation is ordinary term and liquidity premia
+ * that a banking union does not touch; what it breaks is the loop by which
+ * stressed banks load their own sovereign's risk, which only exists in stress.
+ */
+export const CALM_FRAGMENTATION = 70
+
+function stressedFragmentation(fragmentation: number, loading: number): number {
+  const level = Math.max(0, fragmentation)
+  // Exactly the old arithmetic without a banking union, bit for bit.
+  if (loading === 1) return level
+  return Math.min(level, CALM_FRAGMENTATION) + Math.max(0, level - CALM_FRAGMENTATION) * loading
 }
 
 /**
@@ -349,6 +374,7 @@ export function repriceMembers(
   members: readonly MemberLatent[],
   surprise: number,
   crisis: number,
+  spreadCap: number = Number.POSITIVE_INFINITY,
 ): readonly MemberLatent[] {
   if (members.length === 0 || Math.abs(surprise) < 1e-9) return members
   const amplifier = 1 + SAME_DAY_CRISIS * crisis
@@ -358,7 +384,7 @@ export function repriceMembers(
     const move = SAME_DAY_SPREAD * surprise * loading * amplifier
     return {
       ...member,
-      spread: clamp(member.spread + move, SPREAD_BOUND[0], SPREAD_BOUND[1]),
+      spread: clamp(Math.min(member.spread + move, spreadCap), SPREAD_BOUND[0], SPREAD_BOUND[1]),
     }
   })
 }
