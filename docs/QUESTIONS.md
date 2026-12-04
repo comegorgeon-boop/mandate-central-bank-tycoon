@@ -1025,3 +1025,13 @@ jsdom — the native `<details>` behaviour is not implemented — so the test
 failed for a reason unrelated to the component. It now fires the sequence a
 browser actually produces, and the live path is verified by driving a real
 meeting.
+
+## 28. The handouts folder was empty at the start of the winter (APPLIED — waiting on files)
+
+`docs/sources/zone-euro/` held only its readme on 2026-12-04. Per BRIEF, the
+mechanics of the euro-area mode go ahead on the brief's own list of theories
+(Mundell, McKinnon, Kenen, Frankel-Rose vs Krugman, Walters, De Grauwe, doom
+loop, Maastricht/SGP, ESM/banking union/OMT/TPI, internal devaluation, NGEU),
+sourced from the published literature. **As soon as handouts appear in that
+folder, the content is realigned on them** (authors, examples, emphasis, how
+debates are framed). To check: `ls docs/sources/zone-euro/`.

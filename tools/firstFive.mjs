@@ -1,0 +1,162 @@
+/**
+ * The first five minutes — every screen a brand-new player sees, in order,
+ * from arriving on the site to the outcome of their third decision.
+ *
+ *     node tools/firstFive.mjs                 # phone, fed, default path
+ *     MANDATE_INSTITUTION=ecb node tools/firstFive.mjs
+ *
+ * A clean profile (nothing in storage), the phone viewport, and the path a
+ * newcomer takes: the big button on each screen. Each capture lands in
+ * `captures/first-five/<institution>/NN-name.png` with its visible text in a
+ * sibling `.txt`, and `index.json` lists them in order. `tools/firstFivePage.mjs`
+ * turns that into the one page to look at.
+ */
+import { mkdir, writeFile } from 'node:fs/promises'
+import { BASE_URL, VIEWPORTS, clearBulletin, open, quiet } from './drive.mjs'
+
+const institution = process.env.MANDATE_INSTITUTION ?? 'fed'
+const OUT = `captures/first-five/${institution}`
+const DECISIONS = Number(process.env.FIRST_FIVE_DECISIONS ?? 3)
+
+const { browser, page, consoleMessages } = await open({
+  viewport: VIEWPORTS.phone,
+  settleAnimations: true,
+})
+// A newcomer: nothing played, nothing set. `open` writes settings; undo it.
+await page.addInitScript(() => {
+  try {
+    if (!sessionStorage.getItem('first-five-cleared')) {
+      localStorage.clear()
+      sessionStorage.setItem('first-five-cleared', '1')
+    }
+  } catch {
+    /* private window: already clean */
+  }
+})
+
+await mkdir(OUT, { recursive: true })
+const shots = []
+async function shot(name, note = '') {
+  await quiet(page).catch(() => {})
+  const n = String(shots.length + 1).padStart(2, '0')
+  const file = `${n}-${name}`
+  await page.screenshot({ path: `${OUT}/${file}.png`, fullPage: true })
+  const text = await page.evaluate(() => document.body.innerText)
+  await writeFile(`${OUT}/${file}.txt`, text)
+  const words = (text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []).length
+  const figures = (text.match(/\d+(?:[.,]\d+)?/g) ?? []).length
+  shots.push({ file, name, note, url: page.url(), words, figures })
+  console.log(`${file}  words=${words} figures=${figures}`)
+}
+
+async function clickIfVisible(locator) {
+  if (await locator.first().isVisible().catch(() => false)) {
+    await locator.first().click()
+    return true
+  }
+  return false
+}
+
+try {
+  await page.goto(`${BASE_URL}/`, { waitUntil: 'load' })
+  await shot('arrival')
+  await page.locator('[data-start]').click()
+  await page.waitForSelector('text=Set up your mandate')
+  await shot('setup')
+
+  // The newcomer's path through setup: whatever is offered first, then the
+  // institution asked for, then start. Selected by hooks, not labels.
+  await clickIfVisible(page.locator('[data-scenario="fictional"]'))
+  await clickIfVisible(page.locator(`[data-institution="${institution}"]`))
+  await clickIfVisible(page.locator('[data-difficulty="easy"]'))
+  await shot('setup-chosen')
+  await page.getByRole('button', { name: 'Start the mandate' }).click()
+  await page.waitForSelector('button:has-text("Enter the first meeting")')
+  await shot('briefing')
+  await page.getByRole('button', { name: 'Enter the first meeting' }).click()
+
+  let decisions = 0
+  for (let guard = 0; guard < 60 && decisions <= DECISIONS; guard += 1) {
+    await page.waitForTimeout(200)
+    if (page.url().includes('/play/result/')) {
+      await shot('result')
+      break
+    }
+    const bulletin = page.locator('[data-bulletin-dismiss]')
+    if (await bulletin.isVisible().catch(() => false)) {
+      await shot('bulletin')
+      await bulletin.click()
+      continue
+    }
+    const guide = page.locator('[data-guide-next]')
+    if (await guide.isVisible().catch(() => false)) {
+      await shot('guide')
+      await guide.click()
+      continue
+    }
+    const interval = page.locator('button:has-text("Open the meeting"), button:has-text("Skip to the meeting")')
+    if (await interval.first().isVisible().catch(() => false)) {
+      await page
+        .locator('button:has-text("Open the meeting")')
+        .waitFor({ state: 'visible', timeout: 8000 })
+        .catch(() => {})
+      await shot('between-meetings')
+      await interval.first().click()
+      continue
+    }
+    const reaction = page.locator('button:has-text("Continue to the next meeting")')
+    if (await reaction.isVisible().catch(() => false)) {
+      await shot('reaction')
+      await reaction.click()
+      continue
+    }
+    const confirm = page.locator('[data-confirm]')
+    if (await confirm.isVisible().catch(() => false)) {
+      if (decisions === DECISIONS) break
+      await clearBulletin(page)
+      await shot(`meeting-${decisions + 1}`)
+      // A newcomer moves the dial once, in the direction the order names, on
+      // the first decision, and confirms. Otherwise: confirm.
+      if (decisions === 0) {
+        const slider = page.locator('[data-tempo="quick"] input[type="range"]').first()
+        if (await slider.isVisible().catch(() => false)) {
+          const step = Number((await slider.getAttribute('step')) ?? 25)
+          const current = Number(await slider.inputValue())
+          await slider.fill(String(current + 2 * step))
+          await shot('meeting-1-dial-moved')
+        }
+      }
+      await confirm.click()
+      decisions += 1
+      continue
+    }
+    const review = page.getByRole('button', { name: 'Review policy package' })
+    if (await review.isVisible().catch(() => false)) {
+      await shot(`meeting-${decisions + 1}-full`)
+      await review.click()
+      await page.getByRole('button', { name: 'Confirm and advance' }).click()
+      decisions += 1
+      continue
+    }
+    const goDesk = page.getByRole('button', { name: 'Go to the Policy Desk' })
+    if (await goDesk.isVisible().catch(() => false)) {
+      await shot(`meeting-${decisions + 1}-landing`)
+      await goDesk.click()
+      continue
+    }
+    if (guard % 10 === 9) {
+      const buttons = await page.locator('button:visible').allInnerTexts()
+      console.log('unmatched; buttons:', buttons.slice(0, 30).join(' | '))
+    }
+  }
+} finally {
+  await writeFile(
+    `${OUT}/index.json`,
+    JSON.stringify({ institution, base: BASE_URL, shots, console: consoleMessages }, null, 2),
+  )
+  await browser.close()
+}
+if (consoleMessages.length) {
+  console.log('console:', consoleMessages.join('\n'))
+  process.exitCode = 1
+}
