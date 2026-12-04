@@ -351,3 +351,15 @@ export {
   getChapter,
 } from './euro/campaign.ts'
 export type { CampaignFigures, Chapter, ChapterId } from './euro/campaign.ts'
+export {
+  HISTORY_MEMBERS,
+  HISTORICAL_SHOCKS,
+  FIRST_YEAR,
+  LAST_YEAR,
+  runHistory,
+  memberPath,
+} from './euro/history.ts'
+export type { HistoryOutcome, HistoryMemberId, HistoryChoices, AreaYear, MemberYear } from './euro/history.ts'
+export { HISTORICAL_CHOICES, REFERENCE_STRATEGIES, finalSovereignty, verdict } from './euro/strategies.ts'
+export { TREATY_TABLES, choicesFrom, eraEnd, withinOneStep } from './euro/tables.ts'
+export type { TableDecision, TreatyTable } from './euro/tables.ts'

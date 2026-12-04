@@ -323,6 +323,23 @@ async function walk({
       await page.goto(`${base}/${path}`)
       await audit(page, `${direction}:page:${path}`)
     }
+    // The euro campaign: the first treaty table with a blocked proposal (the
+    // Council's red and green chips), then an era recap with its chart, then
+    // the final recap of a union that broke.
+    await page.goto(`${base}/campaign`)
+    await page.getByRole('button', { name: 'More Lender of last resort' }).click()
+    await audit(page, `${direction}:page:campaign:table`)
+    await page.getByRole('button', { name: 'Less Lender of last resort' }).click()
+    await page.click('[data-sign]')
+    await audit(page, `${direction}:page:campaign:era`)
+    for (let i = 0; i < 12 && (await page.locator('[data-sign]').count()) > 0; i += 1) {
+      if ((await page.locator('[data-admission]').count()) > 0) {
+        await page.getByRole('button', { name: 'Admit' }).click()
+      }
+      await page.click('[data-sign]')
+    }
+    await audit(page, `${direction}:page:campaign:final`)
+    await page.evaluate(() => globalThis.localStorage.removeItem('mandate.construction.v1'))
     await page.goto(`${base}/`)
   }
 
