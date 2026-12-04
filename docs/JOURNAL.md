@@ -1693,3 +1693,22 @@ on the most-read line of the game, and the briefing told the player the
 opposite in so many words. No check existed because the rule was never
 written as anything but a sentence — the same pattern as the engine's two
 rules in CLAUDE.md, which had no test either until entry 29.
+
+---
+
+## 31 — Every event, in every cell it promises
+
+**Did.** `dev/eventCells.ts` plays each fictional bucket (25 seeds × 8 chairs)
+and lists every (event, institution, difficulty) cell the catalogue promises
+that never fired. One: `market_crash` at medium, both institutions.
+
+**Measured.** It is not closed, it is rare: it requires a melt-up first, and
+the melt-up fired 4 times in 200 medium mandates (it needs credit growth
+above 1.5 with volatility under 25, which medium's shock mix seldom leaves
+standing). After a melt-up, asset pressure clears the crash's bar of 25 in
+most runs. Left as is; rebalancing the market cycle belongs to the euro
+campaign's financial block (phase 3), where it matters more.
+
+**Bothers me.** "Reachable" in `soak.test.ts` means reachable *somewhere*; a
+catalogue entry promises more than that. The probe stays as a dev tool, not a
+test — a 1-in-50 event would make a seeded test brittle or slow.
