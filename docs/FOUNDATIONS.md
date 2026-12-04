@@ -76,3 +76,16 @@ is shown. The figure cap stays on the phone.
 captures every screen in order; `tools/firstFivePage.mjs` makes the one page
 to look at in thirty seconds, each screen with one line: *does this screen
 say what the player can do and what they must do now?*
+
+## 7. The interface redo (2f) — what landed, what moves to phase 4
+
+**Landed in phase 2:** the quick surface is redone in the terminal direction —
+gauges as destinations (track, zone span, motion cursor), the recap strip,
+the cheer line, the one-line setup and the three-line briefing. Contrast
+audited across 760 states with no failure.
+
+**Moves to phase 4** (propagation): the full room (tabs, desk, the case),
+the result page and the records page get the same treatment, and the year
+recap reaches the full room. Phase 4 is by definition "the foundations on
+every screen"; doing the room here would have been phase 4 early and phase 3
+late.

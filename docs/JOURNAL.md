@@ -1746,3 +1746,40 @@ economics — but it is the ECB, and the euro campaign is the ECB. Phase 3's
 balance pass starts there. Also: the year recap shows only on quick meetings;
 the full room gets it in phase 4. Deploy of phase 1 blocked on an expired
 Cloudflare token (QUESTIONS #31).
+
+## 33 — Phase 2 closed; the euro campaign's first playable (phase 3, first slice)
+
+**Did.** Phase 2 finished: contrast 760 states clean, words 63 / 50 / 58
+under the 65 cap, figures inside the phone cap, offline clean, classes clean.
+The room's redo is written down as phase 4 work (FOUNDATIONS §7).
+
+Phase 3 started where the brief says: the handout read in full (notes kept
+out of the repo, in our own words). `docs/EURO.md` designs the campaign and
+`docs/PROGRAMME.md` maps every concept to a year, a place in the game and an
+on-screen name. Then the engine: `euro/architecture.ts` — federal budget,
+banking union, fiscal rules, lender of last resort — each with an effect on
+the member engine and a price in sovereignty, read on Balassa's ladder.
+`euro/council.ts` — members vote by creditor position only, so rules and
+insurance split the Council in opposite directions and a bargain passes where
+either half fails; a crisis moves everyone toward yes. `euro/campaign.ts` —
+seven chapters, two playable on real scenarios (2010-12, 2021-23), with the
+campaign's own figures (members under strain, worst spread, sovereignty)
+measured from the run. `/campaign` puts it on screen; the architecture
+travels in the decision log's options field, so a chapter replays.
+
+**Measured.** No dominant architecture, as a test: on three shock worlds
+(calm, asymmetric, panic) every lever loses in one and wins in another, each
+world has a different best build out of 144, and the best hedge still pays
+over 8 % (measured 14.9 %). On the 2010 scenario, a passive chair on the
+launch architecture puts 2.3 members under strain; a bargain (rules +
+conditional lender + banking union, 0.7 rung) or an insurer build (1.7 rungs)
+takes it to 0. The first probe had banking union winning in every world —
+its discount now applies to stressed fragmentation only, which is what the
+doom loop is.
+
+**Bothers me.** The banked score barely moves with the architecture (the
+score reads the aggregate, the architecture moves the members), so the
+campaign's verdict rests on its three figures, not on the score. The
+competent rule chair already keeps strain at 0 on the launch architecture,
+so the expert/naive/bad separation the brief asks for is not yet there: it
+needs the strategies defined and the chapters' shocks harder on members.

@@ -13,11 +13,12 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-04)
+## Now (2026-12-04, evening)
 
-- **Phase 1 DONE**: merged into `main` (`5ba8caf`) and pushed; full finish line green incl. contrast and browser soak. **NOT DEPLOYED**: Cloudflare token expired. The user must run `! npx wrangler login`, then `npm run deploy` and `MANDATE_URL=<site> npm run check:offline` (QUESTIONS #31).
-- **Phase 2 IN PROGRESS** on `winter/phase-2-foundations` (`3c56616`): opening, zone gauges, recaps, cheers and word cap 65 are done and committed. Still to do: contrast on the phase 2 build (was running at the cut-off: rerun `MANDATE_URL=http://localhost:4190 npm run check:contrast` after `npx vite build --outDir dist-p2` and `npx vite preview --outDir dist-p2 --port 4190`), update `tools/firstFive.mjs` (the guide is gone) and write `tools/firstFivePage.mjs` (2g), redo the interface (2f), then merge and deploy.
-- Phase 3 next: read the euro-area handout in full first. Balance alert: the rule chair rarely finishes ECB medium/hard (JOURNAL 32).
+- **Phase 1 DONE**, merged and deployed.
+- **Phase 2 DONE** on `winter/phase-2-foundations`: every check green (contrast 760 states clean, words 63/50/58 ≤ 65, figures, offline, classes). Being merged into `main` with the first slice of phase 3, then deployed.
+- **Phase 3 IN PROGRESS**: handout read in full (own-words notes in `docs/sources/notes.md`, never committed). Design `docs/EURO.md`, concept map `docs/PROGRAMME.md`. Built: `src/simulation/euro/` (architecture + no-dominance test, Council, campaign chapters and figures), `/campaign` page, result block, decision-log options field. Next: the expert/naive/bad strategies and their separation test (JOURNAL 33 "bothers me"), chapters 'launch' and 'calm' as fixed-length eras, admissions and exit, the policy-mix panel, the remaining levers (common debt, SURE, mobility, ERDF, wage floor), the advisers at the treaty table, contrast on `/campaign`. First playable deploy target 14 Dec: reached early if today's deploy succeeds.
+- Phases 4-5 after.
 
 ## The branch
 
