@@ -77,10 +77,21 @@ doit être la plus avancée.**
 
 ## LES SOURCES
 
-- **Mes polycopiés sur la zone euro** sont dans **`docs/sources/zone-euro/`**.
-  Ce sont les cours de mon professeur. Le contenu du mode zone euro doit être
-  aligné dessus : ses auteurs, ses exemples, ses accents, la façon dont il
-  construit les débats. C'est sur ça que je serai interrogé.
+- **Mon polycopié sur la construction européenne** est dans
+  **`docs/sources/zone-euro/La_construction_europeenne_V2026.pdf`** (50 pages,
+  du vrai texte). C'est le cours de mon professeur pour le chapitre sur
+  l'intégration européenne, en quatre parties : la construction du marché
+  européen ; la construction monétaire (le cœur de ce qui nous intéresse :
+  l'histoire jusqu'à l'euro et sa crise, l'intérêt d'une monnaie unique, la
+  théorie des zones monétaires optimales, l'avenir de l'euro) ; l'Europe
+  budgétaire et le policy-mix ; l'Europe sociale. **Lis-le en entier avant la
+  phase 3.** Le contenu du mode zone euro doit être aligné dessus : ses
+  auteurs, ses exemples, ses accents, la façon dont il construit les débats.
+  C'est sur ça que je serai interrogé.
+- **Sa question centrale est exactement la mécanique du mode** : l'intégration
+  rend-elle les politiques économiques plus efficaces grâce à la
+  coordination, ou les bride-t-elle en retirant de la souveraineté aux
+  États ? Le jeu ne répond pas à ma place — il me fait répondre en jouant.
 - **Le programme officiel** : télécharge le programme d'ESH de la voie ECG,
   première ET deuxième année, et range-le dans `docs/sources/programme/`.
   C'est la carte de tout le reste.
@@ -232,10 +243,11 @@ euro, à travers le temps, et je vois ce qu'elle produit économiquement.
 plus important de ce mode, parce qu'il fait d'une seule mécanique la
 progressivité, le programme et l'histoire :
 
-- **Le prologue : le Système monétaire européen et la crise de 1992-1993.**
-  Changes fixes mais ajustables, capitaux libres : le triangle
-  d'incompatibilité de Mundell mord, et je découvre POURQUOI on a fini par
-  fusionner les monnaies.
+- **Le prologue : du plan Werner au SME, et la crise de 1992-1993.** Le
+  serpent monétaire, puis des changes fixes mais ajustables avec des
+  capitaux libres : le triangle d'incompatibilité de Mundell mord, et je
+  découvre POURQUOI le rapport Delors puis Maastricht ont choisi de fusionner
+  les monnaies.
 - **1999 : l'architecture nue de Maastricht** — un taux unique, des règles
   budgétaires, la clause de non-renflouement, et aucun outil de crise.
 - **Puis les époques défilent** — les années de divergence, 2008, la crise
@@ -244,6 +256,14 @@ progressivité, le programme et l'histoire :
   crise suivante la met à l'épreuve. Le joueur découvre d'abord ce que subit
   une union **sans** outils, puis il les ajoute un par un. C'est la théorie
   des zones monétaires optimales, vécue dans l'ordre.
+- **Qui entre dans l'euro.** Les admissions sont des décisions : faire entrer
+  la Grèce en 2001, ouvrir aux pays de l'Est. Admettre un pays mal préparé
+  doit se payer plus tard — la théorie des zones monétaires optimales
+  appliquée à un choix concret.
+- **L'échec peut aller jusqu'à l'éclatement.** Une architecture trop fragile
+  peut voir un pays sortir, ou l'union se briser. Modélise le coût d'une
+  sortie comme mon poly le discute : c'est le prix maximal d'une mauvaise
+  stratégie.
 - **À chaque crise, le contrefactuel** compare à ce qui s'est réellement
   passé : « avec votre budget fédéral, le chômage espagnol aurait culminé à
   X au lieu de Y ». La machinerie existe déjà.
@@ -257,7 +277,10 @@ progressivité, le programme et l'histoire :
 - des **règles budgétaires** strictes ou souples ;
 - un **prêteur en dernier ressort** pour les États (OMT, TPI) ;
 - une **assurance chômage européenne** (SURE comme précédent) ;
-- la **mobilité du travail**.
+- la **mobilité du travail** ;
+- les **fonds structurels** et la politique de convergence (le FEDER) ;
+- un **salaire minimum européen**, si tu le juges jouable — mon poly le
+  discute avec la question de l'harmonisation sociale « par le bas ».
 
 **Les résultats sont économiques, la souveraineté est le prix.** Chaque
 levier a des effets que le moteur calcule — absorption des chocs
@@ -265,11 +288,23 @@ asymétriques, spreads, divergence, croissance, aléa moral — et un coût de
 souveraineté : capital politique, résistance des blocs de pays membres,
 unanimité, risque de ratification. La souveraineté n'est pas un résultat
 flou : c'est la contrainte qui m'empêche de tout pousser au maximum. Le
-trilemme de Rodrik est le bon cadre.
+cadre de mon poly est l'échelle de Balassa : l'Europe a franchi l'union
+économique et monétaire, et chaque levier que je pousse la rapproche de
+l'union politique — c'est là que la souveraineté coûte le plus cher. Le
+trilemme de Rodrik aide à le formaliser.
 
 **Ensuite, le bac à sable** : je construis librement l'architecture que je
 veux, et je **rejoue une vraie crise avec ma zone euro** — le scénario
 2010-2012 existe déjà.
+
+**Le policy-mix : là où les deux moitiés du côté BCE se rejoignent.** Mon
+poly a toute une partie sur le policy-mix européen et IS-LM-BP dans le cadre
+de l'euro : une seule politique monétaire face à vingt politiques
+budgétaires nationales. C'est le pont entre le jeu des taux qui existe déjà
+et le mode construction : mes choix d'architecture budgétaire changent ce
+que le taux de la BCE peut faire, et inversement. Fais-le vivre : une
+coordination budgétaire faible doit rendre la politique monétaire moins
+efficace dans les pays qui en ont le plus besoin, et je dois le voir.
 
 ### B) La profondeur stratégique — c'est ce qui me donnera envie d'y jouer
 
@@ -290,31 +325,47 @@ J'adore les jeux de stratégie. Donc :
 
 ### C) Les théories — enseignées par le JEU, pas par du texte
 
-Chaque idée doit se **vivre** dans une partie, puis être nommée. Le socle, à
-aligner sur mes polys :
+Chaque idée doit se **vivre** dans une partie, puis être nommée.
+
+**D'abord le socle de mon poly** — c'est celui-là qui compte pour le
+concours :
 
 - **La zone monétaire optimale** : Mundell (1961, mobilité du travail),
   McKinnon (1963, ouverture), Kenen (1969, diversification et transferts
   budgétaires).
-- **Le débat sur l'endogénéité** : Frankel et Rose (1998, l'intégration
-  synchronise les cycles) contre Krugman (1993, elle spécialise et multiplie
-  les chocs asymétriques).
-- **Un seul taux pour tous** : la critique de Walters — le même taux nominal
-  donne des taux réels plus bas là où l'inflation est la plus forte, et
-  creuse les écarts.
-- **La fragilité d'une union monétaire** (De Grauwe) : des États endettés
-  dans une monnaie qu'ils ne contrôlent pas, exposés aux crises
-  auto-réalisatrices — et pourquoi l'OMT de 2012 a suffi à les arrêter.
-- **La boucle diabolique** entre banques et États.
-- **Les règles** : Maastricht, le Pacte de stabilité et ses réformes.
+- **Les chocs asymétriques mesurés** : Bayoumi et Eichengreen, qui comparent
+  l'Europe aux régions américaines.
+- **Le débat sur l'endogénéité** : Frankel et Rose (l'intégration synchronise
+  les cycles) contre Krugman (elle spécialise et multiplie les chocs
+  asymétriques).
+- **Les principes de la nouvelle économie classique** derrière la BCE :
+  indépendance, règles, crédibilité (Kydland et Prescott, Lucas) — déjà au
+  cœur du jeu, à relier explicitement.
+- **Le policy-mix et IS-LM-BP** dans le cadre européen.
+- **L'histoire** : du plan Werner au rapport Delors, du SME à l'euro et à sa
+  crise.
+- **Les règles budgétaires** : Maastricht et les réformes d'après la crise.
 - **Les institutions de crise** : MES, union bancaire (et l'assurance des
   dépôts qui manque toujours), OMT, TPI.
-- **La dévaluation interne** comme seul ajustement possible, et les
-  déséquilibres de balance courante entre cœur et périphérie.
-- **NextGenerationEU**, premier grand emprunt commun.
+- **L'avenir de l'euro** : les déséquilibres, le coût d'une sortie, les
+  solutions alternatives.
+- **NextGenerationEU**, et l'Europe sociale : mobilité du travail, assurance
+  chômage européenne, salaire minimum européen, rapport Draghi.
+
+**Ensuite, en complément, plus discrets** — légitimes mais absents de mon
+poly : la critique de Walters (le même taux nominal donne des taux réels plus
+bas là où l'inflation est la plus forte), la fragilité d'une union monétaire
+selon De Grauwe (et pourquoi l'OMT de 2012 a suffi), la boucle diabolique
+entre banques et États, la dévaluation interne comme seul ajustement
+possible.
+
+**La première partie de mon poly** — le marché européen, la PAC, Airbus, la
+concurrence — sert de contexte et de lexique, pas de mécanique : n'en fais
+pas un jeu, sauf si un lien s'impose naturellement.
 
 Tout doit être **sourcé** et tenir tel quel devant un correcteur : je
-réviserai dessus. Pas de thèses ultra-niche.
+réviserai dessus. Pas de thèses ultra-niche. Et rappel : les idées du poly,
+jamais son texte.
 
 ### D) Les renvois à tout le programme
 

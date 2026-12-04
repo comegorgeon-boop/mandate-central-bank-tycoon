@@ -1026,7 +1026,7 @@ failed for a reason unrelated to the component. It now fires the sequence a
 browser actually produces, and the live path is verified by driving a real
 meeting.
 
-## 28. The handouts folder was empty at the start of the winter (APPLIED — waiting on files)
+## 28. The handouts folder was empty at the start of the winter (RESOLVED — the handout arrived the same day)
 
 `docs/sources/zone-euro/` held only its readme on 2026-12-04. Per BRIEF, the
 mechanics of the euro-area mode go ahead on the brief's own list of theories
@@ -1035,3 +1035,5 @@ loop, Maastricht/SGP, ESM/banking union/OMT/TPI, internal devaluation, NGEU),
 sourced from the published literature. **As soon as handouts appear in that
 folder, the content is realigned on them** (authors, examples, emphasis, how
 debates are framed). To check: `ls docs/sources/zone-euro/`.
+
+**Update, 2026-12-04.** `La_construction_europeenne_V2026.pdf` (50 pages) is now in the folder and BRIEF names it. It is read in full at the start of phase 3; the theory list follows BRIEF's updated order (the handout's core first, Walters / De Grauwe / doom loop / internal devaluation as discreet complements).

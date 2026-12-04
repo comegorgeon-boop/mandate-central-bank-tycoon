@@ -8,7 +8,7 @@
 4. **What I saw (tools/firstFive.mjs, phone, fed/easy).** Meeting 1 for a newcomer is a 3,900 px page with ~620 words and ~72 figures; after the guide it lands on The Press, not the desk; the reaction screen lists ten market readings; the briefing is ~450 words.
 5. **Phase in progress: see "Now" below.** Order: 0 reprise → 1 mega check (≤3 days) → 2 foundations (progressive complexity, gauges with landing zones, recaps, congratulations, first-five test) → 3 euro-area campaign (the flagship) → 4 propagate → 5 own ideas.
 6. **Deadlines.** First playable euro mode deployed ~14 Dec 2026; complete and polished early Jan 2027. If budget runs short, the euro area must be the most advanced.
-7. **Sources.** `docs/sources/zone-euro/` was EMPTY at start (QUESTIONS #28). Never commit `docs/sources/`; never copy handout text.
+7. **Sources.** `docs/sources/zone-euro/La_construction_europeenne_V2026.pdf` — the teacher's 50-page handout; READ IN FULL before phase 3 (own-words notes may go in `docs/sources/notes.md`, ignored). Never commit `docs/sources/`; never copy handout text.
 8. **Deploy** = `npm run deploy` (wrangler, needs the player's approval) at the end of each phase, after merging to main.
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
