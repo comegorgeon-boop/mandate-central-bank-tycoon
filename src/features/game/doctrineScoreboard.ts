@@ -51,7 +51,8 @@ import {
  */
 
 /** Meetings before a trial is judged. */
-const HORIZON = 4
+export const SCOREBOARD_HORIZON = 4
+const HORIZON = SCOREBOARD_HORIZON
 
 /** A move has to differ by at least this to be a different decision. */
 const REAL_DIFFERENCE = 25

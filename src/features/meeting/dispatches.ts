@@ -1,8 +1,11 @@
 import {
   explainInflation,
   inflationTargetFor,
+  lagInMeetings,
   liveShocks,
+  MEETINGS_PER_YEAR,
   meetingsLeftInTerm,
+  publishedView,
   TENURE,
   unemploymentGap,
   type RunSession,
@@ -81,10 +84,19 @@ function guidance(session: RunSession, index: number): Dispatch | null {
       id: 'guide-1',
       tag: 'The dial',
       kind: 'guide',
-      text:
-        'Your rate takes about a year to reach prices. You are not setting ' +
-        'today’s inflation, you are setting the inflation of six meetings ' +
-        'from now — so act on what is coming, not on the print.',
+      // Derived from the lag kernel, as the briefing's own sentence is. It
+      // was written "about a year … six meetings" while the engine peaks at
+      // 1.5 meetings at easy, 3.5 at medium and 7 at hard — wrong at every
+      // difficulty, in the first lesson the game gives (JOURNAL 28).
+      text: (() => {
+        const lag = lagInMeetings(config)
+        const months = Math.round((lag * 12) / MEETINGS_PER_YEAR)
+        return (
+          `Your rate takes about ${lag} meetings — ${months} months — to reach ` +
+          'prices hardest. You are not setting today’s inflation, you are ' +
+          'setting the inflation of then — so act on what is coming, not on the print.'
+        )
+      })(),
     }
   }
 
@@ -98,7 +110,7 @@ function guidance(session: RunSession, index: number): Dispatch | null {
             config.institution,
             session.state.meetingIndex,
           )} meetings away and it weighs your standing, not your luck.`
-        : 'Your term is eight years and cannot be renewed or cut short. ' +
+        : `Your term is ${tenure.term / MEETINGS_PER_YEAR} years and cannot be renewed or cut short. ` +
           'Nobody can remove you — but a president who loses the Governing ' +
           'Council is finished anyway.',
     }
@@ -150,8 +162,11 @@ export function readDispatches(
    */
   if (index >= 3) {
     const target = inflationTargetFor(session.state.config)
-    const gap = Math.abs(session.state.latent.inflationHeadline - target)
-    const before = session.state.history.at(-2)?.latent ?? null
+    const gap = Math.abs(publishedView(session.state, session.observation).inflationHeadline - target)
+    const before =
+      session.previousObservation === null
+        ? null
+        : publishedView(session.state, session.previousObservation)
     const wasOut =
       before !== null && Math.abs(before.inflationHeadline - target) > SPEAKING_PAYS
     if (gap <= SPEAKING_PAYS && wasOut) {
@@ -200,8 +215,9 @@ export function readDispatches(
    * finished.
    */
   if (out.length < 3 && !compact) {
-    const inflation = explainInflation(session.state.latent, session.state.config)
-    const jobs = unemploymentGap(session.state.latent)
+    const seen = publishedView(session.state, session.observation)
+    const inflation = explainInflation(seen, session.state.config)
+    const jobs = unemploymentGap(seen)
     const shocks = liveShocks(session.state, 1)
 
     if (shocks.length > 0 && index >= 3) {

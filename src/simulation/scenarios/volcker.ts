@@ -510,6 +510,14 @@ export const VOLCKER_1979: Scenario = {
       meetingsToFail: 6,
     },
     capitulation: {
+      // **Nine, re-measured in winter 2026 (BRIEF phase 1).** At eight the
+      // historical path gave in on 6 of 20 seeds, every one of them at meeting
+      // 32 — the last — which is the late-1983 normalisation read as a
+      // capitulation, exactly the fit problem described below, grown by later
+      // engine changes that nobody re-measured against this bar. Nine removes
+      // all six. `scenarios/historySurvives.test.ts` now holds the property
+      // this bar exists for, so the next drift fails the build instead.
+      //
       // **Eight, not five, re-measured on this build, and the extra three are
       // partly paying for a miss in the model rather than for anything about
       // 1980.** The note below is the original argument and it still holds.
@@ -531,7 +539,7 @@ export const VOLCKER_1979: Scenario = {
       // At four the scenario would end on the episode that history survived;
       // at five, a player who repeats 1980 comes within one meeting of losing
       // the mandate, which is the right amount of frightening.
-      meetingsToFail: 8,
+      meetingsToFail: 9,
     },
   },
 

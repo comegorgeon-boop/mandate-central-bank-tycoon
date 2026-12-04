@@ -8,6 +8,7 @@ import {
   explainInflation,
   liveShocks,
   readMandate,
+  publishedView,
   type ReadingId,
   type CallBand,
   type MeetingResult,
@@ -190,15 +191,20 @@ export function QuickMeeting({
   const chips = stake.beyondPriced ? Math.max(1, Math.round(stake.trust)) : 0
   const direction = move > 0 ? 'up' : move < 0 ? 'down' : 'flat'
 
-  const inflation = explainInflation(session.state.latent, config)
+  // What was published, never the true economy — see `explain/published.ts`.
+  const seen = publishedView(session.state, session.observation)
+  const inflation = explainInflation(seen, config)
   const shocks = liveShocks(session.state)
   const dispatches = readDispatches(session, { compact: true })
-  const board = readMandate(session.state.latent, config)
+  const board = readMandate(seen, config)
   const consequence = readConsequence(session, move)
 
   // The previous meeting's readings, for the gauges' direction arrows. Read
   // from history rather than stored, so it is true after a replay.
-  const before = session.state.history.at(-2)?.latent ?? null
+  const before =
+    session.previousObservation === null
+      ? null
+      : publishedView(session.state, session.previousObservation)
   const previousReadings: Partial<Record<ReadingId, number>> =
     before === null
       ? {}
@@ -408,7 +414,7 @@ export function QuickMeeting({
                  been obeyed is not help, it is furniture — and on a screen
                  whose whole argument is that position is stable, a permanent
                  hint occupies a row that a real reading could have had. */
-              hint={touched ? null : 'Moves in 25 bp steps — arrow keys work.'}
+              hint={touched ? null : `Moves in ${range.increment} bp steps — arrow keys work.`}
               onChange={(basisPoints) => {
                 setMove(basisPoints)
                 rememberTheDial()

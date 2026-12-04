@@ -260,7 +260,9 @@ function marketStories(observation: ObservationSet): readonly Draft[] {
   const drafts: Draft[] = []
 
   const equity = reading(observation, 'equity_index')
-  if (equity?.value != null && equity.previous != null) {
+  // A price change needs a positive base; a reading at or below zero is a
+  // model failure to report elsewhere, not a headline to divide by.
+  if (equity?.value != null && equity.previous != null && equity.previous > 0) {
     const change = ((equity.value - equity.previous) / equity.previous) * 100
     if (Math.abs(change) >= 2) {
       drafts.push({

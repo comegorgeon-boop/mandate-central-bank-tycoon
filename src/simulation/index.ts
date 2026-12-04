@@ -52,6 +52,8 @@ export {
   YEARS_PER_MEETING,
 } from './config/time.ts'
 export { BANKED, MAX_SCORE, SCORE_WEIGHTS } from './config/scoring.ts'
+export { TENURE } from './config/tenure.ts'
+export { publishedView } from './explain/published.ts'
 export { FISCAL } from './config/model.ts'
 export { fanReference, livingFan } from './policy/livingFan.ts'
 export type { LivingBand, LivingFan } from './policy/livingFan.ts'

@@ -89,13 +89,6 @@ const FAILURE_CASES: readonly FailureCase[] = [
     overrides: { marketVolatility: 97, exchangeRate: 135 },
   },
   {
-    id: 'loss_of_monetary_control',
-    institution: 'fed',
-    meetingsToFail: 3,
-    // Expectations far below target, so this does not also read as a spiral.
-    overrides: { anchoring: 0.04, expectedInflationLong: -3.2 },
-  },
-  {
     id: 'dismissed',
     institution: 'fed',
     meetingsToFail: 4,
@@ -150,6 +143,24 @@ describe('every end condition triggers, and only after it has held', () => {
       })
     })
   }
+})
+
+describe('a warning that is not an ending', () => {
+  // loss_of_monetary_control, since winter 2026: it did not separate good play
+  // from bad (QUESTIONS #29), so it warns and never ends the run.
+  const state = stateWith('fed', 'medium', { anchoring: 0.04, expectedInflationLong: -3.2 })
+  const results = evaluateRepeatedly(state, 8)
+
+  it('never ends the run, however long it holds', () => {
+    for (const result of results) expect(result.triggered).not.toBe('loss_of_monetary_control')
+  })
+
+  it('still warns, as a watch with no countdown', () => {
+    const warning = results[7].warnings.find((w) => w.id === 'loss_of_monetary_control')
+    expect(warning).toBeDefined()
+    expect(warning!.severity).toBe('watch')
+    expect(warning!.meetingsToTrigger).toBeNull()
+  })
 })
 
 describe('completing the mandate', () => {

@@ -471,13 +471,19 @@ export const EURO_CRISIS_2010: Scenario = {
     fragmentationCrisis: {
       // The one scenario where this condition is the live one. The area
       // reached an Italy-Germany spread of 4.88 points and a Greece-Germany
-      // spread of 19.21 without the currency ending, so the bar sits above
-      // what happened — but the watch tier sits low, because a player not
-      // being warned about fragmentation in this mandate is not being told
-      // what the mandate is.
-      failSpread: 600,
+      // spread of 19.21 without the currency ending — but the engine's
+      // aggregate is a GDP-weighted spread, and at 600 held four meetings it
+      // could not fire under any chair (`dev/deadEndings.ts`): the scenario
+      // named for this condition could not end on it. **Winter 2026: 480 held
+      // three.** A chair who keeps tightening through 2011 — which is what
+      // the institution did twice that year, and reversed — breaks the area in
+      // 77 % of mandates; competence, neglect and the historical path never
+      // do (`dev/endingCandidates.ts`, `scenarios/historySurvives.test.ts`).
+      // The watch tier sits low, because a player not being warned about
+      // fragmentation in this mandate is not being told what the mandate is.
+      failSpread: 480,
       watchSpread: 180,
-      meetingsToFail: 4,
+      meetingsToFail: 3,
     },
     bankingCrisis: {
       failStress: 90,

@@ -40,10 +40,19 @@ export const THRESHOLDS = {
     failStress: 85,
     meetingsToFail: 2,
   },
-  /** Disorderly sovereign fragmentation. ECB only. */
+  /**
+   * Disorderly sovereign fragmentation. ECB only.
+   *
+   * `failSpread` was 500 and could not fire under any chair in any fictional
+   * mandate (winter 2026, `dev/deadEndings.ts`) — the ECB's signature
+   * catastrophe, dead. At 400 held two meetings: competence never, neglect
+   * never, a chair who tightens at the dial's limit while the area comes
+   * apart in 13 % of mandates (`dev/endingCandidates.ts`). Scaled by the
+   * difficulty's leniency like every bar here.
+   */
   fragmentationCrisis: {
     watchSpread: 250,
-    failSpread: 500,
+    failSpread: 400,
     meetingsToFail: 2,
   },
   /** Currency and market dysfunction. */

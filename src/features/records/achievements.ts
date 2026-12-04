@@ -1,5 +1,7 @@
 import {
+  BANKED,
   SCENARIOS,
+  TENURE,
   getInstitution,
   inflationTargetFor,
   type DecisionLogEntry,
@@ -97,6 +99,9 @@ function served(context: AchievementContext): boolean {
     context.outcome === 'objective_missed'
   )
 }
+
+/** A full Fed term held at the full banked pace. See `full_marks`. */
+const FULL_TERM_PACE = BANKED.meetingPoints * TENURE.fed.term
 
 export const ACHIEVEMENTS: readonly Achievement[] = [
   {
@@ -240,17 +245,16 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     id: 'full_marks',
-    name: 'Eight thousand',
-    note: 'Banked more than 8,000 points in one mandate.',
+    name: `${FULL_TERM_PACE.toLocaleString('en-US')} banked`,
+    note: `Banked more than ${FULL_TERM_PACE.toLocaleString('en-US')} points in one mandate.`,
     /*
-     * The name and the number survive the move from the graded total to the
-     * banked one, because 8,000 was always *derived* from the banked pace:
-     * `BANKED.meetingPoints` is 250 and a Fed term is 32 meetings, which is
-     * where `MAX_SCORE` came from in the first place. So this still means what
-     * it always meant — a full term held near its objectives — and now it
-     * means it on the number the player is actually shown.
+     * A full Fed term at the full pace: `BANKED.meetingPoints` a meeting over
+     * `TENURE.fed.term` meetings. It was written as a literal 8000 and named
+     * "Eight thousand", with a comment saying the number was derived — which
+     * is the one thing it was not. Retune either constant and the literal
+     * would have gone on meaning something else. Derived now, name included.
      */
-    earned: (c) => c.banked >= 8000,
+    earned: (c) => c.banked >= FULL_TERM_PACE,
   },
   {
     id: 'every_period',

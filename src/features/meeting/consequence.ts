@@ -191,7 +191,7 @@ export function readConsequence(session: RunSession, move: number): Consequence 
           'reversal. Expect volatility off the scale, banks in trouble, and an ' +
           'emergency meeting called about you.'
         : 'Credibility takes real damage, volatility spikes, and the banking ' +
-          'system feels it within two meetings.',
+          'system feels it next.',
     }
   }
 

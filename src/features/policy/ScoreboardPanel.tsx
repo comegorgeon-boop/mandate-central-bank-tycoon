@@ -1,5 +1,6 @@
 import { getDoctrine } from '../../simulation/index.ts'
 import { ranked, type Scoreboard } from '../game/doctrineScoreboard.ts'
+import { SCOREBOARD_HORIZON } from '../game/doctrineScoreboard.ts'
 
 /**
  * The running record of who has been right.
@@ -66,7 +67,7 @@ export function ScoreboardPanel({ board }: { readonly board: Scoreboard }) {
 
       <p className="mt-2 text-2xs text-ink-faint">
         Counted only where a school disagreed with you: its meeting replayed
-        with that one rate changed, the same shocks, and judged four meetings
+        with that one rate changed, the same shocks, and judged {SCOREBOARD_HORIZON} meetings
         later on the mandate&rsquo;s own loss. A school you always follow has
         your record, not one of its own.
       </p>
