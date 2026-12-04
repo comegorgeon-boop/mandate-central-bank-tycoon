@@ -88,3 +88,21 @@ describe('build the euro', () => {
     expect(screen.getByRole('button', { name: 'Enter the first meeting' })).toBeInTheDocument()
   })
 })
+
+describe('the advisers at the table', () => {
+  it('debate before anything is proposed, and change when the proposal does', () => {
+    open()
+    const before = [...document.querySelectorAll('[data-adviser]')].map((n) => n.textContent)
+    expect(before.length).toBeGreaterThanOrEqual(2)
+    press('More Fiscal rules')
+    const after = [...document.querySelectorAll('[data-adviser]')].map((n) => n.textContent)
+    expect(after).not.toEqual(before)
+    expect(document.querySelector('[data-adviser="ordoliberal"]')).not.toBeNull()
+  })
+
+  it('name the theories the era lived', () => {
+    open()
+    sign()
+    expect(document.querySelector('[data-lesson="walters"]')).not.toBeNull()
+  })
+})

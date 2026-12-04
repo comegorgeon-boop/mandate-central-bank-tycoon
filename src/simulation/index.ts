@@ -363,3 +363,7 @@ export type { HistoryOutcome, HistoryMemberId, HistoryChoices, AreaYear, MemberY
 export { HISTORICAL_CHOICES, REFERENCE_STRATEGIES, finalSovereignty, verdict } from './euro/strategies.ts'
 export { TREATY_TABLES, choicesFrom, eraEnd, withinOneStep } from './euro/tables.ts'
 export type { TableDecision, TreatyTable } from './euro/tables.ts'
+export { lessonsOf, ownRate } from './euro/lessons.ts'
+export type { Lesson, LessonId } from './euro/lessons.ts'
+export { ADVISERS, treatyDebate } from './euro/advisers.ts'
+export type { DebateContext, DebateLine } from './euro/advisers.ts'

@@ -9,8 +9,11 @@ import {
   QUALIFIED_MAJORITY,
   TREATY_TABLES,
   choicesFrom,
+  FIRST_YEAR,
   eraEnd,
   finalSovereignty,
+  treatyDebate,
+  lessonsOf,
   putToCouncil,
   rungOf,
   runHistory,
@@ -18,8 +21,11 @@ import {
   withLever,
   withinOneStep,
   type Architecture,
+  type DebateContext,
   type HistoryMemberId,
   type HistoryOutcome,
+  type Lesson,
+  type LessonId,
   type Lever,
   type TableDecision,
 } from '../../simulation/index.ts'
@@ -100,15 +106,32 @@ function EraChart({
   )
 }
 
+/** The theories this run has lived up to era `index`, named once each. */
+function lessonsUpTo(outcome: HistoryOutcome, decisions: readonly TableDecision[], index: number) {
+  const named = new Set<LessonId>()
+  let current: readonly Lesson[] = []
+  for (let era = 0; era <= index; era += 1) {
+    const table = TREATY_TABLES[era]
+    const built = decisions[era]?.architecture ?? LAUNCH_ARCHITECTURE
+    if (table === undefined) break
+    current = lessonsOf(outcome, table.year, eraEnd(era), built, named)
+    for (const lesson of current) named.add(lesson.id)
+  }
+  return current
+}
+
 function EraRecap({
   outcome,
   index,
+  decisions,
 }: {
   readonly outcome: HistoryOutcome
   readonly index: number
+  readonly decisions: readonly TableDecision[]
 }) {
   const table = TREATY_TABLES[index]
   if (table === undefined) return null
+  const lessons = lessonsUpTo(outcome, decisions, index)
   const end = eraEnd(index)
   const yours = worst(outcome, table.year, end)
   const real = worst(HISTORY, table.year, end)
@@ -153,6 +176,16 @@ function EraRecap({
         </p>
       )}
       <EraChart outcome={outcome} member={yours.member} until={end} />
+      {lessons.length > 0 && (
+        <ul data-lessons className="mt-4 space-y-2 border-t border-edge-room pt-3">
+          {lessons.map((lesson) => (
+            <li key={lesson.id + lesson.line} data-lesson={lesson.id}>
+              <p className="text-2xs font-semibold uppercase tracking-[0.12em] text-accent-onwood">{lesson.name}</p>
+              <p className="text-sm text-onwood-soft">{lesson.line}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
@@ -204,13 +237,32 @@ function FinalRecap({
   )
 }
 
+/** The player's own state the year before a table, for the advisers. */
+function contextFor(decisions: readonly TableDecision[], year: number, crisis: boolean): DebateContext {
+  const outcome = runHistory(choicesFrom(decisions))
+  const at = outcome.years.find((y) => y.year === Math.max(FIRST_YEAR, year - 1)) ?? outcome.years[0]
+  const inside = (at?.members ?? []).filter((m) => m.inArea)
+  const top = (read: (m: (typeof inside)[number]) => number) =>
+    inside.reduce((a, b) => (read(b) > read(a) ? b : a), inside[0])
+  const spread = top((m) => m.spread)
+  const jobless = top((m) => m.unemployment)
+  return {
+    year,
+    crisis,
+    spread: { member: nameOf(spread?.id ?? 'de'), value: spread?.spread ?? 0 },
+    unemployment: { member: nameOf(jobless?.id ?? 'de'), value: jobless?.unemployment ?? 0 },
+  }
+}
+
 function Table({
   index,
   base,
+  decisions,
   onSign,
 }: {
   readonly index: number
   readonly base: Architecture
+  readonly decisions: readonly TableDecision[]
   readonly onSign: (decision: TableDecision) => void
 }) {
   const table = TREATY_TABLES[index]
@@ -220,6 +272,11 @@ function Table({
     () => putToCouncil(base, proposal, table?.severity ?? 0),
     [base, proposal, table?.severity],
   )
+  const context = useMemo(
+    () => contextFor(decisions, table?.year ?? FIRST_YEAR, table?.crisis ?? false),
+    [decisions, table?.year, table?.crisis],
+  )
+  const debate = useMemo(() => treatyDebate(base, proposal, context), [base, proposal, context])
   if (table === undefined) return null
   const changed = LEVERS.some((lever) => proposal[lever] !== base[lever])
   const needsAdmission = table.admission !== undefined && admitted === null
@@ -295,6 +352,19 @@ function Table({
         })}
       </ul>
       <p className="mt-2 text-xs text-onwood-soft">One step per lever per table.</p>
+
+      {debate.length > 0 && (
+        <ul data-debate className="mt-4 space-y-2">
+          {debate.map((line) => (
+            <li key={line.adviser} data-adviser={line.adviser} className="border-l-2 border-edge-room pl-3">
+              <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">
+                {line.label} · {line.side === 'for' ? 'for' : 'against'}
+              </p>
+              <p className="text-sm text-onwood">{line.line}</p>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <p className="mt-3 text-sm text-onwood">
         Sovereignty given up: <strong data-sovereignty>{sovereigntyCost(proposal) / 10}</strong> · {rungOf(proposal)}
@@ -372,11 +442,11 @@ export function Construction({
 
   return (
     <div data-construction>
-      {outcome !== null && lastPlayed >= 0 && <EraRecap key={lastPlayed} outcome={outcome} index={lastPlayed} />}
+      {outcome !== null && lastPlayed >= 0 && <EraRecap key={lastPlayed} outcome={outcome} index={lastPlayed} decisions={decisions} />}
       {finished && outcome !== null ? (
         <FinalRecap outcome={outcome} decisions={decisions} onRestart={restart} />
       ) : (
-        <Table key={played} index={played} base={base} onSign={sign} />
+        <Table key={played} index={played} base={base} decisions={decisions} onSign={sign} />
       )}
     </div>
   )
