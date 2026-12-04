@@ -53,6 +53,9 @@ function startRunOnSeed(seed: string): void {
   fireEvent.change(screen.getByLabelText('Scenario seed', { selector: 'input' }), {
     target: { value: seed },
   })
+  // The full desk from meeting one: these tests drive the panels, which
+  // the opening introduces later (`opening.test.tsx` covers the opening).
+  fireEvent.click(document.querySelector('[data-full-desk]') as HTMLElement)
   fireEvent.click(screen.getByRole('button', { name: 'Start the mandate' }))
 
   expect(screen.getByRole('heading', { name: 'Federal Reserve' })).toBeInTheDocument()

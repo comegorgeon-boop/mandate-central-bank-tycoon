@@ -96,6 +96,7 @@ export interface SoakTally {
   readonly endingsByBucket: Map<string, number>
   readonly speakers: Map<string, number>
   readonly bulletins: Map<string, number>
+  readonly cheers: Map<string, number>
   readonly achievements: Map<string, number>
   readonly orderKinds: Map<string, number>
   readonly defects: Defect[]
@@ -111,6 +112,7 @@ export function emptyTally(): SoakTally {
     endingsByBucket: new Map(),
     speakers: new Map(),
     bulletins: new Map(),
+    cheers: new Map(),
     achievements: new Map(),
     orderKinds: new Map(),
     defects: [],
@@ -297,6 +299,7 @@ function auditMeeting(session: RunSession, where: string, tally: SoakTally): voi
   auditValue(session.newswire, `${where} newswire`, defects)
   auditValue(session.clues, `${where} clues`, defects)
   auditValue(session.bulletin, `${where} bulletin`, defects)
+  auditValue(session.cheer, `${where} cheer`, defects)
   auditValue(session.majorEvent, `${where} majorEvent`, defects)
   auditValue(session.vote, `${where} vote`, defects)
   auditValue(readMandate(session.state.latent, config), `${where} mandate`, defects)
@@ -305,6 +308,7 @@ function auditMeeting(session: RunSession, where: string, tally: SoakTally): voi
   auditValue(session.state.latent, `${where} latent`, defects)
   auditValue(session.observation, `${where} observation`, defects)
   if (session.bulletin) bump(tally.bulletins, session.bulletin.kind)
+  if (session.cheer) bump(tally.cheers, session.cheer.kind)
   auditValue(
     buildPressPage({
       state: session.state,

@@ -53,6 +53,12 @@ export interface ActiveRun {
    * `doctrineScoreboard.ts`.
    */
   readonly scoreboard: Scoreboard
+  /**
+   * Set when this run was just rebuilt from a save, and cleared by the next
+   * decision: the meeting screen greets a returning player with where they
+   * were (BRIEF 2d) exactly once.
+   */
+  readonly resumed?: true
 }
 
 /** A run that has reached its end state, with its score already computed. */
@@ -92,6 +98,8 @@ export interface StartRunOptions {
    * the length — and is never accompanied by a difficulty the player chose.
    */
   readonly scenario?: ScenarioId | null
+  /** `false`: the full desk from the first meeting. See `RunConfig.opening`. */
+  readonly opening?: false
 }
 
 /** How a resume turned out, so the home page can say why it failed. */

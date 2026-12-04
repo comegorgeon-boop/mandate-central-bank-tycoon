@@ -1,4 +1,5 @@
 import {
+  arrivalOf,
   explainInflation,
   inflationTargetFor,
   lagInMeetings,
@@ -55,32 +56,25 @@ export interface Dispatch {
 }
 
 /**
- * The three that teach the screen.
+ * The two that teach the game, once the screen has something to teach about.
  *
- * Each one points at a thing that is on the screen *right now* and says what
- * to do with it. None of them is a general statement about monetary policy:
- * the player can read about monetary policy anywhere, and what they cannot
- * get anywhere else is "the amber line at the top is the only thing you have
- * to read".
+ * There used to be three, at meetings one to three, and the first said "the
+ * amber line at the top is the only thing you have to read" — true of a
+ * screen with thirty figures on it, and needless on the one the opening now
+ * draws (`simulation/opening/opening.ts`), where there is one figure and one
+ * dial. The other two are the lag and how the mandate ends; they arrive with
+ * this panel, at the meeting shocks do, because before that the lesson "act
+ * on what is coming" has nothing coming to act on.
  */
-function guidance(session: RunSession, index: number): Dispatch | null {
+function guidance(session: RunSession, index: number): readonly Dispatch[] {
   const { config } = session.state
   const tenure = TENURE[config.institution]
 
-  if (index === 0) {
-    return {
-      id: 'guide-0',
-      tag: 'Start here',
-      kind: 'guide',
-      text:
-        'The amber line at the top is the only thing you have to read. It ' +
-        'says what to do and how far away it is. Everything below it is ' +
-        'there to be checked, not read.',
-    }
-  }
+  if (index !== arrivalOf('shocks', config)) return []
+  const out: Dispatch[] = []
 
-  if (index === 1) {
-    return {
+  {
+    out.push({
       id: 'guide-1',
       tag: 'The dial',
       kind: 'guide',
@@ -97,11 +91,11 @@ function guidance(session: RunSession, index: number): Dispatch | null {
           'setting the inflation of then — so act on what is coming, not on the print.'
         )
       })(),
-    }
+    })
   }
 
-  if (index === 2) {
-    return {
+  {
+    out.push({
       id: 'guide-2',
       tag: 'How this ends',
       kind: 'guide',
@@ -113,10 +107,10 @@ function guidance(session: RunSession, index: number): Dispatch | null {
         : `Your term is ${tenure.term / MEETINGS_PER_YEAR} years and cannot be renewed or cut short. ` +
           'Nobody can remove you — but a president who loses the Governing ' +
           'Council is finished anyway.',
-    }
+    })
   }
 
-  return null
+  return out
 }
 
 /**
@@ -133,8 +127,7 @@ export function readDispatches(
   const out: Dispatch[] = []
   const index = session.state.meetingIndex
 
-  const guide = index < 3 ? guidance(session, index) : null
-  if (guide !== null) out.push(guide)
+  out.push(...guidance(session, index))
 
   /*
    * ── The meeting speaking starts to pay ─────────────────────────────────

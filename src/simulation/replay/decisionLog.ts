@@ -53,6 +53,8 @@ export interface DecisionLog {
   readonly scenario: ScenarioId | null
   readonly seed: string
   readonly decisions: readonly DecisionLogEntry[]
+  /** See `RunConfig.opening`. Encoded as an optional ninth field. */
+  readonly opening?: false
 }
 
 export type DecodeResult =
@@ -64,6 +66,8 @@ export type DecodeResult =
 // this build stores nothing, so there are no old logs to migrate.
 const FORMAT_TAG = 'MCBT2'
 const FIELD_SEPARATOR = '~'
+/** The ninth field: this mandate skipped the opening. */
+const FULL_DESK = 'full'
 const MEETING_SEPARATOR = '|'
 const ACTION_SEPARATOR = ';'
 const COMMUNICATION_PREFIX = '!'
@@ -190,6 +194,9 @@ export function encodeDecisionLog(log: DecisionLog): string {
     log.scenario ?? NO_SCENARIO,
     encodeSeed(log.seed),
     slots.join(MEETING_SEPARATOR),
+    // A ninth field only when the opening was skipped, so every log written
+    // before it existed still decodes, and still decodes to the same run.
+    ...(log.opening === false ? [FULL_DESK] : []),
   ].join(FIELD_SEPARATOR)
 }
 
@@ -287,12 +294,13 @@ export function decodeDecisionLog(encoded: unknown): DecodeResult {
   }
 
   const fields = encoded.split(FIELD_SEPARATOR)
-  if (fields.length !== 8) {
+  if (fields.length !== 8 && !(fields.length === 9 && fields[8] === FULL_DESK)) {
     return { ok: false, error: 'Decision log does not have the expected structure.' }
   }
 
   const [tag, simulationVersion, institution, difficulty, mode, scenario, seed, meetings] =
     fields
+  const opening = fields.length === 9 ? { opening: false as const } : {}
 
   if (tag !== FORMAT_TAG) {
     return { ok: false, error: `Unrecognised decision log format "${tag}".` }
@@ -361,6 +369,7 @@ export function decodeDecisionLog(encoded: unknown): DecodeResult {
       scenario: scenario === NO_SCENARIO ? null : (scenario as ScenarioId),
       seed: decodedSeed,
       decisions,
+      ...opening,
     },
   }
 }
@@ -377,6 +386,7 @@ export function configFromLog(log: DecisionLog): RunConfig {
       seed: log.seed,
       simulationVersion: log.simulationVersion,
       scenario: log.scenario,
+      ...(log.opening === false ? { opening: false as const } : {}),
     })
   }
   return {
@@ -390,6 +400,7 @@ export function configFromLog(log: DecisionLog): RunConfig {
     // game — which is the one thing this module exists to make impossible.
     meetingCount: tenureHorizon(log.institution),
     scenario: null,
+    ...(log.opening === false ? { opening: false as const } : {}),
   }
 }
 
@@ -408,5 +419,6 @@ export function encodeChallenge(config: RunConfig): string {
     scenario: config.scenario,
     seed: config.seed,
     decisions: [],
+    ...(config.opening === false ? { opening: false as const } : {}),
   })
 }

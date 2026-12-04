@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EndConditionId } from '../simulation/types/scoring.ts'
 import type { BulletinKind } from '../simulation/explain/bulletin.ts'
+import type { CheerKind } from '../simulation/explain/cheers.ts'
 import { SCENARIOS } from '../simulation/scenarios/scenarios.ts'
 import { CATALOG_IDS, report } from './report.ts'
 import { soak } from './soak.ts'
@@ -96,6 +97,11 @@ describe('the soak: everything reachable, nothing broken', () => {
 
   it('calls every adviser to the table', () => {
     expect(CATALOG_IDS.speakers.filter((id) => !tally.speakers.has(id)), summary).toEqual([])
+  })
+
+  it('cheers every kind of success', () => {
+    const kinds: readonly CheerKind[] = ['into_zone', 'held_zone', 'closing_streak']
+    expect(kinds.filter((kind) => !tally.cheers.has(kind)), summary).toEqual([])
   })
 
   it('shows every kind of bulletin', () => {

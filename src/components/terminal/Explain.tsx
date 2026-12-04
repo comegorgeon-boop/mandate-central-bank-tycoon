@@ -585,8 +585,16 @@ export function MandateGauges({
                   Math.abs((before ?? reading.value) - reading.objective)
 
         const breached = reading.kind === 'guard' && reading.value <= reading.objective
+        // Inside the landing zone — the zone the score counts as met, carried
+        // on the reading, not a second copy of the tolerance here.
         const met =
-          reading.kind === 'target' ? Math.abs(reading.distance) <= 0.5 : !breached
+          reading.value >= reading.zone.low &&
+          (reading.zone.high === null || reading.value <= reading.zone.high)
+        const span = reading.track.max - reading.track.min
+        const at = (value: number): number =>
+          Math.min(100, Math.max(0, ((value - reading.track.min) / span) * 100))
+        const zoneLeft = at(reading.zone.low)
+        const zoneRight = reading.zone.high === null ? 100 : at(reading.zone.high)
 
         return (
           <div
@@ -639,20 +647,33 @@ export function MandateGauges({
               </span>
             </p>
 
-            {/* The gauge. Fills from the objective outward, so empty is
-                "done" — the board is readable without reading a number. */}
-            <div className="mt-1 flex h-1.5 w-full border border-edge">
+            {/*
+              The gauge is a **destination**, not a distance bar (BRIEF 2c).
+
+              A track, the landing zone shaded on it, and the reading as a
+              cursor that is either inside the zone or not. The old bar filled
+              from the objective outward — empty meant done — which is a
+              measure of how far away you are and says nothing about where
+              you are going. A player can see the zone before reading a digit,
+              and see the cursor walk into it.
+            */}
+            <div
+              className="relative mt-1.5 h-3 w-full border border-edge bg-sunk"
+              data-zone={met ? 'in' : 'out'}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 border-x border-good bg-good-surface"
+                style={{ left: `${zoneLeft}%`, width: `${Math.max(1, zoneRight - zoneLeft)}%` }}
+              />
               <motion.span
-                initial={reduced ? false : { width: 0 }}
-                animate={{ width: `${reading.fill * 100}%` }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                style={{
-                  background: met
-                    ? 'var(--good)'
-                    : breached
-                      ? 'var(--bad)'
-                      : 'var(--accent)',
-                }}
+                aria-hidden="true"
+                className={`absolute -inset-y-0.5 w-1 -translate-x-1/2 ${
+                  met ? 'bg-good' : breached ? 'bg-bad' : 'bg-accent'
+                }`}
+                initial={reduced ? false : { left: `${at(previous[reading.id] ?? reading.value)}%` }}
+                animate={{ left: `${at(reading.value)}%` }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               />
             </div>
 
@@ -662,7 +683,7 @@ export function MandateGauges({
                   ? 'the economy is shrinking'
                   : 'still growing'
                 : met
-                  ? 'at the objective'
+                  ? 'in the zone'
                   : `${Math.abs(reading.distance).toFixed(1)} ${
                       reading.distance > 0 ? 'above' : 'below'
                     } ${reading.id === 'inflation' ? 'target' : 'sustainable'}`}

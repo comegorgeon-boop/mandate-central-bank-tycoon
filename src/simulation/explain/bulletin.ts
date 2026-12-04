@@ -2,6 +2,7 @@ import type { EndConditionWarning } from '../types/scoring.ts'
 import type { ResolvedEventRecord } from '../types/events.ts'
 import type { ObservationSet } from '../types/observation.ts'
 import { publishedView } from './published.ts'
+import { hasArrived } from '../opening/opening.ts'
 import type { LatentState, SimulationState } from '../types/state.ts'
 import { readMandate } from './mandate.ts'
 import { inflationTargetFor } from '../scenarios/scenarios.ts'
@@ -200,6 +201,12 @@ export function readBulletin(
   // it: measured, exempting them interrupted a quarter of all meetings. See
   // `PER_MANDATE_CAP`.
   if (spent >= PER_MANDATE_CAP) return null
+
+  // Not before shocks have arrived in the opening (`opening/opening.ts`): an
+  // alarm about the world pushing back, on a screen that has not yet said the
+  // world pushes back, is the dossier arriving through the one door that
+  // interrupts.
+  if (!hasArrived('shocks', state.config, state.meetingIndex)) return null
 
   const now = publishedView(state, observed.now)
   const before = publishedView(state, observed.before)

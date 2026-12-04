@@ -145,12 +145,15 @@ describe('every meeting opens with an order, never a description', () => {
      * banking system in nine of forty easy mandates. Moving the clause took
      * that to zero and the easy criterion from 78 % to 100 %.
      *
+     * At medium, not hard: hard withholds the shock diagnosis by design
+     * (`showsShockEvidence`, QUESTIONS #30), and the order now honours that.
+     *
      * So this asserts the wording *and*, by taking the first sentence the way
      * `firstSentence` does, that it survives the compaction.
      */
     const config = createRunConfig({
       institution: 'fed',
-      difficulty: 'hard',
+      difficulty: 'medium',
       seed: 'order-energy',
       simulationVersion: SIMULATION_VERSION,
     })
@@ -160,7 +163,7 @@ describe('every meeting opens with an order, never a description', () => {
       // The wording moved into the first sentence, so the quick surface — which
       // shows only that sentence — carries the warning too. See `order.ts`.
       if (readOrder(session).detail.includes('will not answer to the rate')) sawIt = true
-      const result = submitMeeting(session, toolkitPackage(session, 'fed', 'hard'))
+      const result = submitMeeting(session, toolkitPackage(session, 'fed', 'medium'))
       if (!result.ok) break
       session = result.session
       if (session.outcome.status !== 'active') break
@@ -171,7 +174,7 @@ describe('every meeting opens with an order, never a description', () => {
   it('keeps the unreachable warning inside the compacted first sentence', () => {
     const config = createRunConfig({
       institution: 'fed',
-      difficulty: 'hard',
+      difficulty: 'medium',
       seed: 'order-energy',
       simulationVersion: SIMULATION_VERSION,
     })
@@ -183,7 +186,7 @@ describe('every meeting opens with an order, never a description', () => {
       // the first period that is followed by a space and a capital.
       const first = detail.match(/^.*?\.(?=\s+[A-Z]|\s*$)/)?.[0] ?? detail
       if (first.includes('will not answer to the rate')) sawIt = true
-      const result = submitMeeting(session, toolkitPackage(session, 'fed', 'hard'))
+      const result = submitMeeting(session, toolkitPackage(session, 'fed', 'medium'))
       if (!result.ok) break
       session = result.session
       if (session.outcome.status !== 'active') break

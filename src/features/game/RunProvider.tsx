@@ -134,7 +134,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
           'discarded rather than resumed into a model that has changed under it.',
       }
     }
-    setActive(rebuilt)
+    setActive({ ...rebuilt, resumed: true })
     setFinished(null)
     return { ok: true }
   }, [rebuild])
@@ -146,6 +146,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
       seed: options.seed,
       simulationVersion: SIMULATION_VERSION,
       scenario: options.scenario ?? null,
+      ...(options.opening === false ? { opening: false as const } : {}),
     })
     const session = startRun(config)
     setActive({
@@ -272,6 +273,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
           scenario: session.state.config.scenario,
           seed: session.state.config.seed,
           decisions: session.decisions,
+          ...(session.state.config.opening === false ? { opening: false as const } : {}),
         })
       }
 

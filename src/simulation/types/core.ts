@@ -32,6 +32,14 @@ export interface RunConfig {
    * scenario. See `simulation/scenarios/scenarios.ts`.
    */
   readonly scenario: ScenarioId | null
+  /**
+   * `false` when the player chose the full desk from the first meeting.
+   * Absent means the mandate opens small and the rest arrives an element at a
+   * time (`opening/opening.ts`). Part of the config, not a display setting,
+   * because the banked score charges only what has arrived — so it must
+   * replay, and it travels in the decision log.
+   */
+  readonly opening?: false
 }
 
 /**

@@ -5,6 +5,8 @@ import { BANKED } from '../config/scoring.ts'
 import { inflationTargetFor } from '../scenarios/scenarios.ts'
 import { STRESS_PENALTY_FLOOR } from '../config/scoring.ts'
 import { unemploymentGap } from '../engine/indices.ts'
+import { hasArrived } from '../opening/opening.ts'
+import type { RunConfig } from '../types/core.ts'
 
 /**
  * The banked score: points earned meeting by meeting, not graded at the end.
@@ -68,10 +70,38 @@ function near(distance: number, scale: number): number {
  * the floor were zero, presiding over a catastrophe would cost nothing and
  * sitting still through one would be free.
  */
+/**
+ * Which readings a meeting is charged for.
+ *
+ * All three once the opening is over. During it, only what the player could
+ * see when they decided: the snapshot at meeting *m* is what the decision at
+ * meeting *m − 1* produced, so a component counts from the snapshot after the
+ * meeting it arrived (`opening/opening.ts`). The weights of what is counted
+ * are renormalised, so a first meeting held at target banks full marks rather
+ * than a third of them.
+ */
+export interface Charged {
+  readonly prices: boolean
+  readonly jobs: boolean
+  readonly stability: boolean
+}
+
+export const ALL_CHARGED: Charged = { prices: true, jobs: true, stability: true }
+
+export function chargedAt(config: RunConfig, snapshotMeeting: number): Charged {
+  const decidedAt = snapshotMeeting - 1
+  return {
+    prices: true,
+    jobs: hasArrived('employment', config, decidedAt),
+    stability: hasArrived('shocks', config, decidedAt),
+  }
+}
+
 export function meetingQuality(
   snapshot: LatentSnapshot,
   institution: Institution,
   target: number,
+  charged: Charged = ALL_CHARGED,
 ): { readonly quality: number; readonly worst: MeetingBank['worst'] } {
   const { latent } = snapshot
 
@@ -86,7 +116,18 @@ export function meetingQuality(
     12 * Math.max(0, latent.creditSpread - 0.9)
   const stability = near(stress, BANKED.stabilityScale)
 
-  const weights = BANKED.weights[institution]
+  const full = BANKED.weights[institution]
+  const counted = {
+    prices: charged.prices ? full.prices : 0,
+    jobs: charged.jobs ? full.jobs : 0,
+    stability: charged.stability ? full.stability : 0,
+  }
+  const sum = counted.prices + counted.jobs + counted.stability
+  const weights = {
+    prices: counted.prices / sum,
+    jobs: counted.jobs / sum,
+    stability: counted.stability / sum,
+  }
   const blended =
     weights.prices * prices + weights.jobs * jobs + weights.stability * stability
 
@@ -126,7 +167,12 @@ export function bankLedger(state: SimulationState): readonly MeetingBank[] {
 
   for (let index = 1; index < state.history.length; index += 1) {
     const snapshot = state.history[index]
-    const { quality, worst } = meetingQuality(snapshot, institution, target)
+    const { quality, worst } = meetingQuality(
+      snapshot,
+      institution,
+      target,
+      chargedAt(state.config, snapshot.meetingIndex),
+    )
     const points = BANKED.meetingPoints * quality
     running += points
     out.push({

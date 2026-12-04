@@ -59,8 +59,6 @@ export interface MandateReading {
   readonly objective: number
   /** Signed distance from the objective, in its own units. */
   readonly distance: number
-  /** 0 at the objective, 1 at `scale` away. Drives the gauge. */
-  readonly fill: number
   /** How far from the objective counts as a full gauge. */
   readonly scale: number
   readonly unit: string
@@ -69,6 +67,14 @@ export interface MandateReading {
   readonly rank: 'primary' | 'equal' | 'subordinate' | 'guard'
   /** What this reading means, in the real economy. Never a definition. */
   readonly meaning: string
+  /**
+   * The landing zone, in the reading's own units: where the score counts it
+   * as met (the objective ± its tolerance; for a guard, anything above the
+   * floor). `high` is `null` for a guard, which has no ceiling.
+   */
+  readonly zone: { readonly low: number; readonly high: number | null }
+  /** The span the gauge draws, so the zone has a place to sit. */
+  readonly track: { readonly min: number; readonly max: number }
 }
 
 export interface MandateBoard {
@@ -98,10 +104,11 @@ export function readMandate(latent: LatentState, config: RunConfig): MandateBoar
     objective: target,
     distance: latent.inflationHeadline - target,
     scale: 6,
-    fill: Math.min(1, Math.abs(latent.inflationHeadline - target) / 6),
     unit: '%',
     decimals: 1,
     rank: ecb ? 'primary' : 'equal',
+    zone: { low: target - TOLERANCE.inflation, high: target + TOLERANCE.inflation },
+    track: { min: target - 6, max: target + 6 },
     meaning:
       'What a week of shopping costs against a year ago. Above the objective ' +
       'for long enough and people stop believing it will come back.',
@@ -115,10 +122,14 @@ export function readMandate(latent: LatentState, config: RunConfig): MandateBoar
     objective: latent.naturalUnemployment,
     distance: jobsGap,
     scale: 5,
-    fill: Math.min(1, Math.abs(jobsGap) / 5),
     unit: '%',
     decimals: 1,
     rank: ecb ? 'subordinate' : 'equal',
+    zone: {
+      low: latent.naturalUnemployment - TOLERANCE.unemployment,
+      high: latent.naturalUnemployment + TOLERANCE.unemployment,
+    },
+    track: { min: latent.naturalUnemployment - 5, max: latent.naturalUnemployment + 5 },
     meaning: ecb
       ? 'People who want work and cannot find it. The Treaty puts this after ' +
         'price stability — pursued without prejudice to it, never instead.'
@@ -134,10 +145,11 @@ export function readMandate(latent: LatentState, config: RunConfig): MandateBoar
     objective: GROWTH_FLOOR,
     distance: latent.realGrowth - GROWTH_FLOOR,
     scale: 4,
-    fill: Math.min(1, Math.max(0, GROWTH_FLOOR - latent.realGrowth) / 4),
     unit: '%',
     decimals: 1,
     rank: 'guard',
+    zone: { low: GROWTH_FLOOR, high: null },
+    track: { min: GROWTH_FLOOR - 4, max: GROWTH_FLOOR + 8 },
     meaning:
       'Not a target — the cost of reaching the other two. Breaking the ' +
       'economy to hit the objective is losing, not winning.',

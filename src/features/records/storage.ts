@@ -46,7 +46,6 @@ import {
 const SAVE_KEY = 'mandate.save.v1'
 const RECORDS_KEY = 'mandate.records.v1'
 const ACHIEVEMENTS_KEY = 'mandate.achievements.v1'
-const GUIDE_KEY = 'mandate.guide-seen.v1'
 
 /** The most finished mandates kept per bucket. */
 const PER_BUCKET = 5
@@ -213,30 +212,6 @@ export function recordAchievements(ids: readonly string[]): readonly string[] {
     ...Object.fromEntries(fresh.map((id) => [id, now])),
   })
   return fresh
-}
-
-/**
- * Whether this browser has been shown what a meeting is.
- *
- * One flag, set the moment the explanation opens rather than when it is
- * dismissed: a player who reloads halfway through it has already seen it, and
- * an explanation that comes back after a refresh is a bug the player cannot
- * report in any way that sounds like one.
- */
-export function hasSeenGuide(): boolean {
-  return read<boolean>(GUIDE_KEY, false) === true
-}
-
-export function markGuideSeen(): void {
-  write(GUIDE_KEY, true)
-}
-
-export function clearGuideSeen(): void {
-  try {
-    globalThis.localStorage?.removeItem(GUIDE_KEY)
-  } catch {
-    // As above.
-  }
 }
 
 export function clearAchievements(): void {

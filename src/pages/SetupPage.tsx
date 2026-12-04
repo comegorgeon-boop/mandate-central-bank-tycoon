@@ -70,13 +70,21 @@ export default function SetupPage() {
   const [scenario, setScenario] = useState<ScenarioId | null>(null)
   /** Which of the two questions the player has answered. */
   const [kind, setKind] = useState<'fictional' | 'historical'>('fictional')
+  /** The full desk from the first meeting, skipping the opening. */
+  const [fullDesk, setFullDesk] = useState(false)
 
   const trimmed = sanitizeSeed(seed)
   const chosen = SCENARIOS.find((entry) => entry.id === scenario) ?? null
 
   const start = (): void => {
     if (trimmed.length === 0) return
-    begin({ institution, difficulty, seed: trimmed, scenario })
+    begin({
+      institution,
+      difficulty,
+      seed: trimmed,
+      scenario,
+      ...(fullDesk ? { opening: false as const } : {}),
+    })
     navigate('/play/briefing')
   }
 
@@ -314,6 +322,19 @@ export default function SetupPage() {
           </p>
         )}
       </section>
+
+      {/* The opening is the default and this is the way out of it, for a
+          player who already knows the desk. One line, unticked: a newcomer
+          should never have to decide whether they are a newcomer. */}
+      <label className="mt-6 flex items-center gap-2 text-sm text-onwood-soft">
+        <input
+          type="checkbox"
+          data-full-desk=""
+          checked={fullDesk}
+          onChange={(event) => setFullDesk(event.target.checked)}
+        />
+        I know the desk — show everything from the first meeting
+      </label>
 
       <SettingsPanel className="mt-8" />
 

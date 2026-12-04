@@ -95,13 +95,22 @@ async function measure(label, { institution, difficulty, seed }) {
    * budget of 24 without saying that two thirds of the excess retires after
    * meeting three and never comes back.
    */
-  let guided = null
+  /*
+   * **Three surfaces since the opening (BRIEF 2a).** `first` is meeting one —
+   * one figure, one dial — and `steady` is the first quick meeting *after*
+   * the opening (`data-opening` gone): the surface a player lives on. The
+   * cap is charged on `steady`; measuring it during the opening would pass
+   * the budget on a screen that has not yet shown most of its elements.
+   * The arrival sentence (`data-because`) is counted: it is prose on screen.
+   */
+  const QUICK = '[data-order],,[data-aim],,[data-because],,[data-welcome-back],,[data-tempo="quick"]'
+  let first = null
   let steady = null
   let heavy = null
 
   for (
     let meeting = 0;
-    meeting < 14 && (guided === null || steady === null || heavy === null);
+    meeting < 26 && (first === null || steady === null || heavy === null);
     meeting += 1
   ) {
     if (await isResult(page)) break
@@ -113,21 +122,10 @@ async function measure(label, { institution, difficulty, seed }) {
       .catch(() => false)
 
     if (isQuick) {
-      const count = await page.evaluate(
-        COUNT('[data-order],,[data-aim],,[data-tempo="quick"]'),
-      )
-      const stillGuided = await page
-        .locator('[data-tempo="quick"]')
-        .getByText('Start here')
-        .or(page.locator('[data-tempo="quick"]').getByText('The dial'))
-        .or(page.locator('[data-tempo="quick"]').getByText('How this ends'))
-        .count()
-        .catch(() => 0)
-      if (stillGuided > 0) {
-        if (guided === null) guided = count
-      } else if (steady === null) {
-        steady = count
-      }
+      const count = await page.evaluate(COUNT(QUICK))
+      const opening = (await page.locator('[data-opening]').count()) > 0
+      if (meeting === 0) first = count
+      else if (!opening && steady === null) steady = count
     }
 
     if (!isQuick && heavy === null) {
@@ -142,7 +140,7 @@ async function measure(label, { institution, difficulty, seed }) {
   }
 
   await browser.close()
-  return { label, guided, steady, heavy }
+  return { label, first, steady, heavy }
 }
 
 const rows = []
@@ -157,10 +155,10 @@ for (const [label, config] of [
 console.log('')
 console.log('Words a player must read before deciding')
 console.log('='.repeat(64))
-console.log('bucket        quick (guided)  quick (steady)   heavy surface')
+console.log('bucket        meeting 1       quick (steady)   heavy surface')
 for (const row of rows) {
   console.log(
-    `${row.label.padEnd(13)} ${String(row.guided ?? '—').padStart(13)} ${String(row.steady ?? '—').padStart(15)} ${String(row.heavy ?? '—').padStart(15)}`,
+    `${row.label.padEnd(13)} ${String(row.first ?? '—').padStart(13)} ${String(row.steady ?? '—').padStart(15)} ${String(row.heavy ?? '—').padStart(15)}`,
   )
 }
 console.log('')

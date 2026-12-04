@@ -4,6 +4,8 @@ import {
   unemploymentGap,
   type RunSession,
   publishedView,
+  getDifficulty,
+  hasArrived,
 } from '../../simulation/index.ts'
 
 /**
@@ -79,8 +81,13 @@ export function readOrder(session: RunSession): MeetingOrder {
   // because a point of unemployment gap and a point of inflation miss are not
   // the same amount of trouble — the engine's own score weights say so, and
   // this is the same judgement in one number.
+  //
+  // Before employment has arrived (`opening/opening.ts`) the order speaks of
+  // inflation only: a first-meeting player shown one figure must not be
+  // commanded about a second one they cannot see.
+  const jobsSeen = hasArrived('employment', config, state.meetingIndex)
   const priceUrgency = absPrice
-  const jobsUrgency = absJobs * 0.8
+  const jobsUrgency = jobsSeen ? absJobs * 0.8 : 0
 
   const severity: MeetingOrder['severity'] =
     Math.max(priceUrgency, jobsUrgency) > 2
@@ -115,14 +122,19 @@ export function readOrder(session: RunSession): MeetingOrder {
      * now travel together, because a distance you cannot close is a
      * different instruction from a distance you can.
      */
-    const unreachable = leg !== null && leg.answersToRates === 'no' && leg.share > 0.3
+    // Only where the difficulty shows shock evidence: the split is computed
+    // from the true drivers, and at hard the diagnosis is withheld on purpose
+    // (`showsShockEvidence`, QUESTIONS #30).
+    const diagnosed = getDifficulty(config.difficulty).showsShockEvidence
+    const unreachable =
+      diagnosed && leg !== null && leg.answersToRates === 'no' && leg.share > 0.3
     const parts: string[] = [
       unreachable
         ? `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective, and ${outOfReach.toFixed(1)} of them will not answer to the rate — it is mostly ${leg.label}.`
         : `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective.`,
     ]
 
-    if (leg !== null && leg.share > 0.3 && !unreachable) {
+    if (diagnosed && leg !== null && leg.share > 0.3 && !unreachable) {
       parts.push(`Mostly ${leg.label}.`)
     }
 
@@ -141,7 +153,7 @@ export function readOrder(session: RunSession): MeetingOrder {
   }
 
   /* ── Unemployment is the problem ──────────────────────────────────────── */
-  if (absJobs > MATERIAL) {
+  if (jobsSeen && absJobs > MATERIAL) {
     const slack = jobsGap > 0
     return {
       command: slack
@@ -161,7 +173,9 @@ export function readOrder(session: RunSession): MeetingOrder {
   return {
     command: 'Hold the line.',
     detail:
-      `Inflation ${absPrice.toFixed(1)} from target, unemployment ${absJobs.toFixed(1)} from sustainable. ` +
+      (jobsSeen
+        ? `Inflation ${absPrice.toFixed(1)} from target, unemployment ${absJobs.toFixed(1)} from sustainable. `
+        : `Inflation ${absPrice.toFixed(1)} from target — inside the zone. `) +
       (fragility > 45
         ? 'Calm is where the next crisis is being built — the longer this lasts the larger it lands.'
         : 'Nothing needs fixing. The job is not to break it.'),
