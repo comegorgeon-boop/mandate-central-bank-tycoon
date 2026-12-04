@@ -678,15 +678,19 @@ export function MandateGauges({
             </div>
 
             <p className="mt-1 font-mono text-2xs text-ink-soft">
+              {/* One word: where the cursor is. The distance in figures is
+                  the order line's, two inches up — saying it again here was
+                  six words and three figures on the surface with a cap on
+                  both. */}
               {reading.kind === 'guard'
                 ? breached
-                  ? 'the economy is shrinking'
-                  : 'still growing'
+                  ? 'shrinking'
+                  : 'growing'
                 : met
                   ? 'in the zone'
-                  : `${Math.abs(reading.distance).toFixed(1)} ${
-                      reading.distance > 0 ? 'above' : 'below'
-                    } ${reading.id === 'inflation' ? 'target' : 'sustainable'}`}
+                  : reading.distance > 0
+                    ? 'above'
+                    : 'below'}
             </p>
           </div>
         )

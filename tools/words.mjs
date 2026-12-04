@@ -136,7 +136,12 @@ async function measure(label, { institution, difficulty, seed }) {
       heavy = await page.evaluate(COUNT('main'))
     }
 
-    if ((await decideAndAdvance(page, { move: 0 })) === 'result') break
+    // Follow the order line a notch at a time. A chair that only ever held
+    // was dismissed at the ECB before the opening ended, so the steady
+    // surface there was never measured at all.
+    const command = (await page.locator('[data-order]').first().textContent().catch(() => '')) ?? ''
+    const move = /back down|heat out/i.test(command) ? 25 : /back up|back to work/i.test(command) ? -25 : 0
+    if ((await decideAndAdvance(page, { move })) === 'result') break
   }
 
   await browser.close()
@@ -149,7 +154,15 @@ for (const [label, config] of [
   ['fed/hard', { institution: 'fed', difficulty: 'hard', seed: 'WORDS-2' }],
   ['ecb/medium', { institution: 'ecb', difficulty: 'medium', seed: 'WORDS-3' }],
 ]) {
-  rows.push(await measure(label, config))
+  // A mandate can end before the opening does (ECB medium dismisses a
+  // simple chair around meeting eleven); a row with no steady surface is a
+  // hole in the measurement, so try the next seed rather than report "—".
+  let row = await measure(label, config)
+  for (let retry = 1; row.steady === null && retry <= 4; retry += 1) {
+    const again = await measure(label, { ...config, seed: `${config.seed}-${retry}` })
+    row = { ...again, first: row.first ?? again.first, heavy: row.heavy ?? again.heavy }
+  }
+  rows.push(row)
 }
 
 console.log('')
@@ -162,7 +175,7 @@ for (const row of rows) {
   )
 }
 console.log('')
-console.log('The steady quick surface is capped at 75 — see tools/words.mjs for the')
+console.log('The steady quick surface is capped at 65 — see tools/words.mjs for the')
 console.log('word-by-word accounting, and QUESTIONS.md #14: I was given 40 and the')
 console.log('three new requests on this surface cost 41 between them.')
 console.log('carries three lessons and retires after meeting three; the heavy')
@@ -225,7 +238,14 @@ console.log('much of it is compulsory.')
  * them, and the standing call is 7 and could be a label. Either is one commit.
  * See docs/QUESTIONS.md.
  */
-const CAP = 75
+/*
+ * **65, lowered (BRIEF phase 2b), not re-baselined.** The opening took the
+ * dial hint off the steady surface (it teaches during the opening and is
+ * gone after), the gauge captions became one word each (the distance is the
+ * order line's), and the unreachable clause lost five words without losing
+ * its warning — `dev/orderOnly.ts` still serves 40/40 on easy. Measured 62.
+ */
+const CAP = 65
 const over = rows.filter((row) => (row.steady ?? 0) > CAP)
 if (over.length > 0) {
   console.log('')

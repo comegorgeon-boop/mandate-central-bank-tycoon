@@ -1092,3 +1092,15 @@ hard, the information ladder deliberately withholds the shock diagnosis
 follow `showsShockEvidence` — easy and medium keep them, hard does not; the
 player at hard reads the newswire and the published core/headline split, as
 the ladder intends. **To reverse:** drop the gate in the two components.
+
+## 31. Deploying phase 1: the Cloudflare token has expired (BLOCKED, waiting for you)
+
+Phase 1 is merged into `main` (`5ba8caf`) and pushed, and passes the whole
+finish line (tests 1280, lint, words 53/68/68, figures, classes, offline,
+contrast, browser soak of 291 screens). `npm run deploy` fails: *"Your auth
+token has expired and could not be refreshed, and the environment is
+non-interactive."* Only you can reconnect it: type `! npx wrangler login` in
+the session (or set `CLOUDFLARE_API_TOKEN`). I did not use `--temporary`,
+which would publish to an anonymous account. In the meantime phase 2 is
+continuing on `winter/phase-2-foundations`; the next deploy will carry
+whatever is merged by then.

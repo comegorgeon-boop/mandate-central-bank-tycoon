@@ -23,8 +23,9 @@ Avant toute chose, lis docs/REPRISE.md puis docs/BRIEF.md.
   les deux règles de lint qui sont des bugs et non du style : un hook après
   un retour anticipé, et une opacité posée sur un élément qui porte du texte
 - `npm run lint` n'a pas d'erreur (les avertissements sont tolérés)
-- `npm run check:words` est vert — la surface rapide reste sous 75 mots de
-  prose. Le plafond est un **relevé** : il était à 60, mais le compte ne
+- `npm run check:words` est vert — la surface rapide reste sous 65 mots de
+  prose (abaissé de 75 à l'hiver 2026, phase 2 du BRIEF ; mesurée après
+  l'ouverture). Le plafond fut un **relevé** : il était à 60, mais le compte ne
   couvrait pas la ligne d'ordre — l'outil ne mesurait que
   `[data-tempo="quick"]`, qui ne contient pas la bannière. Toute addition
   remplace, elle ne s'ajoute pas. Ce qui rend le plafond sûr est `npx tsx src/simulation/dev/orderOnly.ts`,

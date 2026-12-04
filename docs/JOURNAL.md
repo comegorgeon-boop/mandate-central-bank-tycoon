@@ -1712,3 +1712,37 @@ campaign's financial block (phase 3), where it matters more.
 **Bothers me.** "Reachable" in `soak.test.ts` means reachable *somewhere*; a
 catalogue entry promises more than that. The probe stays as a dev tool, not a
 test — a 1-in-50 event would make a seeded test brittle or slow.
+
+---
+
+## 32 — A game that is really smaller at the start (phase 2, first half)
+
+**Did.** `simulation/opening/opening.ts`: meeting 1 is one figure (inflation),
+one dial, one landing zone; employment (m2), the trade-off (m3), shocks (m4),
+the wager (m6), the advisers (m8) and the full desk (m10) arrive one at a
+time, each announced by one sentence (`because`). Scenarios compress it into
+three meetings. The quick surface, the order line, the bulletin, the interval
+film and the reaction screen wait for their element; the five-step spotlight
+tour is deleted. "I know the desk" on setup skips the opening; it is part of
+the config because the score charges only what has arrived (SCORING 3.0.0),
+and travels in the decision log as an optional ninth field, so every older
+log still decodes to the same run. Gauges became destinations (track, zone,
+cursor). Recaps: your policy against doing nothing, the meeting's banked
+points ticking, the year's total, "welcome back" on resume. `explain/cheers.ts`
+on the bulletin's rules.
+
+**Measured.** Words on the quick surface: meeting 1 16 (Fed) / 27 (ECB);
+steady 59 / 46 / 56, against 75 → **cap lowered to 65**. Before the opening,
+meeting 1 on a phone was ~620 words and ~72 figures. Order-only reader still
+40/40 on easy at both institutions. Tests 1289, offline clean, classes clean.
+The copy-figures guard of entry 29 caught my own "Three meetings" in the
+first cheer within the hour.
+
+**Bothers me.** The engine's own rule chair rarely finishes medium or hard
+(Fed medium 1/12 completed, ECB medium 7/12, hard 0/12; ECB medium dismisses
+an order-following chair around meeting 11 with inflation running 5 → 10.6
+under an energy shock it cannot touch). Pre-existing — the opening changes no
+economics — but it is the ECB, and the euro campaign is the ECB. Phase 3's
+balance pass starts there. Also: the year recap shows only on quick meetings;
+the full room gets it in phase 4. Deploy of phase 1 blocked on an expired
+Cloudflare token (QUESTIONS #31).

@@ -37,6 +37,7 @@ first-meeting player for unemployment they were not shown would be a trap.
 | --- | --- | --- | --- | --- |
 | before | 30+ figures, 10 tabs, ~620 words | | | |
 | target | 3 elements | 5 | 7 | full |
+| built | inflation gauge + zone, dial, order (16 words) | + jobs & growth gauges, trade-off panel, recap | + shocks lid, cause bar, dispatches, wager | full desk, room door (steady 46-59 words) |
 
 ## 2. A destination always visible
 

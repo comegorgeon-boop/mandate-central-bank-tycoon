@@ -291,7 +291,7 @@ export function QuickMeeting({
           <div className="grid grid-cols-1 border-t border-edge sm:grid-cols-3">
             <div className="min-w-0 px-2 py-1.5 sm:border-r sm:border-edge">
               <p className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-faint">
-                What is pushing inflation
+                Pushing inflation
               </p>
               <div className="mt-1">
                 <CauseBar explanation={inflation} compact legend="folded" />
@@ -447,7 +447,7 @@ export function QuickMeeting({
                  been obeyed is not help, it is furniture — and on a screen
                  whose whole argument is that position is stable, a permanent
                  hint occupies a row that a real reading could have had. */
-              hint={touched ? null : `Moves in ${range.increment} bp steps — arrow keys work.`}
+              hint={touched || has('desk') ? null : `Moves in ${range.increment} bp steps — arrow keys work.`}
               onChange={(basisPoints) => {
                 setMove(basisPoints)
                 rememberTheDial()
@@ -697,7 +697,7 @@ function Recap({
             </p>
           </>
         ) : (
-          <p className="font-mono text-2xs text-ink-soft">Not arrived yet — that is the lag.</p>
+          <p className="font-mono text-2xs text-ink-soft">Nothing arrived yet: the lag.</p>
         )}
         {last !== null && (
           <span

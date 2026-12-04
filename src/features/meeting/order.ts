@@ -130,7 +130,7 @@ export function readOrder(session: RunSession): MeetingOrder {
       diagnosed && leg !== null && leg.answersToRates === 'no' && leg.share > 0.3
     const parts: string[] = [
       unreachable
-        ? `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective, and ${outOfReach.toFixed(1)} of them will not answer to the rate — it is mostly ${leg.label}.`
+        ? `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective, and ${outOfReach.toFixed(1)} of them ${leg.label}, out of the rate's reach.`
         : `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective.`,
     ]
 
