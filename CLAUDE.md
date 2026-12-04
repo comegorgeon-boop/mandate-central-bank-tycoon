@@ -1,3 +1,5 @@
+Avant toute chose, lis docs/REPRISE.md puis docs/BRIEF.md.
+
 # Mandate: Central Bank Tycoon
 
 ## Règles non négociables

@@ -32,3 +32,9 @@ dist-ssr
 # screen is being worked on, they are full-size PNGs, and the board is the
 # thing that is supposed to be kept.
 captures/
+
+# Course material the euro-area mode is built from (the teacher's handouts).
+# It is read locally and NEVER committed: this repository is public, and the
+# handouts are someone else's work. The game uses their ideas and references,
+# written in its own words — never their text.
+docs/sources/
