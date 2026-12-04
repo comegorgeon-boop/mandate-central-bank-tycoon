@@ -1,3 +1,4 @@
+import type { Architecture } from '../euro/architecture.ts'
 import type { Difficulty, Institution, RunConfig } from '../types/core.ts'
 import type { GuidanceState, PolicyStance } from '../types/policy.ts'
 import type { LatentState, SimulationState } from '../types/state.ts'
@@ -485,7 +486,15 @@ export function createRunConfig(options: {
   readonly simulationVersion: string
   readonly mode?: RunConfig['mode']
   readonly scenario?: RunConfig['scenario']
+  readonly opening?: false
+  readonly architecture?: Architecture
 }): RunConfig {
+  // Present only when it is `false`, so every config that opens small is
+  // byte-identical to one written before the opening existed.
+  const opening = {
+    ...(options.opening === false ? { opening: false as const } : {}),
+    ...(options.architecture === undefined ? {} : { architecture: options.architecture }),
+  }
   const scenario = options.scenario ?? null
   if (scenario !== null) {
     // A scenario decides its own institution, its own rules and its own
@@ -500,6 +509,7 @@ export function createRunConfig(options: {
       mode: 'historical',
       meetingCount: definition.meetingCount,
       scenario,
+      ...opening,
     }
   }
   return {
@@ -525,6 +535,7 @@ export function createRunConfig(options: {
     meetingCount:
       getDifficulty(options.difficulty).tutorialGoal?.maxMeetings ??
       tenureHorizon(options.institution),
+    ...opening,
   }
 }
 

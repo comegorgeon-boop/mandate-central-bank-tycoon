@@ -12,6 +12,8 @@ import {
   type PolicyPackage,
   type RunSession,
   unlockedAt,
+  hasArrived,
+  theScore,
 } from '../../simulation/index.ts'
 import { realiseDue, type LedgerEntry } from '../policy/instrumentLedger.ts'
 import type { SettledPromise } from '../policy/settledPromise.ts'
@@ -27,12 +29,10 @@ import { PublicFinancesPanel } from './panels/PublicFinancesPanel.tsx'
 import { LaborPanel } from './panels/LaborPanel.tsx'
 import { MarketsPanel } from './panels/MarketsPanel.tsx'
 import { MandateChartPanel } from './panels/MandateChartPanel.tsx'
-import { FirstMeetingGuide } from './FirstMeetingGuide.tsx'
 import { QuickMeeting } from './QuickMeeting.tsx'
 import { DecisiveBanner } from './DecisiveBanner.tsx'
 import { readTempo, decisiveMeetingOf } from '../../simulation/meeting/tempo.ts'
 import { useNarrowScreen } from '../../components/useNarrowScreen.ts'
-import { hasSeenGuide, markGuideSeen } from '../records/storage.ts'
 import { MeetingBriefPanel } from './panels/MeetingBriefPanel.tsx'
 import { PressPanel } from './panels/PressPanel.tsx'
 import { ObjectivePanel } from './panels/ObjectivePanel.tsx'
@@ -106,6 +106,7 @@ export function MeetingScreen({
   counterfactual,
   scoreboard,
   onConfirm,
+  resumed = false,
 }: {
   readonly session: RunSession
   /** Projections due to be checked against what happened. See `runContext`. */
@@ -117,6 +118,8 @@ export function MeetingScreen({
   /** Which school has been right so far. */
   readonly scoreboard: Scoreboard
   readonly onConfirm: (pkg: PolicyPackage) => MeetingResult
+  /** Just rebuilt from a save: greet the player with where they were. */
+  readonly resumed?: boolean
 }) {
   const [panel, setPanel] = useState<PanelId>('press')
   // Phone width puts the tab the player came for above the context. See the
@@ -150,20 +153,21 @@ export function MeetingScreen({
   // This component is remounted at every meeting, so each of these is shown
   // exactly once, in order: first the interval that has just elapsed, then the
   // same-day reaction to the decision that opened it, then the meeting.
+  // Both wait for their element of the opening (`opening/opening.ts`): the
+  // interval is a film of shocks landing, and the reaction screen is ten
+  // market readings — the dossier the opening exists to hold back.
+  const index = session.state.meetingIndex
   const [playingInterval, setPlayingInterval] = useState(
-    () => session.interval.length > 0 && shouldPlayInterval(settings),
+    () =>
+      session.interval.length > 0 &&
+      shouldPlayInterval(settings) &&
+      hasArrived('shocks', session.state.config, index),
   )
   const [showReaction, setShowReaction] = useState(
-    session.onTheDay !== null && session.previousObservation !== null,
+    session.onTheDay !== null &&
+      session.previousObservation !== null &&
+      hasArrived('desk', session.state.config, index),
   )
-  // What a meeting is, shown once per browser, on the first one. The flag is
-  // written here rather than on dismissal so a reload mid-explanation does not
-  // start it again — see `hasSeenGuide`.
-  const [showGuide, setShowGuide] = useState(() => {
-    if (session.state.meetingIndex !== 0 || hasSeenGuide()) return false
-    markGuideSeen()
-    return true
-  })
 
   const { config } = session.state
   const institution = getInstitution(config.institution)
@@ -200,10 +204,7 @@ export function MeetingScreen({
    */
   useEffect(() => {
     globalThis.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-    // `showGuide` is in here too: the first-meeting guide scrolls its own
-    // anchors into view, which is right while it is running and leaves the
-    // player a thousand pixels down the page the moment it finishes.
-  }, [session.state.meetingIndex, playingInterval, showReaction, showGuide])
+  }, [session.state.meetingIndex, playingInterval, showReaction])
   // How the mandate is going, in both directions. The interface used to
   // signal only danger; a mandate going well now says so, and names why.
   // The mandate's own objective and sustainable rate, not the institution's.
@@ -409,20 +410,7 @@ export function MeetingScreen({
             />
           )}
 
-          {showGuide && (
-            <FirstMeetingGuide
-              onPanel={(next) => setPanel(next as PanelId)}
-              onDone={() => {
-                setShowGuide(false)
-                // Back to the newspaper, which is where a meeting opens. The
-                // guide ends on the desk because that is what its last step
-                // points at, and leaving a first-time player there would skip
-                // them past every screen that tells them why they are moving
-                // anything.
-                setPanel('press')
-              }}
-            />
-          )}
+
 
           {/* Two groups, and on a phone they swap.
 
@@ -466,6 +454,8 @@ export function MeetingScreen({
             The record itself is not lost either: it is the standing panel in
             the room, one click away, where a record belongs.
           */}
+          {resumed && <WelcomeBack session={session} />}
+
           <OrderBanner
             command={order.command}
             detail={order.detail}
@@ -503,7 +493,7 @@ export function MeetingScreen({
           {because !== null && (
             <p
               data-because=""
-              className="mt-3 text-sm text-onwood-soft"
+              className="mt-3 px-2 text-sm text-onwood-soft"
             >
               {because}
             </p>
@@ -512,6 +502,7 @@ export function MeetingScreen({
           {quick ? (
             <QuickMeeting
               session={session}
+              counterfactual={counterfactual}
               onConfirm={onConfirm}
               onOpenRoom={() => {
                 setRoomOpen(true)
@@ -888,5 +879,26 @@ export function MeetingScreen({
         </>
       )}
     </main>
+  )
+}
+
+/**
+ * **Where you were, in three lines** — shown once, on the meeting a saved
+ * mandate resumes at (BRIEF 2d). A player coming back after a day has
+ * forgotten the economy and the score; the order line says what to do, and
+ * this says where they are doing it from.
+ */
+function WelcomeBack({ session }: { readonly session: RunSession }) {
+  const banked = theScore(session.state).total
+  return (
+    <div className="mt-3 border-y border-edge-accent bg-raised px-2 py-1.5" data-welcome-back="">
+      <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent-strong">
+        Welcome back
+      </p>
+      <p className="mt-0.5 font-mono text-2xs text-ink-soft">{tenureLine(session)}.</p>
+      <p className="font-mono text-2xs text-ink-soft">
+        Banked so far: <span className="font-semibold text-ink">{Math.round(banked).toLocaleString('en-US')}</span>.
+      </p>
+    </div>
   )
 }

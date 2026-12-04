@@ -9,6 +9,11 @@ import {
   liveShocks,
   readMandate,
   publishedView,
+  bankLedger,
+  MEETINGS_PER_YEAR,
+  hasArrived,
+  getDifficulty,
+  type OpeningElement,
   type ReadingId,
   type CallBand,
   type MeetingResult,
@@ -36,6 +41,7 @@ import { readDispatches } from './dispatches.ts'
  */
 const OPENING_LESSONS: ReadonlySet<string> = new Set(['guide-0', 'guide-1', 'guide-2'])
 import { readConsequence } from './consequence.ts'
+import type { CounterfactualLine } from './counterfactualLine.ts'
 import {
   Arrow,
   Figure,
@@ -140,8 +146,11 @@ export function QuickMeeting({
   onConfirm,
   onOpenRoom,
   shock = null,
+  counterfactual = null,
 }: {
   readonly session: RunSession
+  /** What the policy has delivered so far, for the recap strip. */
+  readonly counterfactual?: CounterfactualLine | null
   readonly onConfirm: (pkg: PolicyPackage) => MeetingResult
   /** Promotes this meeting to the full apparatus, for this meeting only. */
   readonly onOpenRoom: () => void
@@ -172,9 +181,18 @@ export function QuickMeeting({
   // times rather than smearing into one.
   const notch = useNotch(Math.round(move / range.increment))
 
+  /*
+   * **What has arrived.** The opening introduces the screen an element at a
+   * time (`simulation/opening/opening.ts`); everything here that belongs to
+   * an element not yet introduced is simply not drawn — not folded, not
+   * greyed: a newcomer's first meeting has one figure, one dial, one zone.
+   */
+  const has = (element: OpeningElement): boolean =>
+    hasArrived(element, config, session.state.meetingIndex)
+
   const priced = pricedMoveBp(session)
   const markers: GhostMarker[] = []
-  if (priced !== null) {
+  if (priced !== null && has('wager')) {
     markers.push({
       id: 'market',
       label: 'priced',
@@ -196,7 +214,10 @@ export function QuickMeeting({
   const inflation = explainInflation(seen, config)
   const shocks = liveShocks(session.state)
   const dispatches = readDispatches(session, { compact: true })
-  const board = readMandate(seen, config)
+  const fullBoard = readMandate(seen, config)
+  const board = has('employment')
+    ? fullBoard
+    : { ...fullBoard, readings: fullBoard.readings.filter((reading) => reading.id === 'inflation') }
   const consequence = readConsequence(session, move)
 
   // The previous meeting's readings, for the gauges' direction arrows. Read
@@ -232,12 +253,17 @@ export function QuickMeeting({
     <motion.section
       aria-label="This meeting"
       data-tempo="quick"
+      // Still opening: tools measure the steady surface after this is gone.
+      data-opening={has('desk') ? undefined : ''}
       style={shake === false ? undefined : shake}
       className="mt-3 border-y border-edge-strong bg-page"
     >
       {/* The order is drawn by `MeetingScreen`, above this component and
           above the room alike — one banner at the top of both surfaces,
           rather than one per surface that could drift apart. */}
+      {session.state.meetingIndex > 0 && (
+        <Recap session={session} counterfactual={counterfactual} />
+      )}
       <PanelGrid>
         <Panel title="Where it stands" span={3} weight={1}>
           {/* Three readings: two to close, one not to break. The gauges make
@@ -255,11 +281,17 @@ export function QuickMeeting({
             It now sits in the first of the three columns, directly beneath
             the number it decomposes, and says what it is — *what is pushing
             inflation* — rather than an unattached "what is causing it".
+
+            Arrives with shocks, because before them there is nothing for it
+            to split — and only where the difficulty shows shock evidence: it
+            is computed from the true drivers, and at hard withholding the
+            diagnosis is the point (QUESTIONS #30).
           */}
+          {has('shocks') && getDifficulty(config.difficulty).showsShockEvidence && (
           <div className="grid grid-cols-1 border-t border-edge sm:grid-cols-3">
             <div className="min-w-0 px-2 py-1.5 sm:border-r sm:border-edge">
               <p className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-faint">
-                What is pushing inflation
+                Pushing inflation
               </p>
               <div className="mt-1">
                 <CauseBar explanation={inflation} compact legend="folded" />
@@ -267,6 +299,7 @@ export function QuickMeeting({
             </div>
             <div className="hidden sm:col-span-2 sm:block" />
           </div>
+          )}
         </Panel>
 
         {/* ── Rank one and a half: what is still arriving. The most visible
@@ -277,7 +310,7 @@ export function QuickMeeting({
               default screen. `LIVE SHOCKS — 2` says whether it is worth
               opening, which is the rule that makes folding a saving rather
               than a click in front of each piece. */}
-        {shocks.length > 0 && (
+        {shocks.length > 0 && has('shocks') && (
           <div className="sm:col-span-2">
             <FoldedPanel
               id="live-shocks"
@@ -293,7 +326,7 @@ export function QuickMeeting({
             at every difficulty, then whatever actually landed — through the
             same slot and in the same voice, so the game stops guiding without
             a seam. No help box: "tout vit dans le terminal". */}
-        {dispatches.length > 0 && (
+        {dispatches.length > 0 && has('shocks') && (
         <FoldedPanel
           id="dispatches"
           title="Dispatches"
@@ -414,7 +447,7 @@ export function QuickMeeting({
                  been obeyed is not help, it is furniture — and on a screen
                  whose whole argument is that position is stable, a permanent
                  hint occupies a row that a real reading could have had. */
-              hint={touched ? null : `Moves in ${range.increment} bp steps — arrow keys work.`}
+              hint={touched || has('desk') ? null : `Moves in ${range.increment} bp steps — arrow keys work.`}
               onChange={(basisPoints) => {
                 setMove(basisPoints)
                 rememberTheDial()
@@ -429,6 +462,7 @@ export function QuickMeeting({
               Never a figure: this engine is built on the gap between the
               latent state and the published one, and printing a forecast
               would read the hidden state out loud. See `consequence.ts`. ── */}
+        {has('tradeoff') && (
         <Panel
           title="If you take it"
           weight={2}
@@ -451,6 +485,7 @@ export function QuickMeeting({
             </p>
           </div>
         </Panel>
+        )}
 
         {/* ── The wager, demoted. It is a real mechanic about a second-order
               thing — surprising the market — and it was occupying the place
@@ -461,6 +496,7 @@ export function QuickMeeting({
               screen whose whole complaint is figures. The lid says how far the
               dial is from what the market has priced, which is the one number
               the four rows exist to produce: `THE BOOK — 60 bp of surprise`. */}
+        {has('wager') && (
         <FoldedPanel
           id="the-book"
           title="Against the priced path"
@@ -514,6 +550,7 @@ export function QuickMeeting({
             )}
           </Row>
         </FoldedPanel>
+        )}
 
         {/* NOTE: a second copy of the dial, the wire, the desk and the old
             "The book" panel used to live here. They were left behind when
@@ -530,6 +567,7 @@ export function QuickMeeting({
               compulsory and this is the same principle. The lid says whether
               one is standing, because that is the only thing a player needs
               to know without opening it. */}
+        {has('wager') && (
         <div className="sm:col-span-3">
           <FoldedPanel
             id="your-call"
@@ -547,6 +585,7 @@ export function QuickMeeting({
             />
           </FoldedPanel>
         </div>
+        )}
       </PanelGrid>
 
       {rejected !== null && (
@@ -573,6 +612,7 @@ export function QuickMeeting({
         >
           {move === 0 ? 'Hold' : 'Take it'}
         </motion.button>
+        {has('advisers') && (
         <button
           type="button"
           onClick={onOpenRoom}
@@ -581,6 +621,7 @@ export function QuickMeeting({
         >
           Open the room
         </button>
+        )}
       </div>
 
       {/* ── The foot. The seal stays; **the serial does not.**
@@ -610,5 +651,85 @@ export function QuickMeeting({
         </span>
       </div>
     </motion.section>
+  )
+}
+
+/**
+ * **The recap, at the top of every meeting after the first.** (BRIEF 2d)
+ *
+ * What your decisions have done so far, as one figure against doing nothing
+ * (the exact counterfactual — `counterfactualLine.ts`), what the last meeting
+ * banked, and — when something crossed — the cheer (`explain/cheers.ts`).
+ * It replaces nothing on the surface: before it, the only place a player was
+ * told what their policy had done was the reaction screen, which the opening
+ * holds back and which listed ten market readings.
+ */
+function Recap({
+  session,
+  counterfactual,
+}: {
+  readonly session: RunSession
+  readonly counterfactual: CounterfactualLine | null
+}) {
+  const ledger = bankLedger(session.state)
+  const last = ledger.at(-1) ?? null
+  const figure = counterfactual?.figure ?? null
+  // The year's recap, on the meeting that closes one: what the year banked.
+  const index = session.state.meetingIndex
+  const year = index > 0 && index % MEETINGS_PER_YEAR === 0 ? index / MEETINGS_PER_YEAR : null
+  const yearBanked = ledger.slice(-MEETINGS_PER_YEAR).reduce((sum, entry) => sum + entry.points, 0)
+  const cheer = session.cheer
+  return (
+    <div className="border-b border-edge bg-raised px-2 py-1.5" data-recap="">
+      <div className="flex items-baseline gap-3">
+        <span className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-faint">
+          Your policy
+        </span>
+        {figure !== null ? (
+          <>
+            <span className="font-mono text-lg font-semibold tabular-nums text-ink">
+              {figure.value > 0 ? '+' : '−'}
+              {Math.abs(figure.value).toFixed(figure.decimals)}
+              <span className="text-sm text-ink-faint"> {figure.unit}</span>
+            </span>
+            <p className="min-w-0 truncate font-mono text-2xs text-ink-soft">
+              {figure.series}, against doing nothing
+            </p>
+          </>
+        ) : (
+          <p className="font-mono text-2xs text-ink-soft">Nothing arrived yet: the lag.</p>
+        )}
+        {last !== null && (
+          <span
+            className={`ml-auto shrink-0 font-mono text-sm font-semibold tabular-nums ${
+              last.points >= 0 ? 'text-good' : 'text-bad'
+            }`}
+            data-banked=""
+          >
+            <RollingNumber value={last.points} decimals={0} prefix={last.points >= 0 ? '+' : ''} suffix=" banked" />
+          </span>
+        )}
+      </div>
+      {year !== null && (
+        <p className="mt-1 font-mono text-xs text-ink" data-year-recap="">
+          Year {year} done:{' '}
+          <span className={`font-semibold ${yearBanked >= 0 ? 'text-good' : 'text-bad'}`}>
+            {Math.round(yearBanked).toLocaleString('en-US')} banked
+          </span>
+          .
+        </p>
+      )}
+      {cheer !== null && (
+        <motion.p
+          data-cheer={cheer.kind}
+          initial={{ y: 4 }}
+          animate={{ y: 0 }}
+          transition={SPRING}
+          className="mt-1 font-mono text-xs font-semibold text-good"
+        >
+          {cheer.line}
+        </motion.p>
+      )}
+    </div>
   )
 }

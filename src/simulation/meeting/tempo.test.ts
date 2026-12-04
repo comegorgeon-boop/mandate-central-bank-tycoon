@@ -38,11 +38,12 @@ function openRun(difficulty: 'easy' | 'medium' | 'hard' = 'medium') {
 }
 
 describe('not every meeting is a meeting', () => {
-  it('opens the whole room at the first meeting, always', () => {
-    // The one where a player learns what a meeting is, and the one the
-    // first-meeting guide points at — it names the tab strip and the confirm
-    // step, neither of which a quick meeting has.
-    expect(readTempo(openRun()).tempo).toBe('full')
+  it('opens small: the first meeting is quick and says what it is', () => {
+    // One figure, one dial, one zone — the opening (`opening/opening.ts`).
+    // The whole room at the first meeting was 620 words on a phone.
+    const reading = readTempo(openRun())
+    expect(reading.tempo).toBe('quick')
+    expect(reading.because).toMatch(/one dial/i)
   })
 
   it('keeps the fast surface on most meetings', () => {

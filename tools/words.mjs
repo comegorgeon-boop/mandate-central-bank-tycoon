@@ -95,13 +95,22 @@ async function measure(label, { institution, difficulty, seed }) {
    * budget of 24 without saying that two thirds of the excess retires after
    * meeting three and never comes back.
    */
-  let guided = null
+  /*
+   * **Three surfaces since the opening (BRIEF 2a).** `first` is meeting one —
+   * one figure, one dial — and `steady` is the first quick meeting *after*
+   * the opening (`data-opening` gone): the surface a player lives on. The
+   * cap is charged on `steady`; measuring it during the opening would pass
+   * the budget on a screen that has not yet shown most of its elements.
+   * The arrival sentence (`data-because`) is counted: it is prose on screen.
+   */
+  const QUICK = '[data-order],,[data-aim],,[data-because],,[data-welcome-back],,[data-tempo="quick"]'
+  let first = null
   let steady = null
   let heavy = null
 
   for (
     let meeting = 0;
-    meeting < 14 && (guided === null || steady === null || heavy === null);
+    meeting < 26 && (first === null || steady === null || heavy === null);
     meeting += 1
   ) {
     if (await isResult(page)) break
@@ -113,21 +122,10 @@ async function measure(label, { institution, difficulty, seed }) {
       .catch(() => false)
 
     if (isQuick) {
-      const count = await page.evaluate(
-        COUNT('[data-order],,[data-aim],,[data-tempo="quick"]'),
-      )
-      const stillGuided = await page
-        .locator('[data-tempo="quick"]')
-        .getByText('Start here')
-        .or(page.locator('[data-tempo="quick"]').getByText('The dial'))
-        .or(page.locator('[data-tempo="quick"]').getByText('How this ends'))
-        .count()
-        .catch(() => 0)
-      if (stillGuided > 0) {
-        if (guided === null) guided = count
-      } else if (steady === null) {
-        steady = count
-      }
+      const count = await page.evaluate(COUNT(QUICK))
+      const opening = (await page.locator('[data-opening]').count()) > 0
+      if (meeting === 0) first = count
+      else if (!opening && steady === null) steady = count
     }
 
     if (!isQuick && heavy === null) {
@@ -138,11 +136,16 @@ async function measure(label, { institution, difficulty, seed }) {
       heavy = await page.evaluate(COUNT('main'))
     }
 
-    if ((await decideAndAdvance(page, { move: 0 })) === 'result') break
+    // Follow the order line a notch at a time. A chair that only ever held
+    // was dismissed at the ECB before the opening ended, so the steady
+    // surface there was never measured at all.
+    const command = (await page.locator('[data-order]').first().textContent().catch(() => '')) ?? ''
+    const move = /back down|heat out/i.test(command) ? 25 : /back up|back to work/i.test(command) ? -25 : 0
+    if ((await decideAndAdvance(page, { move })) === 'result') break
   }
 
   await browser.close()
-  return { label, guided, steady, heavy }
+  return { label, first, steady, heavy }
 }
 
 const rows = []
@@ -151,20 +154,28 @@ for (const [label, config] of [
   ['fed/hard', { institution: 'fed', difficulty: 'hard', seed: 'WORDS-2' }],
   ['ecb/medium', { institution: 'ecb', difficulty: 'medium', seed: 'WORDS-3' }],
 ]) {
-  rows.push(await measure(label, config))
+  // A mandate can end before the opening does (ECB medium dismisses a
+  // simple chair around meeting eleven); a row with no steady surface is a
+  // hole in the measurement, so try the next seed rather than report "—".
+  let row = await measure(label, config)
+  for (let retry = 1; row.steady === null && retry <= 4; retry += 1) {
+    const again = await measure(label, { ...config, seed: `${config.seed}-${retry}` })
+    row = { ...again, first: row.first ?? again.first, heavy: row.heavy ?? again.heavy }
+  }
+  rows.push(row)
 }
 
 console.log('')
 console.log('Words a player must read before deciding')
 console.log('='.repeat(64))
-console.log('bucket        quick (guided)  quick (steady)   heavy surface')
+console.log('bucket        meeting 1       quick (steady)   heavy surface')
 for (const row of rows) {
   console.log(
-    `${row.label.padEnd(13)} ${String(row.guided ?? '—').padStart(13)} ${String(row.steady ?? '—').padStart(15)} ${String(row.heavy ?? '—').padStart(15)}`,
+    `${row.label.padEnd(13)} ${String(row.first ?? '—').padStart(13)} ${String(row.steady ?? '—').padStart(15)} ${String(row.heavy ?? '—').padStart(15)}`,
   )
 }
 console.log('')
-console.log('The steady quick surface is capped at 75 — see tools/words.mjs for the')
+console.log('The steady quick surface is capped at 65 — see tools/words.mjs for the')
 console.log('word-by-word accounting, and QUESTIONS.md #14: I was given 40 and the')
 console.log('three new requests on this surface cost 41 between them.')
 console.log('carries three lessons and retires after meeting three; the heavy')
@@ -227,7 +238,14 @@ console.log('much of it is compulsory.')
  * them, and the standing call is 7 and could be a label. Either is one commit.
  * See docs/QUESTIONS.md.
  */
-const CAP = 75
+/*
+ * **65, lowered (BRIEF phase 2b), not re-baselined.** The opening took the
+ * dial hint off the steady surface (it teaches during the opening and is
+ * gone after), the gauge captions became one word each (the distance is the
+ * order line's), and the unreachable clause lost five words without losing
+ * its warning — `dev/orderOnly.ts` still serves 40/40 on easy. Measured 62.
+ */
+const CAP = 65
 const over = rows.filter((row) => (row.steady ?? 0) > CAP)
 if (over.length > 0) {
   console.log('')

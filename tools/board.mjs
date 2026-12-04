@@ -159,7 +159,7 @@ async function walk({ mandate, direction, size, standingPages = false }) {
   await page.goto(`${BASE_URL}/`)
   await shoot(page, { ...base, screen: '00-home' })
 
-  await startMandate(page, mandate)
+  await startMandate(page, { ...mandate, fullDesk: true })
   await shoot(page, { ...base, screen: '01-setup' })
   await shoot(page, { ...base, screen: '02-briefing' })
 

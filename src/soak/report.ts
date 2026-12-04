@@ -25,6 +25,7 @@ export function report(tally: SoakTally, ids: typeof CATALOG_IDS): string {
   lines.push(`endings: ${counts(tally.endings)}`)
   lines.push(`endings by bucket:\n  ${[...tally.endingsByBucket.entries()].sort().map(([k, v]) => `${k} ${v}`).join('\n  ')}`)
   lines.push(`bulletins: ${counts(tally.bulletins)}`)
+  lines.push(`cheers: ${counts(tally.cheers)}`)
   lines.push(`advisers: ${counts(tally.speakers)}`)
   lines.push(`events: ${counts(tally.events)}`)
   lines.push(`crashes: ${tally.crashes.length}`)

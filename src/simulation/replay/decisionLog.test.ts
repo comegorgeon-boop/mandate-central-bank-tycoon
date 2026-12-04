@@ -192,3 +192,36 @@ describe('challenge codes', () => {
     expect(code).toBe(`MCBT2~${SIMULATION_VERSION}~fed~hard~fictional~-~challenge-seed~`)
   })
 })
+
+describe('the options field', () => {
+  const base: DecisionLog = {
+    simulationVersion: SIMULATION_VERSION,
+    institution: 'ecb',
+    difficulty: 'medium',
+    mode: 'fictional',
+    scenario: null,
+    seed: 'options',
+    decisions: [],
+  }
+
+  it('carries the euro architecture and the full desk, together or apart', () => {
+    const architecture = { federalBudget: 2, bankingUnion: 1, fiscalRules: 0, lastResort: 2 }
+    for (const log of [
+      { ...base, architecture },
+      { ...base, opening: false as const, architecture },
+      { ...base, opening: false as const },
+      base,
+    ]) {
+      const decoded = decodeDecisionLog(encodeDecisionLog(log))
+      expect(decoded.ok && decoded.log).toEqual(log)
+      if (decoded.ok) expect(configFromLog(decoded.log).architecture).toEqual(log.architecture)
+    }
+  })
+
+  it('rejects an unknown or malformed option', () => {
+    const plain = encodeDecisionLog(base)
+    expect(decodeDecisionLog(`${plain}~weird`).ok).toBe(false)
+    expect(decodeDecisionLog(`${plain}~a9999`).ok).toBe(false)
+    expect(decodeDecisionLog(`${plain}~full,full`).ok).toBe(false)
+  })
+})

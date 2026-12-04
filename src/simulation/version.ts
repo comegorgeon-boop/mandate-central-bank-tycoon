@@ -22,5 +22,10 @@ export const SIMULATION_VERSION = '1.3.0'
  * bump because a stored 1,741 and a stored 5,437 are now the same mandate
  * measured two different ways, and a records page that compared them would be
  * a leaderboard of which build each run happened to be played on.
+ *
+ * **3.0.0: you are charged only for what you can see.** During the opening
+ * (`opening/opening.ts`) a meeting banks on the readings that have arrived,
+ * renormalised — so the first meetings of a 3.0.0 mandate and a 2.0.0 one
+ * are scored on different things, and the totals are not comparable.
  */
-export const SCORING_VERSION = '2.0.0'
+export const SCORING_VERSION = '3.0.0'

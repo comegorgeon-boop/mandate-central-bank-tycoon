@@ -8,6 +8,7 @@ import {
   submitMeeting,
   type Difficulty,
   type Institution,
+  arrivalOf,
 } from '../../simulation/index.ts'
 import { toolkitPackage } from '../../simulation/policy/toolkitRule.ts'
 import { readOrder } from './order.ts'
@@ -91,7 +92,7 @@ describe('a player who never opens the press still understands', () => {
     }
   }
 
-  it('guides the first three meetings and then stops, at every difficulty', () => {
+  it('guides once, when shocks arrive, and then stops, at every difficulty', () => {
     for (const difficulty of DIFFICULTIES) {
       const config = createRunConfig({
         institution: 'fed',
@@ -110,10 +111,12 @@ describe('a player who never opens the press still understands', () => {
         if (session.outcome.status !== 'active') break
       }
 
-      // Three, then silence. The silence is as deliberate as the guidance: a
-      // tutorial that never stops is a game that never starts.
-      expect(guided.slice(0, 3), difficulty).toEqual([true, true, true])
-      expect(guided.slice(3).some(Boolean), difficulty).toBe(false)
+      // Once, at the meeting shocks arrive in the opening (before it the
+      // screen has one figure and needs no lesson), then silence. The silence
+      // is as deliberate as the guidance: a tutorial that never stops is a
+      // game that never starts.
+      const at = arrivalOf('shocks', config)
+      expect(guided.map((g, index) => g === (index === at)), difficulty).not.toContain(false)
     }
   })
 })

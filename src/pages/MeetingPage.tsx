@@ -46,6 +46,7 @@ export default function MeetingPage() {
       settled={active.settled}
       counterfactual={counterfactual}
       scoreboard={active.scoreboard}
+      resumed={active.resumed === true}
       onConfirm={submit}
     />
   )

@@ -15,6 +15,7 @@ import {
 import { realRateGap } from './indices.ts'
 import { buildLagKernel } from './lags.ts'
 import { advanceMembers } from './members.ts'
+import { NEUTRAL_EFFECTS, effectsOf } from '../euro/architecture.ts'
 
 /**
  * Advances the latent economy from one policy meeting to the next.
@@ -118,6 +119,10 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
   // economy was to move. See `Scenario.rateTransmission`.
   const scenario = scenarioOf(state.config)
   const rateTransmission = scenario?.rateTransmission ?? 1
+  const architecture =
+    state.config.architecture === undefined
+      ? NEUTRAL_EFFECTS
+      : effectsOf(state.config.architecture)
   const phillipsGapSlope = scenario?.phillipsGapSlope ?? PHILLIPS.gapSlope
   const gapMeanReversion = scenario?.gapMeanReversion ?? IS_CURVE.meanReversion
   const okun = scenario?.okun ?? LABOR.okun
@@ -178,7 +183,7 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
     // The area's members move on the same sub-step and off the same
     // restriction the aggregate just responded to, so dispersion and the
     // aggregate can never describe different quarters.
-    members = advanceMembers(members, latent, realRateGap(latent), DT)
+    members = advanceMembers(members, latent, realRateGap(latent), DT, architecture)
     lags = advanced.lags
     steps.push({ stepIndex, latent, landedEventIds })
   }

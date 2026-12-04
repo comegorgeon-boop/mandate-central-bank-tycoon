@@ -39,6 +39,18 @@ export interface CounterfactualLine {
   readonly detail: string
   /** True when the policy has visibly done something. */
   readonly arrived: boolean
+  /**
+   * The recap in one figure (BRIEF 2d): the difference your decisions have
+   * made to the series they moved most, and what that series is. Null when
+   * nothing has arrived — the recap then says so in words, because "the lag"
+   * is the lesson, not a zero.
+   */
+  readonly figure: {
+    readonly value: number
+    readonly decimals: number
+    readonly unit: string
+    readonly series: string
+  } | null
 }
 
 function signed(value: number, decimals: number): string {
@@ -84,6 +96,7 @@ export function counterfactualLine(
   if (Math.abs(lead.total) < ARRIVED) {
     return {
       arrived: false,
+      figure: null,
       headline:
         meetingIndex < 3
           ? 'Nothing you have done has arrived yet'
@@ -123,7 +136,12 @@ export function counterfactualLine(
         ? ' No single lever accounts for most of it; it is the package.'
         : ` Most of it is ${FROZEN_LABEL[dominant.lever]}: ${Math.round(dominant.share * 100)} % of the total.`)
 
-  return { arrived: true, headline, detail }
+  return {
+    arrived: true,
+    headline,
+    detail,
+    figure: { value: lead.total, decimals: lead.decimals, unit, series: noun },
+  }
 }
 
 /**

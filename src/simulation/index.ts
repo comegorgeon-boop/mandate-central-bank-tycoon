@@ -54,6 +54,15 @@ export {
 export { BANKED, MAX_SCORE, SCORE_WEIGHTS } from './config/scoring.ts'
 export { TENURE } from './config/tenure.ts'
 export { publishedView } from './explain/published.ts'
+export {
+  OPENING,
+  arrivalOf,
+  arrivalsAt,
+  elementsAt,
+  hasArrived,
+  inOpening,
+  type OpeningElement,
+} from './opening/opening.ts'
 export { FISCAL } from './config/model.ts'
 export { fanReference, livingFan } from './policy/livingFan.ts'
 export type { LivingBand, LivingFan } from './policy/livingFan.ts'
@@ -254,6 +263,8 @@ export {
 export { calculateScore, scoreBucketKey } from './scoring/calculateScore.ts'
 // The score. There is one — see the file's own argument.
 export { theScore, type TheScore } from './scoring/theScore.ts'
+export { bankLedger, type MeetingBank } from './scoring/banked.ts'
+export { type Cheer, type CheerKind } from './explain/cheers.ts'
 // How long a mandate lasts, said once. See the file: two screens were quoting
 // lengths from two different dead structures.
 export {
@@ -311,3 +322,31 @@ export * from './explain/indicators.ts'
 export * from './explain/liveShocks.ts'
 export * from './explain/ranks.ts'
 export * from './explain/mandate.ts'
+
+// The euro-area campaign (docs/EURO.md).
+export {
+  LADDER,
+  LAUNCH_ARCHITECTURE,
+  LEVERS,
+  LEVER_MAX,
+  MONETARY_UNION,
+  NO_ARCHITECTURE,
+  effectsOf,
+  encodeArchitecture,
+  decodeArchitecture,
+  ladderPosition,
+  rungOf,
+  sovereigntyCost,
+  withLever,
+} from './euro/architecture.ts'
+export type { Architecture, Lever, Rung } from './euro/architecture.ts'
+export { putToCouncil, creditorPosition, QUALIFIED_MAJORITY } from './euro/council.ts'
+export type { CouncilResult, Vote } from './euro/council.ts'
+export {
+  CHAPTERS,
+  STRAIN_SPREAD,
+  campaignFigures,
+  chapterOfScenario,
+  getChapter,
+} from './euro/campaign.ts'
+export type { CampaignFigures, Chapter, ChapterId } from './euro/campaign.ts'

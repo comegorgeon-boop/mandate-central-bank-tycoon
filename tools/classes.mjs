@@ -45,12 +45,12 @@ function walk(dir, out = []) {
   return out
 }
 
-const cssFile = readdirSync('dist/assets').find((f) => f.endsWith('.css'))
+const cssFile = readdirSync(join(process.env.MANDATE_DIST ?? 'dist', 'assets')).find((f) => f.endsWith('.css'))
 if (cssFile === undefined) {
   console.error('No built stylesheet. Run `npm run build` first.')
   process.exit(2)
 }
-const css = readFileSync(join('dist/assets', cssFile), 'utf8')
+const css = readFileSync(join(process.env.MANDATE_DIST ?? 'dist', 'assets', cssFile), 'utf8')
 
 /** Every class selector the stylesheet actually defines. */
 const defined = new Set()

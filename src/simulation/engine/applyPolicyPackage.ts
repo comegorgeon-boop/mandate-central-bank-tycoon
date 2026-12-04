@@ -45,6 +45,7 @@ import { scenarioOf } from '../scenarios/scenarios.ts'
 import { effectivePolicyRate, runSeedString } from './initialState.ts'
 import { pricedPathFloor } from './indices.ts'
 import { repriceMembers } from './members.ts'
+import { effectsOf } from '../euro/architecture.ts'
 import { demandConsequences, politicalDemand } from '../politics/demands.ts'
 
 /**
@@ -621,7 +622,14 @@ export function applyPolicyPackage(
   const members =
     state.members.length === 0
       ? state.members
-      : repriceMembers(state.members, surprise, crisis)
+      : repriceMembers(
+          state.members,
+          surprise,
+          crisis,
+          state.config.architecture === undefined
+            ? Number.POSITIVE_INFINITY
+            : effectsOf(state.config.architecture).spreadCap,
+        )
 
   // ---- Communication ------------------------------------------------------
   const communication = pkg.communication

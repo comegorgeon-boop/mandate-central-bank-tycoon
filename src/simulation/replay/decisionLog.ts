@@ -1,3 +1,8 @@
+import {
+  decodeArchitecture,
+  encodeArchitecture,
+  type Architecture,
+} from '../euro/architecture.ts'
 import type { Difficulty, GameMode, Institution, RunConfig } from '../types/core.ts'
 import type {
   CommunicationChannel,
@@ -53,6 +58,10 @@ export interface DecisionLog {
   readonly scenario: ScenarioId | null
   readonly seed: string
   readonly decisions: readonly DecisionLogEntry[]
+  /** See `RunConfig.opening`. Encoded in the optional ninth field. */
+  readonly opening?: false
+  /** See `RunConfig.architecture`. Encoded in the optional ninth field. */
+  readonly architecture?: Architecture
 }
 
 export type DecodeResult =
@@ -64,6 +73,49 @@ export type DecodeResult =
 // this build stores nothing, so there are no old logs to migrate.
 const FORMAT_TAG = 'MCBT2'
 const FIELD_SEPARATOR = '~'
+/**
+ * The ninth field: a comma-separated list of options, present only when one
+ * applies. `full` — this mandate skipped the opening; `a` followed by four
+ * digits — the euro-area architecture it was played under.
+ */
+const FULL_DESK = 'full'
+const ARCHITECTURE_PREFIX = 'a'
+const OPTION_SEPARATOR = ','
+
+function encodeOptions(log: {
+  readonly opening?: false
+  readonly architecture?: Architecture
+}): string[] {
+  const options = [
+    ...(log.opening === false ? [FULL_DESK] : []),
+    ...(log.architecture === undefined
+      ? []
+      : [ARCHITECTURE_PREFIX + encodeArchitecture(log.architecture)]),
+  ]
+  return options.length === 0 ? [] : [options.join(OPTION_SEPARATOR)]
+}
+
+function decodeOptions(
+  raw: string,
+): { readonly opening?: false; readonly architecture?: Architecture } | null {
+  let opening: false | undefined
+  let architecture: Architecture | undefined
+  for (const option of raw.split(OPTION_SEPARATOR)) {
+    if (option === FULL_DESK && opening === undefined) {
+      opening = false
+    } else if (option.startsWith(ARCHITECTURE_PREFIX) && architecture === undefined) {
+      const decoded = decodeArchitecture(option.slice(ARCHITECTURE_PREFIX.length))
+      if (decoded === null) return null
+      architecture = decoded
+    } else {
+      return null
+    }
+  }
+  return {
+    ...(opening === false ? { opening } : {}),
+    ...(architecture === undefined ? {} : { architecture }),
+  }
+}
 const MEETING_SEPARATOR = '|'
 const ACTION_SEPARATOR = ';'
 const COMMUNICATION_PREFIX = '!'
@@ -190,6 +242,9 @@ export function encodeDecisionLog(log: DecisionLog): string {
     log.scenario ?? NO_SCENARIO,
     encodeSeed(log.seed),
     slots.join(MEETING_SEPARATOR),
+    // A ninth field only when an option applies, so every log written
+    // before it existed still decodes, and still decodes to the same run.
+    ...encodeOptions(log),
   ].join(FIELD_SEPARATOR)
 }
 
@@ -287,7 +342,8 @@ export function decodeDecisionLog(encoded: unknown): DecodeResult {
   }
 
   const fields = encoded.split(FIELD_SEPARATOR)
-  if (fields.length !== 8) {
+  const options = fields.length === 9 ? decodeOptions(fields[8] ?? '') : {}
+  if ((fields.length !== 8 && fields.length !== 9) || options === null) {
     return { ok: false, error: 'Decision log does not have the expected structure.' }
   }
 
@@ -361,6 +417,7 @@ export function decodeDecisionLog(encoded: unknown): DecodeResult {
       scenario: scenario === NO_SCENARIO ? null : (scenario as ScenarioId),
       seed: decodedSeed,
       decisions,
+      ...options,
     },
   }
 }
@@ -377,6 +434,8 @@ export function configFromLog(log: DecisionLog): RunConfig {
       seed: log.seed,
       simulationVersion: log.simulationVersion,
       scenario: log.scenario,
+      ...(log.opening === false ? { opening: false as const } : {}),
+      ...(log.architecture === undefined ? {} : { architecture: log.architecture }),
     })
   }
   return {
@@ -390,6 +449,8 @@ export function configFromLog(log: DecisionLog): RunConfig {
     // game — which is the one thing this module exists to make impossible.
     meetingCount: tenureHorizon(log.institution),
     scenario: null,
+    ...(log.opening === false ? { opening: false as const } : {}),
+    ...(log.architecture === undefined ? {} : { architecture: log.architecture }),
   }
 }
 
@@ -408,5 +469,7 @@ export function encodeChallenge(config: RunConfig): string {
     scenario: config.scenario,
     seed: config.seed,
     decisions: [],
+    ...(config.opening === false ? { opening: false as const } : {}),
+    ...(config.architecture === undefined ? {} : { architecture: config.architecture }),
   })
 }

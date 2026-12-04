@@ -13,15 +13,12 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now
+## Now (2026-12-04, evening)
 
-- **Phase 1 — mega check.** Started 2026-12-04. Next: extend reachability to everything, soak test, hand-written figures, architecture.
-- Blocked on: nothing.
-
----
-
-
-Where this is, in one page, for whoever picks it up next — including me.
+- **Phase 1 DONE**, merged and deployed.
+- **Phase 2 DONE** on `winter/phase-2-foundations`: every check green (contrast 760 states clean, words 63/50/58 ≤ 65, figures, offline, classes). Being merged into `main` with the first slice of phase 3, then deployed.
+- **Phase 3 IN PROGRESS**: handout read in full (own-words notes in `docs/sources/notes.md`, never committed). Design `docs/EURO.md`, concept map `docs/PROGRAMME.md`. Built: `src/simulation/euro/` (architecture + no-dominance test, Council, campaign chapters and figures), `/campaign` page, result block, decision-log options field. Next: the expert/naive/bad strategies and their separation test (JOURNAL 33 "bothers me"), chapters 'launch' and 'calm' as fixed-length eras, admissions and exit, the policy-mix panel, the remaining levers (common debt, SURE, mobility, ERDF, wage floor), the advisers at the treaty table, contrast on `/campaign`. First playable deploy target 14 Dec: reached early if today's deploy succeeds.
+- Phases 4-5 after.
 
 ## The branch
 

@@ -168,7 +168,7 @@ export async function open({
  */
 export async function startMandate(
   page,
-  { seed, scenario = null, institution = 'fed', difficulty = 'easy' } = {},
+  { seed, scenario = null, institution = 'fed', difficulty = 'easy', fullDesk = false } = {},
 ) {
   await page.goto(`${BASE_URL}/`, { waitUntil: 'load' })
   await page.locator('[data-start]').click()
@@ -202,6 +202,10 @@ export async function startMandate(
   const input = page.locator('#seed-input')
   await input.fill('')
   await input.fill(seed)
+  // `fullDesk`: skip the opening (BRIEF 2a) — for tools that audit the panels
+  // the opening only introduces by meeting ten. Off by default, so every
+  // measurement of what a player meets measures the opening.
+  if (fullDesk) await page.locator('[data-full-desk]').check()
   await page.getByRole('button', { name: 'Start the mandate' }).click()
   await page.waitForSelector('button:has-text("Enter the first meeting")')
 }
@@ -583,7 +587,10 @@ export async function decideAndAdvance(page, { move = 0, openTheRoom = false } =
   // review screen between them. `openTheRoom` forces the full apparatus, for
   // the tools that exist to photograph it.
   const quick = page.locator('[data-tempo="quick"]')
-  if (!openTheRoom && (await quick.isVisible().catch(() => false))) {
+  // During the opening the room has no door yet (it arrives with the
+  // advisers), so a tool asking for it decides on the quick surface instead.
+  const door = await page.locator('[data-open-room]').isVisible().catch(() => false)
+  if ((!openTheRoom || !door) && (await quick.isVisible().catch(() => false))) {
     if (move !== 0) {
       const slider = page.locator('[data-tempo="quick"] input[type="range"]').first()
       if (await slider.isVisible().catch(() => false)) {

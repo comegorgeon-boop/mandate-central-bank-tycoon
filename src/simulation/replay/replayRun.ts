@@ -14,6 +14,7 @@ import { applyScheduledEvents, isScheduledMajor } from '../scenarios/scheduled.t
 import { applyGoldDrain } from '../scenarios/goldStandard.ts'
 import { generateObservation } from '../observation/generateObservation.ts'
 import { committeeVote, type CommitteeVote } from '../policy/committeeVote.ts'
+import { readCheer, NO_STREAKS, type Cheer, type CheerStreaks } from '../explain/cheers.ts'
 import { readBulletin, type Bulletin } from '../explain/bulletin.ts'
 import type { CallOutcome } from '../policy/forecastCall.ts'
 import { evaluateEndConditions } from '../scoring/endConditions.ts'
@@ -83,6 +84,16 @@ export interface RunSession {
    * the end conditions and a history snapshot carries only the economy.
    */
   readonly bulletinsShown: number
+  /**
+   * What went well since the last meeting, if anything crossed. Decided here
+   * like the bulletin, so a replay cheers at the same meetings. See
+   * `explain/cheers.ts`.
+   */
+  readonly cheer: Cheer | null
+  /** Cheers shown so far, against `cheers.PER_MANDATE_CAP`. */
+  readonly cheersShown: number
+  /** The streaks a cheer is counted from. */
+  readonly cheerStreaks: CheerStreaks
   /** Ordered decisions so far, ready to be serialised. */
   readonly decisions: readonly DecisionLogEntry[]
   /**
@@ -187,6 +198,9 @@ export function startRun(config: RunConfig): RunSession {
     // just said what the economy is.
     bulletin: null,
     bulletinsShown: 0,
+    cheer: null,
+    cheersShown: 0,
+    cheerStreaks: NO_STREAKS,
     onTheDay: null,
     outcome,
     // No decision has been taken, so there is nothing to have voted on. The
@@ -289,6 +303,15 @@ export function submitMeeting(
     session.bulletinsShown,
     { now: observation, before: session.observation },
   )
+  // A cheer and a bulletin on the same meeting would be an alarm and a
+  // fanfare at once; the alarm wins and the cheer waits for a quieter one.
+  const cheered = readCheer(
+    advanced,
+    { now: observation, before: session.observation },
+    session.cheerStreaks,
+    session.cheersShown,
+  )
+  const cheer = bulletin === null ? cheered.cheer : null
 
   return {
     ok: true,
@@ -302,6 +325,9 @@ export function submitMeeting(
       outcome,
       bulletin,
       bulletinsShown: session.bulletinsShown + (bulletin === null ? 0 : 1),
+      cheer,
+      cheersShown: session.cheersShown + (cheer === null ? 0 : 1),
+      cheerStreaks: cheered.streaks,
       decisions: [...session.decisions, { meetingIndex, package: pkg }],
       newswire,
       minorEvents,

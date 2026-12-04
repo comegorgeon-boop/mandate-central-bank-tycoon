@@ -2,6 +2,7 @@ import type { RunSession } from '../replay/replayRun.ts'
 import { GUIDANCE_HORIZON_MEETINGS, THRESHOLDS } from '../config/thresholds.ts'
 import { politicalDemand } from '../politics/demands.ts'
 import { scenarioOf } from '../scenarios/scenarios.ts'
+import { OPENING, arrivalsAt, inOpening } from '../opening/opening.ts'
 
 /**
  * Not every meeting is a meeting.
@@ -112,14 +113,26 @@ export function readTempo(session: RunSession): TempoReading {
     return { tempo: 'decisive', because: null }
   }
 
-  // The first meeting is never quick. It is the one where a player learns what
-  // a meeting is — the first-meeting guide points at the tab strip and the
-  // confirm step, neither of which a quick meeting has — and it is the only
-  // meeting with no previous state to have changed from, so every test below
-  // would answer "nothing happened" and send a new player straight to a
-  // five-second surface they had never been shown the inside of.
-  if (index === 0) {
-    return { tempo: 'full', because: 'Your first meeting. The whole room is out.' }
+  /*
+   * **The opening is quick, and says what has just arrived.**
+   *
+   * The first meeting used to be the opposite — "never quick", the whole room
+   * out, a five-step spotlight tour of ten tabs. Measured on a phone
+   * (`tools/firstFive.mjs`, JOURNAL 32): about 3,900 pixels, 620 words and 72
+   * figures before the first decision. That is the dossier, served to the one
+   * player who knows least.
+   *
+   * Now a mandate opens with one figure, one dial and one zone, and the rest
+   * arrives an element at a time (`opening/opening.ts`). Until the whole desk
+   * has arrived every meeting is quick, crises included: a crisis is named on
+   * the quick surface, and opening the full room at meeting four would put
+   * back every element the opening has not introduced yet. `because` carries
+   * the one sentence that says why the new element is there now.
+   */
+  if (inOpening(state.config, index)) {
+    const arrivals = arrivalsAt(state.config, index)
+    const opening = index === 0 ? OPENING[0].arrival : arrivals.map((step) => step.arrival).join(' ')
+    return { tempo: 'quick', because: opening === '' ? null : opening }
   }
 
   // The world as it was at the last meeting, for every "has this changed"
