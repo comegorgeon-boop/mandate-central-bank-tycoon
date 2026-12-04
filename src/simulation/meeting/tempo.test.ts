@@ -38,12 +38,11 @@ function openRun(difficulty: 'easy' | 'medium' | 'hard' = 'medium') {
 }
 
 describe('not every meeting is a meeting', () => {
-  it('opens small: the first meeting is quick and says what it is', () => {
-    // One figure, one dial, one zone — the opening (`opening/opening.ts`).
+  it('opens on the fast surface, with every tool on the desk', () => {
     // The whole room at the first meeting was 620 words on a phone.
     const reading = readTempo(openRun())
     expect(reading.tempo).toBe('quick')
-    expect(reading.because).toMatch(/one dial/i)
+    expect(reading.because).toMatch(/every tool/i)
   })
 
   it('keeps the fast surface on most meetings', () => {

@@ -202,10 +202,8 @@ export async function startMandate(
   const input = page.locator('#seed-input')
   await input.fill('')
   await input.fill(seed)
-  // `fullDesk`: skip the opening (BRIEF 2a) — for tools that audit the panels
-  // the opening only introduces by meeting ten. Off by default, so every
-  // measurement of what a player meets measures the opening.
-  if (fullDesk) await page.locator('[data-full-desk]').check()
+  // `fullDesk` is accepted and ignored: the opening it skipped is gone
+  // (BRIEF, PHASE 2bis, point 2) and every mandate has the whole desk.
   await page.getByRole('button', { name: 'Start the mandate' }).click()
   await page.waitForSelector('button:has-text("Enter the first meeting")')
 }

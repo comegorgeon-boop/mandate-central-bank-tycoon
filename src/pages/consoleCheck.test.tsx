@@ -48,7 +48,6 @@ function playWholeMandate(difficulty: Difficulty): void {
   })
   // The full desk from meeting one: these tests drive the panels, which
   // the opening introduces later (`opening.test.tsx` covers the opening).
-  fireEvent.click(document.querySelector('[data-full-desk]') as HTMLElement)
   fireEvent.click(screen.getByRole('button', { name: 'Start the mandate' }))
   fireEvent.click(screen.getByRole('button', { name: 'Enter the first meeting' }))
 
@@ -129,7 +128,6 @@ describe('both institutions are reachable', () => {
       })
       // The full desk from meeting one: these tests drive the panels, which
       // the opening introduces later (`opening.test.tsx` covers the opening).
-      fireEvent.click(document.querySelector('[data-full-desk]') as HTMLElement)
       fireEvent.click(screen.getByRole('button', { name: 'Start the mandate' }))
       fireEvent.click(screen.getByRole('button', { name: 'Enter the first meeting' }))
       openRoom()
@@ -162,7 +160,6 @@ describe('the toolkit each difficulty actually reaches', () => {
     })
     // The full desk from meeting one: these tests drive the panels, which
     // the opening introduces later (`opening.test.tsx` covers the opening).
-    fireEvent.click(document.querySelector('[data-full-desk]') as HTMLElement)
     fireEvent.click(screen.getByRole('button', { name: 'Start the mandate' }))
     fireEvent.click(screen.getByRole('button', { name: 'Enter the first meeting' }))
 
@@ -201,10 +198,10 @@ describe('the toolkit each difficulty actually reaches', () => {
     fireEvent.click(screen.getByRole('tab', { name: label }))
   }
 
-  it('gives easy the rate and the words, and nothing else', () => {
+  it('gives easy the whole toolkit too, and the words without a tone', () => {
     openTheDesk('easy')
-    // No toolkit bench at all: there is nothing behind it to reach.
-    expect(screen.queryByRole('tab', { name: 'The toolkit' })).toBeNull()
+    // Every instrument at every difficulty (BRIEF, PHASE 2bis, point 2).
+    expect(screen.getByRole('tab', { name: 'The toolkit' })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: /committee is/ })).toBeNull()
     // The case bench opens by default, and carries the committee arguing —
     // at every difficulty. An argument about what to do with a reading is not

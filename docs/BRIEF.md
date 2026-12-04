@@ -233,8 +233,14 @@ Décisions du joueur après avoir joué la version déployée (BCE, moyen, ficti
 Elles priment sur la phase 2 là où elles la contredisent, et la campagne zone
 euro les hérite. Ne pas les rediscuter.
 
-1. **La zone euro est un des deux grands choix de l'accueil**, au même niveau
-   que « Start a mandate » — pas un lien souligné.
+1. **Une seule porte d'entrée, deux grands choix.** Aujourd'hui le mandat
+   (`/play/setup`) et la zone euro (`/campaign`) sont deux endroits séparés,
+   et la zone euro n'est qu'un lien souligné que le joueur n'a pas trouvé.
+   La page d'accueil propose deux grands choix, au même niveau : **tenir un
+   mandat** (Fed ou BCE, historique ou fictif) ou **construire la zone euro**
+   (la campagne ou le bac à sable) — puis la difficulté, avec la même échelle
+   pour les deux. Les deux modes restent distincts en dessous ; seule
+   l'entrée est commune.
 2. **Tous les outils dès la première réunion.** La complexité progressive
    (l'ouverture qui distribue les instruments réunion par réunion) est
    abandonnée : huit réunions avec le seul taux face à une inflation surtout

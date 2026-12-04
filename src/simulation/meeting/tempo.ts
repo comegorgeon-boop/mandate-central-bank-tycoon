@@ -2,7 +2,6 @@ import type { RunSession } from '../replay/replayRun.ts'
 import { GUIDANCE_HORIZON_MEETINGS, THRESHOLDS } from '../config/thresholds.ts'
 import { politicalDemand } from '../politics/demands.ts'
 import { scenarioOf } from '../scenarios/scenarios.ts'
-import { OPENING, arrivalsAt, inOpening } from '../opening/opening.ts'
 
 /**
  * Not every meeting is a meeting.
@@ -114,25 +113,13 @@ export function readTempo(session: RunSession): TempoReading {
   }
 
   /*
-   * **The opening is quick, and says what has just arrived.**
-   *
-   * The first meeting used to be the opposite — "never quick", the whole room
-   * out, a five-step spotlight tour of ten tabs. Measured on a phone
-   * (`tools/firstFive.mjs`, JOURNAL 32): about 3,900 pixels, 620 words and 72
-   * figures before the first decision. That is the dossier, served to the one
-   * player who knows least.
-   *
-   * Now a mandate opens with one figure, one dial and one zone, and the rest
-   * arrives an element at a time (`opening/opening.ts`). Until the whole desk
-   * has arrived every meeting is quick, crises included: a crisis is named on
-   * the quick surface, and opening the full room at meeting four would put
-   * back every element the opening has not introduced yet. `because` carries
-   * the one sentence that says why the new element is there now.
+   * **The first meeting is quick.** The opening that handed out the desk an
+   * element at a time is gone (BRIEF, PHASE 2bis, point 2): every instrument
+   * is there from the start, and the fast surface — summaries that unfold —
+   * is what keeps that from drowning the player.
    */
-  if (inOpening(state.config, index)) {
-    const arrivals = arrivalsAt(state.config, index)
-    const opening = index === 0 ? OPENING[0].arrival : arrivals.map((step) => step.arrival).join(' ')
-    return { tempo: 'quick', because: opening === '' ? null : opening }
+  if (index === 0) {
+    return { tempo: 'quick', because: 'Every tool is yours. Bring inflation into the zone.' }
   }
 
   // The world as it was at the last meeting, for every "has this changed"

@@ -55,7 +55,6 @@ function startRunOnSeed(seed: string): void {
   })
   // The full desk from meeting one: these tests drive the panels, which
   // the opening introduces later (`opening.test.tsx` covers the opening).
-  fireEvent.click(document.querySelector('[data-full-desk]') as HTMLElement)
   fireEvent.click(screen.getByRole('button', { name: 'Start the mandate' }))
 
   expect(screen.getByRole('heading', { name: 'Federal Reserve' })).toBeInTheDocument()
@@ -165,8 +164,10 @@ describe('the playable loop', () => {
     const panel = (): HTMLElement =>
       screen.getByRole('tabpanel', { name: /Meeting Brief|The Press|Prices|Labor|Markets|Policy Desk|The Area/ })
 
-    // The press opens first: it is what a chair reads before anything else,
-    // and it is now the only place the news is.
+    // The first meeting is the fast surface; the room opens on request, and
+    // the press is one of its tabs.
+    openRoom()
+    fireEvent.click(screen.getByRole('tab', { name: /The Press/ }))
     expect(
       within(panel()).getByRole('heading', { name: 'The Meridian Ledger' }),
     ).toBeInTheDocument()
