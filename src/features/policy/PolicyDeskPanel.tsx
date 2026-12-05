@@ -425,6 +425,7 @@ export function PolicyDeskPanel({
             announcedRate: resultingRate + signal / 100,
             commitment,
             meetingIndex: session.state.meetingIndex,
+            difficulty: session.state.config.difficulty,
           })
           const moved = Math.abs(preview.pricedPathMove) >= 0.01
           const pulled = Math.abs(preview.expectationsPullPerYear) >= 0.01

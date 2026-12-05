@@ -1,9 +1,10 @@
 import {
   COMMUNICATION,
   EXPECTATIONS,
-  GUIDANCE_HORIZON_MEETINGS,
+  promiseHorizon,
   MEETINGS_PER_YEAR,
   type CommunicationCommitment,
+  type Difficulty,
   type ObservationSet,
 } from '../../simulation/index.ts'
 
@@ -60,7 +61,9 @@ export function guidancePreview({
   announcedRate,
   commitment,
   meetingIndex,
+  difficulty,
 }: {
+  readonly difficulty: Difficulty
   readonly observation: ObservationSet
   /** Where the announcement puts the rate a year out, %. */
   readonly announcedRate: number
@@ -97,7 +100,7 @@ export function guidancePreview({
       (announcedRate - priced),
     binding,
     judgedAtMeeting: binding
-      ? meetingIndex + GUIDANCE_HORIZON_MEETINGS + 1
+      ? meetingIndex + promiseHorizon(difficulty) + 1
       : null,
   }
 }

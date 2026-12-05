@@ -312,7 +312,7 @@ export function advanceSubstep(
     latent.supplyShock
   next.inflationCore =
     latent.inflationCore +
-    PHILLIPS.adjustment * (coreTarget - latent.inflationCore) * dt
+    PHILLIPS.adjustment * diff.economyTempo * (coreTarget - latent.inflationCore) * dt
 
   // ---- 7. Headline inflation ---------------------------------------------
   const headlineTarget =
@@ -475,6 +475,7 @@ export function advanceSubstep(
       IS_CURVE.supply * latent.supplyShock +
       latent.demandShock -
       ctx.gapMeanReversion * latent.outputGap) *
+    diff.economyTempo *
     dt
   next.outputGap = latent.outputGap + gapDelta
 
@@ -483,7 +484,7 @@ export function advanceSubstep(
   const okunNow = okunAt(ctx.okun, latent.outputGap)
   const unemploymentTarget = latent.naturalUnemployment - okunNow * latent.outputGap
   const unemploymentDelta =
-    LABOR.adjustment * (unemploymentTarget - latent.unemployment) * dt
+    LABOR.adjustment * diff.economyTempo * (unemploymentTarget - latent.unemployment) * dt
   next.unemployment = latent.unemployment + unemploymentDelta
   next.employmentMomentum =
     latent.employmentMomentum +

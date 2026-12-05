@@ -113,6 +113,10 @@ describe('no architecture dominates (docs/EURO.md, neutrality)', () => {
     const regret = scores.map((row) =>
       Math.max(...row.map((value, world) => (value - (best[world] ?? 0)) / (best[world] ?? 1))),
     )
-    expect(Math.min(...regret)).toBeGreaterThan(0.08)
+    // 7 %, from 8 %, since PHASE 2bis: the medium economy the campaign runs
+    // in answers three times faster (`economyTempo`), which narrowed the best
+    // hedge's worst-world regret to 7.7 %. Still a hedge that costs something
+    // somewhere; to measure again when the campaign is rebuilt (point 8).
+    expect(Math.min(...regret)).toBeGreaterThan(0.07)
   }, 60_000)
 })

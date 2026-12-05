@@ -1,6 +1,6 @@
 import {
   COMMUNICATION,
-  GUIDANCE_HORIZON_MEETINGS,
+  promiseHorizon,
   INSTITUTIONAL,
   getDifficulty,
   type CommunicationCommitment,
@@ -107,7 +107,7 @@ export function promiseLedger(
       ? {
           path: guidance.impliedRatePath!,
           judgedAtMeeting:
-            guidance.issuedAtMeeting + GUIDANCE_HORIZON_MEETINGS + 1,
+            guidance.issuedAtMeeting + promiseHorizon(difficulty) + 1,
         }
       : null,
   }

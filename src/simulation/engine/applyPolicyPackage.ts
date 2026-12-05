@@ -11,6 +11,7 @@ import type {
 import type { LatentState, SimulationState } from '../types/state.ts'
 import { clamp, clampLatentState } from '../config/bounds.ts'
 import { getDifficulty, meetsDifficulty } from '../config/difficulty.ts'
+import { promiseHorizon } from '../config/promiseHorizon.ts'
 import { getInstitution } from '../config/institutions.ts'
 import type { ObservationSet } from '../types/observation.ts'
 import { committeeViews } from '../policy/staffRule.ts'
@@ -37,7 +38,6 @@ import {
 } from '../config/model.ts'
 import {
   GUIDANCE_DELIVERY_TOLERANCE,
-  GUIDANCE_HORIZON_MEETINGS,
   GUIDANCE_REVERSAL_JUSTIFICATION,
 } from '../config/thresholds.ts'
 import { hashGaussian } from '../rng/prng.ts'
@@ -695,6 +695,7 @@ export function applyPolicyPackage(
   // "no further moves" had no sign and so could never be broken; and restating
   // a promise every meeting reset its clock, so it never came due.
   const prior = state.guidance
+  const horizon = promiseHorizon(state.config.difficulty)
   let brokenPromises = prior.brokenPromises
   let keptPromises = prior.keptPromises
   let carried: GuidanceState = prior
@@ -706,8 +707,12 @@ export function applyPolicyPackage(
     // excuse nearly every default at maturity. An old promise is only excused
     // by a genuine upheaval, not by the year having happened.
     const age = state.meetingIndex - prior.issuedAtMeeting
+    // Scaled by the economy's tempo: where it answers three times faster
+    // (easy, medium — `DifficultyConfig.economyTempo`), ordinary weather
+    // drifts three times as far in a meeting, and an unscaled bar excused
+    // every reversal.
     const bar =
-      GUIDANCE_REVERSAL_JUSTIFICATION * (1 + age / GUIDANCE_HORIZON_MEETINGS)
+      GUIDANCE_REVERSAL_JUSTIFICATION * (1 + age / horizon)
     if (shockSince(state, prior.issuedAtMeeting) >= bar) return
     brokenPromises += 1
     latent.credibility -= INSTITUTIONAL.credibility.brokenPromise * sensitivity
@@ -718,7 +723,7 @@ export function applyPolicyPackage(
   if (priorPath !== null) {
     const binding = COMMUNICATION.commitmentWeight[prior.commitment] >= 0.65
     const matured =
-      state.meetingIndex - prior.issuedAtMeeting >= GUIDANCE_HORIZON_MEETINGS
+      state.meetingIndex - prior.issuedAtMeeting >= horizon
 
     if (matured) {
       // The promise comes due, today's decision included, and then expires
@@ -740,8 +745,13 @@ export function applyPolicyPackage(
       // delivering it, not from sitting under it.
       const before = Math.abs(previousRate - priorPath)
       const after = Math.abs(newRate - priorPath)
-      if (after > before + 1e-9) breakPromise()
-      else keptPromises += 1
+      if (after > before + 1e-9) {
+        breakPromise()
+        // Broken is settled: a statement replacing it the same meeting is a
+        // fresh promise, not a second break of the same one — which it was,
+        // counted and charged twice for a single cut.
+        carried = { ...prior, impliedRatePath: null }
+      } else keptPromises += 1
     }
   }
 

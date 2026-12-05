@@ -86,7 +86,10 @@ function pkg(
 
 /** Applies packages meeting by meeting with events off; returns final state. */
 function play(seed: string, packages: readonly PolicyPackage[]) {
-  return playWithoutEvents(testConfig('fed', 'easy', seed), packages)
+  // On hard, where the promise horizon is `GUIDANCE_HORIZON_MEETINGS` itself:
+  // easy and medium run it in their faster economy's time
+  // (`guidanceHorizonFor`), and these cases count meetings against the base.
+  return playWithoutEvents(testConfig('fed', 'hard', seed), packages)
 }
 
 describe('the market answers words the day they are said', () => {

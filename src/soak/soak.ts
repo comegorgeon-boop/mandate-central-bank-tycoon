@@ -267,7 +267,11 @@ function want(policy: PolicyName, session: RunSession, config: RunConfig, seed: 
         communication: {
           tone: move > 0 ? 'hawkish' : move < 0 ? 'dovish' : 'neutral',
           emphasis: 'inflation',
-          commitment: 'conditional_path',
+          // Binds itself only to a real step. Since the promise horizon runs
+          // in the economy's own time (`guidanceHorizonFor`: three meetings
+          // on medium), a path bound at every small move came due mid-turn and
+          // every keeper broke one; a careful chair leans, unbound, on drift.
+          commitment: Math.abs(move) >= 50 ? 'conditional_path' : 'weak_bias',
           channel: 'statement',
         },
       }

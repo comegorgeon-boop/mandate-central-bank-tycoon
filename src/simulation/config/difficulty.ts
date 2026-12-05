@@ -97,6 +97,20 @@ export interface DifficultyConfig {
    */
   readonly ambientSupplyScale: number
   /**
+   * How fast the real economy answers: scales the output gap's motion, core
+   * inflation's adjustment and unemployment's, never the shocks.
+   *
+   * Three on easy and medium, one on hard (BRIEF, PHASE 2bis, point 5). The
+   * transmission kernel was shortened to peak a meeting after the decision,
+   * and measured, it changed almost nothing a player could see: a 100 bp rise
+   * moved inflation by 0.08 and unemployment by 0.02 four meetings later,
+   * because the output gap is an integrator — a real-rate gap shifts it by a
+   * few hundredths a meeting — and prices and jobs follow the gap slowly in
+   * turn. The delay the player complained of lived there, not in the kernel.
+   * Hard keeps the realistic tempo, and Friedman's lesson with it.
+   */
+  readonly economyTempo: number
+  /**
    * Which kinds of crisis may open the mandate, or null for no scripted
    * opener.
    *
@@ -260,6 +274,9 @@ export interface DifficultyConfig {
  */
 export const OMNISCIENT_LAG_RELIEF = 99
 
+/** See `DifficultyConfig.economyTempo`. Measured at 2 and 3; 3 kept. */
+const FAST_ECONOMY = 3
+
 export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
   easy: {
     id: 'easy',
@@ -299,6 +316,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     costPushCeiling: 1.0,
     targetPull: 0.6,
     ambientSupplyScale: 0,
+    economyTempo: FAST_ECONOMY,
     openingCrisisCharacters: ['demand', 'financial'],
     // Thresholds and hold length are measured, not chosen — see
     // `simulation/scoring/tutorial.test.ts` and docs/BALANCE.md.
@@ -388,6 +406,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     costPushCeiling: 3.0,
     targetPull: 0,
     ambientSupplyScale: 1,
+    economyTempo: FAST_ECONOMY,
     openingCrisisCharacters: null,
     tutorialGoal: null,
     clueThreshold: 0.15,
@@ -436,6 +455,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     costPushCeiling: Number.POSITIVE_INFINITY,
     targetPull: 0,
     ambientSupplyScale: 1,
+    economyTempo: 1,
     openingCrisisCharacters: null,
     tutorialGoal: null,
     clueThreshold: 0.22,
@@ -475,4 +495,16 @@ export function meetsDifficulty(
   available: Difficulty,
 ): boolean {
   return DIFFICULTY_ORDER[current] >= DIFFICULTY_ORDER[available]
+}
+
+/**
+ * How many meetings a published path runs before it comes due: the base
+ * horizon (`GUIDANCE_HORIZON_MEETINGS`, about a year) in the economy's own
+ * time. Where the economy answers three times faster (easy, medium —
+ * `economyTempo`), a year of economic weather passes in a third of the
+ * meetings, and measured, an unscaled eight-meeting promise went stale and
+ * broke: honest guidance lost to silence on every rung that moves fast.
+ */
+export function guidanceHorizonFor(difficulty: Difficulty, base: number): number {
+  return Math.max(2, Math.round(base / getDifficulty(difficulty).economyTempo))
 }

@@ -6,6 +6,7 @@ import type {
 } from '../types/policy.ts'
 import type { RunSession } from '../replay/replayRun.ts'
 import { staffRecommendation } from './staffRule.ts'
+import { promiseHorizon } from '../config/promiseHorizon.ts'
 
 /**
  * The staff rule with a voice: the same rate decisions as `staffRule.ts`, plus
@@ -32,8 +33,19 @@ import { staffRecommendation } from './staffRule.ts'
  *   this strictly worse than silence.
  */
 
-/** Share of the remaining distance to the desired rate the honest mode announces. */
-const HONEST_SHARE = 0.7
+/**
+ * Share of the remaining distance to the desired rate the honest mode
+ * announces: most of what the rule will in fact cover by the time the promise
+ * comes due. The rule smooths a quarter of the way each meeting, so over a
+ * horizon of H meetings it covers 1 − 0.75^H of the distance; at the base
+ * eight meetings that is 90 %, and this is the 0.7 the mode always announced.
+ * Easy and medium judge promises after three meetings (`guidanceHorizonFor`),
+ * by which the rule has covered 58 % — announcing 70 % there was a bluff.
+ */
+function honestShare(difficulty: Difficulty): number {
+  const horizon = promiseHorizon(difficulty)
+  return 0.78 * (1 - 0.75 ** horizon)
+}
 
 /** Announced paths at least this large, in bp, carry a conditional commitment. */
 const BINDING_SIGNAL_BP = 50
@@ -71,7 +83,7 @@ export function guidedStaffPackage(
     const remaining = advice.desiredRate - rateAfter
     signal = Math.max(
       -100,
-      Math.min(100, Math.round((remaining * HONEST_SHARE * 100) / 25) * 25),
+      Math.min(100, Math.round((remaining * honestShare(difficulty) * 100) / 25) * 25),
     )
   }
 

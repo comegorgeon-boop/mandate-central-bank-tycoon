@@ -1,5 +1,6 @@
 import type { RunSession } from '../replay/replayRun.ts'
-import { GUIDANCE_HORIZON_MEETINGS, THRESHOLDS } from '../config/thresholds.ts'
+import { THRESHOLDS } from '../config/thresholds.ts'
+import { promiseHorizon } from '../config/promiseHorizon.ts'
 import { politicalDemand } from '../politics/demands.ts'
 import { scenarioOf } from '../scenarios/scenarios.ts'
 
@@ -185,7 +186,7 @@ export function readTempo(session: RunSession): TempoReading {
   if (
     guidance.impliedRatePath !== null &&
     guidance.issuedAtMeeting >= 0 &&
-    index - guidance.issuedAtMeeting === GUIDANCE_HORIZON_MEETINGS - 1
+    index - guidance.issuedAtMeeting === promiseHorizon(state.config.difficulty) - 1
   ) {
     return { tempo: 'full', because: 'Published guidance comes due.' }
   }
