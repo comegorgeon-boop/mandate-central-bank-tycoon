@@ -672,7 +672,7 @@ export function QuickMeeting({
             ))}
           </div>
           <p className="mt-2 text-xs text-onwood-soft">
-            Your words move expectations too. Words that fight your decision cost credibility.
+            {press.question.note}
           </p>
         </section>
       )}

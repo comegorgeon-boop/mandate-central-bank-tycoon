@@ -35,6 +35,8 @@ import { pricedMoveBp } from './surprise.ts'
 
 export const NEWSWORTHY = 50
 
+const FIGHT = 'Your words move expectations too. Words that fight your decision cost credibility.'
+
 export interface PressAnswer {
   readonly id: 'more' | 'meeting' | 'enough' | 'soon' | 'later' | 'nodate'
   readonly label: string
@@ -45,6 +47,8 @@ export interface PressAnswer {
 
 export interface PressQuestion {
   readonly question: string
+  /** One line under the answers: what the answer will be judged on. */
+  readonly note: string
   /** Signed basis points of surprise: positive when tighter than priced. */
   readonly surprise: number
   readonly answers: readonly PressAnswer[]
@@ -68,6 +72,7 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
   if (surprise > 0) {
     return {
       surprise,
+      note: FIGHT,
       question: `You went ${gap} further than the market expected. Is this the start of more?`,
       answers: [
         { id: 'more', label: 'There is more to come.', communication: say('hawkish', 'inflation', 'weak_bias') },
@@ -78,6 +83,7 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
   }
   return {
     surprise,
+    note: FIGHT,
     question: `The market expected ${gap} more from you. Have you gone soft on inflation?`,
     answers: [
       { id: 'more', label: 'We will tighten if inflation does not turn.', communication: say('hawkish', 'inflation', 'weak_bias') },
@@ -138,6 +144,7 @@ export function pledgeQuestion(session: RunSession): PressQuestion | null {
   })
   return {
     surprise: 0,
+    note: 'Name a date and the record will judge it, kept or missed.',
     question: `Inflation is ${printed.toFixed(1)} %. When will you have it halfway back, to ${halfway.toFixed(1)} %?`,
     answers: [
       dated('soon'),
