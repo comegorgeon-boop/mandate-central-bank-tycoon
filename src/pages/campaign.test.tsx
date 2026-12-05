@@ -191,3 +191,28 @@ describe('the campaign on the difficulty scale (BRIEF, PHASE 2bis, point 8)', ()
     expect(document.body.textContent).not.toContain(openingLine('medium'))
   })
 })
+
+describe('the end of the campaign: where your euro stands', () => {
+  const finalVerdict = () => document.querySelector('[data-final-verdict]')?.textContent ?? ''
+
+  it("following easy's adviser lands on the good side of history, on the scale of roads", () => {
+    open()
+    fireEvent.click(screen.getByRole('button', { name: /^Easy/ }))
+    for (let i = 0; i < TREATY_TABLES.length + 2 && document.querySelector('[data-final-recap]') === null; i += 1) {
+      if (document.querySelector('[data-admission]') !== null) press('Admit')
+      fireEvent.click(document.querySelector('[data-follow-adviser]') as HTMLElement)
+    }
+    expect(finalVerdict()).toMatch(/^Better than/)
+    expect(document.querySelector('[data-road-scale]')).not.toBeNull()
+    expect(document.querySelector('[data-road-you]')).not.toBeNull()
+  })
+
+  it('signing nothing hurts, and the verdict says so', () => {
+    open()
+    for (let i = 0; i < TREATY_TABLES.length + 2 && document.querySelector('[data-final-recap]') === null; i += 1) {
+      if (document.querySelector('[data-admission]') !== null) press('Admit')
+      sign()
+    }
+    expect(finalVerdict()).toMatch(/bare Maastricht|Worse than/)
+  })
+})
