@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   HISTORICAL_CHOICES,
   HISTORY_MEMBERS,
@@ -404,6 +404,24 @@ function Table({
       )}
       {card !== null && <AdmissionFacts card={card} />}
 
+      {/* Easy's adviser comes first, under the moment and the admission: it
+          is this screen's order, and it sat below five levers, ~1,700 px down
+          a phone (first-five walk, campaign). */}
+      {advice !== null && (
+        <div data-table-adviser className="mt-4 rounded-md border-l-4 border-edge-accent bg-inset p-3">
+          <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">Your adviser</p>
+          <p className="text-sm text-onwood">{describeAdvice(base, advice, table.admission)}</p>
+          <button
+            type="button"
+            data-follow-adviser
+            onClick={() => onSign(advice)}
+            className="mt-2 rounded-md border border-edge-accent bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent"
+          >
+            Do it
+          </button>
+        </div>
+      )}
+
       <ul className="mt-4 space-y-2">
         {/* Only what history has put on the table (BRIEF, PHASE 2bis, point
             8): an institution arrives with the crisis that asked for it,
@@ -453,20 +471,6 @@ function Table({
       </ul>
       <p className="mt-2 text-xs text-onwood-soft">One step per lever per table.</p>
 
-      {advice !== null && (
-        <div data-table-adviser className="mt-4 rounded-md border-l-4 border-edge-accent bg-inset p-3">
-          <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">Your adviser</p>
-          <p className="text-sm text-onwood">{describeAdvice(base, advice, table.admission)}</p>
-          <button
-            type="button"
-            data-follow-adviser
-            onClick={() => onSign(advice)}
-            className="mt-2 rounded-md border border-edge-accent bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent"
-          >
-            Do it
-          </button>
-        </div>
-      )}
 
       {preview !== null && (
         <div data-era-preview className="mt-4 space-y-1 text-sm text-onwood">
@@ -568,7 +572,18 @@ export function Construction({
   const finished = played >= TREATY_TABLES.length || brokenBy !== undefined
   const base = decisions[decisions.length - 1]?.architecture ?? LAUNCH_ARCHITECTURE
 
+  // After a signature, bring the years just run into view: the recap and the
+  // next table appeared mid-page, below where the player was looking.
+  const root = useRef<HTMLDivElement>(null)
+  const signedHere = useRef(false)
+  useEffect(() => {
+    if (!signedHere.current) return
+    signedHere.current = false
+    root.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [played])
+
   const sign = (decision: TableDecision): void => {
+    signedHere.current = true
     const next = [...decisions, decision]
     setDecisions(next)
     saveConstruction(next)
@@ -581,7 +596,7 @@ export function Construction({
   }
 
   return (
-    <div data-construction>
+    <div data-construction ref={root} className="scroll-mt-4">
       {outcome !== null && lastPlayed >= 0 && <EraRecap key={lastPlayed} outcome={outcome} index={lastPlayed} decisions={decisions} />}
       {finished && outcome !== null ? (
         <FinalRecap outcome={outcome} decisions={decisions} onRestart={restart} />

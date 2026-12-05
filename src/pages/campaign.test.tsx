@@ -143,6 +143,10 @@ describe('the campaign on the difficulty scale (BRIEF, PHASE 2bis, point 8)', ()
     choose('Easy')
     expect(document.querySelector('[data-table-adviser]')).not.toBeNull()
     expect(document.querySelector('[data-era-preview]')).toBeNull()
+    // The order of this screen comes before the levers (first-five walk).
+    const adviser = document.querySelector('[data-table-adviser]') as Node
+    const lever = document.querySelector('[data-lever]') as Node
+    expect(adviser.compareDocumentPosition(lever) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     fireEvent.click(document.querySelector('[data-follow-adviser]') as HTMLElement)
     expect(table()).toBe('2001')
     // The adviser answers the admission too.
