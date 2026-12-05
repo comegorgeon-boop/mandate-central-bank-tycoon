@@ -38,7 +38,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Greek admission | 2001 | era 2 admission | "A twelfth member" | built (admit or refuse at the 2001 table) |
 | Spread convergence, then mispricing | 1999–2007 | era 3 spreads panel | "Spreads" | built (spreads vanish before 2008, tested) |
 | Eastern enlargement and euro admissions | 2004–2015 | era 3 admissions | "The East" | built (the Baltic states ask at the 2014 table; their 2022 inflation shows the one rate too low) |
-| Current-account imbalances, euro too strong / too weak | 2000s | era 3 members panel | "Imbalances" | planned |
+| Current-account imbalances, euro too strong / too weak | 2000s | era 3 members panel | "Imbalances" | built (an era lesson when prices drift more than 10 % apart before 2008, with the run's members and figures) |
 | Internal devaluation (Germany's 2000s reforms; periphery after 2010) | 2003–2013 | member adjustment option under fiscal rules | "Internal devaluation" | partly (named in the era lessons) |
 | Greek crisis, Troika programmes, PSI | 2009–2015 | era 4 events | "The programme" | partly (2010 scenario) |
 | EFSF, EFSM, then ESM | 2010–2012 | lender-of-last-resort lever (conditional) | "The firewall" | built (lender of last resort, conditional; on the table from 2010) |

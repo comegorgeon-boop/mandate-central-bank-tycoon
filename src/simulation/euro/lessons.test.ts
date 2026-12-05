@@ -41,3 +41,11 @@ describe('theories, named after they are lived', () => {
     }
   })
 })
+
+describe('imbalances (PROGRAMME, era 3)', () => {
+  it('names the price drift between members before the crash, with this run’s figures', () => {
+    const outcome = runHistory(HISTORICAL_CHOICES)
+    const lesson = lessonsOf(outcome, 2004, 2007, { federalBudget: 0, unemploymentReinsurance: 0 }).find((l) => l.id === 'imbalances')
+    expect(lesson?.line).toMatch(/Spain.*Germany/)
+  })
+})

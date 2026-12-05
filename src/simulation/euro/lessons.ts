@@ -22,6 +22,7 @@ export type LessonId =
   | 'exit_cost'
   | 'asymmetric_shock'
   | 'transfers'
+  | 'imbalances'
 
 export interface Lesson {
   readonly id: LessonId
@@ -78,6 +79,26 @@ export function lessonsOf(
       name: 'One rate for all — the Walters critique',
       line: `In ${walters.year} the ECB set ${walters.rate.toFixed(1)} %; ${nameOf(walters.member)} would have needed ${walters.own.toFixed(1)} %. Where inflation is highest, one rate is loosest.`,
       weight: walters.gap,
+    })
+  }
+
+  // Imbalances: prices drift apart inside one currency, and no exchange rate
+  // corrects them. Measured before the crash, where they are built.
+  let drift = { gap: 0, year: from, high: 'es' as HistoryMemberId, low: 'de' as HistoryMemberId, hi: 0, lo: 0 }
+  for (const y of years.filter((year) => year.year < 2008)) {
+    const inside = y.members.filter((m) => m.inArea)
+    if (inside.length < 2) continue
+    const high = inside.reduce((a, b) => (b.competitiveness > a.competitiveness ? b : a))
+    const low = inside.reduce((a, b) => (b.competitiveness < a.competitiveness ? b : a))
+    const gap = high.competitiveness - low.competitiveness
+    if (gap > drift.gap) drift = { gap, year: y.year, high: high.id, low: low.id, hi: high.competitiveness, lo: low.competitiveness }
+  }
+  if (drift.gap > 10) {
+    found.push({
+      id: 'imbalances',
+      name: 'Imbalances — surpluses, deficits, and no exchange rate between them',
+      line: `By ${drift.year} prices in ${nameOf(drift.high)} had risen ${drift.gap.toFixed(0)} % more than in ${nameOf(drift.low)} since 1999. One sells, the other buys on credit, and nothing inside one currency moves to correct it.`,
+      weight: 1.5 + drift.gap / 10,
     })
   }
 
