@@ -40,7 +40,7 @@ const failing = index.shots.filter((s) => { const l = checks(s); return l !== nu
 
 await writeFile(
   `${DIR}/storyboard.html`,
-  `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build the euro — the storyboard, screen by screen</title>
+  `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build Europe — screen by screen</title>
 <style>
 body{font:14px/1.4 system-ui,sans-serif;margin:16px;background:#14110f;color:#eee}
 h1{font-size:20px;margin:0 0 4px}
@@ -52,8 +52,8 @@ figcaption{font-size:12px;padding:6px 0;min-height:92px}
 ul{margin:4px 0 0;padding:0;list-style:none}
 li.n{color:#f77}
 </style></head><body>
-<h1>Build the euro — every screen, in order, on a phone</h1>
-<p>${index.shots.filter((s) => checks(s) !== null).length} screens from the difficulty to the grand recap, ${failing} failing the storyboard's checks. Scroll sideways.</p>
+<h1>Build Europe — every screen, in order, on a phone</h1>
+<p>${index.shots.filter((s) => checks(s) !== null).length} screens from the difficulty to the first recap, ${failing} failing the four rules's checks. Scroll sideways.</p>
 <div class="row">${cards}</div>
 </body></html>
 `,

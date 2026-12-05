@@ -323,34 +323,39 @@ async function walk({
       await page.goto(`${base}/${path}`)
       await audit(page, `${direction}:page:${path}`)
     }
-    // The euro campaign, as the storyboard draws it: every kind of screen,
-    // once, from the difficulty to the grand recap (docs/STORYBOARD-EURO.md).
+    // Build Europe: every kind of screen, once, from the difficulty to the
+    // grand recap (docs/CAMPAGNE-EUROPE.md, part 3).
     await page.evaluate(() => {
-      globalThis.localStorage.removeItem('mandate.campaign.story.v1')
+      globalThis.localStorage.removeItem('mandate.campaign.europe.v1')
       globalThis.localStorage.removeItem('mandate.campaign.difficulty')
     })
     await page.goto(`${base}/campaign`)
     const storyPhase = () => page.locator('[data-story-phase]').first().getAttribute('data-story-phase')
     const seen = new Set()
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < 160; i += 1) {
       const now = await storyPhase()
+      if (now === 'cards') {
+        const advised = page.locator('[data-option]:has([data-advised])')
+        const count = await advised.count()
+        if (count > 0) for (let k = 0; k < count; k += 1) await advised.nth(k).click()
+        else await page.locator('[data-option]').first().click()
+      }
       if (!seen.has(now)) {
         seen.add(now)
-        if (now === 'choice') await page.locator('[data-option]').first().click()
         await audit(page, `${direction}:page:campaign:${now}`)
       }
       if (now === 'final') break
       if (now === 'run') await page.locator('[data-skip]').click()
       else {
-        if (now === 'choice') {
-          const advised = page.locator('[data-option]:has([data-advised])')
-          await (await advised.count() > 0 ? advised : page.locator('[data-option]')).first().click()
+        if (now === 'vote') {
+          const remedy = page.locator('[data-remedy="optOut"], [data-remedy="revote"]')
+          if ((await remedy.count()) > 0) await remedy.last().click()
         }
         await page.locator('[data-primary]').click()
       }
       await page.waitForTimeout(150)
     }
-    await page.evaluate(() => globalThis.localStorage.removeItem('mandate.campaign.story.v1'))
+    await page.evaluate(() => globalThis.localStorage.removeItem('mandate.campaign.europe.v1'))
     // The prologue: a band under pressure, then its recap with the trilemma.
     await page.goto(`${base}/campaign/prologue/ems`)
     await audit(page, `${direction}:page:prologue:period`)
