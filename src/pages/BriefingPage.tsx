@@ -1,6 +1,8 @@
 import { Navigate, useNavigate } from 'react-router-dom'
 import {
+  SCENARIOS,
   getInstitution,
+  rungOf,
   tutorialProgress,
   type SeriesId,
 } from '../simulation/index.ts'
@@ -33,6 +35,7 @@ export default function BriefingPage() {
   // Null at every difficulty but easy. See `scoring/tutorialGoal.ts`.
   const tutorial = tutorialProgress(session.state)
   const institution = getInstitution(config.institution)
+  const scenario = config.scenario === null ? undefined : SCENARIOS.find((entry) => entry.id === config.scenario)
 
   const readings = OPENING_SERIES.map((id) => session.observation.indicators[id]).filter(
     (indicator) => indicator !== undefined,
@@ -59,11 +62,29 @@ export default function BriefingPage() {
           for whoever wants it — open by default for a player who chose the
           full desk, who is being handed all of it at once.
       */}
-      <p className="mt-4 text-base text-onwood">
-        {config.opening === false
-          ? 'The whole desk is yours from the first meeting.'
-          : 'Your first job: bring inflation into its zone. The rest of the desk arrives meeting by meeting.'}
-      </p>
+      {/* A historical mandate says what is happening — the scenario's own
+          briefing was shown only on the setup page, which the campaign skips,
+          so a player taking the 2010 chair from the campaign was told nothing
+          of 2010 (phase 4 walk). And every tool is on the desk from meeting
+          one since PHASE 2bis: "the rest arrives meeting by meeting" was
+          stale. */}
+      {scenario !== undefined ? (
+        <div data-briefing-scenario className="mt-4">
+          <p className="text-base font-semibold text-onwood">
+            {scenario.title} — {scenario.subtitle}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-onwood-soft">{scenario.briefing}</p>
+          {config.architecture !== undefined && (
+            <p data-briefing-architecture className="mt-2 text-sm text-onwood">
+              On the euro you built at the treaty tables: {rungOf(config.architecture).toLowerCase()}.
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="mt-4 text-base text-onwood">
+          Every tool is on the desk from the first meeting. The order at the top of each meeting says where to start.
+        </p>
+      )}
       <button
         type="button"
         onClick={() => navigate('/play/meeting/1')}
@@ -187,8 +208,9 @@ export default function BriefingPage() {
 
 
       <p className="mt-8 text-xs text-onwood-faint">
-        The economy, its data and its news are fictional and generated locally from
-        the seed above.
+        {scenario !== undefined
+          ? 'The opening figures are from the record; what follows them is a model, run locally from the seed above.'
+          : 'The economy, its data and its news are fictional and generated locally from the seed above.'}
       </p>
     </main>
   )

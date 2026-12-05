@@ -44,7 +44,13 @@
     - home: the euro card says 1970s to 2040, and the mandate descriptions are two lines;
     - setup: each difficulty says what it is (tutor, true figures, late data);
     - result: the detail folds, each fold showing its result (5,800 → 2,400 px on a phone); 'What happened' reads as sentences; the footer no longer denies the records page.
-  - Contrast is running on `bc68e78`; lint, words, figures and classes are green. **Next: merge and deploy this batch**, then keep polishing: the room on phone, the briefing, the euro chapters in the chair.
+  - **First phase 4 batch merged and DEPLOYED** (version d0225507). Contrast was clean on 796 states, 1415 tests passed, lint, words, figures, classes and offline were green, and offline is clean against the site after the deploy. Next: keep polishing (room on phone, briefing, euro chapters in the chair), then phase 5.
+  - **Second batch** (on the branch, not deployed yet):
+    - the briefing of a historical mandate now says what is happening and on what architecture (the campaign skipped setup, so 2010 went unexplained under a "fictional" footer);
+    - meeting one points to the order;
+    - the campaign's end places your euro on a scale of roads (expert, history, bare Maastricht) with a verdict line.
+
+    1417 tests pass. Deploy after a contrast run.
 
 ## Earlier (2026-12-05, night)
 

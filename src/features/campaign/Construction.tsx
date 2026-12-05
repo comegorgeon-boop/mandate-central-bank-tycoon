@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   HISTORICAL_CHOICES,
+  REFERENCE_STRATEGIES,
+  verdict,
   HISTORY_MEMBERS,
   LAUNCH_ARCHITECTURE,
   LEVERS,
@@ -148,7 +150,17 @@ function EraChart({
       >
         <line x1="4" y1={H - 4} x2={W - 4} y2={H - 4} className="stroke-edge-room" strokeWidth="1" />
         <polyline points={line(real)} fill="none" strokeWidth="2" strokeDasharray="4 3" className="stroke-onwood-faint" />
-        <polyline points={line(yours)} fill="none" strokeWidth="2.5" className="stroke-accent" />
+        {/* Drawn as the years run (the shared `animate-draw`; reduced motion
+            collapses it): an era you signed for should feel played, not
+            printed. Keyed on the era so each signature draws it again. */}
+        <polyline
+          key={until}
+          points={line(yours)}
+          fill="none"
+          strokeWidth="2.5"
+          pathLength={1}
+          className="animate-draw stroke-accent"
+        />
       </svg>
       <p className="flex gap-4 text-2xs text-onwood-soft">
         <span className="text-accent-onwood">━ yours</span>
@@ -242,6 +254,73 @@ function EraRecap({
   )
 }
 
+/**
+ * Where the euro the player built stands, on the same history, against three
+ * roads computed by the same model: the expert's, the one actually built, and
+ * a bare Maastricht. Lower is better — the verdict counts output lost,
+ * unemployment, exits, a breakup and the sovereignty spent (BRIEF phase 3 B:
+ * "le stratège doit être récompensé de façon spectaculaire, l'erreur
+ * stratégique doit faire mal" — here, at a glance).
+ */
+const ROADS = (() => {
+  const cost = (choices: typeof HISTORICAL_CHOICES) => verdict(runHistory(choices), choices)
+  return {
+    expert: cost(REFERENCE_STRATEGIES.expert),
+    history: cost(HISTORICAL_CHOICES),
+    bare: cost(REFERENCE_STRATEGIES.naive),
+  }
+})()
+
+function verdictLine(yours: number): string {
+  if (yours <= ROADS.expert) return 'Better than the expert’s road. Few euros survive history this well.'
+  if (yours < ROADS.history) return 'Better than what was actually built.'
+  if (yours < (ROADS.history + ROADS.bare) / 2) return 'Worse than what was actually built.'
+  return 'Close to a bare Maastricht: the union paid for every institution it lacked.'
+}
+
+function RoadScale({ yours }: { readonly yours: number }) {
+  const top = Math.max(ROADS.bare, yours) * 1.05
+  const at = (value: number) => `${Math.min(100, (value / top) * 100)}%`
+  const ticks: readonly number[] = [ROADS.expert, ROADS.history, ROADS.bare]
+  const marks: readonly [string, number][] = [
+    ['Expert', ROADS.expert],
+    ['Bare Maastricht', ROADS.bare],
+  ]
+  return (
+    <figure data-road-scale className="mt-4" aria-label={`Your euro on the scale of roads: ${verdictLine(yours)}`}>
+      {/* History above the bar: the expert's road and history sit close on
+          this scale, and side by side their labels ran into each other. */}
+      <p className="relative h-4 text-2xs text-onwood-soft">
+        <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: at(ROADS.history) }}>
+          History
+        </span>
+      </p>
+      <div className="relative h-8">
+        <div className="absolute inset-x-0 top-3 h-2 rounded-full bg-linear-to-r from-good-onwood via-edge-room to-bad-onwood" />
+        {ticks.map((value) => (
+          <div key={value} className="absolute top-2 h-4 w-px bg-onwood-soft" style={{ left: at(value) }} />
+        ))}
+        <div
+          data-road-you
+          className="absolute top-0 h-8 w-1.5 -translate-x-1/2 rounded bg-accent"
+          style={{ left: at(yours) }}
+        />
+      </div>
+      <figcaption className="relative mt-1 h-4 text-2xs text-onwood-soft">
+        {marks.map(([label, value], index) => (
+          <span
+            key={label}
+            className={`absolute whitespace-nowrap ${index === 0 ? '-translate-x-1/2' : '-translate-x-full'}`}
+            style={{ left: at(value) }}
+          >
+            {label}
+          </span>
+        ))}
+      </figcaption>
+    </figure>
+  )
+}
+
 function FinalRecap({
   outcome,
   decisions,
@@ -252,11 +331,16 @@ function FinalRecap({
   readonly onRestart: () => void
 }) {
   const sovereignty = finalSovereignty(choicesFrom(decisions))
+  const yours = verdict(outcome, choicesFrom(decisions))
   return (
     <section data-final-recap className="mt-6 rounded-lg bg-inset p-4">
       <h3 className="font-display text-xl font-semibold text-onwood">
         {outcome.broken ? 'The euro did not survive your architecture.' : 'The euro, 1999–2024, as you built it.'}
       </h3>
+      <p data-final-verdict className={`mt-1 text-base font-semibold ${yours < ROADS.history ? 'text-good-onwood' : 'text-bad-onwood'}`}>
+        {verdictLine(yours)}
+      </p>
+      <RoadScale yours={yours} />
       <dl className="mt-3 grid grid-cols-3 gap-2 font-mono text-sm">
         <div>
           <dt className="text-2xs uppercase text-onwood-faint">Worst slump</dt>

@@ -810,14 +810,19 @@ export function PolicyDeskPanel({
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => setReviewing(true)}
-        data-guide="review"
-        className="mt-5 rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
-      >
-        Review policy package
-      </button>
+      {/* Pinned to the bottom of a phone while the desk is on screen: it sat
+          ~2,200 px down the room, under the case and the toolkit (phase 4
+          walk), where the quick surface keeps its action in reach. */}
+      <div className="sticky bottom-0 z-10 -mx-3 mt-5 border-t border-edge bg-page px-3 py-2 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+        <button
+          type="button"
+          onClick={() => setReviewing(true)}
+          data-guide="review"
+          className="w-full rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood sm:w-auto"
+        >
+          Review policy package
+        </button>
+      </div>
 
       <p className="mt-2 text-xs text-ink-faint">
         {getInstitution(institution).name} mandate —{' '}
