@@ -150,8 +150,16 @@ export type ArchitectureTimeline = ReadonlyArray<{ readonly from: number; readon
 
 export interface HistoryChoices {
   readonly timeline: ArchitectureTimeline
-  /** Members whose admission was refused (they never join). */
+  /**
+   * Members that never join: an admission refused, or a founder that took an
+   * opt-out from the currency (`support.ts`).
+   */
   readonly refused: readonly HistoryMemberId[]
+  /**
+   * Members that leave in a given year because their people voted to
+   * (`support.ts`, the exit referendum), whatever the markets do.
+   */
+  readonly departures?: ReadonlyArray<{ readonly member: HistoryMemberId; readonly year: number }>
 }
 
 export interface MemberYear {
@@ -341,7 +349,7 @@ export function runHistory(
     HISTORY_MEMBERS.map((m) => [
       m.id,
       {
-        inArea: m.joins === null,
+        inArea: m.joins === null && !choices.refused.includes(m.id),
         exited: false,
         gap: 0,
         natural: m.naturalUnemployment,
@@ -358,7 +366,7 @@ export function runHistory(
         restructured: false,
         strainYears: 0,
         lostRevenue: 0,
-        joined: m.joins === null,
+        joined: m.joins === null && !choices.refused.includes(m.id),
       },
     ]),
   )
@@ -610,16 +618,17 @@ export function runHistory(
       })
 
       // Exit: unbearable spreads, or mass unemployment with no market access,
-      // and nobody standing behind the debt.
-      if (member && arch.lastResort === 0) {
+      // and nobody standing behind the debt — or a people that voted to go.
+      const voted = inUnion && (choices.departures ?? []).some((d) => d.member === m.id && d.year === year)
+      if ((member && arch.lastResort === 0) || voted) {
         const strained = spread > P.exitSpread || (unemployment > P.exitUnemployment && spread > P.marketLoss)
         w.strainYears = strained ? w.strainYears + 1 : 0
-        if (w.strainYears >= 2) {
+        if (w.strainYears >= 2 || voted) {
           w.inArea = false
           w.exited = true
           // Redenomination: the debt held abroad is in euros, the new currency
           // is worth less. Markets ask who is next.
-          w.debt *= 1.3
+          if (member) w.debt *= 1.3
           // The new currency falls: competitiveness returns at a stroke, and
           // depositors who saw it coming have already run from the banks.
           w.competitiveness -= P.exitDevaluation
