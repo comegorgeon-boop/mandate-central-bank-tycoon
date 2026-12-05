@@ -135,6 +135,16 @@ describe('difficulty and the roads (parts 6 and 7)', () => {
     expect(broken / SEEDS.length).toBeLessThan(0.2)
   })
 
+  it('from 1950 too, history keeps the union together, and a currency that floated outside the band is no euro opt-out', () => {
+    const roads = SEEDS.slice(0, 8).map((seed) => playEurope(historyRun(seed, 1950)))
+    expect(roads.filter((r) => r.outcome.broken || r.outcome.exits.length > 0).length).toBeLessThanOrEqual(1)
+    for (const r of roads) {
+      const euroOuts = r.final.optOuts.filter((o) => o.lever === 'nationalCurrency').map((o) => o.polity)
+      expect(euroOuts).not.toContain('gr')
+      expect(euroOuts).not.toContain('es')
+    }
+  }, 60_000)
+
   it('every stop’s history decision is a valid pick of its own cards', () => {
     for (const s of STOPS) {
       const decision = historyDecision(s)
