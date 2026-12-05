@@ -1220,6 +1220,6 @@ So "all the way back in 4" would have been a trap. Halfway in 8 is a bold bet, a
 
 **What is NOT done, and is the next step.** The engine does not price the pledge: keeping it earns nothing and missing it costs nothing beyond the record. The obvious next move is a credibility gain or loss at settlement, which would make it a real gamble. I held back because it changes the balance, and the balance suites would need rerunning.
 
-**Known gap.** The shareable decision-log format does not encode `pledge`. It does not encode `call` or `demandResponse` either, which predates this change. Runs are not persisted mid-mandate, so play is unaffected.
+**Known gap — FIXED in the next commit, and it was worse than written here.** The decision-log format encoded neither `pledge`, `call` nor `demandResponse`. I wrote that runs are not persisted mid-mandate: that was wrong. `saveRun` stores the mandate in progress after every decision, and a reload resumes it by replaying the log, so a resumed mandate lost its wagers, and their credibility, without a word. The log now carries all three in a `#` block at the end of a meeting slot. A slot without them encodes exactly as before, so old saves still decode. Tested in `replay/commitments.test.ts`, which fails on the old encoder.
 
 **To reverse:** make `pledgeQuestion` return null.

@@ -11,9 +11,12 @@ import type {
   CommunicationEmphasis,
   CommunicationTone,
   InstrumentId,
+  Pledge,
   PolicyAction,
   PolicyPackage,
 } from '../types/policy.ts'
+import type { CallBand } from '../policy/forecastCall.ts'
+import type { DemandResponse } from '../politics/demands.ts'
 import type { OperatingProcedure, ScenarioId } from '../types/scenario.ts'
 import { tenureHorizon } from '../config/tenure.ts'
 import { getInstrument } from '../config/instruments.ts'
@@ -122,6 +125,17 @@ const COMMUNICATION_PREFIX = '!'
 /** Marks the one-off operating-procedure decision inside a meeting slot. */
 const PROCEDURE_PREFIX = '@'
 const COMMUNICATION_SEPARATOR = '.'
+/**
+ * Marks the block of the package's smaller commitments — the forecast wager,
+ * the answer to a government demand, the dated objective — at the very end
+ * of a meeting slot, split off before anything else is read. They were
+ * missing from the format: a saved run that used the wager or answered a
+ * demand replayed as if it had not, and the credibility each one pays came
+ * out different. A slot without them encodes exactly as before.
+ */
+const EXTRAS_PREFIX = '#'
+const EXTRAS_SEPARATOR = '/'
+const CALL_BANDS: readonly CallBand[] = ['wide', 'even', 'tight']
 
 /**
  * Marks a meeting at which the committee deliberately decided nothing.
@@ -217,8 +231,38 @@ function encodePackage(pkg: PolicyPackage): string {
   // Last, so the two optional blocks can be split off in a fixed order.
   const procedure =
     pkg.procedure == null ? '' : PROCEDURE_PREFIX + (pkg.procedure === 'reserve_target' ? 'r' : 't')
-  const encoded = actions + communication + procedure
+  const extras: string[] = []
+  if (pkg.call != null) extras.push(`c${pkg.call.centre}:${CALL_BANDS.indexOf(pkg.call.band)}`)
+  if (pkg.demandResponse != null) extras.push(pkg.demandResponse === 'yield' ? 'dy' : 'dr')
+  if (pkg.pledge != null) extras.push(`p${pkg.pledge.by}:${pkg.pledge.within}`)
+  const tail = extras.length === 0 ? '' : EXTRAS_PREFIX + extras.join(EXTRAS_SEPARATOR)
+  const encoded = actions + communication + procedure + tail
   return encoded.length === 0 ? EMPTY_PACKAGE : encoded
+}
+
+type Extras = Pick<PolicyPackage, 'call' | 'demandResponse' | 'pledge'>
+
+function decodeExtras(raw: string): Extras | null {
+  const extras: { call?: PolicyPackage['call']; demandResponse?: DemandResponse; pledge?: Pledge } = {}
+  for (const item of raw.split(EXTRAS_SEPARATOR)) {
+    const kind = item.charAt(0)
+    const body = item.slice(1)
+    if (kind === 'c' && extras.call === undefined) {
+      const [centre, band] = body.split(':').map(Number)
+      const named = CALL_BANDS[band ?? -1]
+      if (!Number.isFinite(centre) || named === undefined) return null
+      extras.call = { centre: centre as number, band: named }
+    } else if (kind === 'd' && extras.demandResponse === undefined && (body === 'y' || body === 'r')) {
+      extras.demandResponse = body === 'y' ? 'yield' : 'resist'
+    } else if (kind === 'p' && extras.pledge === undefined) {
+      const [by, within] = body.split(':').map(Number)
+      if (!Number.isInteger(by) || !Number.isFinite(within)) return null
+      extras.pledge = { by: by as number, within: within as number }
+    } else {
+      return null
+    }
+  }
+  return extras
 }
 
 export function encodeDecisionLog(log: DecisionLog): string {
@@ -275,6 +319,15 @@ function decodeCommunication(raw: string): CommunicationChoice | null {
 function decodePackage(raw: string, meetingIndex: number): PolicyPackage | string {
   if (raw === EMPTY_PACKAGE) return { actions: [], communication: null }
 
+  const extrasAt = raw.indexOf(EXTRAS_PREFIX)
+  let extras: Extras = {}
+  if (extrasAt >= 0) {
+    const decoded = decodeExtras(raw.slice(extrasAt + 1))
+    if (decoded === null) return `Meeting ${meetingIndex}: malformed commitments block.`
+    extras = decoded
+    raw = raw.slice(0, extrasAt)
+  }
+
   const procedureAt = raw.indexOf(PROCEDURE_PREFIX)
   let procedure: OperatingProcedure | null = null
   if (procedureAt >= 0) {
@@ -322,8 +375,8 @@ function decodePackage(raw: string, meetingIndex: number): PolicyPackage | strin
   }
 
   return procedure === null
-    ? { actions, communication }
-    : { actions, communication, procedure }
+    ? { actions, communication, ...extras }
+    : { actions, communication, procedure, ...extras }
 }
 
 /**
