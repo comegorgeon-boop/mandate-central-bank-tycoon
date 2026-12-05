@@ -39,6 +39,8 @@ describe('build the euro', () => {
     press('More Labour mobility')
     expect(screen.getByRole('button', { name: 'More Labour mobility' })).toBeDisabled()
     expect(document.querySelector('[data-ladder]')).not.toBeNull()
+    // Rodrik: Maastricht keeps the nations' budgets, under rules.
+    expect(document.querySelector('[data-rodrik]')?.getAttribute('data-rodrik')).toBe('straitjacket')
   })
 
   it('brings each institution with the crisis that asked for it (BRIEF, PHASE 2bis, point 8)', () => {

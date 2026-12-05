@@ -7,6 +7,8 @@ import {
   TREATY_TABLES,
   choicesFrom,
   ladderPosition,
+  rodrik,
+  rodrikLine,
   rungOf,
   type Architecture,
   type Chapter,
@@ -45,6 +47,9 @@ function Ladder({ architecture }: { readonly architecture: Architecture }) {
           </li>
         ))}
       </ol>
+      <figcaption data-rodrik={rodrik(architecture).corner} className="mt-2 text-xs text-onwood-soft">
+        <span className="font-semibold text-onwood">Pick two, again.</span> {rodrikLine(rodrik(architecture))}
+      </figcaption>
     </figure>
   )
 }

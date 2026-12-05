@@ -12,7 +12,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | --- | --- | --- | --- | --- |
 | Balassa's stages of integration | 1961 | treaty table progress bar, every era | "The ladder" | built (the ladder on /campaign) |
 | Mundell's trilemma (fixed rate, free capital, own policy) | 1963 | prologue: the band you defend; aid on the treaty table | "Pick two" | built (the prologue: corners shown each period, named in the recap) |
-| Rodrik's political trilemma | 2000 | treaty table aid (sovereignty vs integration vs democracy) | "Pick two, again" | planned |
+| Rodrik's political trilemma | 2000 | treaty table aid (sovereignty vs integration vs democracy) | "Pick two, again" | built (under the ladder: a common purse moves democracy up; without one, rules, programmes or markets bind the budgets) |
 | Optimum currency area: shock symmetry, labour mobility (Mundell) | 1961 | members panel; mobility lever | "One rate, six economies"; "Labour mobility" | built (members; mobility lever) |
 | Openness criterion (McKinnon) | 1963 | admission card: trade share inside the area | "How open" | built (openness on the admission card; an open member brings more by joining, in the verdict) |
 | Diversification and fiscal transfers (Kenen) | 1969 | federal budget lever | "Federal budget" | built (federal budget lever) |

@@ -394,3 +394,5 @@ export type { FutureEpisode, FutureEvent, FutureReading } from './euro/future.ts
 export { admissionCard } from './euro/admission.ts'
 export type { AdmissionCard, Criterion } from './euro/admission.ts'
 export { admissionGain } from './euro/strategies.ts'
+export { rodrik, rodrikLine } from './euro/rodrik.ts'
+export type { RodrikCorner, RodrikReading } from './euro/rodrik.ts'
