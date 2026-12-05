@@ -32,7 +32,7 @@ import {
  * ECB on the architecture you built.
  */
 
-function Ladder({ architecture }: { readonly architecture: Architecture }) {
+function Ladder({ architecture, signed }: { readonly architecture: Architecture; readonly signed: boolean }) {
   const position = ladderPosition(architecture)
   const share = (position / (LADDER.length - 1)) * 100
   return (
@@ -47,9 +47,13 @@ function Ladder({ architecture }: { readonly architecture: Architecture }) {
           </li>
         ))}
       </ol>
-      <figcaption data-rodrik={rodrik(architecture).corner} className="mt-2 text-xs text-onwood-soft">
-        <span className="font-semibold text-onwood">Pick two, again.</span> {rodrikLine(rodrik(architecture))}
-      </figcaption>
+      {/* From the first signature: before it, "again" pointed back at a
+          prologue a newcomer has not played, on the first screen (phase 5). */}
+      {signed && (
+        <figcaption data-rodrik={rodrik(architecture).corner} className="mt-2 text-xs text-onwood-soft">
+          <span className="font-semibold text-onwood">Pick two, again.</span> {rodrikLine(rodrik(architecture))}
+        </figcaption>
+      )}
     </figure>
   )
 }
@@ -176,7 +180,7 @@ export default function CampaignPage() {
 
       {!started && prologue}
 
-      <Ladder architecture={architecture} />
+      <Ladder architecture={architecture} signed={started} />
       <Construction onChange={setDecisions} difficulty={difficulty} />
       {decisions.length >= TREATY_TABLES.length && (
         <FuturePanel
