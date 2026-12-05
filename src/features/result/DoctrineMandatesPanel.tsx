@@ -100,16 +100,21 @@ export function DoctrineMandatesPanel({
         : `${comparison.beatenBy} of them finished ahead of you.`
 
   return (
-    <section className="mt-10" aria-labelledby="doctrines-heading">
-      <h2
-        id="doctrines-heading"
-        className="text-sm font-semibold uppercase tracking-wide text-ink-soft"
-      >
-        The committee, in retrospect
-      </h2>
+    <details data-fold="committee" className="mt-10" aria-labelledby="doctrines-heading">
+      {/* Folded, its result on the lid (phase 4: the result page was ~5,800
+          px on a phone, every section laid out at full length). */}
+      <summary className="cursor-pointer">
+        <h2
+          id="doctrines-heading"
+          className="inline text-sm font-semibold uppercase tracking-wide text-ink-soft"
+        >
+          The committee, in retrospect
+        </h2>
+        <span className="ml-2 text-sm text-ink">{beaten}</span>
+      </summary>
       <p className="mt-1 text-sm text-ink-soft">
         Each school played the same mandate from your opening state, with your
-        seed and your shocks, every meeting decided by its own rule. {beaten}
+        seed and your shocks, every meeting decided by its own rule.
       </p>
 
       <div className="mt-4 overflow-x-auto">
@@ -213,6 +218,6 @@ export function DoctrineMandatesPanel({
         you want facing the next shock, which is the reason to know more than
         one of them.
       </p>
-    </section>
+    </details>
   )
 }

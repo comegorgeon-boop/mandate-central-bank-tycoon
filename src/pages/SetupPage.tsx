@@ -30,14 +30,16 @@ import { SettingsPanel } from '../features/settings/SettingsPanel.tsx'
  * at 418 words, most of it these three paragraphs and the two institution
  * summaries, read before a game whose first meeting has sixteen. What each
  * mode *contains* is learnt by playing it — the opening introduces it — and
- * what the choice is about fits in a line.
+ * what the choice is about fits in a line. Since PHASE 2bis the line says
+ * what a difficulty *is* — information and guidance — and the length is in
+ * the card's title.
  */
 const DIFFICULTY_COPY: Readonly<
   Record<Difficulty, { readonly name: string; readonly summary: string }>
 > = {
-  easy: { name: 'Easy', summary: 'Learn that the rate works. Ends when the job is done.' },
-  medium: { name: 'Medium', summary: 'Meet the trade-off between your two objectives.' },
-  hard: { name: 'Hard', summary: 'The real job: stacked shocks, nothing named, no advice.' },
+  easy: { name: 'Easy', summary: 'A tutor names each move. Learn that the rate works.' },
+  medium: { name: 'Medium', summary: 'The true figures, and your two objectives pulling apart.' },
+  hard: { name: 'Hard', summary: 'Late, noisy, revised figures, as a real chair gets them. No tutor.' },
 }
 
 /** One line per institution; the mandate itself is in the brief. */

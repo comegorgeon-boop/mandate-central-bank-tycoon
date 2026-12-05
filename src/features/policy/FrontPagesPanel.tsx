@@ -36,6 +36,9 @@ const STANCE_LABEL: Readonly<Record<Stance, string>> = {
   hostile: 'Hostile',
 }
 
+/** Spelled, as the heading is prose; it said "three" over two papers. */
+const PAPER_COUNT: Readonly<Record<number, string>> = { 2: 'two', 3: 'three', 4: 'four' }
+
 export function FrontPagesPanel({ pages }: { readonly pages: readonly FrontPage[] }) {
   if (pages.length === 0) return null
   const [lead, ...others] = pages
@@ -46,7 +49,9 @@ export function FrontPagesPanel({ pages }: { readonly pages: readonly FrontPage[
         id="frontpages-heading"
         className="text-xs font-semibold uppercase tracking-wide text-ink-soft"
       >
-        {others.length > 0 ? 'The morning after, in three papers' : 'The morning after'}
+        {others.length > 0
+          ? `The morning after, in ${PAPER_COUNT[pages.length] ?? pages.length} papers`
+          : 'The morning after'}
       </h3>
 
       <article
@@ -91,10 +96,7 @@ export function FrontPagesPanel({ pages }: { readonly pages: readonly FrontPage[
 
       {others.length > 0 && (
         <p className="mt-2 text-xs text-ink-faint">
-          One rate, and they are not reading the same economy. What decides each
-          paper&rsquo;s line is arithmetic — that member&rsquo;s own inflation
-          against its own unemployment — so the figures under each are the ones
-          to check it against.
+          One rate, and each paper reads its own economy: the figures under it.
         </p>
       )}
     </section>

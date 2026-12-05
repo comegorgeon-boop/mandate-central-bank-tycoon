@@ -711,20 +711,15 @@ function Recap({
   return (
     <div className="border-b border-edge bg-raised px-2 py-1.5" data-recap="">
       <div className="flex items-baseline gap-3">
-        <span className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-faint">
+        <span className="shrink-0 font-mono text-2xs uppercase tracking-[0.16em] text-ink-faint">
           Your policy
         </span>
         {figure !== null ? (
-          <>
-            <span className="font-mono text-lg font-semibold tabular-nums text-ink">
-              {figure.value > 0 ? '+' : '−'}
-              {Math.abs(figure.value).toFixed(figure.decimals)}
-              <span className="text-sm text-ink-faint"> {figure.unit}</span>
-            </span>
-            <p className="min-w-0 truncate font-mono text-2xs text-ink-soft">
-              {figure.series}, against doing nothing
-            </p>
-          </>
+          <span className="shrink-0 whitespace-nowrap font-mono text-lg font-semibold tabular-nums text-ink">
+            {figure.value > 0 ? '+' : '−'}
+            {Math.abs(figure.value).toFixed(figure.decimals)}
+            <span className="text-sm text-ink-faint"> {figure.unit}</span>
+          </span>
         ) : (
           <p className="font-mono text-2xs text-ink-soft">Nothing arrived yet: the lag.</p>
         )}
@@ -739,6 +734,11 @@ function Recap({
           </span>
         )}
       </div>
+      {/* Its own line: truncated beside the figure it read "market-implied
+          rate,…" on a phone, which names nothing (first-five walk). */}
+      {figure !== null && (
+        <p className="font-mono text-2xs text-ink-soft">{figure.series}, against doing nothing</p>
+      )}
       {year !== null && (
         <p className="mt-1 font-mono text-xs text-ink" data-year-recap="">
           Year {year} done:{' '}

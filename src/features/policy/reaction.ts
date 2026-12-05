@@ -237,3 +237,17 @@ export function buildReaction(
 
   return { items, spreads, quiet: !moved, standingMoved }
 }
+
+/**
+ * What stands on the tape and what folds: the policy rate always stands (it
+ * is what was decided), every other reading only if it moved. A reading that
+ * did not move is not news — eight before → after pairs, half unchanged, made
+ * the reaction the heaviest screen of every turn (first-five walk).
+ */
+export function splitTape(items: readonly ReactionItem[]): {
+  readonly moved: readonly ReactionItem[]
+  readonly still: readonly ReactionItem[]
+} {
+  const moved = items.filter((item, index) => index === 0 || item.before !== item.after)
+  return { moved, still: items.filter((item) => !moved.includes(item)) }
+}

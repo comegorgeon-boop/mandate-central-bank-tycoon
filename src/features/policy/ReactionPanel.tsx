@@ -14,7 +14,7 @@ import type { CounterfactualLine } from '../meeting/counterfactualLine.ts'
 import { Reveal } from '../meeting/Reveal.tsx'
 import { meetingVerdict } from '../meeting/verdict.ts'
 import { VotePanel } from '../meeting/VotePanel.tsx'
-import { buildReaction } from './reaction.ts'
+import { buildReaction, splitTape } from './reaction.ts'
 import { RealisedEffectPanel } from './RealisedEffectPanel.tsx'
 
 /**
@@ -84,6 +84,7 @@ export function ReactionPanel({
     () => meetingVerdict(before, current, config),
     [before, current, config],
   )
+  const { moved, still } = splitTape(reaction.items)
 
   return (
     // On paper, like every other document the player reads. It draws in ink,
@@ -149,8 +150,11 @@ export function ReactionPanel({
           figure and an arrow per market, and the sentence explaining each
           sits one gesture down. The first-five walk measured this screen at
           280 to 484 words before folding — the heaviest a newcomer met. */}
+      {/* Only what moved stands on the tape; a reading that did not move is
+          not news (first-five walk: eight before → after pairs, half of them
+          unchanged, made this the heaviest screen of every turn). */}
       <ul data-tape="" className="mt-4 divide-y divide-edge border-y border-edge">
-        {reaction.items.map((item, index) => (
+        {moved.map((item, index) => (
           <li
             key={item.id}
             className="animate-rise flex flex-wrap items-baseline justify-between gap-x-4 py-1.5 text-sm"
@@ -169,7 +173,9 @@ export function ReactionPanel({
       </ul>
       {reaction.items.length > 0 && (
         <details data-tape-notes="" className="mt-2 text-sm">
-          <summary className="cursor-pointer text-ink-soft">Why each moved</summary>
+          <summary className="cursor-pointer text-ink-soft">
+            Why each moved{still.length > 0 ? ` · ${still.length} unchanged` : ''}
+          </summary>
           <ul className="mt-2 space-y-2">
             {reaction.items.map((item) => (
               <li key={item.id}>

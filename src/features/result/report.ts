@@ -88,15 +88,17 @@ function describeWhatHappened(
   } else {
     const [first, ...rest] = majors
     paragraphs.push(
+      // Titles are present-tense headlines ("A major regional lender
+      // collapses overnight"): set after a colon, never inside a clause,
+      // where they read "at the first meeting, A major…" and "…seize up
+      // nationwide followed." The newswire repeated the title; it is gone.
       first.meetingIndex === 0
-        ? `The mandate opened already in motion: at the first meeting, ${first.title}. ${first.newswire}`
-        : `At ${meetingLabel(first.meetingIndex)}, ${first.title}. ${first.newswire}`,
+        ? `The mandate opened already in motion. The first meeting: ${stop(first.title)}`
+        : `${capital(meetingLabel(first.meetingIndex))}: ${stop(first.title)}`,
     )
     if (rest.length > 0) {
       paragraphs.push(
-        rest
-          .map((record) => `At ${meetingLabel(record.meetingIndex)}, ${record.title.toLowerCase()} followed.`)
-          .join(' '),
+        rest.map((record) => `${capital(meetingLabel(record.meetingIndex))}: ${stop(record.title)}`).join(' '),
       )
     }
   }
@@ -131,7 +133,15 @@ function rankedComponents(
 
 function describeWhatWentWell(state: SimulationState, score: ScoreBreakdown): readonly string[] {
   const paragraphs: string[] = []
-  const best = rankedComponents(score.components, WELL_THRESHOLD, 'best')
+  // Market prosperity scores how far valuations sat from what the economy
+  // supported: full marks mean nothing was charged, not that anything was
+  // achieved. It led "What went well" on a mandate whose equity index sat 53 %
+  // below neutral (JOURNAL 38). It stays in the table, where it is a figure.
+  const best = rankedComponents(
+    score.components.filter((component) => component.id !== 'market_prosperity'),
+    WELL_THRESHOLD,
+    'best',
+  )
 
   if (best.length > 0) {
     paragraphs.push(best.map((component) => component.explanation).join(' '))
@@ -291,7 +301,9 @@ function describeWhyThisScore(
         `${(prosperity.raw * 100).toFixed(0)} % on market prosperity, carrying ` +
         `${share} % of the scorecard — below both halves of the mandate, on ` +
         `purpose, because a central bank that maximised asset prices would be ` +
-        `doing the wrong job. ${prosperity.explanation}`,
+        // The component's own sentence is in the table below and, when it
+        // ranks, under "What went well": said a third time here, it was.
+        `doing the wrong job.`,
     )
   }
 
@@ -320,4 +332,13 @@ export function buildMandateReport(
     whatWentWrong: describeWhatWentWrong(state, score),
     whyThisScore: describeWhyThisScore(state, score, institution),
   }
+}
+
+function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** A headline as a sentence: ends with a full stop unless it already ends with punctuation. */
+function stop(title: string): string {
+  return /[.!?]$/.test(title) ? title : `${title}.`
 }

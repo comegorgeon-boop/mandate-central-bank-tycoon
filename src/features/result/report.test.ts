@@ -67,6 +67,11 @@ describe('the mandate report', () => {
 
     const report = buildMandateReport(state, outcome, score)
     expect(report.whatHappened.join(' ')).toContain(opener.title)
+    // A headline after a colon, never glued into a clause: no "followed."
+    // tail, no capital letter after a comma.
+    const text = report.whatHappened.join(' ')
+    expect(text).not.toMatch(/ followed\./)
+    expect(text).not.toMatch(/, [A-Z][a-z]+ [a-z]/)
   })
 
   it('opens with no scripted crisis on medium, where the mandate is not handed a culprit', () => {
@@ -188,5 +193,16 @@ describe('the mandate report', () => {
     }
     const report = buildMandateReport(state, failed, score)
     expect(report.whatHappened.join(' ')).not.toContain('served to its scheduled end')
+  })
+})
+
+describe('what went well is something the player did', () => {
+  it('never leads with market prosperity, whose full marks only mean nothing was charged', () => {
+    for (const seed of ['report-easy', 'report-opener', 'report-silent']) {
+      const { state, outcome, score } = completedSession(seed)
+      const prosperity = score.components.find((component) => component.id === 'market_prosperity')
+      const report = buildMandateReport(state, outcome, score)
+      if (prosperity !== undefined) expect(report.whatWentWell.join(' ')).not.toContain(prosperity.explanation)
+    }
   })
 })

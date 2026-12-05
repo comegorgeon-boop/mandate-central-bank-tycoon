@@ -1846,3 +1846,14 @@ The sandbox frees every lever and still charges sovereignty. It shows the two-sp
 Admissions became decisions once joining was given a value, scaled by openness. The admission card reads the criteria from the model rather than stating them, so Greece's debt shows "Missed", and the table's line was changed to match. A fifth adviser, the sovereigntist, speaks against rules from above. Rodrik's trilemma sits under the ladder. Imbalances are named once prices drift 10 % apart.
 
 **What bothers me:** in this model, common debt after 2020 is close to dominant. One more step of it wins even a calm future. So the 2024 report is a comparison line rather than a switch (QUESTIONS #35). The honest fix is a cost and a gain for the investment itself, neither of which the model has.
+
+
+## 38 — Phase 4: the walks, read as a newcomer
+
+I gave the walk tool a campaign mode and photographed every page on a phone, including a result page reached by actually serving a mandate. Then I read the captures as someone who has never seen the game.
+
+The same fault came back on every screen: the detail laid out in front of the decision. On the campaign table, the adviser was below five levers and the difficulty choice was still open mid-campaign. On the reaction screen, half of eight readings had not moved. The records page had fourteen descriptions at "0 of 14", and the result page was 5,800 px long.
+
+Every fix is the phase 2 rule applied again: fold the detail, and give the folded panel a lid that says its state in a few words.
+
+**Fixed in passing:** "What went well" led with the equity index on a mandate where it sat 53 % below neutral. Full marks there mean nothing was charged, not that anything was achieved. That component is now left out of "went well" and stays in the table; the score is unchanged.

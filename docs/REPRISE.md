@@ -13,7 +13,7 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-05, morning)
+## Now (2026-12-05, morning — phase 3 deployed)
 
 - **Phase 3 built in full on `winter/phase-3-euro`** (up to `921db57`). This includes:
   - point 8;
@@ -25,7 +25,26 @@
 
   All PROGRAMME rows are "built" or "partly". Checks on `9277f24`: build OK, 1409 tests, lint 0 errors, words max 49/65, figures inside the cap, classes and offline clean, no console error on the new pages. Contrast is re-running on that build.
 - Decisions: QUESTIONS #34 and #35. Journal: 37.
-- **Next: merge into `main`, deploy, run offline against the site; then phase 4 (propagate).**
+- **PHASE 3 DONE: merged into `main` (`27c5d4c`) and DEPLOYED (version 17cf2a98).**
+  - After the deploy: offline is clean against the site, and the served bundle carries the sandbox, the admission card and the two speeds.
+  - Before it: contrast clean on 796 states (on build `9277f24`; later commits change wording and one margin only), 1411 tests, lint 0 errors, words max 49/65, figures 13/13 at most, classes and offline clean.
+- **PHASE 4 IN PROGRESS (propagate and polish).**
+  - Done:
+    - campaign mode in `tools/firstFive.mjs`;
+    - the easy adviser above the levers;
+    - the page follows a signature;
+    - the empty band under "What am I trying to do?";
+    - "the objective has moved" at most once per 6 meetings;
+    - the low-but-fair equity line.
+  - Done since, from the walks and phone captures of every page:
+    - campaign mid-game: the table comes first (difficulty folded to one word, prologue below);
+    - reaction: only what moved, papers counted, one-line note;
+    - 'Your policy' names its series in full;
+    - records: achievements still to earn folded behind their count;
+    - home: the euro card says 1970s to 2040, and the mandate descriptions are two lines;
+    - setup: each difficulty says what it is (tutor, true figures, late data);
+    - result: the detail folds, each fold showing its result (5,800 → 2,400 px on a phone); 'What happened' reads as sentences; the footer no longer denies the records page.
+  - Contrast is running on `bc68e78`; lint, words, figures and classes are green. **Next: merge and deploy this batch**, then keep polishing: the room on phone, the briefing, the euro chapters in the chair.
 
 ## Earlier (2026-12-05, night)
 

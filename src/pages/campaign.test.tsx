@@ -57,6 +57,16 @@ describe('build the euro', () => {
     expect(screen.queryByRole('button', { name: 'More Lender of last resort' })).toBeNull()
   })
 
+  it('once a table is signed, folds the difficulty to one word and puts the prologue under the tables', () => {
+    open()
+    expect(document.querySelector('[data-campaign-difficulty-folded]')).toBeNull()
+    sign() // 1999
+    expect(document.querySelector('[data-campaign-difficulty-folded] summary')?.textContent).toMatch(/Difficulty: (Easy|Medium|Hard)/)
+    const table = document.querySelector('[data-table]') as Node
+    const prologue = document.querySelector('[data-prologue]') as Node
+    expect(table.compareDocumentPosition(prologue) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('shows the criteria and what they miss at an admission table', () => {
     open()
     sign() // 1999
