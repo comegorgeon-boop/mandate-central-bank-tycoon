@@ -49,3 +49,15 @@ describe('the sandbox (BRIEF phase 3)', () => {
     expect(screen.getByRole('button', { name: 'Enter the first meeting' })).toBeInTheDocument()
   })
 })
+
+describe('the future chapter in the sandbox', () => {
+  it('runs 2025–2040 on the architecture, and draws another future on demand', () => {
+    open('/campaign/sandbox')
+    const events = () => document.querySelector('[data-future-events]')?.textContent ?? ''
+    const first = events()
+    expect(first).toMatch(/20[2-4]\d/)
+    expect(document.querySelector('[data-future-ending]')?.textContent).toMatch(/Cost of the future/)
+    fireEvent.click(document.querySelector('[data-future-again]') as HTMLElement)
+    expect(events()).not.toEqual(first)
+  })
+})

@@ -4,6 +4,8 @@ import {
   CHAPTERS,
   LADDER,
   LAUNCH_ARCHITECTURE,
+  TREATY_TABLES,
+  choicesFrom,
   ladderPosition,
   rungOf,
   type Architecture,
@@ -13,6 +15,7 @@ import {
 import { useRun } from '../features/game/runContext.ts'
 import { randomSeed } from '../features/game/seed.ts'
 import { Construction } from '../features/campaign/Construction.tsx'
+import { FuturePanel } from '../features/campaign/FuturePanel.tsx'
 import {
   loadCampaign,
   loadCampaignDifficulty,
@@ -151,6 +154,12 @@ export default function CampaignPage() {
       </section>
       <Ladder architecture={architecture} />
       <Construction onChange={setDecisions} difficulty={difficulty} />
+      {decisions.length >= TREATY_TABLES.length && (
+        <FuturePanel
+          choices={choicesFrom(decisions)}
+          label="Your federation, as you built it at the tables, against a future drawn at random."
+        />
+      )}
 
       <section aria-labelledby="chair-heading" className="mt-12 border-t border-edge-room pt-6">
         <h2 id="chair-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">

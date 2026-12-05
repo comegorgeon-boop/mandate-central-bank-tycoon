@@ -389,3 +389,5 @@ export {
 export type { BandAction, BandChapter, BandChapterId, BandDecision, BandRun, BandState, Corners } from './euro/band.ts'
 export { DOWNTURN_GAP, policyMix, policyMixLine } from './euro/policyMix.ts'
 export type { BudgetStance, MemberMix, PolicyMix } from './euro/policyMix.ts'
+export { FUTURE_FIRST, FUTURE_LAST, futureEvents, futureShocks, readFuture, runFuture } from './euro/future.ts'
+export type { FutureEpisode, FutureEvent, FutureReading } from './euro/future.ts'

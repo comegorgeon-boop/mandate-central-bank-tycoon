@@ -21,6 +21,7 @@ import { useRun } from '../features/game/runContext.ts'
 import { randomSeed } from '../features/game/seed.ts'
 import { LEVER_COPY, LEVER_TRADE } from '../features/campaign/copy.ts'
 import { loadCampaignDifficulty } from '../features/campaign/storage.ts'
+import { FuturePanel } from '../features/campaign/FuturePanel.tsx'
 
 /**
  * The sandbox (BRIEF phase 3): "je construis librement l'architecture que je
@@ -136,6 +137,8 @@ export default function SandboxPage() {
           lost, unemployment, exits, a breakup, and the sovereignty you spent.
         </p>
       </dl>
+
+      <FuturePanel choices={choices} label="Your sandbox architecture, against a future drawn at random." />
 
       <section className="mt-8">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">Replay a real crisis on it</h2>

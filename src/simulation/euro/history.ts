@@ -252,8 +252,12 @@ interface Working {
   joined: boolean
 }
 
-/** Runs the area from FIRST_YEAR to LAST_YEAR. */
-export function runHistory(choices: HistoryChoices, shocks: ShockHistory = HISTORICAL_SHOCKS): HistoryOutcome {
+/** Runs the area from FIRST_YEAR to `lastYear` (the record ends at LAST_YEAR; the future chapter runs on). */
+export function runHistory(
+  choices: HistoryChoices,
+  shocks: ShockHistory = HISTORICAL_SHOCKS,
+  lastYear: number = LAST_YEAR,
+): HistoryOutcome {
   const work = new Map<HistoryMemberId, Working>(
     HISTORY_MEMBERS.map((m) => [
       m.id,
@@ -285,7 +289,7 @@ export function runHistory(choices: HistoryChoices, shocks: ShockHistory = HISTO
   let broken = false
   let fear = 0
 
-  for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 1) {
+  for (let year = FIRST_YEAR; year <= lastYear; year += 1) {
     const arch = architectureIn(choices.timeline, year)
     const shock = shocks[year] ?? { common: 0 }
 
