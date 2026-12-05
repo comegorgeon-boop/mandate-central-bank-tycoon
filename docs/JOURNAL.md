@@ -1856,4 +1856,4 @@ The same fault came back on every screen: the detail laid out in front of the de
 
 Every fix is the phase 2 rule applied again: fold the detail, and give the folded panel a lid that says its state in a few words.
 
-**What bothers me:** the result page's "What went well" can still lead with the equity index, which is a strange thing to be proud of when the economy was weak. The explanation is honest now, but the ranking that puts it first is the scorecard's, and changing that would change the score.
+**Fixed in passing:** "What went well" led with the equity index on a mandate where it sat 53 % below neutral. Full marks there mean nothing was charged, not that anything was achieved. That component is now left out of "went well" and stays in the table; the score is unchanged.

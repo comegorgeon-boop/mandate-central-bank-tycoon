@@ -195,3 +195,14 @@ describe('the mandate report', () => {
     expect(report.whatHappened.join(' ')).not.toContain('served to its scheduled end')
   })
 })
+
+describe('what went well is something the player did', () => {
+  it('never leads with market prosperity, whose full marks only mean nothing was charged', () => {
+    for (const seed of ['report-easy', 'report-opener', 'report-silent']) {
+      const { state, outcome, score } = completedSession(seed)
+      const prosperity = score.components.find((component) => component.id === 'market_prosperity')
+      const report = buildMandateReport(state, outcome, score)
+      if (prosperity !== undefined) expect(report.whatWentWell.join(' ')).not.toContain(prosperity.explanation)
+    }
+  })
+})

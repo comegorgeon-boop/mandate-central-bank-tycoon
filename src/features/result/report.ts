@@ -133,7 +133,15 @@ function rankedComponents(
 
 function describeWhatWentWell(state: SimulationState, score: ScoreBreakdown): readonly string[] {
   const paragraphs: string[] = []
-  const best = rankedComponents(score.components, WELL_THRESHOLD, 'best')
+  // Market prosperity scores how far valuations sat from what the economy
+  // supported: full marks mean nothing was charged, not that anything was
+  // achieved. It led "What went well" on a mandate whose equity index sat 53 %
+  // below neutral (JOURNAL 38). It stays in the table, where it is a figure.
+  const best = rankedComponents(
+    score.components.filter((component) => component.id !== 'market_prosperity'),
+    WELL_THRESHOLD,
+    'best',
+  )
 
   if (best.length > 0) {
     paragraphs.push(best.map((component) => component.explanation).join(' '))
