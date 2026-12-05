@@ -131,7 +131,7 @@ export default function HomePage() {
           className="block rounded-lg border border-edge-accent bg-accent p-4 text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
         >
           <span className="block text-lg font-semibold">Build the euro</span>
-          <span className="mt-1 block text-sm">1999 to today: one currency, your institutions.</span>
+          <span className="mt-1 block text-sm">From the 1970s to 2040: one currency, your institutions.</span>
         </Link>
       </div>
 
@@ -143,12 +143,9 @@ export default function HomePage() {
           <div>
             <dt className="font-medium text-onwood">An invented economy</dt>
             <dd className="text-onwood-soft">
-              A seeded world, an institution you pick, and a difficulty that is
-              not a damage multiplier and no longer sets a length: easy serves
-              problems with a right answer and ends when you have solved them,
-              medium is where the two halves of the mandate start pulling
-              against each other, and hard is made of the problems that have no
-              right answer. Past the tutorial you serve until you are revoked.
+              Pick the Fed or the ECB. Easy has right answers and ends when you
+              find them; medium pulls two ways at once; hard has none. Past easy,
+              you serve until you are revoked.
             </dd>
           </div>
           <div>
@@ -156,11 +153,8 @@ export default function HomePage() {
               {countWord(SCENARIOS.length)} that happened
             </dt>
             <dd className="text-onwood-soft">
-              {SCENARIOS.map((entry) => entry.title).join(', ')}. There is no
-              difficulty to choose on these: difficulty is what was known at the
-              time, and it was different in every year because the statistical
-              system was. Every opening figure is sourced, and what is
-              approximated says so.
+              {SCENARIOS.map((entry) => entry.title).join(', ')}. Sourced
+              figures, and only what was known at the time.
             </dd>
           </div>
         </dl>
