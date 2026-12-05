@@ -308,12 +308,12 @@ describe('the neutral rate reaches the player only as an estimate', () => {
 
   // The realised error is a single draw and would make a flaky comparison, so
   // this pins the band the player is *told* about, which is deterministic.
-  it('declares a far narrower error band on easy than on hard', () => {
+  it('is exact on easy, which is omniscient, and an estimate with a band on hard', () => {
     const easyBand = observeAt(easyRun, 8).indicators.neutral_rate_estimate!.uncertainty
     const hardBand = observeAt(hardRun, HORIZON).indicators.neutral_rate_estimate!
       .uncertainty
-    expect(easyBand).toBeGreaterThan(0)
-    expect(easyBand).toBeLessThan(hardBand)
+    expect(easyBand).toBe(0)
+    expect(hardBand).toBeGreaterThan(0)
   })
 
   it('is never missing, unlike the statistics around it', () => {

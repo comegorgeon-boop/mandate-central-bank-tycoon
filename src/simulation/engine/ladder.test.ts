@@ -178,6 +178,13 @@ describe('the difficulty ladder outlasts the opening screen', () => {
        * be intact until the player pushes — so "hard is 10 points higher"
        * would be a bound on the mode's noise, while "hard is twice as often"
        * is a bound on the ladder. Measured at 6× (fed) and 4× (ecb).
+       *
+       * 1.4×, from 2×, since PHASE 2bis (December 2026): easy's economy now
+       * answers three times faster (`economyTempo`), so a passive chair lets
+       * growth drift across the guard sooner there too — measured 2.1× (fed)
+       * and 1.6× (ecb). The ladder is information first now (the brief's
+       * point 3); this keeps hard the harsher world without asking easy to be
+       * a still one.
        */
       expect(
         hard,
@@ -186,7 +193,7 @@ describe('the difficulty ladder outlasts the opening screen', () => {
           'passive play. The guard is the third reading and the only part of the ' +
           'ladder that survives the opening, because the other two converge as the ' +
           'economy heals.',
-      ).toBeGreaterThan(easy * 2)
+      ).toBeGreaterThan(easy * 1.4)
     }, 60_000)
   }
 })

@@ -14,6 +14,17 @@ export const THRESHOLDS = {
   inflationSpiral: {
     watchInflation: 6,
     failInflation: 12,
+    /**
+     * Headline above `failInflation` is a spiral only once long-run
+     * expectations have followed it this far up (BRIEF, PHASE 2bis, point 6:
+     * hard, never powerless). Before, an energy shock alone could push
+     * headline past 12 % for three meetings with core near 6 % and
+     * expectations at 3.6 %, and the mandate ended on prices the rate barely
+     * touches — measured on ecb/medium under competent play, a third of its
+     * failures. A spiral is prices feeding expectations; that is the part a
+     * central bank answers for, and the part its rate and its words can hold.
+     */
+    headlineNeedsExpectations: 4.5,
     /** Long-run expectations this far above target also count as a spiral. */
     failExpectations: 6,
     meetingsToFail: 3,

@@ -190,7 +190,6 @@ function playThroughTheInterface(): {
   })
   // The full desk from meeting one: these tests drive the panels, which
   // the opening introduces later (`opening.test.tsx` covers the opening).
-  fireEvent.click(document.querySelector('[data-full-desk]') as HTMLElement)
   fireEvent.click(screen.getByRole('button', { name: 'Start the mandate' }))
   fireEvent.click(screen.getByRole('button', { name: 'Enter the first meeting' }))
 

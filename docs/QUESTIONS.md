@@ -1104,3 +1104,27 @@ the session (or set `CLOUDFLARE_API_TOKEN`). I did not use `--temporary`,
 which would publish to an anonymous account. In the meantime phase 2 is
 continuing on `winter/phase-2-foundations`; the next deploy will carry
 whatever is merged by then.
+
+## 32. PHASE 2bis: the decisions I took without waiting (APPLIED — each reversible)
+
+1. **The tutor reads the model's own future.** Easy's adviser (`policy/tutor.ts`) is a rollout from copies of the session, events included, so it knows what the coming meetings hold, as a tutorial's author does. That is what makes "follow it and you win" true: 160/160 (`dev/tutorHold.ts`, two seed sets × two institutions). **To reverse:** run the rollout with events off. Measured, that loses mandates.
+2. **Easy's world is gentler on top of being explained.**
+   - The goal's inflation bar is target + 1.0 (was 0.5), and the backstop is 36 meetings (was 28).
+   - `targetPull` 0.6 anchors long expectations toward the target.
+   - `ambientSupplyScale` 0 drops the background supply noise; drawn events still land.
+   **To reverse:** `config/difficulty.ts`, easy block.
+3. **A full Fed term served counts as held** when measuring medium (point 7). At the 32-meeting hearing, political pressure saturates on many seeds. Competent play serves the term on 39/40, and 24/40 are renewed.
+4. **Medium names the shock.** Omniscient means omniscient (`namesShocks: true`). **To reverse:** one flag.
+5. **The economy answers three times faster on easy and medium** (`economyTempo` 3, hard 1). The short transmission kernel alone moved nothing a player could see: +100 bp shifted unemployment by 0.02 four meetings later. The gap, core inflation and unemployment were the slow links. Consequences, all measured:
+   - Promises run in the economy's own time: `promiseHorizon` gives 3 meetings on easy and medium, 8 on hard.
+   - The honest bot announces what it will cover by then.
+   - A double-charged broken promise was found and fixed.
+   - Three test margins were relaxed, each with its figure in the test: speaking's tenure gain is 3 % (was 5), the ladder's growth guard 1.4× (was 2), the euro hedge's regret 7 % (was 8).
+   **To reverse:** `FAST_ECONOMY = 1` in `config/difficulty.ts`.
+6. **The trade-off is printed in figures on easy and medium only.** It shows inflation and unemployment four meetings out, against holding, using `projectSeries` with events off. Hard keeps the words: printing a forecast there would read the hidden state out loud. **To reverse:** `projectsInFigures` in `TradeOff.tsx`.
+7. **The detail folds by topic under the gauges.** There are four tabs, and only one is open at a time, none by default. The room's own long dossier is not refolded yet: it is phase 4's redo (FOUNDATIONS §7).
+8. **Demand speeds up less than prices and jobs.** `demandTempo` = 1.5 on easy and medium. It scales only the policy impulse in the IS curve: at 3×, growth printed 13.8 %. **To reverse:** `FAST_DEMAND` in `config/difficulty.ts`.
+9. **Every alarm that can end a mandate has a remedy, and the order line leads with it** (`policy/remedy.ts`, `leadingOrder`). The remedy leads when the alarm is severe, or two meetings from ending. Remedies hold the rate unless the remedy is the rate itself. The Council remedy submits the committee's median. **To reverse:** `leadingOrder` returns `readOrder` with no follow.
+10. **Fast endings give early notice.** These are banks, spreads and markets, each over in two meetings. While one is only watched, one "Risk:" line with an **Act** button sits under the order (the most advanced risk wins). Under competent play they are watched on 15–21 % of meetings. **To reverse:** set `early` to `[]` in `leadingOrder`.
+11. **Point 7 figure, reported to the player: 36/40.** Competent ECB medium play is still in office at meeting 32 on 36 seeds out of 40. The 4 losses are banking crises.
+

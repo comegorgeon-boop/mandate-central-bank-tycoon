@@ -6,7 +6,7 @@ import type {
   ObservationSet,
 } from '../../simulation/index.ts'
 import {
-  GUIDANCE_HORIZON_MEETINGS,
+  promiseHorizon,
   getInstrument,
   getInstrumentRange,
 } from '../../simulation/index.ts'
@@ -74,7 +74,9 @@ function StandingGuidance({
   guidance,
   meetingIndex,
   currentRate,
+  difficulty,
 }: {
+  readonly difficulty: Difficulty
   readonly guidance: GuidanceState
   readonly meetingIndex: number
   readonly currentRate: number
@@ -82,7 +84,7 @@ function StandingGuidance({
   const path = guidance.impliedRatePath
   if (path === null) return null
 
-  const dueMeeting = guidance.issuedAtMeeting + GUIDANCE_HORIZON_MEETINGS + 1
+  const dueMeeting = guidance.issuedAtMeeting + promiseHorizon(difficulty) + 1
   const meetingsLeft = dueMeeting - (meetingIndex + 1)
   const gapBp = Math.round((path - currentRate) * 100)
 
@@ -197,6 +199,7 @@ export function CommunicationPanel({
         guidance={guidance}
         meetingIndex={meetingIndex}
         currentRate={selectedRate - move / 100}
+        difficulty={difficulty}
       />
 
       <fieldset className="mt-4">

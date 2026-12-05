@@ -41,6 +41,8 @@ import { readDispatches } from './dispatches.ts'
  */
 const OPENING_LESSONS: ReadonlySet<string> = new Set(['guide-0', 'guide-1', 'guide-2'])
 import { readConsequence } from './consequence.ts'
+import { TradeOff, projectsInFigures } from './TradeOff.tsx'
+import { TopicTabs } from './TopicTabs.tsx'
 import type { CounterfactualLine } from './counterfactualLine.ts'
 import {
   Arrow,
@@ -147,7 +149,10 @@ export function QuickMeeting({
   onOpenRoom,
   shock = null,
   counterfactual = null,
+  initialMove = 0,
 }: {
+  /** Where the dial starts, in bp: the tutor's move on easy, else a hold. */
+  readonly initialMove?: number
   readonly session: RunSession
   /** What the policy has delivered so far, for the recap strip. */
   readonly counterfactual?: CounterfactualLine | null
@@ -157,7 +162,7 @@ export function QuickMeeting({
   /** Title of a crisis that landed in the interval, if one did. */
   readonly shock?: string | null
 }) {
-  const [move, setMove] = useState(0)
+  const [move, setMove] = useState(initialMove)
   const [touched, setTouched] = useState(hasUsedTheDial)
   const [rejected, setRejected] = useState<string | null>(null)
   const [callCentre, setCallCentre] = useState<number | null>(null)
@@ -287,19 +292,28 @@ export function QuickMeeting({
             is computed from the true drivers, and at hard withholding the
             diagnosis is the point (QUESTIONS #30).
           */}
-          {has('shocks') && getDifficulty(config.difficulty).showsShockEvidence && (
-          <div className="grid grid-cols-1 border-t border-edge sm:grid-cols-3">
-            <div className="min-w-0 px-2 py-1.5 sm:border-r sm:border-edge">
-              <p className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-faint">
-                Pushing inflation
-              </p>
-              <div className="mt-1">
-                <CauseBar explanation={inflation} compact legend="folded" />
-              </div>
-            </div>
-            <div className="hidden sm:col-span-2 sm:block" />
-          </div>
-          )}
+          {/* The detail, folded by topic (BRIEF, PHASE 2bis, point 4). The
+              cause bar went in under Prices: it was the one thing below the
+              gauges on the default screen, and a decomposition is detail. */}
+          <TopicTabs
+            observation={session.observation}
+            extra={
+              getDifficulty(config.difficulty).showsShockEvidence
+                ? {
+                    prices: (
+                      <div className="mb-1.5">
+                        <p className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-faint">
+                          Pushing inflation
+                        </p>
+                        <div className="mt-1">
+                          <CauseBar explanation={inflation} compact legend="folded" />
+                        </div>
+                      </div>
+                    ),
+                  }
+                : undefined
+            }
+          />
         </Panel>
 
         {/* ── Rank one and a half: what is still arriving. The most visible
@@ -310,8 +324,11 @@ export function QuickMeeting({
               default screen. `LIVE SHOCKS — 2` says whether it is worth
               opening, which is the rule that makes folding a saving rather
               than a click in front of each piece. */}
+        {/* The folded wire, on a row of its own, so the dial below never
+            changes column when a shock arrives or the lessons retire. */}
+        <div className="grid grid-cols-1 gap-px sm:col-span-3 sm:grid-cols-2">
         {shocks.length > 0 && has('shocks') && (
-          <div className="sm:col-span-2">
+          <div>
             <FoldedPanel
               id="live-shocks"
               title="Live shocks"
@@ -382,6 +399,7 @@ export function QuickMeeting({
           )}
         </FoldedPanel>
         )}
+        </div>
 
         {/* The desk's own sentence is **not** on the quick surface any more.
 
@@ -458,16 +476,21 @@ export function QuickMeeting({
           </div>
         </Panel>
 
-        {/* ── What the move would do, in words, live under the thumb.
-              Never a figure: this engine is built on the gap between the
-              latent state and the published one, and printing a forecast
-              would read the hidden state out loud. See `consequence.ts`. ── */}
+        {/* ── What the move would do, live under the thumb. In figures on
+              the omniscient rungs (easy, medium), where the true economy is
+              already on screen; in words on hard, where printing a forecast
+              would read the hidden state out loud. `TradeOff.tsx`,
+              `consequence.ts`. ── */}
         {has('tradeoff') && (
         <Panel
           title="If you take it"
           weight={2}
           right={move === 0 ? 'holding' : `${move > 0 ? '+' : '−'}${Math.abs(move)} bp`}
         >
+          {projectsInFigures(session) ? (
+            <TradeOff session={session} move={move} />
+          ) : (
+          <>
           <div className="border-b border-edge px-2 py-1.5">
             <p className="font-mono text-2xs uppercase tracking-[0.16em] text-good">
               What it buys
@@ -484,6 +507,8 @@ export function QuickMeeting({
               {consequence.risk}
             </p>
           </div>
+          </>
+          )}
         </Panel>
         )}
 
@@ -497,6 +522,7 @@ export function QuickMeeting({
               dial is from what the market has priced, which is the one number
               the four rows exist to produce: `THE BOOK — 60 bp of surprise`. */}
         {has('wager') && (
+        <div className="sm:col-span-3">
         <FoldedPanel
           id="the-book"
           title="Against the priced path"
@@ -550,6 +576,7 @@ export function QuickMeeting({
             )}
           </Row>
         </FoldedPanel>
+        </div>
         )}
 
         {/* NOTE: a second copy of the dial, the wire, the desk and the old

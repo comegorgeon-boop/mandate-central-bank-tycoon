@@ -62,6 +62,7 @@ describe('the guidance preview', () => {
       announcedRate: 4,
       commitment: 'none',
       meetingIndex: 0,
+      difficulty: 'hard',
     })
     expect(preview.pricedPathMove).toBe(0)
     expect(preview.expectationsPullPerYear).toBe(0)
@@ -76,6 +77,7 @@ describe('the guidance preview', () => {
         announcedRate: 4,
         commitment,
         meetingIndex: 0,
+        difficulty: 'hard',
       })
     expect(at('conditional_path').pricedPathMove).toBeGreaterThan(
       at('weak_bias').pricedPathMove,
@@ -91,6 +93,7 @@ describe('the guidance preview', () => {
         announcedRate: 4,
         commitment: 'conditional_path',
         meetingIndex: 0,
+        difficulty: 'hard',
       }).pricedPathMove
     expect(at(90)).toBeGreaterThan(at(45))
     expect(at(45)).toBeGreaterThan(at(10))
@@ -105,6 +108,7 @@ describe('the guidance preview', () => {
         announcedRate: 4,
         commitment: 'conditional_path',
         meetingIndex: 0,
+        difficulty: 'hard',
       }).pricedPathMove,
     ).toBe(0)
     expect(
@@ -113,6 +117,7 @@ describe('the guidance preview', () => {
         announcedRate: 4,
         commitment: 'conditional_path',
         meetingIndex: 0,
+        difficulty: 'hard',
       }).pricedPathMove,
     ).toBeLessThan(0)
   })
@@ -123,6 +128,7 @@ describe('the guidance preview', () => {
       announcedRate: 4,
       commitment: 'conditional_path',
       meetingIndex: 5,
+      difficulty: 'hard',
     })
     expect(preview.judgedAtMeeting).toBeGreaterThan(5)
   })
@@ -148,6 +154,7 @@ describe('the guidance preview', () => {
       announcedRate,
       commitment: 'conditional_path',
       meetingIndex: 0,
+      difficulty: config.difficulty,
     })
 
     const applied = applyPolicyPackage(state, {

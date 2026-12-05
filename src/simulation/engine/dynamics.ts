@@ -158,8 +158,11 @@ export function advanceSubstep(
       scale = Math.sqrt(Math.max(0, (value - low) * (high - value))) / span
     }
 
+    // The draw is always taken, so the replay sequence does not depend on
+    // the difficulty's damping.
+    const supplyDamping = process.key === 'supplyShock' ? diff.ambientSupplyScale : 1
     const innovation =
-      process.volatility * diff.shockScale * sqrtDt * scale * prng.gaussian()
+      process.volatility * diff.shockScale * supplyDamping * sqrtDt * scale * prng.gaussian()
     next[process.key] = value + drift + innovation
   }
   next.fiscalImpulse =
@@ -239,9 +242,12 @@ export function advanceSubstep(
   }
   next.expectedInflationShort = latent.expectedInflationShort + shortDelta
 
-  const longTargetWeight =
+  const longTargetWeight = Math.min(
+    1,
     EXPECTATIONS.longTargetBase +
-    EXPECTATIONS.longTargetSlope * (latent.credibility / 100) * latent.anchoring
+      EXPECTATIONS.longTargetSlope * (latent.credibility / 100) * latent.anchoring +
+      diff.targetPull,
+  )
   const longTarget =
     longTargetWeight * target + (1 - longTargetWeight) * latent.expectedInflationShort
   next.expectedInflationLong =
@@ -306,7 +312,7 @@ export function advanceSubstep(
     latent.supplyShock
   next.inflationCore =
     latent.inflationCore +
-    PHILLIPS.adjustment * (coreTarget - latent.inflationCore) * dt
+    PHILLIPS.adjustment * diff.economyTempo * (coreTarget - latent.inflationCore) * dt
 
   // ---- 7. Headline inflation ---------------------------------------------
   const headlineTarget =
@@ -456,10 +462,17 @@ export function advanceSubstep(
   const balanceSheetImpulse = convolve(lags.balanceSheetImpulse, ctx.kernel)
   const efficiency = transmissionEfficiency(latent, inst.id)
 
-  const gapDelta =
+  // Only the policy impulses run faster (`demandTempo`): the shocks and the
+  // gap's own return to balance do not. Scaling the whole bracket by the full
+  // tempo, the first version, tripled a recovery already under way and
+  // printed 13.8 % growth on the ECB's second meeting — found by playing it.
+  const policyImpulse =
     (-IS_CURVE.rateSensitivity * ctx.rateTransmission * efficiency * rateImpulse -
       IS_CURVE.financialConditions * financialImpulse +
-      IS_CURVE.balanceSheet * balanceSheetImpulse * efficiency +
+      IS_CURVE.balanceSheet * balanceSheetImpulse * efficiency) *
+    diff.demandTempo
+  const gapDelta =
+    (policyImpulse +
       IS_CURVE.fiscal * latent.fiscalImpulse +
       IS_CURVE.credit * (latent.creditGrowth - IS_CURVE.creditNeutral) -
       IS_CURVE.exchangeRate *
@@ -477,7 +490,7 @@ export function advanceSubstep(
   const okunNow = okunAt(ctx.okun, latent.outputGap)
   const unemploymentTarget = latent.naturalUnemployment - okunNow * latent.outputGap
   const unemploymentDelta =
-    LABOR.adjustment * (unemploymentTarget - latent.unemployment) * dt
+    LABOR.adjustment * diff.economyTempo * (unemploymentTarget - latent.unemployment) * dt
   next.unemployment = latent.unemployment + unemploymentDelta
   next.employmentMomentum =
     latent.employmentMomentum +

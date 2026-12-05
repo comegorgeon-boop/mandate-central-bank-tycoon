@@ -13,11 +13,39 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-04, evening)
+## Now (2026-12-05, late)
+
+- **PHASE 2bis points 1–7 DONE, played by hand, merged and deployed** (see the deploy line below if it failed).
+  - **Point 7 figure, final: ecb/medium competent play holds 36/40 to meeting 32** (4 banking crises, meetings 8–20). fed/medium serves the full term on 39/40.
+  - **Five ECB medium fictional games played by me via screenshots** (live driver in the scratchpad):
+    - games 1–4 died: currency (33), Council (36), fragmentation (33), fragmentation (47);
+    - **game 5 (seed FIFTH) served the full 64 meetings: 2,859 banked, 45 a meeting, ahead of all ten committee schools.**
+  - Each loss became a fix, all tested:
+    - demand tempo instead of a growth spike
+    - a remedy for every alarm, behind the "Do it" button
+    - a Council remedy that names and submits the room's median
+    - an early "Risk: …" line, one at most, with an **Act** button for the fast endings (banks, spreads, markets)
+    - a remedy that leads two meetings before an ending, carrying the warning's own sentence
+    - the warning printed once instead of three times
+    - the government request named
+  - Measured: for a rate-only player the spreads remedy clears the watch in 400/400 cases. Decisions: QUESTIONS #32 (items 8–11). Journal: 34 and 35.
+  - **Next: point 8** (the euro campaign under these rules; re-measure the euro hedge regret), then the rest of phase 3.
+  - Still noted, not fixed: an empty strip under "What am I trying to do?"; the room reopens for "the objective has moved" at several meetings in a row; the "what went well" line about the equity index reads oddly when equities sat far below neutral.
+
+- (earlier 2026-12-05) **PHASE 2bis: points 1–7 built and committed on `winter/phase-3-euro`** (`56a49f3` and after).
+  - Euro campaign on the home page; every tool from meeting 1.
+  - Easy tutor wins 160/160; medium is omniscient; hard is noisy and lagged.
+  - Topic tabs fold the detail; a live trade-off sits under the dial.
+  - The economy is 3× faster on easy and medium, with Friedman named on hard and "choose the pace" phrasing.
+  - **Point 7 figure: ecb/medium competent play holds 35/40 to meeting 32** (the 5 losses are banking crises at meetings 9–20); fed/medium serves the full term on 39/40.
+  - Decisions: QUESTIONS #32. Remaining before merge: the five-minute test and a full ECB medium fictional game reviewed via screenshots, then merge and deploy.
+  - Then point 8: the euro campaign under these rules.
+
+- (2026-12-04) **PHASE 2bis IN PROGRESS — the player's corrections (BRIEF.md, "PHASE 2bis"), PRIORITY over phase 3.** All tools from meeting 1 (opening dropped), difficulty = information + guidance (easy = tutorial adviser that wins 100 %, medium = omniscient, hard = noisy/lagged/revised), summaries that unfold, lag short in easy/medium and realistic in hard with an immediate visible reaction everywhere, never powerless, euro campaign as a big home choice. Measure the medium-ECB competent revocation and report the figure. Then back to the euro campaign under these rules.
 
 - **Phase 1 DONE**, merged and deployed.
-- **Phase 2 DONE** on `winter/phase-2-foundations`: every check green (contrast 760 states clean, words 63/50/58 ≤ 65, figures, offline, classes). Being merged into `main` with the first slice of phase 3, then deployed.
-- **Phase 3 IN PROGRESS**: handout read in full (own-words notes in `docs/sources/notes.md`, never committed). Design `docs/EURO.md`, concept map `docs/PROGRAMME.md`. Built: `src/simulation/euro/` (architecture + no-dominance test, Council, campaign chapters and figures), `/campaign` page, result block, decision-log options field. Next: the expert/naive/bad strategies and their separation test (JOURNAL 33 "bothers me"), chapters 'launch' and 'calm' as fixed-length eras, admissions and exit, the policy-mix panel, the remaining levers (common debt, SURE, mobility, ERDF, wage floor), the advisers at the treaty table, contrast on `/campaign`. First playable deploy target 14 Dec: reached early if today's deploy succeeds.
+- **Phase 2 DONE**: merged into `main` (`d355bee`, with the first slice of phase 3) and **deployed** (version 482e6c8f). After deploy: offline clean against the site, five-minute walk all ok, a full game (19 meetings) clean, and the campaign played in a browser on the site (`npm run check:campaign` with MANDATE_URL: bargain adopted, 2010 chapter played and recorded, no console error).
+- **Phase 3 IN PROGRESS** on `winter/phase-3-euro`. The first playable campaign is live (target was 14 Dec): handout read in full (own-words notes in `docs/sources/notes.md`, never committed). Design `docs/EURO.md`, concept map `docs/PROGRAMME.md`. Built: `src/simulation/euro/` (architecture + no-dominance test, Council, campaign chapters and figures), `/campaign` page, result block, decision-log options field. Next: the expert/naive/bad strategies and their separation test (JOURNAL 33 "bothers me"), chapters 'launch' and 'calm' as fixed-length eras, admissions and exit, the policy-mix panel, the remaining levers (common debt, SURE, mobility, ERDF, wage floor), the advisers at the treaty table, contrast on `/campaign`. First playable deploy target 14 Dec: reached early if today's deploy succeeds.
 - Phases 4-5 after.
 
 ## The branch

@@ -20,9 +20,9 @@ import {
 const BUILDS: Record<string, Architecture> = {
   none: NO_ARCHITECTURE,
   launch: LAUNCH_ARCHITECTURE,
-  bargain: { federalBudget: 0, bankingUnion: 2, fiscalRules: 2, lastResort: 1 },
-  insurer: { federalBudget: 2, bankingUnion: 3, fiscalRules: 0, lastResort: 2 },
-  everything: { federalBudget: 3, bankingUnion: 3, fiscalRules: 2, lastResort: 2 },
+  bargain: { ...NO_ARCHITECTURE, federalBudget: 0, bankingUnion: 2, fiscalRules: 2, lastResort: 1 },
+  insurer: { ...NO_ARCHITECTURE, federalBudget: 2, bankingUnion: 3, fiscalRules: 0, lastResort: 2 },
+  everything: { federalBudget: 3, bankingUnion: 3, fiscalRules: 2, lastResort: 2, commonDebt: 2, unemploymentReinsurance: 2, mobility: 2, structuralFunds: 2, wageFloor: 1 },
 }
 const SEEDS = ['s1', 's2', 's3', 's4']
 

@@ -94,10 +94,19 @@ export const OPENING: readonly OpeningStep[] = [
   },
 ]
 
+/**
+ * **Abandoned, December 2026 (BRIEF, PHASE 2bis, point 2).** The player, after
+ * playing it: eight meetings with the rate alone against an inflation that was
+ * mostly energy, which the rate barely touches — boredom — and then the whole
+ * desk at once — drowning. Every instrument is on the desk from the first
+ * meeting; difficulty is now information and guidance, never tools. The
+ * schedule is kept as data (the arrival sentences, and old decision logs that
+ * carry `opening: false`), but nothing arrives later than meeting zero.
+ */
 function arrivesAt(step: OpeningStep, config: RunConfig): number {
-  // The full desk from the first meeting: everything has arrived at once.
-  if (config.opening === false) return 0
-  return config.scenario === null ? step.at : step.atInScenario
+  void step
+  void config
+  return 0
 }
 
 /** True once this element has arrived. */

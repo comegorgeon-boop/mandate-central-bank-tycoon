@@ -1783,3 +1783,40 @@ campaign's verdict rests on its three figures, not on the score. The
 competent rule chair already keeps strain at 0 on the launch architecture,
 so the expert/naive/bad separation the brief asks for is not yet there: it
 needs the strategies defined and the chapters' shocks harder on members.
+
+## 34 — Phase 2bis: the player's corrections
+
+**Did.**
+- The euro campaign is a big choice on the home page, and every tool is there from meeting 1.
+- Easy has a tutor that says the exact move: "Do it" does it, and following it wins 160/160.
+- Medium is omniscient. Hard keeps the noise and the lag, and names Friedman when the lag bites.
+- Under the gauges, four tabs fold the detail. Under the dial, the trade-off bends live: inflation down, jobs up, four meetings out.
+
+**Measured.**
+- ecb/medium competent play holds 35/40 (point 7). The short kernel alone changed nothing visible, so the economy itself runs 3× faster on easy and medium.
+
+**Bothers me.**
+- Speeding the economy rippled into guidance (promises went stale) and into three margins that I relaxed with their figures.
+- The room is still a long dossier.
+
+
+## 35 — Five games by hand, and the fifth one served the term
+
+I played ECB medium fictional to the end, five times. Each time I read the screenshot the player sees and chose a move, with no script deciding for me.
+
+- **Games 1 to 4 died:**
+  - game 1: market dysfunction, meeting 33
+  - game 2: the Council, meeting 36
+  - game 3: fragmentation, meeting 33
+  - game 4: fragmentation, meeting 47
+- **What each death had in common:** an alarm that named the danger and gave the player nothing to do, or a single meeting of notice.
+  - The Council's banner said "move toward what the dissenters asked for", and its button submitted a hold.
+  - The spreads risk sat for twenty-five meetings naming transmission protection, with no way to take it from the quick surface.
+- **Game 5 served all 64 meetings:** 2,859 banked, 45 a meeting, ahead of every committee school.
+  - I pressed Act eleven times, against banks, spreads and markets.
+  - I met the Council halfway once, which was enough, and took its median once, when halfway was not.
+- "Difficile oui, impuissant jamais" is now a measurement and not a slogan: for a rate-only player, the spreads Act clears the watch 400 times out of 400.
+- **What bothers me:**
+  - Game 5's shocks were heavy enough that "choose the pace" was the whole game for thirty meetings. Inflation averaged 3.65 points from the objective.
+  - The score forgave that, by design, because the objective moved. A player may still read 1 % on price stability as failure.
+  - The end-of-game report should say plainly that this was the weather.

@@ -63,23 +63,12 @@ function sessionAfterHolds(difficulty: Difficulty, meetings: number) {
 }
 
 describe('the information ladder', () => {
-  it('names the shock only at easy', () => {
+  it('names the shock wherever the information is complete: easy and medium', () => {
+    // BRIEF, PHASE 2bis, point 3: medium is omniscient, and what hit the
+    // economy is information. Hard reads it from noisy prints, unnamed.
     expect(observeAt('easy').observation.diagnosis?.label).toBeTypeOf('string')
-    expect(observeAt('medium').observation.diagnosis?.label).toBeNull()
+    expect(observeAt('medium').observation.diagnosis?.label).toBeTypeOf('string')
     expect(observeAt('hard').observation.diagnosis).toBeNull()
-  })
-
-  it('keeps the evidence one rung below the name, at medium', () => {
-    const diagnosis = observeAt('medium').observation.diagnosis
-    expect(diagnosis).not.toBeNull()
-    // The name is gone…
-    expect(diagnosis?.kind).toBeNull()
-    expect(diagnosis?.summary).toBeNull()
-    // …and the reading it was drawn from is still on the table.
-    expect(diagnosis?.evidence.length).toBeGreaterThan(0)
-    for (const tell of diagnosis?.evidence ?? []) {
-      expect(tell.length).toBeGreaterThan(0)
-    }
   })
 
   it('never publishes an empty evidence list where it publishes one at all', () => {

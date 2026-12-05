@@ -71,6 +71,56 @@ export interface DifficultyConfig {
    */
   readonly costPushCeiling: number
   /**
+   * Added to the weight long-run expectations put on the objective itself.
+   *
+   * Above zero on easy only (BRIEF, PHASE 2bis, point 3: follow the tutor and
+   * you win). Measured before it, the binding constraint on easy was the
+   * anchor, and it was circular: long-run expectations took most of their
+   * cue from short-run ones, which took theirs from long-run ones, so an
+   * anchor inherited at 2.9 % stayed there however hard the rate worked, core
+   * converged on it, and a 2.5 % bar was out of reach in many seeds whatever
+   * the policy — a tutor with perfect foresight lost three in ten, a bot
+   * holding unemployment at the bar did no better. A tutorial's public
+   * believes the objective sooner.
+   */
+  readonly targetPull: number
+  /**
+   * Scales the ambient cost-push drift (the supply process in
+   * `config/shocks.ts`), on top of `shockScale`.
+   *
+   * Easy's is zero (BRIEF, PHASE 2bis, point 3: follow the tutor and you
+   * win): energy shocks reach a tutorial only as named events. Measured before it: the drift alone carried headline from 3.4 % to
+   * 7 % over fifteen meetings on easy seeds, with core near 3.5 % and no
+   * event at all — energy inflation the rate barely touches, in the mode that
+   * promises problems with a right answer, and the reason a tutor with
+   * perfect foresight still lost three seeds in ten.
+   */
+  readonly ambientSupplyScale: number
+  /**
+   * How fast the real economy answers: scales the output gap's motion, core
+   * inflation's adjustment and unemployment's, never the shocks.
+   *
+   * Three on easy and medium, one on hard (BRIEF, PHASE 2bis, point 5). The
+   * transmission kernel was shortened to peak a meeting after the decision,
+   * and measured, it changed almost nothing a player could see: a 100 bp rise
+   * moved inflation by 0.08 and unemployment by 0.02 four meetings later,
+   * because the output gap is an integrator — a real-rate gap shifts it by a
+   * few hundredths a meeting — and prices and jobs follow the gap slowly in
+   * turn. The delay the player complained of lived there, not in the kernel.
+   * Hard keeps the realistic tempo, and Friedman's lesson with it.
+   */
+  readonly economyTempo: number
+  /**
+   * How much faster the policy impulse reaches demand (the output gap): 1.5
+   * on easy and medium, 1 on hard. Separate from `economyTempo`, which speeds
+   * prices and jobs, because growth is the gap's rate of change: at three
+   * times the impulse, a loose start printed double-digit growth. Measured
+   * with competent play, 1.5 keeps easy and medium growth inside 3.4 % and
+   * 8.3 %, against 3.6 % and 7.1 % at 1, and +100 bp moves unemployment by
+   * 0.1 four meetings out.
+   */
+  readonly demandTempo: number
+  /**
    * Which kinds of crisis may open the mandate, or null for no scripted
    * opener.
    *
@@ -228,16 +278,30 @@ export interface DifficultyConfig {
   readonly requiresCommunication: boolean
 }
 
+/**
+ * Larger than any series' publication lag: every figure is published for the
+ * meeting it describes. The omniscient rungs' setting.
+ */
+export const OMNISCIENT_LAG_RELIEF = 99
+
+/** See `DifficultyConfig.economyTempo`. Measured at 2 and 3; 3 kept. */
+const FAST_ECONOMY = 3
+/** See `DifficultyConfig.demandTempo`. */
+const FAST_DEMAND = 1.5
+
 export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
   easy: {
     id: 'easy',
     meetingCount: MEETING_COUNT.easy,
     shockScale: 0.6,
-    observationNoiseScale: 0.35,
-    revisionScale: 0.3,
+    // Omniscient, like medium (BRIEF, PHASE 2bis, point 3): the tutorial's
+    // adviser and the player read the true economy, so following the adviser
+    // to the letter wins.
+    observationNoiseScale: 0,
+    revisionScale: 0,
     missingObservationProbability: 0,
     forecastUncertaintyScale: 0.6,
-    publicationLagRelief: 1,
+    publicationLagRelief: OMNISCIENT_LAG_RELIEF,
     eventProbability: 0.35,
     /**
      * Scaled down to pay for the cadence.
@@ -262,15 +326,26 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // Roughly two thirds of a single minor energy spike's opening move (1.6):
     // one cost-push shock may be outstanding, a second may not land on top.
     costPushCeiling: 1.0,
+    targetPull: 0.6,
+    ambientSupplyScale: 0,
+    economyTempo: FAST_ECONOMY,
+    demandTempo: FAST_DEMAND,
     openingCrisisCharacters: ['demand', 'financial'],
     // Thresholds and hold length are measured, not chosen — see
     // `simulation/scoring/tutorial.test.ts` and docs/BALANCE.md.
     tutorialGoal: {
       // On the Fed, whose objective is 2.0 % and whose sustainable rate is
-      // 4.2 %, these resolve to "inflation below 2.5 % and unemployment below
-      // 5.0 %" — the goal in the brief, stated so that the ECB gets its own
-      // honest equivalent rather than an unreachable one.
-      inflationAboveTargetBy: 0.5,
+      // 4.2 %, these resolve to "inflation below 3 % and unemployment below
+      // 5.4 %", and the ECB gets its own honest equivalent.
+      //
+      // **Widened from 0.5 in December 2026** (BRIEF, PHASE 2bis, point 3:
+      // follow the tutor and you win, every time). At 2.5 % a tutor with
+      // perfect foresight still lost seeds: the last half point of headline
+      // was imported prices and the opening's energy shock fading, which no
+      // rate removes in 28 meetings. At 3 %, with the ambient energy drift off
+      // and a firmer anchor (`targetPull`), the tutor wins 40 of 40 on both
+      // institutions (`dev/tutorHold.ts`).
+      inflationAboveTargetBy: 1.0,
       /*
        * Widened from 0.8 when the opening became a real wreck.
        *
@@ -298,7 +373,13 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
        */
       unemploymentAboveNaturalBy: 1.2,
       heldForMeetings: 2,
-      maxMeetings: 28,
+      // 28 until December 2026. Raised because on some seeds energy events
+      // keep headline above any reachable bar for the first dozen meetings
+      // whatever the rate — measured with constant rates from 4 % to 9 % —
+      // and the goal only comes within reach near meeting thirty. The
+      // backstop is a safety net, not a deadline (BRIEF, PHASE 2bis, point
+      // 3: follow the tutor and you win, every time).
+      maxMeetings: 36,
     },
     clueThreshold: 0.1,
     credibilitySensitivity: 0.7,
@@ -317,11 +398,15 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     id: 'medium',
     meetingCount: MEETING_COUNT.medium,
     shockScale: 1.0,
-    observationNoiseScale: 1.0,
-    revisionScale: 1.0,
-    missingObservationProbability: 0.04,
-    forecastUncertaintyScale: 1.0,
-    publicationLagRelief: 0,
+    // **Omniscient** (BRIEF, PHASE 2bis, point 3): the true economy in real
+    // time — no measurement noise, no publication lag, no revision, nothing
+    // missing. Difficulty is information now, and medium is the rung where
+    // playing well is enough. Noise, lags and revisions are hard's.
+    observationNoiseScale: 0,
+    revisionScale: 0,
+    missingObservationProbability: 0,
+    forecastUncertaintyScale: 0.8,
+    publicationLagRelief: OMNISCIENT_LAG_RELIEF,
     eventProbability: 0.55,
     eventSeverityScale: 0.58,
     // The mode where you discover the trade-off. The catalog's own weights,
@@ -332,6 +417,10 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // the first is still working through — but not while the economy is
     // already carrying two. Stagflation is medium's lesson, not its diet.
     costPushCeiling: 3.0,
+    targetPull: 0,
+    ambientSupplyScale: 1,
+    economyTempo: FAST_ECONOMY,
+    demandTempo: FAST_DEMAND,
     openingCrisisCharacters: null,
     tutorialGoal: null,
     clueThreshold: 0.15,
@@ -340,10 +429,10 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     breachPatience: 0,
     scoreMultiplier: 1.0,
     showsPolicyHints: false,
-    namesShocks: false,
-    // The rung the ladder is actually about: the name goes, the reading stays.
+    // Omniscient: what hit the economy is information, and medium has all of
+    // it. What to do about it is guidance, and that is easy's.
+    namesShocks: true,
     showsShockEvidence: true,
-    // Shown, and fallible — it reads the same noisy prints the player does.
     showsStaffRecommendation: true,
     splitsCommittee: false,
     choosesTone: false,
@@ -378,6 +467,10 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // defended rather than on whether inflation was returned to target.
     shockMix: { demand: 1, supply: 1.5, financial: 1.2, institutional: 1.2 },
     costPushCeiling: Number.POSITIVE_INFINITY,
+    targetPull: 0,
+    ambientSupplyScale: 1,
+    economyTempo: 1,
+    demandTempo: 1,
     openingCrisisCharacters: null,
     tutorialGoal: null,
     clueThreshold: 0.22,
@@ -417,4 +510,16 @@ export function meetsDifficulty(
   available: Difficulty,
 ): boolean {
   return DIFFICULTY_ORDER[current] >= DIFFICULTY_ORDER[available]
+}
+
+/**
+ * How many meetings a published path runs before it comes due: the base
+ * horizon (`GUIDANCE_HORIZON_MEETINGS`, about a year) in the economy's own
+ * time. Where the economy answers three times faster (easy, medium —
+ * `economyTempo`), a year of economic weather passes in a third of the
+ * meetings, and measured, an unscaled eight-meeting promise went stale and
+ * broke: honest guidance lost to silence on every rung that moves fast.
+ */
+export function guidanceHorizonFor(difficulty: Difficulty, base: number): number {
+  return Math.max(2, Math.round(base / getDifficulty(difficulty).economyTempo))
 }

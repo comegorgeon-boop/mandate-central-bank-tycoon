@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import {
-  GUIDANCE_HORIZON_MEETINGS,
+  promiseHorizon,
   INSTITUTIONAL,
   SIMULATION_VERSION,
   createRunConfig,
@@ -170,7 +170,7 @@ describe('a settled promise is reported on the meeting it settles', () => {
     const ledger = promiseLedger(session.state.guidance, 'medium')
     expect(ledger.outstanding).not.toBeNull()
     expect(ledger.outstanding!.judgedAtMeeting).toBe(
-      session.state.guidance.issuedAtMeeting + GUIDANCE_HORIZON_MEETINGS + 1,
+      session.state.guidance.issuedAtMeeting + promiseHorizon('medium') + 1,
     )
   })
 

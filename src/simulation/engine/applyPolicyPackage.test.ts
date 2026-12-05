@@ -71,14 +71,9 @@ describe('an action is rejected when it is unavailable', () => {
     ).toEqual(['unavailable_for_institution'])
   })
 
-  it('rejects an instrument that has not unlocked at this difficulty', () => {
+  it('opens the balance sheet from easy: difficulty no longer withholds tools', () => {
     const easy = stateFor('fed', 'easy')
-    expect(
-      codesFor(easy, only([{ instrument: 'asset_purchases', magnitude: 2 }])),
-    ).toEqual(['unavailable_at_difficulty'])
-    expect(
-      codesFor(easy, only([{ instrument: 'balance_sheet_runoff', magnitude: 1 }])),
-    ).toEqual(['unavailable_at_difficulty'])
+    expect(codesFor(easy, only([{ instrument: 'asset_purchases', magnitude: 2 }]))).toEqual([])
   })
 
   it('opens forward guidance from easy, at its narrower easy range', () => {
@@ -102,11 +97,9 @@ describe('an action is rejected when it is unavailable', () => {
     ).toBe(true)
   })
 
-  it('locks the hard-only toolkit at medium', () => {
+  it('opens the facilities at medium', () => {
     const medium = stateFor('fed', 'medium')
-    expect(codesFor(medium, only([{ instrument: 'reverse_repo', magnitude: 1 }]))).toEqual([
-      'unavailable_at_difficulty',
-    ])
+    expect(codesFor(medium, only([{ instrument: 'reverse_repo', magnitude: 1 }]))).toEqual([])
   })
 })
 
@@ -249,7 +242,7 @@ describe('a rejected package changes nothing', () => {
     const state = stateFor('fed', 'easy')
     const result = applyPolicyPackage(
       state,
-      only([{ instrument: 'asset_purchases', magnitude: 3 }]),
+      only([{ instrument: 'policy_rate', magnitude: 33 }]),
     )
 
     expect(result.ok).toBe(false)
@@ -265,17 +258,13 @@ describe('a rejected package changes nothing', () => {
       state,
       only([
         { instrument: 'iorb_spread', magnitude: 5 },
-        { instrument: 'asset_purchases', magnitude: 2 },
+        { instrument: 'forward_guidance', magnitude: 500 },
         { instrument: 'policy_rate', magnitude: 33 },
       ]),
     )
     expect(codes).toHaveLength(3)
     expect(new Set(codes)).toEqual(
-      new Set([
-        'unavailable_for_institution',
-        'unavailable_at_difficulty',
-        'invalid_increment',
-      ]),
+      new Set(['unavailable_for_institution', 'above_maximum', 'invalid_increment']),
     )
   })
 

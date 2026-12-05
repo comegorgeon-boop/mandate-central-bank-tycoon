@@ -25,8 +25,21 @@ export const QUALIFIED_MAJORITY = 0.65
 /** Support each step costs everyone: sovereignty is nobody's to give lightly. */
 const RELUCTANCE = 0.1
 
-/** Support a crisis adds to every step: agreement comes in emergencies. */
+/**
+ * Support a crisis adds: per step, and once for the package. Scaled by the
+ * crisis's severity — 1 for an ordinary crisis; more when it threatens the
+ * creditors themselves (a breakup fear that reaches their banks, a pandemic
+ * that hits everyone at once).
+ */
 const CRISIS_BONUS = 0.18
+const CRISIS_PACKAGE_BONUS = 0.3
+
+/** `true` is an ordinary crisis (severity 1), `false` is calm (0). */
+export type CrisisLevel = boolean | number
+
+function severityOf(crisis: CrisisLevel): number {
+  return typeof crisis === 'number' ? Math.max(0, crisis) : crisis ? 1 : 0
+}
 
 /**
  * Support for one step of a lever, per unit of creditor position (positive =
@@ -43,7 +56,20 @@ function stepSupport(lever: Lever, level: number, creditor: number): number {
     case 'fiscalRules':
       return 0.8 * creditor
     case 'lastResort':
-      return -0.9 * creditor
+      // Conditionality is what makes the first step bearable to creditors.
+      return (level === 1 ? -0.7 : -1.1) * creditor
+    case 'commonDebt':
+      return -1.1 * creditor
+    case 'unemploymentReinsurance':
+      return -0.7 * creditor
+    case 'mobility':
+      return 0.12
+    case 'structuralFunds':
+      return -0.5 * creditor
+    case 'wageFloor':
+      // High-wage members want a floor under competition; low-wage ones fear
+      // it prices them out. Debt position is the economic proxy here.
+      return 0.3 * creditor
   }
 }
 
@@ -74,28 +100,31 @@ export function memberSupport(
   member: MemberId,
   from: Architecture,
   to: Architecture,
-  crisis: boolean,
+  crisis: CrisisLevel,
 ): number {
   const creditor = creditorPosition(member)
+  const severity = severityOf(crisis)
   let support = 0
+  let steps = 0
   for (const lever of LEVERS) {
     const up = to[lever] > from[lever]
     const [low, high] = up ? [from[lever], to[lever]] : [to[lever], from[lever]]
     for (let level = low + 1; level <= high; level += 1) {
-      const step = stepSupport(lever, level, creditor) - RELUCTANCE + (crisis ? CRISIS_BONUS : 0)
+      const step = stepSupport(lever, level, creditor) - RELUCTANCE + severity * CRISIS_BONUS
+      if (up) steps += 1
       // Undoing a step is weighed as the opposite of taking it, without the
       // reluctance: giving sovereignty back is nobody's sacrifice.
       support += up ? step : -stepSupport(lever, level, creditor)
     }
   }
-  return support
+  return support + (steps > 0 ? severity * CRISIS_PACKAGE_BONUS : 0)
 }
 
 /** Puts a proposal to the Council. No change is not a proposal: it passes. */
 export function putToCouncil(
   from: Architecture,
   to: Architecture,
-  crisis: boolean,
+  crisis: CrisisLevel,
 ): CouncilResult {
   const votes = MEMBERS.map((member): Vote => {
     const support = memberSupport(member.id, from, to, crisis)

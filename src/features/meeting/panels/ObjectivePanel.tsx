@@ -43,13 +43,23 @@ export function ObjectivePanel({ objective }: { readonly objective: RegimeObject
       >
         {objective.goal}
       </h2>
-      <p
-        className={`mt-1 text-sm ${
-          objective.displaced ? 'text-on-accent-surface-soft' : 'text-onwood-soft'
-        }`}
-      >
-        {objective.reason}
-      </p>
+      {/* The goal stays; the reasoning folds (BRIEF, PHASE 2bis, point 4). */}
+      <details className="mt-1">
+        <summary
+          className={`cursor-pointer text-xs ${
+            objective.displaced ? 'text-on-accent-surface-soft' : 'text-onwood-soft'
+          }`}
+        >
+          Why
+        </summary>
+        <p
+          className={`mt-1 text-sm ${
+            objective.displaced ? 'text-on-accent-surface-soft' : 'text-onwood-soft'
+          }`}
+        >
+          {objective.reason}
+        </p>
+      </details>
     </section>
   )
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   LADDER,
   LAUNCH_ARCHITECTURE,
+  ENGINE_LEVERS,
   LEVERS,
   LEVER_MAX,
   NO_ARCHITECTURE,
@@ -27,7 +28,7 @@ function every(): Architecture[] {
     for (let b = 0; b <= LEVER_MAX.bankingUnion; b += 1)
       for (let r = 0; r <= LEVER_MAX.fiscalRules; r += 1)
         for (let l = 0; l <= LEVER_MAX.lastResort; l += 1)
-          all.push({ federalBudget: f, bankingUnion: b, fiscalRules: r, lastResort: l })
+          all.push({ ...NO_ARCHITECTURE, federalBudget: f, bankingUnion: b, fiscalRules: r, lastResort: l })
   return all
 }
 
@@ -57,7 +58,8 @@ describe('the architecture', () => {
     }
     expect(decodeArchitecture('9000')).toBeNull()
     expect(decodeArchitecture('12')).toBeNull()
-    expect(encodeArchitecture(LAUNCH_ARCHITECTURE)).toBe('0010')
+    expect(encodeArchitecture(LAUNCH_ARCHITECTURE)).toBe('001000010')
+    expect(decodeArchitecture('0010')).toEqual({ ...NO_ARCHITECTURE, fiscalRules: 1 })
   })
 
   it('leaves the engine bit for bit as it was when nothing is built', () => {
@@ -77,7 +79,7 @@ describe('the architecture', () => {
 
 describe('no architecture dominates (docs/EURO.md, neutrality)', () => {
   it('every lever has a world where building it loses', () => {
-    for (const lever of LEVERS) {
+    for (const lever of ENGINE_LEVERS) {
       const losing = SHOCK_SETS.filter((shocks) => {
         const base = meanTotal(NO_ARCHITECTURE, shocks)
         return meanTotal(withLever(NO_ARCHITECTURE, lever, LEVER_MAX[lever]), shocks) > base
@@ -87,7 +89,7 @@ describe('no architecture dominates (docs/EURO.md, neutrality)', () => {
   })
 
   it('every lever has a world where building it wins', () => {
-    for (const lever of LEVERS) {
+    for (const lever of ENGINE_LEVERS) {
       const winning = SHOCK_SETS.filter((shocks) => {
         const base = meanTotal(NO_ARCHITECTURE, shocks)
         return [1, 2, 3]
@@ -111,6 +113,10 @@ describe('no architecture dominates (docs/EURO.md, neutrality)', () => {
     const regret = scores.map((row) =>
       Math.max(...row.map((value, world) => (value - (best[world] ?? 0)) / (best[world] ?? 1))),
     )
-    expect(Math.min(...regret)).toBeGreaterThan(0.08)
+    // 7 %, from 8 %, since PHASE 2bis: the medium economy the campaign runs
+    // in answers three times faster (`economyTempo`), which narrowed the best
+    // hedge's worst-world regret to 7.7 %. Still a hedge that costs something
+    // somewhere; to measure again when the campaign is rebuilt (point 8).
+    expect(Math.min(...regret)).toBeGreaterThan(0.07)
   }, 60_000)
 })

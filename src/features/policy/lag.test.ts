@@ -2,19 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { formatMeetings, transmissionLag } from './lag.ts'
 
 describe('transmissionLag', () => {
-  it('reports the easy-mode peak documented in docs/BALANCE.md', () => {
-    // The kernel is calibrated so easy peaks at 1.5 meetings, which is what
-    // makes easy a reacting rather than an anticipating game.
-    expect(transmissionLag('easy').peakMeetings).toBeCloseTo(1.5, 5)
+  it('reports a peak of about one meeting on easy (BRIEF, PHASE 2bis, point 5)', () => {
+    expect(transmissionLag('easy').peakMeetings).toBeGreaterThanOrEqual(0.75)
+    expect(transmissionLag('easy').peakMeetings).toBeLessThanOrEqual(1.5)
   })
 
-  it('lengthens with difficulty rather than staying a fixed quoted range', () => {
+  it('is short on easy and medium and realistic only on hard', () => {
     const easy = transmissionLag('easy')
     const medium = transmissionLag('medium')
     const hard = transmissionLag('hard')
 
-    expect(medium.peakMeetings).toBeGreaterThan(easy.peakMeetings)
-    expect(hard.peakMeetings).toBeGreaterThan(medium.peakMeetings)
+    expect(medium.peakMeetings).toBe(easy.peakMeetings)
+    expect(hard.peakMeetings).toBeGreaterThan(4 * medium.peakMeetings)
   })
 
   it('delivers most of the response after the peak, never before', () => {

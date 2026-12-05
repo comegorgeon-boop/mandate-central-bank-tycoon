@@ -118,3 +118,60 @@ people — arguing each proposal from the measured state.
 4. The ladder, the sovereignty price and the measured outcome on the result.
 
 Then the prologue, admissions, breakup, the remaining levers, eras 3, 5, 6.
+
+## The construction mode's economy (`src/simulation/euro/history.ts`)
+
+The rate game's engine is a chair's model: one aggregate, member dispersion
+around it. An architect needs the opposite — a model where a member's crisis
+can stay a member's crisis or become everyone's. So construction runs on its
+own small, transparent model: one step a year from 1999 to 2024, seven
+members, six state variables each (output gap, unemployment, inflation,
+debt, spread, bank stress, plus competitiveness). The ECB follows a rule;
+the player is the architect. Every channel is one mechanism from the course,
+named in the code: Walters (one rate, lower real rates where inflation is
+higher), the credit boom building bank fragility, the doom loop, De Grauwe's
+self-fulfilling spreads without a lender of last resort, forced austerity on
+losing market access, internal devaluation, Okun by member with hysteresis,
+furlough schemes in 2020, moral hazard (budgets loosen and reforms wait
+under a guarantee, rules hold part of it back), and the exit (debt revalued
+upward, devaluation, a bank run, contagion; a large member's exit or two
+exits break the union).
+
+### What actually happened — the calibration targets
+
+Held loosely: an annual model of seven members is held to orders of
+magnitude, and `history.test.ts` checks the bands, not the decimals.
+
+| quantity | record | source | model band |
+| --- | --- | --- | --- |
+| Spain, unemployment peak | 26.1 % (2013) | Eurostat, une_rt_a | 20–28 % |
+| Greece, unemployment peak | 27.5 % (2013) | Eurostat, une_rt_a | 18–31 % |
+| Germany, unemployment | never above ~11 % (2005) | Eurostat | below 12 % |
+| Italy, 10-year spread over the Bund, annual average | ≈ 400 bp (2012: 5.5 % vs 1.5 %) | ECB long-term interest rate statistics | 200–500 bp |
+| Spain, same | ≈ 435 bp (2012) | ECB, same | 300–600 bp |
+| Greece, same | > 1,300 bp (2011), ≈ 2,100 (2012) | ECB, same | above 600 bp (the model is low here, deliberately capped by the exit mechanic) |
+| Spreads before 2008 | a few dozen bp | ECB | below 80 bp in 2005 |
+| ECB policy rate after 2009 | at or near zero | ECB | 0 in 2009 |
+| Exits | none | — | none on the historical timeline |
+
+Starting positions are rounded 1999 values (AMECO); every parameter is
+chosen, not estimated, and listed in one block (`P`) at the head of the
+file.
+
+### The three figures (BRIEF phase 3 B), on the real shocks
+
+| strategy | what it does | exits | peak unemployment | verdict* |
+| --- | --- | --- | --- | --- |
+| expert | supervision 2004, resolution and portability 2006, conditional backstop and a small federal budget 2008, deposit insurance and reinsurance 2010 | none | Spain 19 % | 32 |
+| what happened | the institutions at their real dates | none | Spain 24 % | 47 |
+| naive | never returns to the table after Maastricht | Greece, Spain — **the union breaks** | Spain 36 % | 129 |
+| bad | strict rules, no insurance, a wage floor that blocks adjustment | Greece, Spain — **the union breaks** | Spain 41 % | 129 |
+
+\* output lost + half the excess unemployment + 15 per exit + 40 for a
+breakup + 0.25 per tenth of a rung of sovereignty; lower is better; for
+comparison only, the screen shows the figures.
+
+**Neutrality.** Everything at maximum does best on the real shocks (it is,
+after all, a federation) and loses the calm decade to a lighter build: in a
+decade without a crisis its moral hazard and its sovereignty are paid for
+nothing. And a calm Council will not vote it. Tested.

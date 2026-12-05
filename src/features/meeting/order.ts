@@ -6,6 +6,9 @@ import {
   publishedView,
   getDifficulty,
   hasArrived,
+  type TutorAdvice,
+  type PolicyPackage,
+  remedyFor,
 } from '../../simulation/index.ts'
 
 /**
@@ -61,6 +64,25 @@ export interface MeetingOrder {
 
 /** Percentage points of miss above which an objective is "the" problem. */
 const MATERIAL = 0.5
+
+/**
+ * Easy's order: the tutor's instruction, exactly (BRIEF, PHASE 2bis, point
+ * 3 — "un conseiller me dit absolument tout ce qu'il faut faire"). The
+ * command is the move; the detail says what it buys, in meetings.
+ */
+export function tutorOrder(advice: TutorAdvice): MeetingOrder {
+  const bp = advice.basisPoints
+  const command =
+    bp === 0 ? 'Hold the rate.' : `${bp > 0 ? 'Raise' : 'Cut'} the rate by ${Math.abs(bp)} bp.`
+  const goal = `inflation under ${advice.goal.inflationBelow.toFixed(1)} %, unemployment under ${advice.goal.unemploymentBelow.toFixed(1)} %`
+  const when =
+    advice.meetingsToGoal === null
+      ? `It is the shortest road to the goal: ${goal}.`
+      : advice.meetingsToGoal <= 1
+        ? `Do it and you reach the goal: ${goal}.`
+        : `Do it and the goal is ${advice.meetingsToGoal} meetings away: ${goal}.`
+  return { command, detail: when, severity: 'watch' }
+}
 
 export function readOrder(session: RunSession): MeetingOrder {
   const { state } = session
@@ -126,11 +148,17 @@ export function readOrder(session: RunSession): MeetingOrder {
     // from the true drivers, and at hard the diagnosis is withheld on purpose
     // (`showsShockEvidence`, QUESTIONS #30).
     const diagnosed = getDifficulty(config.difficulty).showsShockEvidence
+    // And only when the unreachable part is *of* the miss: same direction, no
+    // larger. Inflation 0.9 below target with energy still pushing up printed
+    // "0.9 points below … and 2.4 of them energy" — found playing ECB medium.
+    const ofTheMiss =
+      Math.sign(priceMiss - inflation.reachable) === Math.sign(priceMiss) &&
+      outOfReach <= absPrice + 1e-9
     const unreachable =
-      diagnosed && leg !== null && leg.answersToRates === 'no' && leg.share > 0.3
+      diagnosed && ofTheMiss && leg !== null && leg.answersToRates === 'no' && leg.share > 0.3
     const parts: string[] = [
       unreachable
-        ? `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective, and ${outOfReach.toFixed(1)} of them ${leg.label}, out of the rate's reach.`
+        ? `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective, and ${outOfReach.toFixed(1)} of them ${leg.label}: the rate can slow those, not remove them.`
         : `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective.`,
     ]
 
@@ -180,5 +208,81 @@ export function readOrder(session: RunSession): MeetingOrder {
         ? 'Calm is where the next crisis is being built — the longer this lasts the larger it lands.'
         : 'Nothing needs fixing. The job is not to break it.'),
     severity,
+  }
+}
+
+/**
+ * The order the banner leads with, and the package "Do it" submits.
+ *
+ * Easy: the tutor's exact move. Elsewhere, **an alarm comes with its remedy**
+ * (BRIEF, PHASE 2bis, point 6): a severe warning that has one takes the order
+ * line, and "Do it" carries it out. Found by playing ECB medium to the end:
+ * "Mandate at risk" sat under "Hold the line. Nothing needs fixing." for the
+ * one meeting the player had, and the mandate died of a market a tool on the
+ * desk could have calmed. Otherwise the reading of the board, with no button.
+ */
+export function leadingOrder(
+  session: RunSession,
+  tutor: TutorAdvice | null,
+): {
+  readonly order: MeetingOrder
+  readonly follow: PolicyPackage | null
+  /**
+   * Early notice of the fast endings — banks, spreads, markets, each over in
+   * two meetings — while they are only being watched: the warning and its
+   * remedy in one line, under the order rather than in place of it. Three
+   * hand-played ECB games each ended on one of them with a single meeting of
+   * notice; the watch stage before it sat folded under "Watching: N things".
+   * Measured under competent play, these are watched on 15–21 % of meetings,
+   * against 70–81 % for the slow ones, so the line is news, not wallpaper.
+   */
+  readonly early: readonly { readonly line: string; readonly pkg: PolicyPackage }[]
+} {
+  const institution = session.state.config.institution
+  const room = { observation: session.observation, difficulty: session.state.config.difficulty }
+  const early = [...session.outcome.warnings]
+    .sort((a, b) => b.meetingsHeld - a.meetingsHeld)
+    .filter((warning) => warning.severity === 'watch' && warning.meetingsToTrigger !== null && warning.meetingsToTrigger <= 2)
+    .map((warning) => {
+      const remedy = remedyFor(warning.id, institution, room)
+      return remedy === null
+        ? null
+        : { line: `Risk: ${warning.label.toLowerCase()}. ${remedy.command}`, pkg: remedy.pkg }
+    })
+    .filter((entry): entry is { line: string; pkg: PolicyPackage } => entry !== null)
+    // One line, the most advanced: a played ECB room showed banks, spreads and
+    // markets watched at once — three lines, thirty-six words on a surface
+    // budgeted at sixty-five, for remedies that are mostly the same liquidity.
+    .slice(0, 1)
+  if (tutor !== null) return { order: tutorOrder(tutor), follow: tutor.pkg, early }
+  const remedy =
+    session.outcome.warnings
+      // Severe, or within two meetings of ending the mandate. The Council's
+      // strain sat folded under "Watching: 4 things" for three meetings and
+      // turned severe with one left — found by losing a hand-played game to it.
+      .filter(
+        (warning) =>
+          warning.severity === 'severe' ||
+          (warning.meetingsToTrigger !== null &&
+            warning.meetingsHeld > 0 &&
+            warning.meetingsToTrigger - warning.meetingsHeld <= 2),
+      )
+      .map((warning) => {
+        const found = remedyFor(warning.id, institution, room)
+        if (found === null) return null
+        // Before it is severe the warning's own sentence is nowhere on the
+        // screen, so the banner carries it — "cut by 50 bp, as the room
+        // wants" with no word of how long the room has been against you was
+        // a command without its reason (hand-played ECB game 5).
+        const detail = warning.severity === 'severe' ? found.detail : `${warning.message} ${found.detail}`
+        return { ...found, detail }
+      })
+      .find((found) => found !== null) ?? null
+  const reading = readOrder(session)
+  if (remedy === null) return { order: reading, follow: null, early }
+  return {
+    order: { ...reading, command: remedy.command, detail: remedy.detail, severity: 'watch' },
+    follow: remedy.pkg,
+    early: [],
   }
 }

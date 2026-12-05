@@ -71,7 +71,7 @@ describe('the objective the player is shown', () => {
     )
     expect(result.displaced).toBe(true)
     expect(result.goal).toMatch(/anchored/)
-    expect(result.goal).toMatch(/not available/)
+    expect(result.goal).toMatch(/choose the pace/)
   })
 
   it('says why, quoting numbers the player can check on the panels', () => {

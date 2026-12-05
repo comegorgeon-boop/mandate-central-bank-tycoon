@@ -7,9 +7,10 @@ import {
   submitMeeting,
   type Difficulty,
   type Institution,
+  type RunSession,
 } from '../../simulation/index.ts'
 import { toolkitPackage } from '../../simulation/policy/toolkitRule.ts'
-import { readOrder } from './order.ts'
+import { leadingOrder, readOrder } from './order.ts'
 
 /**
  * The rule the player asked to be made executable:
@@ -162,7 +163,7 @@ describe('every meeting opens with an order, never a description', () => {
     for (let meeting = 0; meeting < 40; meeting += 1) {
       // The wording moved into the first sentence, so the quick surface — which
       // shows only that sentence — carries the warning too. See `order.ts`.
-      if (readOrder(session).detail.includes("out of the rate's reach")) sawIt = true
+      if (readOrder(session).detail.includes("not remove them")) sawIt = true
       const result = submitMeeting(session, toolkitPackage(session, 'fed', 'medium'))
       if (!result.ok) break
       session = result.session
@@ -185,12 +186,68 @@ describe('every meeting opens with an order, never a description', () => {
       // The same rule `OrderBanner` applies in compact mode: everything up to
       // the first period that is followed by a space and a capital.
       const first = detail.match(/^.*?\.(?=\s+[A-Z]|\s*$)/)?.[0] ?? detail
-      if (first.includes("out of the rate's reach")) sawIt = true
+      if (first.includes("not remove them")) sawIt = true
       const result = submitMeeting(session, toolkitPackage(session, 'fed', 'medium'))
       if (!result.ok) break
       session = result.session
       if (session.outcome.status !== 'active') break
     }
     expect(sawIt).toBe(true)
+  })
+})
+
+describe('an alarm leads with its remedy (BRIEF, PHASE 2bis, point 6)', () => {
+  const base = startRun(
+    createRunConfig({ institution: 'ecb', difficulty: 'medium', seed: 'remedy-order', simulationVersion: SIMULATION_VERSION }),
+  )
+  const alarmed: RunSession = {
+    ...base,
+    outcome: {
+      ...base.outcome,
+      warnings: [
+        {
+          id: 'currency_dysfunction',
+          label: 'Currency and market dysfunction',
+          message: 'Market volatility is at dysfunctional levels.',
+          severity: 'severe',
+          meetingsHeld: 1,
+          meetingsToTrigger: 2,
+        },
+      ],
+    },
+  }
+
+  it('names the tool, and Do it carries it out', () => {
+    const { order, follow } = leadingOrder(alarmed, null)
+    expect(order.command).toMatch(/Calm the markets/)
+    expect(order.command).not.toMatch(/Nothing needs fixing/)
+    expect(follow?.actions.some((action) => action.instrument === 'targeted_refinancing')).toBe(true)
+  })
+
+  it('stays the plain reading, with no button, when nothing is alarming', () => {
+    const { order, follow } = leadingOrder(base, null)
+    expect(order.command).toBe(readOrder(base).command)
+    expect(follow).toBeNull()
+  })
+})
+
+describe('the fast endings give early notice (BRIEF, PHASE 2bis, point 6)', () => {
+  it('puts a watched banking crisis and its remedy under the order, not in place of it', () => {
+    const base = startRun(
+      createRunConfig({ institution: 'fed', difficulty: 'medium', seed: 'early', simulationVersion: SIMULATION_VERSION }),
+    )
+    const watched: RunSession = {
+      ...base,
+      outcome: {
+        ...base.outcome,
+        warnings: [
+          { id: 'banking_crisis', label: 'Systemic banking crisis', message: 'Banks are under strain.', severity: 'watch', meetingsHeld: 0, meetingsToTrigger: 2 },
+        ],
+      },
+    }
+    const { order, early } = leadingOrder(watched, null)
+    expect(order.command).toBe(readOrder(watched).command)
+    expect(early.map((entry) => entry.line)).toEqual([expect.stringMatching(/^Risk: systemic banking crisis\. Shore up the banks/)])
+    expect(early[0]?.pkg.actions.length).toBeGreaterThan(0)
   })
 })

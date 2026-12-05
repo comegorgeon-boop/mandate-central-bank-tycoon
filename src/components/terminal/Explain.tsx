@@ -61,6 +61,8 @@ export function OrderBanner({
   severity,
   compact = false,
   warnings = [],
+  early = [],
+  onFollow,
 }: {
   readonly command: string
   readonly detail: string
@@ -86,6 +88,14 @@ export function OrderBanner({
    * belongs.
    */
   readonly compact?: boolean
+  /**
+   * A fast ending still only being watched, with the one tap that answers it.
+   * A warning that names a remedy and gives no way to take it is half an
+   * answer — found when the first "Risk:" line appeared in a played game.
+   */
+  readonly early?: readonly { readonly line: string; readonly onAct: () => void }[]
+  /** Easy's tutor: one tap does exactly what the order says. */
+  readonly onFollow?: () => void
 }) {
   const edge =
     severity === 'urgent'
@@ -106,6 +116,33 @@ export function OrderBanner({
       <p className="mt-0.5 font-mono text-xs leading-relaxed text-ink-soft">
         {compact ? firstSentence(detail) : detail}
       </p>
+      {onFollow !== undefined && (
+        <button
+          type="button"
+          data-follow-tutor=""
+          onClick={onFollow}
+          className="mt-1.5 border border-edge-accent bg-accent px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-on-accent"
+        >
+          Do it
+        </button>
+      )}
+      {early.length > 0 && (
+        <ul className="mt-1 border-t border-edge-accent pt-1">
+          {early.map((entry) => (
+            <li key={entry.line} className="flex items-baseline gap-2 font-mono text-2xs leading-relaxed text-ink-soft">
+              <span>{entry.line}</span>
+              <button
+                type="button"
+                data-early-remedy=""
+                onClick={entry.onAct}
+                className="shrink-0 border border-edge-accent px-2 font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-accent-strong"
+              >
+                Act
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {warnings.length > 0 && (
         <ul className="mt-1 border-t border-bad pt-1">
           {warnings.map((warning) => (

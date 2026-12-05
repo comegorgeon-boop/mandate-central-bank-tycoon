@@ -85,10 +85,18 @@ function guidance(session: RunSession, index: number): readonly Dispatch[] {
       text: (() => {
         const lag = lagInMeetings(config)
         const months = Math.round((lag * 12) / MEETINGS_PER_YEAR)
+        // Easy and medium: about a meeting (BRIEF, PHASE 2bis, point 5).
+        if (lag <= 1.5) {
+          return (
+            'Your rate reaches prices hardest about a meeting later. The next ' +
+            'meeting shows what this one did — so steer, and watch the answer come back.'
+          )
+        }
         return (
           `Your rate takes about ${lag} meetings — ${months} months — to reach ` +
           'prices hardest. You are not setting today’s inflation, you are ' +
-          'setting the inflation of then — so act on what is coming, not on the print.'
+          'setting the inflation of then — so act on what is coming, not on the print. ' +
+          'Friedman called these lags long and variable.'
         )
       })(),
     })
@@ -128,6 +136,52 @@ export function readDispatches(
   const index = session.state.meetingIndex
 
   out.push(...guidance(session, index))
+
+  /*
+   * ── The lag bites (hard only) ──────────────────────────────────────────
+   *
+   * BRIEF, PHASE 2bis, point 5: the realistic lag is hard's alone, and the
+   * lesson is named when it bites — the first meeting at which the rate has
+   * risen by at least half a point over the last three and published
+   * inflation is still higher than it was. Fired once, on that crossing.
+   */
+  if (session.state.config.difficulty === 'hard' && index >= 3) {
+    // Read from the published trends, never the true economy: hard's
+    // inflation is noisy and late, and the lesson is about what the player
+    // can see. Offsets count back from the latest print.
+    const rates = session.observation.indicators.policy_rate?.trend ?? []
+    const prices = session.observation.indicators.headline_inflation?.trend ?? []
+    const at = (series: readonly (number | null)[], back: number): number | null =>
+      series[series.length - 1 - back] ?? null
+    const bites = (back: number): boolean => {
+      const rateNow = at(rates, back)
+      const rateThen = at(rates, back + 3)
+      const priceNow = at(prices, back)
+      const priceThen = at(prices, back + 3)
+      if (rateNow === null || rateThen === null || priceNow === null || priceThen === null) return false
+      return rateNow - rateThen >= 0.5 && priceNow > priceThen
+    }
+    let earlier = false
+    for (let back = 1; back < Math.min(rates.length, prices.length); back += 1) {
+      if (bites(back)) {
+        earlier = true
+        break
+      }
+    }
+    if (bites(0) && !earlier) {
+      out.push({
+        id: 'lag-bites',
+        tag: 'Long and variable lags',
+        // News of the moment, like the speaking line: the guided lessons are
+        // the opening's alone (`pressOptional.test.ts`).
+        kind: 'wire',
+        text:
+          'You have raised, and inflation is still climbing. That is not failure: ' +
+          'your moves are still on their way. Friedman (1961) called these lags long ' +
+          'and variable — the rate works, but not on today’s print.',
+      })
+    }
+  }
 
   /*
    * ── The meeting speaking starts to pay ─────────────────────────────────

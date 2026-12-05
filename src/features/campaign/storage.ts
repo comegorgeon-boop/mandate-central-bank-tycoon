@@ -5,6 +5,7 @@ import {
   type Architecture,
   type CampaignFigures,
   type ChapterId,
+  type TableDecision,
 } from '../../simulation/index.ts'
 
 /**
@@ -72,4 +73,44 @@ export function recordChapter(chapter: ChapterId, record: ChapterRecord): void {
 export function resetCampaign(): CampaignSave {
   write(FRESH)
   return FRESH
+}
+
+/** The construction campaign: one decision per treaty table, in order. */
+const CONSTRUCTION_KEY = 'mandate.construction.v1'
+
+export function loadConstruction(): readonly TableDecision[] {
+  try {
+    const raw = globalThis.localStorage?.getItem(CONSTRUCTION_KEY)
+    if (raw === null || raw === undefined) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    const decisions: TableDecision[] = []
+    for (const entry of parsed as Array<{ a?: unknown; admitted?: unknown }>) {
+      const architecture = typeof entry.a === 'string' ? decodeArchitecture(entry.a) : null
+      if (architecture === null) break
+      decisions.push({
+        architecture,
+        ...(typeof entry.admitted === 'boolean' ? { admitted: entry.admitted } : {}),
+      })
+    }
+    return decisions
+  } catch {
+    return []
+  }
+}
+
+export function saveConstruction(decisions: readonly TableDecision[]): void {
+  try {
+    globalThis.localStorage?.setItem(
+      CONSTRUCTION_KEY,
+      JSON.stringify(
+        decisions.map((d) => ({
+          a: encodeArchitecture(d.architecture),
+          ...(d.admitted === undefined ? {} : { admitted: d.admitted }),
+        })),
+      ),
+    )
+  } catch {
+    // Not remembered; the campaign continues in this tab.
+  }
 }

@@ -109,29 +109,31 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* `data-start`, for the tests and the browser tools. Matching on the
-          label would break the moment the label changed, which it just did —
-          it was "Play now" for the whole of this project until this page was
-          rewritten, and three tests and the driver were matching on it. */}
-      <Link
-        data-start="true"
-        to="/play/setup"
-        className={`${saved === null ? 'mt-8' : 'mt-4'} inline-block self-start rounded-md border ${
-          saved === null
-            ? 'border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel hover:bg-accent-onwood'
-            : 'border-edge-room px-4 py-2 text-sm text-onwood hover:bg-inset'
-        } transition-colors`}
-      >
-        {saved === null ? 'Start a mandate' : 'Start a new one instead'}
-      </Link>
-
-      <Link
-        data-campaign-link="true"
-        to="/campaign"
-        className="mt-4 block text-sm font-semibold text-accent-onwood underline underline-offset-2"
-      >
-        The euro-area campaign: build the union, chapter by chapter
-      </Link>
+      {/* The two big choices, side by side and of equal weight (BRIEF, PHASE
+          2bis, point 1): the euro campaign is the flagship, and it was a
+          small underlined link under the main button. `data-start` and
+          `data-campaign-link` are what the tests and the browser tools
+          match on. */}
+      <div className={`${saved === null ? 'mt-8' : 'mt-4'} grid gap-3 sm:grid-cols-2`}>
+        <Link
+          data-start="true"
+          to="/play/setup"
+          className="block rounded-lg border border-edge-accent bg-accent p-4 text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
+        >
+          <span className="block text-lg font-semibold">
+            {saved === null ? 'Start a mandate' : 'Start a new mandate'}
+          </span>
+          <span className="mt-1 block text-sm">Run the Fed or the ECB through one economy.</span>
+        </Link>
+        <Link
+          data-campaign-link="true"
+          to="/campaign"
+          className="block rounded-lg border border-edge-accent bg-accent p-4 text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
+        >
+          <span className="block text-lg font-semibold">Build the euro</span>
+          <span className="mt-1 block text-sm">1999 to today: one currency, your institutions.</span>
+        </Link>
+      </div>
 
       <section aria-labelledby="what-heading" className="mt-10">
         <h2 id="what-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">

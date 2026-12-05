@@ -25,8 +25,16 @@ describe('the Council', () => {
   })
 
   it('a bargain passes where each half alone fails', () => {
-    expect(putToCouncil(L, withLever(L, 'lastResort', 1), true).passed).toBe(false)
-    expect(putToCouncil(L, withLever(L, 'fiscalRules', 1), true).passed).toBe(false)
+    const bargain = withLever(withLever(L, 'lastResort', 1), 'fiscalRules', 1)
+    expect(putToCouncil(L, bargain, 0.5).passed).toBe(true)
+    expect(putToCouncil(L, withLever(L, 'lastResort', 1), 0.5).passed).toBe(false)
+    expect(putToCouncil(L, withLever(L, 'fiscalRules', 1), false).passed).toBe(false)
+  })
+
+  it('a crisis that reaches the creditors moves them further', () => {
+    const fund = withLever(L, 'commonDebt', 1)
+    expect(putToCouncil(L, fund, 1).passed).toBe(false)
+    expect(putToCouncil(L, fund, 2).passed).toBe(true)
   })
 
   it('no change always passes', () => {
