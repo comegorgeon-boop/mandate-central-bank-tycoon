@@ -15,7 +15,7 @@
 
 ## Now (2026-12-05, evening) — START HERE
 
-**The state in one line.** Steps 1a, 1b and 1c are merged into `main` and deployed (version **ddf32dc6**). Offline is clean against the site. The branch `winter/phase-3-euro` is level with `main`. Next: **1d**. Offline is clean against the site. The work branch is `winter/phase-3-euro`, level with `main`. Nothing is uncommitted.
+**The state in one line.** Steps 1a, 1b and 1c are merged into `main` and deployed (version **ddf32dc6**). Offline is clean against the site. The branch `winter/phase-3-euro` is level with `main`. Nothing is uncommitted. Next: **1d**.
 
 ### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
 
