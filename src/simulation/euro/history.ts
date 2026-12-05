@@ -225,6 +225,22 @@ const P = {
   fiscalMultiplier: 0.5,
   sustainableDebt: 150,
   termPremium: 2.2,
+  /**
+   * The deficit bias in good years, points of GDP, for a member of a common
+   * currency with no rule (QUESTIONS #42.1, CAMPAGNE-EUROPE part 5). Inside
+   * a currency union the cost of a loose budget is shared — the rate, the
+   * contagion, the pressure on the central bank — so each government bears
+   * only part of it and runs more of it (the common-pool problem; Beetsma
+   * and Uhlig 1999). A pact removes about half; automatic sanctions most.
+   */
+  deficitBias: 1.0,
+  /**
+   * Contagion: the share of another member's spread above 300 bp, last
+   * year, that a member as exposed as its own debt makes it pays on top of
+   * its own. In one currency the panic jumps borders — to the vulnerable,
+   * while the money it moves runs to the safest (De Grauwe and Ji 2013).
+   */
+  contagion: 0.15,
 } as const
 
 function rateRule(inflation: number, gap: number, year: number): number {
@@ -327,6 +343,8 @@ export function runHistory(
     const laxity = hazard * (1 - 0.3 * arch.fiscalRules)
     const discipline = 0.35 * arch.fiscalRules
     const commonImpulse = 0.35 * arch.commonDebt * Math.max(0, -areaGap)
+    // Last year's spreads, for contagion: one member's distress, seen by all.
+    const lastSpreads = inArea.map((m) => ({ id: m.id, spread: (work.get(m.id) as Working).spread }))
 
     for (const m of HISTORY_MEMBERS) {
       const w = work.get(m.id) as Working
@@ -359,6 +377,10 @@ export function runHistory(
 
       // National fiscal stance.
       let fiscal = P.stabilisers * Math.max(0, -w.gap)
+      // The good years: without a rule, a share of the boom is spent rather
+      // than saved, and the debt that should have fallen does not. Markets do
+      // not stop it in time (spreads were near zero from 1999 to 2008).
+      if (member && w.gap > -0.5) fiscal += P.deficitBias * (1 - 0.45 * arch.fiscalRules)
       const overDeficit = Math.max(0, w.deficit - 3)
       if (member) fiscal -= discipline * overDeficit * (w.gap < 0 ? 1 : 0.4)
       const cappedByLastResort = arch.lastResort > 0 && w.debt < P.sustainableDebt
@@ -433,7 +455,12 @@ export function runHistory(
         P.debtPremium * Math.max(0, debt - 60) * (1 - 0.25 * arch.commonDebt) * (1 + laxity * 0.15) +
         P.slumpPremium * Math.max(0, -gap) +
         P.bankPremium * w.stress * (1 - 0.25 * arch.bankingUnion)
-      let spread = 15 + pricing * fundamentals * (1 + fear)
+      // It lands on the vulnerable: the money that flees one member's debt
+      // runs to the safest one, which a member under 60 % of GDP stays.
+      const exposure = Math.min(1, Math.max(0, (w.debt - 60) / 40))
+      const worstOther = Math.max(0, ...lastSpreads.filter((o) => o.id !== m.id).map((o) => o.spread))
+      const contagion = member ? P.contagion * Math.max(0, worstOther - 300) * exposure : 0
+      let spread = 15 + pricing * (fundamentals + contagion) * (1 + fear)
       if (pricing === 1 && arch.lastResort === 0 && fundamentals > P.fearThreshold) {
         spread *= P.fearMultiplier
       }

@@ -1357,3 +1357,37 @@ The storyboard was implemented as written. Where it left something open, I decid
    - Taking history's mark at every choice: 41.6, close to history. It is not equal, because history also tightened the rules in 2012 and built the banking union in 2014–16 with no crisis to prompt them.
 6. **The final score** is shown as 100 − the verdict ("Score 77 · history 60"), so that higher is better.
 7. **"Other modes"** (the chair and the sandbox) appears on the arrival only once the story has been finished or a chapter played.
+
+
+## 43. Build Europe, step 1a: the fiscal rules get their reason to exist (APPLIED — reversible)
+
+The player's answer to #42.1 was to fix the model, not the adviser (CAMPAGNE-EUROPE part 5). Two mechanisms were missing. Both are in `euro/history.ts`.
+
+1. **The deficit bias (`deficitBias`).** In the good years, a member of a common currency with no rule spends part of the boom instead of saving it. Inside a currency union the cost of a loose budget is shared, so each government bears only part of it: the common-pool problem (Beetsma and Uhlig 1999). The Pact removes about half of it, and automatic sanctions most of it.
+   - **The size, 1.0 point of GDP, comes from calibration, not from the tests.** The table shows debt in 2008 under the Pact:
+
+     | | Germany | France | Italy |
+     |---|---|---|---|
+     | model, no bias | 61 | 67 | 97 |
+     | record | 65 | 68 | 106 |
+     | model, bias 1.6 | 67 | 73 | 103 |
+
+     A bias of 1.0 lies between the two model runs and is the closest to the record. At 1.6, Italy also broke up in a calm decade.
+2. **Contagion (`contagion`).** Once markets price risk, a member pays 15 % of another member's spread above 300 bp, scaled by its own exposure (its debt above 60 %). It lands on the vulnerable, while the money runs to the safest (De Grauwe and Ji 2013).
+   - A first version keyed contagion on the area's average debt. It sent Italy into a spiral with no crisis anywhere. That was the wrong mechanism, so I dropped it.
+
+**Measured.**
+- **No rule shines in the calm and costs in the crisis.** The boom years run hotter, Italy enters 2008 with more debt, and its 2010–12 spreads are higher. Two tests in `history.test.ts` hold this.
+- **The Maastricht adviser now recommends the Pact.** It used to recommend "No rule". Following it scores 27.1 against history's 42.8 (lower is better).
+- **One guard lowered.** In `future.test.ts`, the futures now split between two winners, insurance (27 of 40) and the federation (13). The guard asked for three. I lowered it to two rather than bend a coefficient (part 6). Its other guards still hold: nobody wins every draw, and the federation is not the cheapest on average.
+
+**Decisions on the rest of the player's message (5 Dec).**
+- **A stop at every crisis and key moment, 2008 and 2012 included.** This is coming in step 1d with the decision system.
+- **Common debt from 2010, but dearer than in 2020.** This will be priced in support (step 1c). A shock blamed on some members does not pool like a pandemic that hits everyone.
+- **#39:** the player accepted both caveats. Nothing to do.
+
+**Order of step 1** (CAMPAGNE-EUROPE part 9), each part deployed:
+- 1a the rules (this);
+- 1b "no euro" and political union as real options in the model, with a score that sees growth and inflation;
+- 1c support and ratification;
+- 1d the multi-reform stops from 1990 to 2024, with their screens.

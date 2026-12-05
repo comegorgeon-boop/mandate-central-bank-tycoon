@@ -39,7 +39,10 @@
       - the two-sided debrief (`result/anchorDebrief.ts`): the anchor revealed after the run, both camps, quoting nobody;
       - the anchor on the quick surface (`AnchorLine`: one figure and one word, "surveyed" on hard).
     - To merge with the next batch.
-  - **ABSOLUTE PRIORITY (player, 2026-12-05):** "I could not get past the campaign's arrival screen." Implement `docs/STORYBOARD-EURO.md` screen by screen, as written.
+  - **NEW ABSOLUTE PRIORITY (player, 2026-12-05, afternoon): `docs/CAMPAGNE-EUROPE.md`**, implemented in the order of its part 9. It replaces the storyboard's route; the four screen rules stay.
+    - The plan for step 1 is in QUESTIONS #43: 1a rules → 1b no euro and political union → 1c support and ratification → 1d stops 1990–2024.
+    - 1a DONE (the rules have their reason to exist), deployed: see below.
+  - **(Previous) ABSOLUTE PRIORITY (player, 2026-12-05):** "I could not get past the campaign's arrival screen." Implement `docs/STORYBOARD-EURO.md` screen by screen, as written.
     - **BUILT** (`features/campaign/story/`): `script.ts` holds the choices, stops and record; `EuroStory.tsx` the screens; `storyStorage.ts` resumes where the player was.
     - The old treaty-table page (`Construction.tsx`) is removed. Decisions taken: QUESTIONS #42.
     - Walk: `MANDATE_INSTITUTION=campaign FIRST_FIVE_DECISIONS=9 node tools/firstFive.mjs && node tools/storyboardPage.mjs` gives `captures/first-five/campaign/storyboard.html`: 20 screens, 0 failing.
