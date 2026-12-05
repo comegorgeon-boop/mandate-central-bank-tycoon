@@ -33,6 +33,8 @@ for (let i = 0; i < 400; i += 1) {
   const phase = await page.getAttribute('[data-story-phase]', 'data-story-phase')
   if (phase === 'recap' || phase === 'final') {
     n += 1
+    // The final score counts up for under a second: capture what it lands on.
+    if (phase === 'final') await page.waitForTimeout(1200)
     await page.screenshot({ path: `${dir}/${String(n).padStart(2, '0')}-${phase}.png`, fullPage: true })
   }
   if (phase === 'final') break
