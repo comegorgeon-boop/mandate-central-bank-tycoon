@@ -15,7 +15,7 @@
 
 ## Now (2026-12-05, late)
 
-- **PHASE 2bis points 1–7 DONE, played by hand, merged and deployed** (see the deploy line below if it failed).
+- **PHASE 2bis points 1–7 DONE, played by hand, merged into `main` (`6387d7b`) and DEPLOYED** (version 233003de). After the deploy: offline is clean against the site, and the bundle served carries the Act button. Before it: contrast was clean on 786 states, words 61/65, figures inside the cap, 1357 tests, lint at 0 errors.
   - **Point 7 figure, final: ecb/medium competent play holds 36/40 to meeting 32** (4 banking crises, meetings 8–20). fed/medium serves the full term on 39/40.
   - **Five ECB medium fictional games played by me via screenshots** (live driver in the scratchpad):
     - games 1–4 died: currency (33), Council (36), fragmentation (33), fragmentation (47);
