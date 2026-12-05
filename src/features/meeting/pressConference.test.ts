@@ -6,7 +6,7 @@ import {
   validatePolicyPackage,
   type Difficulty,
 } from '../../simulation/index.ts'
-import { NEWSWORTHY, pressQuestion } from './pressConference.ts'
+import { NEWSWORTHY, pressEcho, pressQuestion } from './pressConference.ts'
 import { pricedMoveBp } from './surprise.ts'
 
 const step = (bp: number) => Math.round(bp / 25) * 25
@@ -62,5 +62,22 @@ describe('the press conference', () => {
     })
     expect(validation.ok).toBe(true)
     expect(validation.contradictions.map((c) => c.code)).toContain('dovish_guidance_with_rate_hike')
+  })
+})
+
+describe('the press echo', () => {
+  const pkg = (move: number, tone: 'hawkish' | 'neutral' | 'dovish') => ({
+    actions: [{ instrument: 'policy_rate' as const, magnitude: move }],
+    communication: { tone, emphasis: 'inflation' as const, commitment: 'none' as const, channel: 'press_conference' as const },
+  })
+  it('says nothing without a press conference', () => {
+    expect(pressEcho(undefined)).toBeNull()
+    expect(pressEcho({ actions: [], communication: null })).toBeNull()
+  })
+  it('names words that fight, back, or stay out of the decision', () => {
+    expect(pressEcho(pkg(100, 'dovish'))).toMatch(/fought/)
+    expect(pressEcho(pkg(-100, 'hawkish'))).toMatch(/fought/)
+    expect(pressEcho(pkg(100, 'hawkish'))).toMatch(/backed/)
+    expect(pressEcho(pkg(100, 'neutral'))).toMatch(/promised nothing/)
   })
 })

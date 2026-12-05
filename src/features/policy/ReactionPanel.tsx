@@ -37,6 +37,7 @@ export function ReactionPanel({
   config,
   current,
   fork,
+  press = null,
   onContinue,
 }: {
   readonly before: ObservationSet
@@ -75,6 +76,8 @@ export function ReactionPanel({
   readonly current: ObservationSet
   /** Instruments whose lag has run, now checkable. Usually empty. */
   readonly realised: readonly RealisedEntry[]
+  /** What the press answer did, if the decision had a press conference. */
+  readonly press?: string | null
   readonly onContinue: () => void
 }) {
   const reaction = useMemo(() => buildReaction(before, onTheDay), [before, onTheDay])
@@ -139,6 +142,11 @@ export function ReactionPanel({
       <p className="mt-1 text-sm text-ink-soft">
         What moved the second you decided. Prices and jobs answer at the next meetings.
       </p>
+      {press !== null && (
+        <p data-press-echo className="mt-2 border-l-2 border-edge-accent pl-2 text-sm text-ink">
+          {press}
+        </p>
+      )}
 
       <FrontPagesPanel pages={frontPages} />
 

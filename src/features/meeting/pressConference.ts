@@ -1,6 +1,7 @@
 import {
   COMMUNICATION_AVAILABILITY,
   type CommunicationChoice,
+  type PolicyPackage,
   type RunSession,
 } from '../../simulation/index.ts'
 import { pricedMoveBp } from './surprise.ts'
@@ -77,4 +78,23 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
       { id: 'enough', label: 'Jobs matter as much as prices right now.', communication: say('dovish', 'employment', 'weak_bias') },
     ],
   }
+}
+
+/**
+ * The press answer, read back on the reaction screen: what the chair said and
+ * whether it fought the decision. Without it, the second decision vanished
+ * into the engine and the player never learned that words are priced.
+ * Null when the decision went out without a press conference.
+ */
+export function pressEcho(pkg: PolicyPackage | undefined): string | null {
+  const said = pkg?.communication
+  if (said === null || said === undefined || said.channel !== 'press_conference') return null
+  const move = pkg?.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0
+  if ((said.tone === 'dovish' && move > 0) || (said.tone === 'hawkish' && move < 0)) {
+    return 'At the press conference your words fought your decision. Credibility paid for it.'
+  }
+  if (said.tone === 'neutral') {
+    return 'At the press conference you promised nothing. Expectations moved on the decision alone.'
+  }
+  return 'At the press conference your words backed your decision. Expectations moved further.'
 }
