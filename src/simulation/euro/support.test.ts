@@ -158,7 +158,8 @@ describe('crises open windows, and a blamed crisis keeps the purse shut', () => 
     expect(crisisWindow(outcome, 2012).kinds).toContain('sovereign')
     expect(crisisWindow(outcome, 2020)).toMatchObject({ blamed: false })
     expect(crisisWindow(outcome, 2020).kinds).toContain('recession')
-    expect(crisisWindow(outcome, 1992).kinds).toEqual(['currency'])
+    expect(crisisWindow(outcome, 1993).kinds).toEqual(['currency'])
+    expect(crisisWindow(outcome, 1992).kinds).toEqual([])
   })
 
   it('a crisis your Europe did not live opens no window', () => {
