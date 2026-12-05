@@ -1934,3 +1934,13 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** A failed era says why, in a chain of three causes at most, each with its theory (`euro/causes.ts`). A treaty finally refused says why too. The founding era names its money theories only when lived (`euro/foundingLessons.ts`). docs/PROGRAMME.md is rewritten for Build Europe, with the 1st/2nd-year split. Two missing mechanisms from 1950: a signed government above the nations now weighs on support before 1991, and the 1986 oil counter-shock. QUESTIONS #48.
 
 **Still bothers.** History's own road from 1950 misses the euro in 1 seed in 5: France reaches 1992 seven points below the 1991 calibration, because the founding economy has no late-1980s boom.
+
+## 45 — Build Europe, step 3c: the whole run, reread on a phone
+
+**Done.** `tools/fullRun.mjs` captures every recap and the final screen of a run from 1950 (easy's adviser).
+- **The final screen named the same idea twice.** "The impossible trinity" came from the founding era and "the incompatible triangle" from Maastricht. It now names it once.
+- **The Maastricht recap credited Padoa-Schioppa with a triangle.** His is a quartet, with free trade as the fourth element; it is now named as one.
+- **Phase 5, against "too much text":** the final screen keeps one theory open and folds the rest under "N more theories you lived". The fold says what it holds, so it is no mystery box.
+- **Against "not enough dopamine":** the score against history counts up once, in under a second, as the reward of a whole run. It stays still for players who asked for less motion.
+
+**Why.** The final screen is the reward of fifteen to twenty-five decisions. It held four paragraphs of theory, and the number the player earned sat as plain text in the middle.

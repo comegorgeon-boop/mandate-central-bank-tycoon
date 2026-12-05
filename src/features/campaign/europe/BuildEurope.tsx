@@ -59,6 +59,7 @@ import {
   worstOf,
 } from './europeView.ts'
 import { loadEurope, saveEurope, type EuropePhase, type EuropeState } from './europeStorage.ts'
+import { prefersReducedMotion } from '../../settings/settings.ts'
 
 /**
  * Build Europe, from Maastricht to 2024 (docs/CAMPAGNE-EUROPE.md, part 3).
@@ -702,6 +703,34 @@ function RecapScreen({
 
 // ---------------------------------------------------------------- final
 
+function Lesson({ lesson }: { readonly lesson: { readonly id: string; readonly name: string; readonly line: string } }) {
+  return (
+    <p data-lesson={lesson.id} className="border-l-2 border-edge-room pl-3 text-sm text-onwood">
+      <span className="font-semibold">{lesson.name}.</span> {lesson.line}
+    </p>
+  )
+}
+
+/** The score against history, counted up once (the reward of a whole run); still for those who asked for less motion. */
+function CountUp({ to }: { readonly to: number }) {
+  const still = prefersReducedMotion()
+  const [counted, setShown] = useState(0)
+  useEffect(() => {
+    if (still) return
+    const start = performance.now()
+    let frame = 0
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 900)
+      setShown(Math.round(to * (1 - (1 - t) ** 3)))
+      if (t < 1) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [to, still])
+  const shown = still ? to : counted
+  return <span className="font-semibold tabular-nums">{shown > 0 ? `+${shown}` : shown}</span>
+}
+
 function FinalScreen({
   run,
   chapters,
@@ -731,6 +760,8 @@ function FinalScreen({
     for (const era of ['maastricht', 'euro', 'future'] as const) {
       const theory = theoryOfEra(era, road.outcome, standing, named)
       if (theory === null || out.some((l) => l.id === theory.id)) continue
+      // The trinity is named once: the founding era's realignments or attacks already did.
+      if (theory.id === 'triangle' && out.some((l) => l.id === 'realignments' || l.id === 'quartet')) continue
       out.push(theory)
       named.add(theory.id as LessonId)
     }
@@ -795,8 +826,8 @@ function FinalScreen({
           ))}
         </ol>
       )}
-      <p data-final-score className="mt-4 text-sm text-onwood">
-        Against history: <span className="font-semibold">{gap > 0 ? `+${gap}` : gap}</span> <span className="text-onwood-soft">points</span>
+      <p data-final-score data-gap={gap} className="mt-4 text-sm text-onwood">
+        Against history: <CountUp to={gap} /> <span className="text-onwood-soft">points</span>
       </p>
       <SupportGauge value={unionSupport(road.final.support)} />
       <BalassaGauge architecture={standing} />
@@ -804,13 +835,20 @@ function FinalScreen({
         <span className="font-semibold text-onwood">Pick two of three.</span> {rodrikLine(rodrik(standing))}
       </p>
       {lessons.length > 0 && (
-        <ul data-lessons className="mt-5 space-y-2">
-          {lessons.map((lesson) => (
-            <li key={lesson.id} data-lesson={lesson.id} className="border-l-2 border-edge-room pl-3 text-sm text-onwood">
-              <span className="font-semibold">{lesson.name}.</span> {lesson.line}
-            </li>
-          ))}
-        </ul>
+        <div data-lessons className="mt-5">
+          <Lesson lesson={lessons[0]} />
+          {lessons.length > 1 && (
+            // The rest folds, and says how many it holds (CLAUDE.md: a folded panel shows its state).
+            <details data-more-lessons className="mt-2 text-sm text-onwood-soft">
+              <summary className="cursor-pointer">{lessons.length - 1 === 1 ? 'One more theory you lived' : `${lessons.length - 1} more theories you lived`}</summary>
+              <div className="mt-2 space-y-2">
+                {lessons.slice(1).map((lesson) => (
+                  <Lesson key={lesson.id} lesson={lesson} />
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
       )}
       {first !== undefined && <Primary onClick={() => onChair(first, standing)}>Take the ECB chair — {first.years}</Primary>}
       <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">

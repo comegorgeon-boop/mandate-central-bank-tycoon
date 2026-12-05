@@ -204,12 +204,12 @@ export function theoryOfEra(era: EraId, outcome: HistoryOutcome, standing: Archi
     return standing.nationalCurrency === 0
       ? {
           id: 'triangle',
-          name: 'The incompatible triangle (Mundell; Padoa-Schioppa)',
-          line: 'Fixed rates, free capital and national policies cannot last together: 1992–93 proved it, and one money was the way out.',
+          name: 'The incompatible quartet (Padoa-Schioppa)',
+          line: 'Free trade, free capital, fixed rates and national policies cannot last together: 1992–93 proved it, and one money was the way out.',
         }
       : {
           id: 'triangle',
-          name: 'The incompatible triangle (Mundell; Padoa-Schioppa)',
+          name: 'The impossible trinity (Mundell)',
           line: 'Without one money, the rates float again: each country keeps its own policy, and the market stays divided by exchange risk.',
         }
   }
