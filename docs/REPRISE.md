@@ -56,13 +56,13 @@ Step 1 (part 9, due around 10 Dec) is split into four parts, planned in QUESTION
 
 ### What is live today in the campaign
 
-The **storyboard corridor** (deployed in f699425f).
-- Code: `src/features/campaign/story/` — `script.ts` holds the choices, stops and record; `EuroStory.tsx` the screens; `storyStorage.ts` resumes under `mandate.campaign.story.v1`.
+**Build Europe** (deployed in 93cca5ed).
+- Engine: `src/simulation/euro/europe.ts` (the stops 1950–2024 as reform cards, `playEurope`, `nextStop`, `previewOf`, `voteAt`, `adviserDecision`, `historyRun(seed, start)`, `scoreOfRun`), on `support.ts` (from 1991) and `foundingRoad.ts` + `founding.ts` (1950–1990), with `history.ts` for the economy from 1999.
+- Screens: `src/features/campaign/europe/` — `BuildEurope.tsx` (difficulty, arrival, moment, cards, vote, effect, run, recap, final), `europeView.ts` (pure helpers), `europeStorage.ts` (`mandate.campaign.europe.v1`), `pieces.tsx` (Top, Primary, the gauges).
 - `src/pages/CampaignPage.tsx` is a thin wrapper, with "Other modes" (the chair and the sandbox) for returning players.
-- 1d replaces `script.ts` and `EuroStory.tsx`, reusing their screen pieces: `Top`, `Primary`, `Gauge`, `RunScreen`, `ShockScreen`, `RecapScreen`, `FinalScreen`.
-- Tests: `src/pages/campaign.test.tsx`. Walk: `MANDATE_INSTITUTION=campaign FIRST_FIVE_DECISIONS=9 node tools/firstFive.mjs && node tools/storyboardPage.mjs`. The latter writes `captures/first-five/campaign/storyboard.html`, which checks each screen against the four rules.
-- That page was published as a private artifact for the player: https://claude.ai/artifact/8QTPvJkADU7eRQr9uro7UT (slug 3bf6580b-5619-4322-9acf-44e13af99c50). Republish it with `publish_files`, giving the slug and the last version, which is 1796491851-4081 (step 1d, 20 screens).
-- `tools/campaign.mjs` plays the corridor to the end and then the 2010 chair. `tools/contrast.mjs` audits each story phase.
+- Tests: `src/pages/campaign.test.tsx`. Walk: `MANDATE_INSTITUTION=campaign node tools/firstFive.mjs && node tools/storyboardPage.mjs` writes `captures/first-five/campaign/storyboard.html` (each screen against the four rules). Careful: the walk and the checks use `MANDATE_URL` or port 4173 — check which build a preview serves (`lsof -i :PORT`, then the process's cwd) before trusting a result.
+- The captures page is a private artifact: https://claude.ai/artifact/8QTPvJkADU7eRQr9uro7UT (slug 3bf6580b-5619-4322-9acf-44e13af99c50), last version 1796500403-d495; republish with `publish_files` (call `list_files` first, mode `replace`).
+- `tools/campaign.mjs` plays easy's adviser from 1950 to the end, then the 2010 chair if the euro exists. `tools/contrast.mjs` audits each phase.
 
 ### Also done today (all deployed)
 
