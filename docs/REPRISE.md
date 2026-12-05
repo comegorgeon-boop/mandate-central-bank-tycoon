@@ -50,7 +50,9 @@
     - meeting one points to the order;
     - the campaign's end places your euro on a scale of roads (expert, history, bare Maastricht) with a verdict line.
 
-    1417 tests pass. Deploy after a contrast run.
+    Also: the era line draws itself, and the room's "Review policy package" is pinned on a phone.
+
+    **Merged and DEPLOYED (version bc4feaf5).** Contrast was clean on 796 states, 1417 tests passed, the other checks were green, and offline is clean against the site.
 
 ## Earlier (2026-12-05, night)
 
