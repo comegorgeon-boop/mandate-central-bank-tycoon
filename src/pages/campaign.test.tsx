@@ -264,6 +264,9 @@ describe('the eras and the grand recap', () => {
     expect(q('[data-story-year]')?.textContent).toBe('1950–2024')
     expect(q('[data-era="1950"]')?.textContent).toMatch(/Market \+\d+ %/)
     expect(q('[data-lesson="viner"]')).not.toBeNull()
+    // One theory, named once: the founding trinity and Maastricht's triangle are the same idea.
+    const ids = all('[data-lesson]').map((li) => li.getAttribute('data-lesson'))
+    expect(ids.includes('triangle') && (ids.includes('realignments') || ids.includes('quartet'))).toBe(false)
   }, 60_000)
 
   it('a failed era says why: its chain of causes, each with the theory that predicted it', () => {

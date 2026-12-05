@@ -731,6 +731,8 @@ function FinalScreen({
     for (const era of ['maastricht', 'euro', 'future'] as const) {
       const theory = theoryOfEra(era, road.outcome, standing, named)
       if (theory === null || out.some((l) => l.id === theory.id)) continue
+      // The trinity is named once: the founding era's realignments or attacks already did.
+      if (theory.id === 'triangle' && out.some((l) => l.id === 'realignments' || l.id === 'quartet')) continue
       out.push(theory)
       named.add(theory.id as LessonId)
     }
