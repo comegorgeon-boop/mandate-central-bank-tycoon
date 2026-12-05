@@ -31,6 +31,8 @@ docs/CAMPAGNE-EUROPE.md).
 | Trade creation and diversion (Viner) | 1950 | Rome 1957 and the trade rungs; outsiders lose diverted trade (`founding.ts`) | 1950–1990 recap: "Trade creation and diversion (Viner)" | built |
 | Scale and competition in a larger market (Krugman) | 1979 | the common and single market rungs | the Balassa line when the ladder stays low | partly |
 | Gains of the single market (Cecchini report) | 1988 | the Single Act stop (1986), the market from 1993 | — | model |
+| Competition policy: merger and state-aid control | 1989 | the 1986 stop: "Police competition from Brussels"; without it the single market loses Cecchini's competition share (30 % of its gain) | the card | built (as a card) |
+| Industrial policy: Airbus, strategic trade (Brander–Spencer; Baldwin–Krugman) | 1970 / 1985 | context only: Europe's own measured gain was close to nil (QUESTIONS #49) | — | context |
 | The CAP: guaranteed prices, surpluses, budget cost | 1962 | the CAP stop: prices or income aids; the waste counts in the score | — | model |
 | Catching up and convergence (Solow; Ben-David on trade) | 1956 / 1993 | the founding economy: poorer members grow faster, faster inside the market | "Market +X %" on the final screen | partly |
 | Cohesion and structural funds | 1975 / 1988 | the snake stop's regional fund, the Single Act's doubled funds, Maastricht's cohesion card | the card's lines | built |

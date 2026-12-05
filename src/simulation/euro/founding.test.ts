@@ -106,3 +106,15 @@ describe('what the course predicts (part 6)', () => {
     expect(runFounding()).toEqual(record)
   })
 })
+
+describe('the single market without a competition policy (Cecchini)', () => {
+  it('keeps its national champions and loses the competition share of its gain, not the rest', () => {
+    const unpoliced: FoundingChoices = { ...H, timeline: H.timeline.map((s) => ({ ...s, policy: { ...s.policy, competition: false } })) }
+    const gain = (o: ReturnType<typeof runFounding>) => memberAt(o, 'fr', 1998)!.tradeGain
+    const policed = gain(record)
+    const without = gain(runFounding(unpoliced))
+    expect(without).toBeLessThan(policed)
+    // Only the single market's competition share goes: the customs union's gain stays.
+    expect(without).toBeGreaterThan(policed - 5 * 0.3 - 0.01)
+  })
+})

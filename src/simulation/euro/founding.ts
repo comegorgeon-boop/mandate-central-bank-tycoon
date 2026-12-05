@@ -111,6 +111,12 @@ export interface FoundingPolicy {
    * common bank has the members' average credibility.
    */
   readonly independent?: boolean
+  /**
+   * A common competition policy with teeth: European control of mergers and
+   * of state aid (the 1989 regulation). Without it, the single market keeps
+   * its national champions and loses Cecchini's competition share.
+   */
+  readonly competition?: boolean
 }
 
 export const NO_UNION: FoundingPolicy = { trade: 0, cap: 0, money: 'float', capitalFree: false, cohesion: 0 }
@@ -137,8 +143,8 @@ export const HISTORICAL_FOUNDING: FoundingChoices = {
     { year: 1975, policy: { trade: 3, cap: 2, money: 'band', capitalFree: false, cohesion: 1 } },
     { year: 1979, policy: { trade: 3, cap: 2, money: 'anchored', capitalFree: false, cohesion: 1 } },
     { year: 1988, policy: { trade: 3, cap: 2, money: 'anchored', capitalFree: false, cohesion: 2 } },
-    { year: 1990, policy: { trade: 3, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2 } },
-    { year: 1993, policy: { trade: 4, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2 } },
+    { year: 1990, policy: { trade: 3, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2, competition: true } },
+    { year: 1993, policy: { trade: 4, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2, competition: true } },
   ],
   joins: { de: 1952, fr: 1952, it: 1952, nl: 1952, rest: 1952, uk: 1973, gr: 1981, es: 1986 },
   outOfBand: {
@@ -176,6 +182,12 @@ export const FOUNDING_PARAMS = {
    * measured afterwards rather than his 4.5-6.5 % forecast.
    */
   rungGain: { 1: 0.5, 2: 4, 3: 9, 4: 5 } as Readonly<Record<1 | 2 | 3 | 4, number>>,
+  /**
+   * Share of the single market's gain that comes from intensified competition
+   * (Cecchini, 1988: 1.6 points of 4.3-6.4), and needs a common competition
+   * policy to be had; the rest (frontiers, production barriers, scale) does not.
+   */
+  competitionShare: 0.3,
   /** What an outsider loses from trade diverted away from it, share of a member's gain. */
   diversion: 0.25,
   phaseIn: 10,
@@ -287,8 +299,15 @@ function integrationGain(choices: FoundingChoices, m: FoundingProfile, year: num
     const first = choices.timeline.find((step) => step.policy.trade >= rung)
     if (first === undefined || first.year > year) continue
     const full = FOUNDING_PARAMS.rungGain[rung] * Math.min(1, m.openness / 0.4)
-    if (member) gain += full * phased(year - Math.max(first.year, joined))
-    else if (rung >= 2) gain -= FOUNDING_PARAMS.diversion * full * phased(year - first.year)
+    if (member) {
+      if (rung === 4) {
+        // The competition share comes only once a common competition policy is in force.
+        const share = FOUNDING_PARAMS.competitionShare
+        const policed = choices.timeline.find((step) => step.policy.trade >= 4 && step.policy.competition === true)
+        gain += full * (1 - share) * phased(year - Math.max(first.year, joined))
+        if (policed !== undefined && policed.year <= year) gain += full * share * phased(year - Math.max(policed.year, joined))
+      } else gain += full * phased(year - Math.max(first.year, joined))
+    } else if (rung >= 2) gain -= FOUNDING_PARAMS.diversion * full * phased(year - first.year)
   }
   return gain
 }
