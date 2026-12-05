@@ -36,7 +36,15 @@
     - the empty band under "What am I trying to do?";
     - "the objective has moved" at most once per 6 meetings;
     - the low-but-fair equity line.
-  - Next: rerun the first-five walk on fed, ecb and campaign, and read every capture as a newcomer; then the screens that do not yet follow the phase 2 foundations (prologue, sandbox, records); polish the euro area up to January.
+  - Done since, from the walks and phone captures of every page:
+    - campaign mid-game: the table comes first (difficulty folded to one word, prologue below);
+    - reaction: only what moved, papers counted, one-line note;
+    - 'Your policy' names its series in full;
+    - records: achievements still to earn folded behind their count;
+    - home: the euro card says 1970s to 2040, and the mandate descriptions are two lines;
+    - setup: each difficulty says what it is (tutor, true figures, late data);
+    - result: the detail folds, each fold showing its result (5,800 → 2,400 px on a phone); 'What happened' reads as sentences; the footer no longer denies the records page.
+  - Contrast is running on `bc68e78`; lint, words, figures and classes are green. **Next: merge and deploy this batch**, then keep polishing: the room on phone, the briefing, the euro chapters in the chair.
 
 ## Earlier (2026-12-05, night)
 
