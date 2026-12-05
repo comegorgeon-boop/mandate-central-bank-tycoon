@@ -42,7 +42,7 @@ import {
   refusalLink,
   foundingLessons,
 } from '../../../simulation/index.ts'
-import { BalassaGauge, Primary, SovereigntyGauge, SupportGauge, Top } from './pieces.tsx'
+import { BalassaGauge, Primary, SovereigntyGauge, SupportGauge, Top, supportWord } from './pieces.tsx'
 import {
   PolityName,
   historyOn,
@@ -624,6 +624,14 @@ function RunScreen({
 
 // ---------------------------------------------------------------- the era recap
 
+/** The support gauge's word, as a clause (no bare number on a recap line). */
+const PEOPLES: Readonly<Record<string, string>> = {
+  Strong: 'its peoples behind it',
+  Holding: 'its peoples still with it',
+  Shaky: 'its peoples hesitating',
+  Collapsing: 'its peoples turning against it',
+}
+
 function RecapScreen({
   era,
   run,
@@ -652,8 +660,8 @@ function RecapScreen({
       ? {
           text:
             standing.nationalCurrency === 0
-              ? `Your Europe enters 1999 with one money and ${Math.round(support)} in support.`
-              : `Your Europe enters 1999 without one money, ${Math.round(support)} in support.`,
+              ? `Your Europe enters 1999 with one money, ${PEOPLES[supportWord(support)] ?? 'its peoples divided'}.`
+              : `Your Europe enters 1999 without one money, ${PEOPLES[supportWord(support)] ?? 'its peoples divided'}.`,
           good: support >= 55,
         }
       : strikingLine(road.outcome, record, from, to)

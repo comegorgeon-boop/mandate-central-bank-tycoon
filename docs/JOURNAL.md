@@ -1944,3 +1944,11 @@ Result: about −50 words on every table and recap (first table 296, first recap
 - **Against "not enough dopamine":** the score against history counts up once, in under a second, as the reward of a whole run. It stays still for players who asked for less motion.
 
 **Why.** The final screen is the reward of fifteen to twenty-five decisions. It held four paragraphs of theory, and the number the player earned sat as plain text in the middle.
+
+## 46 — Phase 5, batch: two slips the five-minute walk showed
+
+**Done.**
+- **The 1991–1998 recap said "69 in support"**, a bare number with no unit. It now says the gauge's word as a clause: "with one money, its peoples behind it".
+- **The ECB's papers wrote "and The Netherlands has been saying so"**, with a capital article in mid-sentence. The place was capitalised once for every headline; it now is only where it opens a sentence. There is a test over six seeds.
+
+**How it was found.** By rerunning the five-minute walk on the chair modes (BRIEF phase 5: when the ideas run out, rerun it) and scanning every screen's text for template slips. It was the only one.

@@ -200,3 +200,15 @@ describe('the papers are deterministic and name nobody real', () => {
     }
   })
 })
+
+describe('a country named in the middle of a headline', () => {
+  it('keeps its article lower-case: "and the Netherlands has been saying so", never "and The Netherlands"', () => {
+    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      for (const decision of [RAISE, CUT, HOLD]) {
+        for (const page of decisionFrontPages({ observation: observationFor('ecb', seed), institution: 'ecb', decision })) {
+          expect(page.headline).not.toMatch(/[a-z,:] The (Netherlands|United)/)
+        }
+      }
+    }
+  })
+})

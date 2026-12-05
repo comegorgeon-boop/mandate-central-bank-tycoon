@@ -114,12 +114,15 @@ function moveWords(basisPoints: number): string {
     : `cut rates by ${Math.abs(basisPoints)} basis points`
 }
 
+/** A place that opens a sentence: "the Netherlands" becomes "The Netherlands"; mid-sentence it stays lower-case. */
+const opening = (place: string): string => place.replace(/^the /, 'The ')
+
 const HEADLINE: Readonly<Record<Stance, (move: string, place: string) => string>> = {
   vindicated: (move, place) =>
     `At last: the bank has ${move}, and ${place} has been saying so for a year`,
-  approving: (move, place) => `The bank has ${move}. ${place} can live with it`,
-  uneasy: (move, place) => `The bank has ${move}. ${place} is not convinced`,
-  hostile: (move, place) => `The bank has ${move}. ${place} will pay for it`,
+  approving: (move, place) => `The bank has ${move}. ${opening(place)} can live with it`,
+  uneasy: (move, place) => `The bank has ${move}. ${opening(place)} is not convinced`,
+  hostile: (move, place) => `The bank has ${move}. ${opening(place)} will pay for it`,
 }
 
 /**
@@ -250,7 +253,7 @@ export function decisionFrontPages({
     const profile = MEMBERS_BY_ID.get(member.id)
     if (profile === undefined) continue
     const stance = stanceFor(decision.basisPoints, wanted)
-    const place = `${profile.article}${profile.name}`.replace(/^the /, 'The ')
+    const place = `${profile.article}${profile.name}`
 
     pages.push({
       id: member.id,
