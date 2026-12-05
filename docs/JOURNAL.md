@@ -1820,3 +1820,16 @@ I played ECB medium fictional to the end, five times. Each time I read the scree
   - Game 5's shocks were heavy enough that "choose the pace" was the whole game for thirty meetings. Inflation averaged 3.65 points from the objective.
   - The score forgave that, by design, because the objective moved. A player may still read 1 % on price stability as failure.
   - The end-of-game report should say plainly that this was the weather.
+
+
+## 36 — Point 8: institutions that wait for their crisis
+
+The campaign let a player build a banking union in 2004, with a calm Council voting it through only because the "expert" reference strategy said so. When I checked that strategy against the Council itself, it was blocked at three of its tables.
+
+The euro area did not build its institutions from foresight, but from the crisis in front of it. The game now says so: a lever goes on the table at the crisis that showed it was missing, tagged with that crisis in one line.
+
+Foresight survives where it really existed: at the crisis table itself. Supervision started in the crash lowers the 2010–2012 peak, and the medium preview now says so, because it reads to the end of history and not just the two years of its era.
+
+Easy got an adviser whose road holds the union from any start I could test, medium got the model, hard got the governments' debate. It is the same scale as the rate game, applied to a different decision.
+
+**What bothers me:** in medium, most packages at most tables still read "and the union breaks" for the rest of history. That is true, because one table never saves it alone. But a player may take it as a verdict on the package rather than on stopping there. The line says "if nothing more is signed", which may not be enough.

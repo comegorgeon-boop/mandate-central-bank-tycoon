@@ -1128,3 +1128,29 @@ whatever is merged by then.
 10. **Fast endings give early notice.** These are banks, spreads and markets, each over in two meetings. While one is only watched, one "Risk:" line with an **Act** button sits under the order (the most advanced risk wins). Under competent play they are watched on 15–21 % of meetings. **To reverse:** set `early` to `[]` in `leadingOrder`.
 11. **Point 7 figure, reported to the player: 36/40.** Competent ECB medium play is still in office at meeting 32 on 36 seeds out of 40. The 4 losses are banking crises.
 
+
+
+## 33. PHASE 2bis point 8: the euro campaign under the new rules (APPLIED — each reversible)
+
+1. **An institution goes on the table at the table of the crisis that showed it was missing, never before** (`BORN_OF` in `euro/tables.ts`):
+   - banking union in 2008;
+   - lender of last resort and unemployment reinsurance in 2010;
+   - common debt in 2020.
+
+   What Maastricht itself argued over is there from 1999: federal budget, pact, mobility, funds, wage floor.
+
+   The other reading was "unlocked the table *after* the crisis". It would have put the backstop at 2012, after the sovereign crisis it answers, and removed all foresight. At the crisis table itself, a player who reads the crash can still start supervision before the spreads open.
+
+   **To reverse:** empty `BORN_OF`.
+2. **The expert reference strategy was rewritten to respect it, and to pass the Council of each year.** The old expert built a banking union in 2004 and a federal budget in calm, which no calm Council passes (44 %): it was a strategy nobody could have signed. The new one is tested on both counts.
+
+   Spain peaks at 18.4 % (history: 24.5 %), nobody leaves, and the naive/bad separation still holds.
+
+   **To reverse:** the old timeline is in git (`c8e2d11^`).
+3. **Difficulty at the treaty table follows the rate game's scale.**
+   - **Easy:** an adviser walks the expert's road from wherever the player stands, trimmed until the Council passes it. Following it keeps the union whole, and it rescues every signable detour at the first two tables (tested).
+   - **Medium:** omniscient. It shows the proposal's era and the rest of history if nothing more is signed, both against signing nothing. The rest-of-history line exists because an institution pays in the *next* crisis: the era alone would say the 2008 supervision did nothing.
+   - **Hard:** the debate only.
+
+   The chair takes the same difficulty. **To reverse:** `tableHelp` in `euro/tutor.ts`.
+4. **Saved constructions that built an institution before its crisis are cut** at the first table that could no longer sign them. This means local progress lost for anyone who played the campaign before today. **To reverse:** remove the `signable` check in `loadConstruction`.

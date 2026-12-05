@@ -13,7 +13,16 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-05, late)
+## Now (2026-12-05, night)
+
+- **PHASE 2bis point 8 built** (`c8e2d11`, branch `winter/phase-3-euro`):
+  - institutions arrive with their crisis (`BORN_OF`);
+  - the treaty table follows the difficulty scale (easy adviser, medium omniscient preview, hard debate), and the chair takes the same difficulty;
+  - the expert strategy is signable and respects the dates.
+
+  Decisions: QUESTIONS #33. Journal: 36. Merge and deploy once contrast is green, then **the rest of phase 3**: the prologue (snake, EMS, 1992), the East admission, the policy-mix panel, the sandbox, the future chapter, PROGRAMME statuses.
+
+## Earlier (2026-12-05, late)
 
 - **PHASE 2bis points 1–7 DONE, played by hand, merged into `main` (`6387d7b`) and DEPLOYED** (version 233003de). After the deploy: offline is clean against the site, and the bundle served carries the Act button. Before it: contrast was clean on 786 states, words 61/65, figures inside the cap, 1357 tests, lint at 0 errors.
   - **Point 7 figure, final: ecb/medium competent play holds 36/40 to meeting 32** (4 banking crises, meetings 8–20). fed/medium serves the full term on 39/40.
