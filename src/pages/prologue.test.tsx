@@ -30,6 +30,11 @@ const setPremium = (value: number): void => {
 }
 
 describe('the prologue', () => {
+  it('opens the 1970s on the Werner plan', () => {
+    open('/campaign/prologue/snake')
+    expect(document.querySelector('[data-band-before]')?.textContent).toMatch(/Werner plan, 1970/)
+  })
+
   it('is reached from the campaign', () => {
     open('/campaign')
     fireEvent.click(document.querySelector('[data-play-prologue="ems"]') as HTMLElement)

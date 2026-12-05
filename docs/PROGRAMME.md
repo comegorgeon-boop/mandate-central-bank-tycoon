@@ -26,9 +26,9 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Fiscal dominance (Sargent–Wallace) | 1981 | public finances panel; dominance episodes | "Fiscal dominance" | built |
 | The policy mix, IS–LM–BP (Mundell–Fleming) | 1962–63 | era 2 on: area fiscal stance beside the rate | "The policy mix" | built (The Area: how much of the rate reaches each member, beside its budget; era lesson) |
 | Low natural rate, savings glut (Aglietta–Valla line) | 2010s | era 5: zero lower bound, the rate alone | "The floor" | partly (floor built) |
-| Werner plan | 1970 | prologue opening card | "The Werner plan" | planned |
+| Werner plan | 1970 | prologue opening card | "The Werner plan" | built (the snake chapter opens on it) |
 | The snake, the tunnel, FECOM | 1972–1978 | prologue era 0 | "The snake" | built (prologue chapter, 1972–1978, half-years) |
-| EMS, ECU, ERM bands, divergence indicator | 1979 | prologue / era 1 | "The EMS" | partly (named in the snake's recap; the 1992 chapter plays inside its bands) |
+| EMS, ECU, ERM bands, divergence indicator | 1979 | prologue / era 1 | "The EMS" | built (the 1992 chapter opens on the system and plays inside its bands; the snake recap names it) |
 | ERM crisis, bands widened to 15 % | 1992–1993 | era 1 | "Black Wednesday" (as an event, no person named) | built (prologue chapter, 1992–1993; the widening closes it) |
 | Delors report, three stages | 1989 | era 1 ending card | "Three stages" | partly (the 1993 recap: "in three stages, for one currency") |
 | Maastricht criteria (nominal convergence) | 1992 | admission card | "The criteria" | built (admission card at 2001 and 2014: four criteria on published figures, the debt read as falling-or-not) |

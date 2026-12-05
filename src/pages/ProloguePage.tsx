@@ -93,6 +93,21 @@ function ending(state: BandState): string {
     : 'You held the band to the end, without a realignment.'
 }
 
+/**
+ * What came before each chapter: the card it opens on (docs/PROGRAMME.md,
+ * "The Werner plan"; the 1992 chapter opens on the system it breaks).
+ */
+const BEFORE: Readonly<Record<BandChapterId, { readonly title: string; readonly line: string }>> = {
+  snake: {
+    title: 'The Werner plan, 1970',
+    line: 'A committee of the six proposed one currency within ten years, by stages: narrower bands first, then common policy. The first stage is this one. The dollar it was pegged to is about to give way.',
+  },
+  ems: {
+    title: 'The system, 1979–1992',
+    line: 'Fixed but adjustable rates around a common unit of account, defended in pairs. For years the realignments kept it alive. Now capital moves freely, and a realignment is a signal to attack.',
+  },
+}
+
 const NEXT: Readonly<Record<BandChapterId, { readonly title: string; readonly line: string }>> = {
   snake: {
     title: 'What came next',
@@ -278,6 +293,10 @@ export default function ProloguePage() {
             Your currency lives inside a band around the anchor’s. Keep it there with your rate
             {chapter.controlsAllowed ? ' and your controls' : ''}, realign it, or leave.
           </p>
+          <aside data-band-before className="mt-4 rounded-md border-l-4 border-edge-room bg-inset p-3">
+            <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">{BEFORE[chapter.id].title}</p>
+            <p className="mt-1 text-sm text-onwood-soft">{BEFORE[chapter.id].line}</p>
+          </aside>
           <Play key={chapter.id} chapter={chapter} />
         </>
       )}
