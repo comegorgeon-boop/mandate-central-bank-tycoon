@@ -1432,3 +1432,64 @@ Each effect is a theory from the course, named in `euro/history.ts`.
 - **No euro also beats the euro as it was actually built** (33 against 39). That is the theory in the model: the boom of the 2000s comes from one rate for all. I did not twist it either way. If that is not the lesson you want, the honest lever is the euro's trade gain, the most uncertain figure in the literature.
 - **The federation is the cheapest road for now.** Nothing in the economy stops it, and the theory says it is politics that does (Alesina and Spolaore). That is step 1c.
 - The customs union forever, the forced federation of 1954 and everyone admitted at once need the model from 1950 (step 2).
+
+
+## 45. Build Europe, step 1c: support and ratification (APPLIED — reversible)
+
+A new pure module, `src/simulation/euro/support.ts`, with `support.test.ts` (29 tests). It is CAMPAGNE-EUROPE part 4, mechanism by mechanism. Every parameter is in `SUPPORT` and says what it stands for.
+
+**Choices I made.**
+1. **Two layers: the union and the euro area.** The political model has 14 countries: the euro model's members, plus the United Kingdom, Denmark, Belgium, Ireland, Portugal, Austria and Finland. "The East" is the 2004 enlargement as one country. **The economic model is unchanged:** its weights, `inArea` and calibration stay as they were.
+   - A country outside the currency model (the UK, Denmark) reads the area's business cycle. The five "rest" countries read the model's "rest of the area".
+   - So the UK is in the union from 1973, and it votes, pays, gets opt-outs and can leave. **Its own economy (and its exit's economic cost) comes with step 2**, when the model covers the union from 1950 and not only the euro.
+   - To reverse: add the UK to `HISTORY_MEMBERS` and recalibrate.
+2. **One trait is written by hand: temperament**, from −1 (federalist) to +1 (sovereigntist), from the record. The payers' position comes from the net budget positions of the 1990s and 2000s. Everything else is computed.
+3. **The cost of a reform** = the architecture's own sovereignty price (`architecture.ts`; the euro counts as one rung, 10 tenths), felt more by sovereigntists, plus the money it moves (payers pay, receivers gain), times a size factor (Alesina and Spolaore).
+   - Political union costs less the further the union has climbed Balassa's ladder (Monnet, Haas).
+   - Stepping back returns half the cost.
+4. **Crisis windows (failing forward).** The model reads the crisis from **your** Europe's economy: banking, sovereign, recession, inflation, or currency (1992–93, and any debt crisis outside the euro). A reform answering it costs half.
+   - **A blamed crisis** is one that grew out of some members' banks or debts. In it, pooled money costs the payers double instead. **Fate** is a new slump hitting every member at once with no bank failing first.
+   - In the model, 2010 is blamed and 2020 is fate. **Common debt therefore costs Germany, the Netherlands, Austria and Finland more than twice as much in 2010 as in 2020** (your answer to #42, in a test).
+5. **Ratification.**
+   - Only constitutional treaties go to the peoples: the currency, political union, majority voting, a federal budget. Ireland and Denmark always hold a referendum on these; France and the Netherlands hold one unless the treaty is a "modest" one (Lisbon). Every other treaty goes through parliaments, as the 2020 fund did.
+   - The parliamentary bar is low (no European treaty was ever lost in a parliament for good), and a government whips its majority for a treaty that pays its country.
+   - Ordinary laws go to the Council: unanimity, or 65 % of population under majority voting. A government does not block what costs it nothing, and an outvoted country resents it (−3).
+6. **When a country says no:**
+   - **give up**;
+   - **vote again a year later with guarantees** (the blocker's cost −30 %);
+   - **grant an opt-out**: the treaty passes and the country stays out of what it moved. This is only possible for a country under 10 % of the union's population, because a French no sinks a treaty.
+   - An opt-out from the currency by a founder of the euro model keeps it out of the euro (the model's `refused` now accepts founders).
+   - A country outside the euro pays nothing for the euro area's own reforms (banking union, the backstop), as the UK did.
+7. **Support moves every year:**
+   - it drifts back to where it settles: its temperament's base, lower the more standing sovereignty a sovereigntist feels;
+   - results move it, both the level and the direction of the output gap, and new unemployment (Scharpf);
+   - a programme's conditions cost −6 a year, market- or rule-imposed austerity −2;
+   - transfers paid count 2.5 times more than transfers received;
+   - an enlargement costs the incumbents: the payers, the receivers who lose their funds, and the sovereigntists (free movement).
+8. **Exit referendums.** One is held when support stays under 36 for two years, at most once in 15 years.
+   - **Leaving a currency is far dearer than leaving a union:** inside the euro, 20 points are added before the vote. That is the exit cost in the course: redenomination, the bank run, the devaluation. The value is set so that Greece in 2015, the worst year any member lived, stays more likely than not; Greeks kept about seven in ten for the euro.
+   - A voted exit of a member the economy carries now goes through `history.ts` (`departures`).
+9. **Draws are seeded** (`hashUnit(seed, …)`): one seed gives one set of ratifications. Medium will show the real odds and hard noisy polls (1d).
+
+**The roads (part 6), now with their political price.** Lower is better; `npx tsx src/simulation/dev/europe.ts`, mean of 40 seeds. Every road starts at Maastricht: the UK's opt-out is negotiated in advance, and Denmark gets one if it says no.
+
+| road | economy only (#44) | with ratification and support |
+|---|---|---|
+| the mastermind | 17.1 | **24.3**: its 2012 federal budget fails in 39 seeds of 40 (a blamed crisis, then referendums) |
+| no euro | 33.2 | 32.3 (no proposals; its start differs slightly) |
+| history | 38.8 | 42.3 |
+| a federation in 1999 | 17.1 | **56.6**: it passes 2 times in 40 (the UK, too big for an opt-out, and Denmark say no), which leaves a bare euro and Greece out in 7 seeds |
+| the money without shock absorbers | 116.2 | 103.6 |
+
+What holds, in tests: the federation of 1999 almost never passes and is no longer the cheapest road; the mastermind beats history clearly with the support it needs; no euro beats the bare euro; Greece stays in history's Europe in more than 70 % of seeds.
+
+**What does not hold, and why (part 6: report it, do not bend it).**
+- **The 2005 Constitution passes too easily:** 87 % in France, 99 % in the Netherlands, while both said no. The model has no reason for it. The missing channels are the social question (the services directive, "social dumping": the social options of step 3) and domestic politics. I did not invent a cost.
+- **France's 1992 Maastricht vote:** 90 % in the model against 51 % in reality. Same cause.
+- **Brexit stays rare on history's road:** the UK leaves in 2 seeds of 40, and its support settles near 40. The missing channel is migration after 2004, in a country that opened its labour market at once. The 2016 stop will only fire if British support has collapsed, as part 2 asks.
+- **Denmark sometimes enters the euro:** when it says yes in 1992 (39 %), it is in. Its economy then reads the area's.
+- **In the economic model, Greek and Spanish spreads are still high in 2019** (647 and 450 bp; reality was about 250 and 100). That is why the pandemic had to be recognised by its shape (everyone hit at once), not by the absence of high spreads.
+
+**To reverse any of this:** each rule is one entry in `SUPPORT` or one branch in `support.ts`. The roads are in `roads.ts` (`PROPOSAL_ROADS`).
+
+**Next: 1d.** The stops from 1990 to 2024 and their screens, built on `ratificationOdds`, `ratify`, `signMove`, `liveYear` and `crisisWindow`. The support gauge sits next to sovereignty, and the per-country detail sits behind a gesture.

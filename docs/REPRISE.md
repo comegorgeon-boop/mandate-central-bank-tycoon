@@ -15,7 +15,7 @@
 
 ## Now (2026-12-05, evening) — START HERE
 
-**The state in one line.** Everything is committed, merged into `main` and deployed (version **66d58b54**). Offline is clean against the site. The work branch is `winter/phase-3-euro`, level with `main`. Nothing is uncommitted.
+**The state in one line.** Step 1c (support and ratification) is built; see below for whether it is merged and deployed. Last deployed version before it: **66d58b54**. Offline is clean against the site. The work branch is `winter/phase-3-euro`, level with `main`. Nothing is uncommitted.
 
 ### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
 
@@ -39,18 +39,16 @@ Step 1 (part 9, due around 10 Dec) is split into four parts, planned in QUESTION
   - `verdict` (in `strategies.ts`) subtracts `tradeGain` and adds `0.5 × inflationCost`.
   - Roads (part 6): `euro/roads.ts`, `roads.test.ts`, `npx tsx src/simulation/dev/europe.ts`. Lower is better: mastermind 17.1, history 38.8, no euro 33.2, bare euro 116.2, federation 17.1.
   - **The federation is cheapest because it has no political price yet: that is 1c.**
-- **1c NEXT: support and ratification.** A new pure module, `src/simulation/euro/support.ts`, with tests. What CAMPAGNE-EUROPE part 4 asks:
-  - one support gauge per country, computed by the model and never written by hand, with a temperament each (the UK and Denmark sovereigntist; Benelux and Italy federalist);
-  - every reform costs support, most in the countries that give up the most or pay;
-  - support rises with results (Scharpf) and falls with crises, imposed austerity and transfers paid for others;
-  - the larger and more heterogeneous the union, the harder unanimity (Alesina and Spolaore); qualified-majority voting eases that, at a price in sovereignty;
-  - **crises open windows**: a reform answering the crisis just lived costs less (failing forward: Jones, Kelemen and Meunier);
-  - **common debt in 2010 costs far more support than in 2020** (the player's answer to #42);
-  - a country whose support collapses can hold an exit referendum (Brexit).
-  - Ratification of big treaties is country by country. When it fails: give up, vote again later (Ireland), or grant an opt-out (Denmark, the UK): the treaty passes, but that country stays out of the reform.
-  - Part 5 also asks to **add the United Kingdom** to the model (joined 1973, left 2020, never in the euro). It is not in `HISTORY_MEMBERS` yet. Adding it means taking care of the weights and of the meaning of `inArea` (today "in the euro and in the union").
-  - The existing `euro/council.ts` (Council vote by creditor position) can be a starting point, or be replaced.
-- **1d THEN: the stops from 1990 to 2024, with their screens** (part 3).
+- **1c DONE, QUESTIONS #45, JOURNAL 41.** `src/simulation/euro/support.ts` (+ `support.test.ts`, 29 tests):
+  - 14 countries of the union (the UK and Denmark included; the economy model is unchanged, the UK's own economy comes with step 2);
+  - support per country, computed: temperament, the reform's sovereignty price and money, size (Alesina–Spolaore), era (Monnet, Haas), results (Scharpf), programmes, transfers, enlargement;
+  - crisis windows read from *your* Europe (`crisisWindow`): blamed (2008–12) keeps the purse shut, fate (2020) opens it;
+  - ratification (`ratificationOdds`, `ratify`): referendums only for constitutional treaties; Council laws with unanimity or QMV; `signMove` with opt-outs (under 10 % of the population), second votes with guarantees;
+  - exit referendums (`exitVotes`, euro lock 20, once in 15 years); voted exits reach the economy via `HistoryChoices.departures`; founders may opt out of the euro via `refused`;
+  - `playRoad(proposals, seed)` reruns the economy on what passed; `roadVerdict` adds the exits the economy does not carry.
+  - Roads with politics (40 seeds, `npx tsx src/simulation/dev/europe.ts`): mastermind 24.3, no euro 32.3, history 42.3, federation 1999 56.6, bare euro 103.6.
+  - Known misses (not bent): the 2005 Constitution passes too easily in FR and NL; Brexit is rare on history's road.
+- **1d NEXT: the stops from 1990 to 2024, with their screens** (part 3). Build them on `support.ts` (the gauge next to sovereignty, the per-country detail behind a gesture; medium shows `ratificationOdds`, hard noisy polls).
   - **Stops:** 1990–92 Maastricht (its four founding choices become cards), 1992–93 the EMS crisis, 1997 the Pact, 1998–99 who enters, 2001 Greece, 2004–07 the East, 2005 the Constitution, 2008, 2010, 2011–12, 2015, 2016 Brexit, 2020, 2022, 2024.
   - **Options at every stop:**
     - history's choice, at least one bolder option, and at least one more modest one;

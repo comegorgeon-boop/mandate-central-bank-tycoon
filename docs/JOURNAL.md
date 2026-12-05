@@ -1903,3 +1903,12 @@ Result: about −50 words on every table and recap (first table 296, first recap
 - the grand recap, and only then the chair and the sandbox.
 
 **Check.** `tools/storyboardPage.mjs` checks every capture against the storyboard's rules: the year at the top, one sentence, exactly one primary button (none while the years run). All 20 screens pass, and there are no console errors.
+
+
+## 41 — Build Europe, step 1c: the peoples ratify
+
+**Done.** `euro/support.ts`: one support gauge per country of the union (the United Kingdom and Denmark included), computed from temperament, reform costs, results, austerity and transfers; ratification country by country (parliament or referendum), Council votes, majority voting, crisis windows, opt-outs, second votes, exit referendums; `playRoad` plays proposals with the economy rerun on what passed. QUESTIONS #45.
+
+**Measured.** Mean of 40 seeds, lower is better: mastermind 24.3, no euro 32.3, history 42.3, a federation proposed in 1999 56.6 (it passes 2 times in 40 and leaves a bare euro), the bare euro 103.6. Denmark's 1992 Maastricht vote is a coin toss (39 %), as it was.
+
+**Still bothers.** The model gives the 2005 Constitution 87 % in France and 99 % in the Netherlands: both said no. Brexit stays rare on history's road (2 seeds in 40): the migration channel and domestic politics are missing.
