@@ -188,6 +188,22 @@ export default function CampaignPage() {
 
       </section>
 
+      <section aria-labelledby="sandbox-heading" className="mt-10 border-t border-edge-room pt-6">
+        <h2 id="sandbox-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
+          The sandbox
+        </h2>
+        <p className="mt-1 text-sm text-onwood-soft">
+          No Council and no dates: build any euro you like, run all of history on it, and take the chair.
+        </p>
+        <Link
+          to="/campaign/sandbox"
+          data-open-sandbox
+          className="mt-2 inline-block text-sm font-semibold text-accent-onwood underline underline-offset-2"
+        >
+          Open the sandbox
+        </Link>
+      </section>
+
       <nav className="mt-10 text-sm text-onwood-soft">
         <Link to="/" className="underline underline-offset-2">
           Home
