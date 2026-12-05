@@ -1881,3 +1881,9 @@ Every fix is the phase 2 rule applied again: fold the detail, and give the folde
 - The neutral press answer was echoed back ("you promised nothing"), which told the player what they had just chosen. It is no longer echoed.
 
 Now about 243 words. The two papers stay: they are the euro area's own feature.
+
+**The campaign walk.** The treaty table and its recap were the heaviest screens in the game (341 and 423 words). Two fixes:
+- **The debate folds on easy.** There the adviser has already named the package, so the three quoted voices sit behind "The debate · 3 voices". Medium and hard keep them open, because there the debate is the help.
+- **The first era draws no chart.** 1999–2000 is two points: a flat line in an empty box. A chart is drawn from three years.
+
+Result: about −50 words on every table and recap (first table 296, first recap 371).

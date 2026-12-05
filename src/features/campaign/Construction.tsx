@@ -239,7 +239,11 @@ function EraRecap({
           On the real architecture, the worst was {nameOf(real.member)} at {real.value.toFixed(0)} %.
         </p>
       )}
-      <EraChart outcome={outcome} member={yours.member} until={end} />
+      {/* Two years make a flat line in an empty box: the first era's chart
+          said nothing (campaign first-five walk). Drawn from three years. */}
+      {outcome.years.filter((y) => y.year <= end).length >= 3 && (
+        <EraChart outcome={outcome} member={yours.member} until={end} />
+      )}
       {lessons.length > 0 && (
         <ul data-lessons className="mt-4 space-y-2 border-t border-edge-room pt-3">
           {lessons.map((lesson) => (
@@ -578,18 +582,35 @@ function Table({
         </div>
       )}
 
-      {debate.length > 0 && (
-        <ul data-debate className="mt-4 space-y-2">
-          {debate.map((line) => (
-            <li key={line.adviser} data-adviser={line.adviser} className="border-l-2 border-edge-room pl-3">
-              <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">
-                {line.label} · {line.side === 'for' ? 'for' : 'against'}
-              </p>
-              <p className="text-sm text-onwood">{line.line}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      {debate.length > 0 &&
+        (() => {
+          const voices = (
+            <ul data-debate className="mt-4 space-y-2">
+              {debate.map((line) => (
+                <li key={line.adviser} data-adviser={line.adviser} className="border-l-2 border-edge-room pl-3">
+                  <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">
+                    {line.label} · {line.side === 'for' ? 'for' : 'against'}
+                  </p>
+                  <p className="text-sm text-onwood">{line.line}</p>
+                </li>
+              ))}
+            </ul>
+          )
+          // On easy the adviser above has already named the package, so the
+          // debate it settled folds to one line that says how many voices
+          // wait inside (campaign first-five walk, phase 5: the table was
+          // 420 words). Medium and hard keep it open — there it is the help.
+          return help === 'adviser' ? (
+            <details data-debate-folded className="mt-4 text-sm text-onwood-soft">
+              <summary className="cursor-pointer">
+                The debate · {debate.length} voices
+              </summary>
+              {voices}
+            </details>
+          ) : (
+            voices
+          )
+        })()}
 
       <p className="mt-3 text-sm text-onwood">
         Sovereignty given up: <strong data-sovereignty>{sovereigntyCost(proposal) / 10}</strong> · {rungOf(proposal)}

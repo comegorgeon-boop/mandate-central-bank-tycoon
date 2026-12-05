@@ -80,8 +80,12 @@ describe('build the euro', () => {
     open()
     sign()
     expect(document.querySelector('[data-era-recap]')).not.toBeNull()
-    expect(document.querySelector('[data-era-chart]')).not.toBeNull()
+    // Two years (1999–2000) draw no chart: a flat line in an empty box.
+    expect(document.querySelector('[data-era-chart]')).toBeNull()
     expect(table()).toBe('2001')
+    press('Admit')
+    sign()
+    expect(document.querySelector('[data-era-chart]')).not.toBeNull()
   })
 
   it('makes the admission a decision: no signature until it is taken', () => {
@@ -170,6 +174,15 @@ describe('the campaign on the difficulty scale (BRIEF, PHASE 2bis, point 8)', ()
     expect(document.querySelector('[data-era-preview]')?.textContent).toMatch(/1999–2000, as proposed: .*Signing nothing/)
     expect(document.querySelector('[data-era-preview-rest]')?.textContent).toMatch(/^To 20\d\d, if nothing more is signed/)
     expect(document.querySelector('[data-table-adviser]')).toBeNull()
+  })
+
+  it('fold behind one line on easy, where the adviser has named the package; stay open above it', () => {
+    open()
+    choose('Easy')
+    expect(document.querySelector('[data-debate-folded]')?.textContent).toMatch(/The debate · \d voices/)
+    choose('Medium')
+    expect(document.querySelector('[data-debate-folded]')).toBeNull()
+    expect(document.querySelector('[data-debate]')).not.toBeNull()
   })
 
   it('hard: only the debate', () => {
