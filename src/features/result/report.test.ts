@@ -67,6 +67,11 @@ describe('the mandate report', () => {
 
     const report = buildMandateReport(state, outcome, score)
     expect(report.whatHappened.join(' ')).toContain(opener.title)
+    // A headline after a colon, never glued into a clause: no "followed."
+    // tail, no capital letter after a comma.
+    const text = report.whatHappened.join(' ')
+    expect(text).not.toMatch(/ followed\./)
+    expect(text).not.toMatch(/, [A-Z][a-z]+ [a-z]/)
   })
 
   it('opens with no scripted crisis on medium, where the mandate is not handed a culprit', () => {

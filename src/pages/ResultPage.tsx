@@ -456,8 +456,8 @@ export default function ResultPage() {
       </aside>
 
       <p className="mt-6 text-xs text-onwood-faint">
-        This build keeps no local records, so this report is not stored anywhere and
-        is lost when you leave the page.
+        Your score is kept on the records page, in this browser only. This report
+        itself is not stored: it is lost when you leave the page.
       </p>
     </main>
   )

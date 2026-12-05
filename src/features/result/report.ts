@@ -88,15 +88,17 @@ function describeWhatHappened(
   } else {
     const [first, ...rest] = majors
     paragraphs.push(
+      // Titles are present-tense headlines ("A major regional lender
+      // collapses overnight"): set after a colon, never inside a clause,
+      // where they read "at the first meeting, A major…" and "…seize up
+      // nationwide followed." The newswire repeated the title; it is gone.
       first.meetingIndex === 0
-        ? `The mandate opened already in motion: at the first meeting, ${first.title}. ${first.newswire}`
-        : `At ${meetingLabel(first.meetingIndex)}, ${first.title}. ${first.newswire}`,
+        ? `The mandate opened already in motion. The first meeting: ${stop(first.title)}`
+        : `${capital(meetingLabel(first.meetingIndex))}: ${stop(first.title)}`,
     )
     if (rest.length > 0) {
       paragraphs.push(
-        rest
-          .map((record) => `At ${meetingLabel(record.meetingIndex)}, ${record.title.toLowerCase()} followed.`)
-          .join(' '),
+        rest.map((record) => `${capital(meetingLabel(record.meetingIndex))}: ${stop(record.title)}`).join(' '),
       )
     }
   }
@@ -322,4 +324,13 @@ export function buildMandateReport(
     whatWentWrong: describeWhatWentWrong(state, score),
     whyThisScore: describeWhyThisScore(state, score, institution),
   }
+}
+
+function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** A headline as a sentence: ends with a full stop unless it already ends with punctuation. */
+function stop(title: string): string {
+  return /[.!?]$/.test(title) ? title : `${title}.`
 }
