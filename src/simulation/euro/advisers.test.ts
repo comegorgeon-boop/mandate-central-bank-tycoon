@@ -49,3 +49,12 @@ describe('the advisers at the treaty table', () => {
     }
   })
 })
+
+describe('the sovereigntist (BRIEF phase 3, the calls to leave)', () => {
+  const context: DebateContext = { year: 2010, crisis: true, spread: { member: 'Greece', value: 900 }, unemployment: { member: 'Spain', value: 20 } }
+  it('speaks against rules from above, where the ordoliberal speaks for them', () => {
+    const lines = treatyDebate(LAUNCH_ARCHITECTURE, withLever(LAUNCH_ARCHITECTURE, 'fiscalRules', 1), context)
+    expect(lines.find((line) => line.adviser === 'sovereigntist')?.side).toBe('against')
+    expect(lines.find((line) => line.adviser === 'ordoliberal')?.side).toBe('for')
+  })
+})

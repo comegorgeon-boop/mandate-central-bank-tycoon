@@ -56,7 +56,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Labour mobility, portability of rights | 1957– | mobility lever | "Labour mobility" | built (mobility lever) |
 | Adequate minimum wages directive | 2022 | minimum-wage lever | "Wage floor" | built (wage floor lever) |
 | Exit costs: redenomination, devaluation, risk premium | — | breakup mechanic | "Leaving" | built (exits and breakup in the history model; era lesson) |
-| Calls to leave or split the euro | 2010s | sovereigntist adviser at the treaty table | "The case for leaving" (a position) | planned |
+| Calls to leave or split the euro | 2010s | sovereigntist adviser at the treaty table | "The case for leaving" (a position) | built (the sovereigntist speaks at every table, against rules from above as much as transfers) |
 | Draghi report on competitiveness, capital markets union | 2024 | era 6 sandbox options | "Investment gap" | planned |
 | Social Europe, welfare models (four types) | 1990– | member profiles (labour sensitivity, replacement) | economic parameters only | partly |
 
