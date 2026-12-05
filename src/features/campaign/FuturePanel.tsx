@@ -43,7 +43,9 @@ export function FuturePanel({ choices, label }: { readonly choices: HistoryChoic
   const planned = useMemo(() => withInvestmentPlan(choices), [choices])
   const plan = useMemo(() => readFuture(planned, seed), [planned, seed])
   const planSovereignty = (finalSovereignty(planned) - finalSovereignty(choices)) / 10
-  const ending = reading.broken
+  const ending = reading.brokenBefore !== null
+    ? `There is no union left: it broke in ${reading.brokenBefore}.`
+    : reading.broken
     ? 'The union breaks.'
     : reading.exits.length > 0
       ? `${reading.exits.map(memberName).join(' and ')} ${reading.exits.length === 1 ? 'leaves' : 'leave'}.`
@@ -75,7 +77,7 @@ export function FuturePanel({ choices, label }: { readonly choices: HistoryChoic
           The 2024 report’s road — borrowing together to invest, from {FUTURE_FIRST}: cost of the same future{' '}
           <span className="tabular-nums">{plan.cost.toFixed(1)}</span>, for{' '}
           <span className="tabular-nums">{planSovereignty}</span> more sovereignty given up.
-          {plan.broken !== reading.broken ? (plan.broken ? ' The union breaks on it.' : ' The union holds on it.') : ''}
+          {reading.brokenBefore === null && plan.broken !== reading.broken ? (plan.broken ? ' The union breaks on it.' : ' The union holds on it.') : ''}
         </p>
       )}
       <button

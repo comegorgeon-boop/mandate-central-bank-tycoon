@@ -74,3 +74,10 @@ describe('two speeds and the 2024 report, in the sandbox', () => {
     expect(document.querySelector('[data-future-plan]')?.textContent).toMatch(/2024 report.*more sovereignty/)
   })
 })
+
+describe('the future on a union already gone', () => {
+  it('says the union broke before 2025, not in the future', () => {
+    open('/campaign/sandbox') // Maastricht bare breaks in the 2010s
+    expect(document.querySelector('[data-future-ending]')?.textContent).toMatch(/no union left: it broke in 20[12]\d/)
+  })
+})

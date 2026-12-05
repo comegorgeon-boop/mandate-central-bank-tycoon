@@ -106,6 +106,8 @@ export interface FutureReading {
   /** Members that left from 2025 on. */
   readonly exits: readonly HistoryMemberId[]
   readonly broken: boolean
+  /** The year the union broke before the future began, or null. */
+  readonly brokenBefore: number | null
 }
 
 /** One future, on one architecture standing from 1999. */
@@ -140,13 +142,14 @@ export function readFuture(choices: HistoryChoices, seed: string): FutureReading
       lost += 0.5 * (profile?.weight ?? 0) * Math.max(0, member.unemployment - (profile?.naturalUnemployment ?? 0))
     }
   }
-  const brokenHere = broken && !outcome.years.some((y) => y.year < FUTURE_FIRST && y.broken)
+  const brokenBefore = outcome.years.find((y) => y.year < FUTURE_FIRST && y.broken)?.year ?? null
+  const brokenHere = broken && brokenBefore === null
   const cost =
     lost +
     VERDICT_PRICES.exit * exits.size +
     (brokenHere ? VERDICT_PRICES.breakup : 0) +
     VERDICT_PRICES.sovereigntyTenth * finalSovereignty(choices) * ((FUTURE_LAST - FUTURE_FIRST + 1) / 26)
-  return { events: futureEvents(seed), outcome, cost, peak, exits: [...exits], broken }
+  return { events: futureEvents(seed), outcome, cost, peak, exits: [...exits], broken, brokenBefore }
 }
 
 /**
