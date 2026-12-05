@@ -53,3 +53,35 @@ export function settlePledge(state: SimulationState, pledge: Pledge): SettledPle
   const reached = state.history.some((snapshot) => snapshot.meetingIndex >= pledge.by)
   return { by: pledge.by, verdict: reached ? 'missed' : 'due', metAt: null }
 }
+
+/**
+ * What a pledge pays, before the difficulty's credibility sensitivity —
+ * keyed by how far ahead it was set (`PLEDGE_HORIZONS` in the meeting card).
+ *
+ * Unlike the forecast wager, keeping pays **more** than missing costs. The
+ * wager's odds are the player's own to choose, so it must not be free
+ * expected value; the pledge's odds are set by the economy, and the staff's
+ * rule halves the gap in eight meetings about a quarter of the time. At
+ * 6 against 3 the bold date loses money below a one-in-three record and
+ * earns above it — a bet that rewards playing well, which is the point.
+ */
+export function pledgeStakes(horizon: number): { readonly reward: number; readonly cost: number } {
+  return horizon <= 8 ? { reward: 6, cost: 3 } : { reward: 3, cost: 2 }
+}
+
+/**
+ * The engine's half: at a meeting, is the outstanding pledge kept, missed, or
+ * still open? Read from the state as it walks into the meeting — the same
+ * reading `settlePledge` judges from history, so the payment and the record
+ * cannot disagree.
+ */
+export function pledgeDue(
+  state: SimulationState,
+  pledge: Pledge & { readonly issuedAt: number },
+): 'kept' | 'missed' | null {
+  if (state.meetingIndex <= pledge.issuedAt) return null
+  const target = inflationTargetFor(state.config)
+  if (state.meetingIndex <= pledge.by && Math.abs(state.latent.inflationHeadline - target) <= pledge.within) return 'kept'
+  if (state.meetingIndex >= pledge.by) return 'missed'
+  return null
+}

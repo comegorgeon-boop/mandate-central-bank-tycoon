@@ -1,7 +1,9 @@
 import {
   COMMUNICATION_AVAILABILITY,
   PLEDGE_BAND,
+  getDifficulty,
   pledgeOf,
+  pledgeStakes,
   settlePledge,
   inflationTargetFor,
   type CommunicationChoice,
@@ -104,7 +106,7 @@ export function pressEcho(pkg: PolicyPackage | undefined): string | null {
   if (said === null || said === undefined || said.channel !== 'press_conference') return null
   const move = pkg?.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0
   if (pkg?.pledge !== null && pkg?.pledge !== undefined) {
-    return `At the press conference you named a date: halfway back by meeting ${pkg.pledge.by + 1}. The record will say whether you kept it.`
+    return `At the press conference you named a date: halfway back by meeting ${pkg.pledge.by + 1}. Credibility rides on it.`
   }
   if ((said.tone === 'dovish' && move > 0) || (said.tone === 'hawkish' && move < 0)) {
     return 'At the press conference your words fought your decision. Credibility paid for it.'
@@ -136,15 +138,17 @@ export function pledgeQuestion(session: RunSession): PressQuestion | null {
   const now = state.meetingIndex
   const within = Math.abs(printed - target) / 2
   const halfway = printed > target ? target + within : target - within
+  const sensitivity = getDifficulty(state.config.difficulty).credibilitySensitivity
+  const points = (n: number) => `${Math.round(n * sensitivity * 10) / 10}`
   const dated = (id: 'soon' | 'later') => ({
     id,
-    label: `Within ${PLEDGE_HORIZONS[id]} meetings.`,
+    label: `Within ${PLEDGE_HORIZONS[id]} meetings — kept +${points(pledgeStakes(PLEDGE_HORIZONS[id]).reward)}, missed −${points(pledgeStakes(PLEDGE_HORIZONS[id]).cost)} credibility.`,
     communication: say('neutral', 'inflation', 'weak_bias'),
     pledge: { by: now + PLEDGE_HORIZONS[id], within },
   })
   return {
     surprise: 0,
-    note: 'Name a date and the record will judge it, kept or missed.',
+    note: 'Paid in credibility the meeting it is kept, or charged when the date passes.',
     question: `Inflation is ${printed.toFixed(1)} %. When will you have it halfway back, to ${halfway.toFixed(1)} %?`,
     answers: [
       dated('soon'),
@@ -155,20 +159,26 @@ export function pledgeQuestion(session: RunSession): PressQuestion | null {
 }
 
 /**
- * The meeting the dated objective settles, read on the reaction screen: kept
- * the first time inflation lands halfway back, missed when the date passes
- * without it. Null at every other meeting — it is a moment, not a banner.
+ * The meeting the dated objective is paid, read on the reaction screen. The
+ * engine settles it in the decision taken at the meeting inflation is found
+ * halfway back (or the date arrives without it), so the moment belongs to the
+ * reaction to *that* decision — the one where credibility visibly moves —
+ * and it names the amount. Null at every other meeting: a moment, not a banner.
  */
 export function pledgeMoment(session: RunSession): { readonly kept: boolean; readonly line: string } | null {
   const pledge = pledgeOf(session.decisions)
   if (pledge === null) return null
   const settled = settlePledge(session.state, pledge)
-  const now = session.state.meetingIndex
-  if (settled.verdict === 'met' && settled.metAt === now) {
-    return { kept: true, line: `Promise kept: inflation is halfway back, ${pledge.by - now === 0 ? 'on the date' : `${pledge.by - now} meeting${pledge.by - now === 1 ? '' : 's'} early`}.` }
+  const paidAt = session.state.meetingIndex - 1
+  const issuedAt = session.decisions.find((d) => d.package.pledge != null)?.meetingIndex ?? 0
+  const stakes = pledgeStakes(pledge.by - issuedAt)
+  const sensitivity = getDifficulty(session.state.config.difficulty).credibilitySensitivity
+  const points = (n: number) => `${Math.round(n * sensitivity * 10) / 10}`
+  if (settled.verdict === 'met' && settled.metAt === paidAt) {
+    return { kept: true, line: `Promise kept: inflation is halfway back. Credibility +${points(stakes.reward)}.` }
   }
-  if (settled.verdict === 'missed' && now === pledge.by) {
-    return { kept: false, line: 'Promise missed: the date you named has come, and inflation is not halfway back.' }
+  if (settled.verdict === 'missed' && paidAt === pledge.by) {
+    return { kept: false, line: `Promise missed: the date has come and inflation is not halfway back. Credibility −${points(stakes.cost)}.` }
   }
   return null
 }

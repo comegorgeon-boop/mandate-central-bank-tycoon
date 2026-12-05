@@ -130,13 +130,15 @@ describe('the dated objective, settled', () => {
     let s = session('medium')
     const pledge = { by: 3, within: 0.01 } // unreachable: it must be missed at meeting index 3
     const moments: (string | null)[] = []
-    for (let i = 0; i < 5 && s.outcome.status === 'active'; i += 1) {
+    for (let i = 0; i < 6 && s.outcome.status === 'active'; i += 1) {
       const r = submitMeeting(s, { actions: [], communication: null, pledge: i === 0 ? pledge : null })
       if (!r.ok) throw new Error('refused')
       s = r.session
       moments.push(pledgeMoment(s)?.line ?? null)
     }
     expect(moments.filter((m) => m !== null)).toHaveLength(1)
-    expect(moments[2]).toMatch(/Promise missed/)
+    // Due at meeting index 3, paid in the decision taken there: the reaction
+    // after the fourth submission.
+    expect(moments[3]).toMatch(/Promise missed.*Credibility −/)
   })
 })

@@ -21,11 +21,11 @@
   - Two batches merged and deployed (d0225507, bc4feaf5).
 - **PHASE 5 STARTED.** The rule: reread the feedback, fix the constant complaints, measure, start again.
   - **The press conference** (QUESTIONS #36). On medium and hard, after a decision 50 bp or more from what was priced, a question with three answers that the engine prices. The reaction screen echoes the answer.
-  - **The dated objective** (QUESTIONS #37). The first meeting asks for a date to be halfway back. Judged on the reaction screen and in the report; not priced by the engine yet.
+  - **The dated objective** (QUESTIONS #37). The first meeting asks for a date to be halfway back. Paid in credibility when it settles, shown on the reaction screen and in the report.
   - JOURNAL 39. Committed up to the press-card note fix; contrast9 is running. **Merge and deploy when it is clean.**
   - **NEXT BATCH, in order.**
     1. **DONE (`replay/commitments.test.ts`).** Bug, predates phase 5: `replay/decisionLog.ts` encodes only actions, communication and procedure. `call` (the forecast wager) and `demandResponse` are lost, so a saved run that used them replays differently from what was played. Encode `call`, `demandResponse` and `pledge`, and add a round-trip test (play, encode, decode, replay, compare the state).
-    2. Price the pledge in credibility at settlement (state field + engine, the same pattern as `forecastCall.ts`), then rerun the balance suites.
+    2. **DONE.** Price the pledge in credibility at settlement (state field + engine, the same pattern as `forecastCall.ts`), then rerun the balance suites.
     3. The committee's no-confidence vote (DIRECTION.md).
   - Next candidates (DIRECTION.md):
     - a dated public objective judged at the end;

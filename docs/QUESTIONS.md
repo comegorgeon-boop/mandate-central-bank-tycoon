@@ -1218,7 +1218,18 @@ whatever is merged by then.
 
 So "all the way back in 4" would have been a trap. Halfway in 8 is a bold bet, and in 12 a reasonable one.
 
-**What is NOT done, and is the next step.** The engine does not price the pledge: keeping it earns nothing and missing it costs nothing beyond the record. The obvious next move is a credibility gain or loss at settlement, which would make it a real gamble. I held back because it changes the balance, and the balance suites would need rerunning.
+**Priced (follow-up commit).** The engine now pays the pledge in credibility at settlement. The state field `pledge` is settled in `applyPolicyPackage`, on the same pattern as the forecast wager, and the stakes are in `pledgeStakes`:
+- 8 meetings: kept +6, missed −3;
+- 12 meetings: kept +3, missed −2;
+- both scaled by the difficulty's sensitivity.
+
+Unlike the wager, keeping pays more than missing costs: the odds are set by the economy, not chosen by the player. The bold date loses money below a one-in-three record and earns above it.
+
+The card shows the stakes on each answer. The reaction moment appears on the screen where credibility moves (the decision taken at the settling meeting) and names the amount.
+
+The balance suites are untouched, because no bot pledges.
+
+**To soften:** lower `pledgeStakes`. **To reverse:** remove the engine block, which is marked "The dated objective, paid when it settles".
 
 **Known gap — FIXED in the next commit, and it was worse than written here.** The decision-log format encoded neither `pledge`, `call` nor `demandResponse`. I wrote that runs are not persisted mid-mandate: that was wrong. `saveRun` stores the mandate in progress after every decision, and a reload resumes it by replaying the log, so a resumed mandate lost its wagers, and their credibility, without a word. The log now carries all three in a `#` block at the end of a meeting slot. A slot without them encodes exactly as before, so old saves still decode. Tested in `replay/commitments.test.ts`, which fails on the old encoder.
 
