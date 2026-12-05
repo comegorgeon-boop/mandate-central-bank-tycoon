@@ -1,6 +1,18 @@
 import type { Institution } from '../types/core.ts'
 import type { EndConditionId } from '../types/scoring.ts'
 import type { PolicyAction, PolicyPackage } from '../types/policy.ts'
+import type { Difficulty } from '../types/core.ts'
+import type { ObservationSet } from '../types/observation.ts'
+import { committeeViews } from './staffRule.ts'
+
+/** What the room in front of the chair would vote for: the median view, in bp. */
+function committeeMedian(observation: ObservationSet, institution: Institution, difficulty: Difficulty): number {
+  const moves = committeeViews(observation, institution, difficulty)
+    .map((view) => view.basisPoints)
+    .sort((a, b) => a - b)
+  if (moves.length === 0) return 0
+  return Math.round((moves[Math.floor(moves.length / 2)] ?? 0) / 25) * 25
+}
 
 /**
  * What to do about an alarm (BRIEF, PHASE 2bis, point 6).
@@ -45,7 +57,12 @@ function liquidity(institution: Institution): readonly PolicyAction[] {
     : [{ instrument: 'targeted_refinancing', magnitude: 6 }]
 }
 
-export function remedyFor(id: EndConditionId, institution: Institution): Remedy | null {
+export function remedyFor(
+  id: EndConditionId,
+  institution: Institution,
+  /** The published figures and the difficulty, for the remedy that is the committee's own move. */
+  room?: { readonly observation: ObservationSet; readonly difficulty: Difficulty },
+): Remedy | null {
   const lend = institution === 'fed' ? 'open the discount window and the swap lines' : 'lend to the banks through targeted refinancing'
   switch (id) {
     case 'currency_dysfunction':
@@ -89,12 +106,18 @@ export function remedyFor(id: EndConditionId, institution: Institution): Remedy 
         detail: 'Credibility is earned back by delivery, a meeting at a time.',
         pkg: { actions: [], communication: null },
       }
-    case 'council_lost':
+    case 'council_lost': {
+      // "Do it" has to do what the sentence says: the committee's median
+      // move, not a hold — the first version submitted an empty package under
+      // "move toward what the dissenters asked for".
+      const move = room === undefined ? 0 : committeeMedian(room.observation, institution, room.difficulty)
+      const said = move === 0 ? 'hold, as the room wants' : `${move > 0 ? 'raise' : 'cut'} by ${Math.abs(move)} bp, as the room wants`
       return {
-        command: 'Win back the Council: move toward what the dissenters asked for.',
-        detail: 'A bloc that votes against you meeting after meeting ends a presidency; meeting them halfway keeps the room.',
-        pkg: { actions: [], communication: null },
+        command: `Win back the Council: ${said}.`,
+        detail: 'A bloc that votes against you meeting after meeting ends a presidency; meeting it keeps the room.',
+        pkg: { actions: move === 0 ? [] : [{ instrument: 'policy_rate', magnitude: move }], communication: null },
       }
+    }
     default:
       return null
   }

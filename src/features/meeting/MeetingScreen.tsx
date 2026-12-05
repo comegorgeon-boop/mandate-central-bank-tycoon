@@ -138,7 +138,7 @@ export function MeetingScreen({
   // Easy's tutor (`policy/tutor.ts`): its instruction is the order, and one
   // tap submits exactly its package. Null on medium and hard.
   const tutor = useMemo(() => tutorAdvice(session), [session])
-  const { order, follow } = leadingOrder(session, tutor)
+  const { order, follow, early } = leadingOrder(session, tutor)
 
   /*
    * The bulletin that takes the screen: a major event, or something critical
@@ -467,7 +467,7 @@ export function MeetingScreen({
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
             {...(follow === null ? {} : { onFollow: () => onConfirm(follow) })}
-            warnings={severeWarnings.map((warning) => warning.message)}
+            warnings={[...severeWarnings.map((warning) => warning.message), ...early]}
           />
 
           {/* "What am I trying to do?", at one gesture, on both surfaces.
@@ -496,7 +496,7 @@ export function MeetingScreen({
               before, so it can be dreaded, and marked when it arrives. */}
           <DecisiveBanner session={session} />
 
-          {because !== null && (
+          {because !== null && !severeWarnings.some((warning) => warning.message === because) && (
             <p
               data-because=""
               className="mt-3 px-2 text-sm text-onwood-soft"

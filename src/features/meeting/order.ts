@@ -224,17 +224,49 @@ export function readOrder(session: RunSession): MeetingOrder {
 export function leadingOrder(
   session: RunSession,
   tutor: TutorAdvice | null,
-): { readonly order: MeetingOrder; readonly follow: PolicyPackage | null } {
-  if (tutor !== null) return { order: tutorOrder(tutor), follow: tutor.pkg }
+): {
+  readonly order: MeetingOrder
+  readonly follow: PolicyPackage | null
+  /**
+   * Early notice of the fast endings — banks, spreads, markets, each over in
+   * two meetings — while they are only being watched: the warning and its
+   * remedy in one line, under the order rather than in place of it. Three
+   * hand-played ECB games each ended on one of them with a single meeting of
+   * notice; the watch stage before it sat folded under "Watching: N things".
+   * Measured under competent play, these are watched on 15–21 % of meetings,
+   * against 70–81 % for the slow ones, so the line is news, not wallpaper.
+   */
+  readonly early: readonly string[]
+} {
+  const institution = session.state.config.institution
+  const room = { observation: session.observation, difficulty: session.state.config.difficulty }
+  const early = session.outcome.warnings
+    .filter((warning) => warning.severity === 'watch' && warning.meetingsToTrigger !== null && warning.meetingsToTrigger <= 2)
+    .map((warning) => {
+      const remedy = remedyFor(warning.id, institution, room)
+      return remedy === null ? null : `Risk: ${warning.label.toLowerCase()}. ${remedy.command}`
+    })
+    .filter((line): line is string => line !== null)
+  if (tutor !== null) return { order: tutorOrder(tutor), follow: tutor.pkg, early }
   const remedy =
     session.outcome.warnings
-      .filter((warning) => warning.severity === 'severe')
-      .map((warning) => remedyFor(warning.id, session.state.config.institution))
+      // Severe, or within two meetings of ending the mandate. The Council's
+      // strain sat folded under "Watching: 4 things" for three meetings and
+      // turned severe with one left — found by losing a hand-played game to it.
+      .filter(
+        (warning) =>
+          warning.severity === 'severe' ||
+          (warning.meetingsToTrigger !== null &&
+            warning.meetingsHeld > 0 &&
+            warning.meetingsToTrigger - warning.meetingsHeld <= 2),
+      )
+      .map((warning) => remedyFor(warning.id, institution, room))
       .find((found) => found !== null) ?? null
   const reading = readOrder(session)
-  if (remedy === null) return { order: reading, follow: null }
+  if (remedy === null) return { order: reading, follow: null, early }
   return {
-    order: { ...reading, command: remedy.command, detail: remedy.detail, severity: 'urgent' },
+    order: { ...reading, command: remedy.command, detail: remedy.detail, severity: 'watch' },
     follow: remedy.pkg,
+    early: [],
   }
 }

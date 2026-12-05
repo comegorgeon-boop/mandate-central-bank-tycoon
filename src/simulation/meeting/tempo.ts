@@ -161,8 +161,12 @@ export function readTempo(session: RunSession): TempoReading {
   }
 
   // A demand the government was not making last meeting.
-  if (politicalDemand(state) !== null && !wasDemanding(state, before)) {
-    return { tempo: 'full', because: 'The government has asked for something.' }
+  const demand = politicalDemand(state)
+  if (demand !== null && !wasDemanding(state, before)) {
+    // Says what, not that: "The government has asked for something." was a
+    // closed box in front of a full room, twice in played ECB games, and the
+    // answer was a tab away (The Treasury).
+    return { tempo: 'full', because: `${demand.from}: ${demand.title} — answer it in The Treasury.` }
   }
 
   // The meeting the objective moves, and not the ones after it. A cost-push

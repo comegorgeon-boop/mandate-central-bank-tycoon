@@ -131,13 +131,10 @@ export function StandingPanel({
         </p>
       )}
 
-      {critical ? (
-        <ul className={`mt-1 list-disc space-y-0.5 pl-5 text-sm ${TONE_BODY[standing.tone]}`}>
-          {severeWarnings.map((warning) => (
-            <li key={warning.id}>{warning.message}</li>
-          ))}
-        </ul>
-      ) : reasons === 0 ? (
+      {/* Critical: the heading alone. The order banner above already carries
+          each warning and its remedy, and this list printed the same sentence
+          a second time — a third with the tempo line, in one played ECB room. */}
+      {critical ? null : reasons === 0 ? (
         <p className={`mt-1 text-sm ${TONE_BODY[standing.tone]}`}>
           Nothing is far enough from where it should be to be worth calling out,
           in either direction.

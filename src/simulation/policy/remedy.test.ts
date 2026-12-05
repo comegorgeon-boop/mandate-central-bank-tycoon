@@ -67,3 +67,13 @@ describe('every alarm comes with something to do (BRIEF, PHASE 2bis, point 6)', 
     expect(treated.bankingStress).toBeLessThan(held.bankingStress)
   })
 })
+
+describe('the Council remedy does what it says', () => {
+  it('submits the committee median, not a hold', () => {
+    const session = startRun(createRunConfig({ institution: 'ecb', difficulty: 'medium', seed: 'council', simulationVersion: SIMULATION_VERSION }))
+    const remedy = remedyFor('council_lost', 'ecb', { observation: session.observation, difficulty: 'medium' })!
+    const move = remedy.pkg.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0
+    if (move === 0) expect(remedy.command).toMatch(/hold/)
+    else expect(remedy.command).toContain(`${Math.abs(move)} bp`)
+  })
+})

@@ -230,3 +230,23 @@ describe('an alarm leads with its remedy (BRIEF, PHASE 2bis, point 6)', () => {
     expect(follow).toBeNull()
   })
 })
+
+describe('the fast endings give early notice (BRIEF, PHASE 2bis, point 6)', () => {
+  it('puts a watched banking crisis and its remedy under the order, not in place of it', () => {
+    const base = startRun(
+      createRunConfig({ institution: 'fed', difficulty: 'medium', seed: 'early', simulationVersion: SIMULATION_VERSION }),
+    )
+    const watched: RunSession = {
+      ...base,
+      outcome: {
+        ...base.outcome,
+        warnings: [
+          { id: 'banking_crisis', label: 'Systemic banking crisis', message: 'Banks are under strain.', severity: 'watch', meetingsHeld: 0, meetingsToTrigger: 2 },
+        ],
+      },
+    }
+    const { order, early } = leadingOrder(watched, null)
+    expect(order.command).toBe(readOrder(watched).command)
+    expect(early).toEqual([expect.stringMatching(/^Risk: systemic banking crisis\. Shore up the banks/)])
+  })
+})

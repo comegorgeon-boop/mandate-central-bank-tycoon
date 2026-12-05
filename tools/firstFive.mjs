@@ -122,7 +122,10 @@ try {
         if (await slider.isVisible().catch(() => false)) {
           const step = Number((await slider.getAttribute('step')) ?? 25)
           const current = Number(await slider.inputValue())
-          await slider.fill(String(current + 2 * step))
+          // Clamped: on easy the dial now starts on the tutor's move, which can
+          // already be the end of the range.
+          const max = Number((await slider.getAttribute('max')) ?? 200)
+          await slider.fill(String(Math.min(max, current + 2 * step)))
           await shot('meeting-1-dial-moved')
         }
       }
