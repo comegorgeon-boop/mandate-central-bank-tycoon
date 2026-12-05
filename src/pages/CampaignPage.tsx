@@ -122,16 +122,8 @@ export default function CampaignPage() {
     navigate('/play/briefing')
   }
 
-  return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-12 text-onwood">
-      <h1 className="font-display text-3xl font-bold text-onwood">Build the euro</h1>
-      <p className="mt-3 text-base text-onwood-soft">
-        One rate for many economies. At each treaty table you choose what to build around it — every
-        insurance costs sovereignty — and history runs on what you signed.
-      </p>
-
-      <DifficultyChoice value={difficulty} onChange={choose} />
-
+  const started = decisions.length > 0
+  const prologue = (
       <section aria-labelledby="prologue-heading" data-prologue className="mt-8">
         <h2 id="prologue-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
           Before the euro
@@ -157,6 +149,33 @@ export default function CampaignPage() {
           })}
         </ul>
       </section>
+  )
+
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-12 text-onwood">
+      <h1 className="font-display text-3xl font-bold text-onwood">Build the euro</h1>
+      <p className="mt-3 text-base text-onwood-soft">
+        One rate for many economies. At each treaty table you choose what to build around it — every
+        insurance costs sovereignty — and history runs on what you signed.
+      </p>
+
+      {/* Once the first table is signed, what was chosen before it folds to
+          one word and the prologue moves under the tables: mid-campaign they
+          were ~650 px in front of the table on a phone (first-five walk). A
+          folded panel says its state (CLAUDE.md, figures rule). */}
+      {started ? (
+        <details data-campaign-difficulty-folded className="mt-4 text-sm text-onwood-soft">
+          <summary className="cursor-pointer">
+            Difficulty: <span className="font-semibold text-onwood">{CAMPAIGN_DIFFICULTY[difficulty].name}</span>
+          </summary>
+          <DifficultyChoice value={difficulty} onChange={choose} />
+        </details>
+      ) : (
+        <DifficultyChoice value={difficulty} onChange={choose} />
+      )}
+
+      {!started && prologue}
+
       <Ladder architecture={architecture} />
       <Construction onChange={setDecisions} difficulty={difficulty} />
       {decisions.length >= TREATY_TABLES.length && (
@@ -165,6 +184,8 @@ export default function CampaignPage() {
           label="Your federation, as you built it at the tables, against a future drawn at random."
         />
       )}
+
+      {started && prologue}
 
       <section aria-labelledby="chair-heading" className="mt-12 border-t border-edge-room pt-6">
         <h2 id="chair-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
