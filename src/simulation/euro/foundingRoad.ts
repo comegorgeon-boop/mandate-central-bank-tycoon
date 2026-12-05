@@ -369,7 +369,9 @@ export function playFounding(
       const result = voteOn(withAdvance, odds, kind.treaty, `${seed}:founding`, attempt)
       let granted: PolityId[] = []
       let passes = result.passed
-      if (!passes && proposal.onRefusal === 'optOut' && result.blockers.every((id) => canOptOut(withAdvance, id))) {
+      // An opt-out asked for, or the guarantees of a second vote for countries small enough to stay out.
+      const smallBlockers = result.blockers.length > 0 && result.blockers.every((id) => canOptOut(withAdvance, id))
+      if (!passes && smallBlockers && (proposal.onRefusal === 'optOut' || attempt === 1)) {
         granted = [...result.blockers]
         passes = true
       } else if (!passes && proposal.onRefusal !== undefined && proposal.onRefusal !== 'abandon' && attempt === 0) {
@@ -448,3 +450,37 @@ export const HISTORY_FOUNDING_PROPOSALS: readonly FoundingProposal[] = [
   // 1988, by the Council: capital freed from 1990 (the directive), the funds doubled (the Delors package).
   { year: 1988, move: { capitalFree: true, cohesion: 2 }, effective: 1990 },
 ]
+
+/** The union history had built by 1990: what a run starting at Maastricht inherits. */
+export const HISTORY_1990: FoundingStanding = {
+  policy: { trade: 3, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2 },
+  political: false,
+}
+
+/**
+ * Sovereignty the founding union stands on, in tenths (the single currency is
+ * counted with the euro's own lever, not here).
+ */
+export function foundingTenths(standing: FoundingStanding): number {
+  const { policy } = standing
+  const T = FOUNDING_TENTHS
+  let tenths = T.trade.slice(1, policy.trade + 1).reduce((s, t) => s + t, 0)
+  tenths += T.cap.slice(1, policy.cap + 1).reduce((s, t) => s + t, 0)
+  if (policy.money !== 'single') tenths += T.money[policy.money]
+  else if (policy.independent === true) tenths += T.independent
+  if (policy.capitalFree) tenths += T.capitalFree
+  return tenths
+}
+
+/** The most the founding levers can ask, in tenths (without the currency). */
+export const FOUNDING_MAX_TENTHS = foundingTenths({
+  policy: { trade: 4, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2 },
+  political: false,
+}) + FOUNDING_TENTHS.independent
+
+/** The rung of Balassa's ladder the founding union stands on (-1: national markets). */
+export function foundingRung(standing: FoundingStanding): number {
+  if (standing.political) return 5
+  if (standing.policy.money === 'single') return 3
+  return [-1, -0.5, 0, 2, 2.3][standing.policy.trade] ?? -1
+}

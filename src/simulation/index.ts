@@ -443,3 +443,23 @@ export {
   voteAt,
 } from './euro/europe.ts'
 export type { EraId, EuropeDecision, EuropeRun, EuropeStop, Preview, ReformCard, StopView } from './euro/europe.ts'
+export {
+  FOUNDING_MEMBERS,
+  FOUNDING_FIRST_YEAR,
+  FOUNDING_LAST_YEAR,
+  TRADE_LEVELS,
+  runFounding,
+  foundingVerdict,
+  memberAt as foundingMemberAt,
+} from './euro/founding.ts'
+export type { FoundingId, FoundingOutcome, FoundingPolicy, MoneyRegime, TradeLevel } from './euro/founding.ts'
+export {
+  FOUNDING_MAX_TENTHS,
+  HISTORY_1990,
+  foundingRung,
+  foundingTenths,
+  playFounding,
+} from './euro/foundingRoad.ts'
+export type { FoundingMove, FoundingRoad, FoundingStanding } from './euro/foundingRoad.ts'
+export { FOUNDING_STOPS, startOf } from './euro/europe.ts'
+export type { EuropeResult } from './euro/europe.ts'

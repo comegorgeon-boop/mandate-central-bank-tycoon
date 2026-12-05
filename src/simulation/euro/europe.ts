@@ -762,6 +762,8 @@ export function nextStop(run: EuropeRun): StopView | null {
 
 export interface Preview {
   readonly to: Architecture
+  /** Before 1991: the founding union the selection would leave. */
+  readonly foundingTo?: FoundingStanding
   readonly treaty: boolean
   readonly odds: readonly CountryOdds[]
   /** Chance that every country says yes. */
@@ -783,7 +785,7 @@ export function previewOf(view: StopView, ids: readonly string[]): Preview {
       view.state.members.map((id) => ({ polity: id, cost: foundingCost(view.state, id, view.founding!, move) })),
       { ...kind, parliamentary: cards.some((c) => c.parliamentary === true) },
     )
-    return { to, treaty: kind.treaty, odds, passes: odds.reduce((p, o) => p * o.odds, 1) }
+    return { to, foundingTo: after, treaty: kind.treaty, odds, passes: odds.reduce((p, o) => p * o.odds, 1) }
   }
   const to = applyCards(view.standing, cards)
   const adoptsMajority = cards.some((c) => c.adoptsMajority === true)

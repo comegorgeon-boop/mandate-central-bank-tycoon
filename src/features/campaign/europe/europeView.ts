@@ -5,6 +5,9 @@
  */
 import {
   ERAS,
+  FOUNDING_MAX_TENTHS,
+  FOUNDING_MEMBERS,
+  HISTORY_1990,
   HISTORY_MEMBERS,
   LAST_YEAR,
   LEVERS,
@@ -14,7 +17,10 @@ import {
   playEurope,
   historyRun,
   scoreOfRun,
+  foundingTenths,
   sovereigntyCost,
+  type FoundingOutcome,
+  type FoundingStanding,
   type Architecture,
   type EraId,
   type HistoryMemberId,
@@ -29,10 +35,49 @@ const MOST_SOVEREIGNTY = sovereigntyCost(
   Object.fromEntries(LEVERS.map((lever) => [lever, LEVER_MAX[lever]])) as unknown as Architecture,
 )
 
-/** Sovereignty given up, 0 to 1 (the euro counts as giving up the currency). */
-export function sovereigntyShare(architecture: Architecture): number {
+/**
+ * Sovereignty given up, 0 to 1: the euro's levers (the euro counts as giving
+ * up the currency) and the founding union's — history's by 1990 for a run
+ * that starts at Maastricht.
+ */
+export function sovereigntyShare(architecture: Architecture, founding: FoundingStanding | null = null): number {
   const euro = architecture.nationalCurrency === 0 ? 10 : 0
-  return Math.min(1, (sovereigntyCost(architecture) + euro) / (MOST_SOVEREIGNTY + 10))
+  const early = foundingTenths(founding ?? HISTORY_1990)
+  return Math.min(1, (sovereigntyCost(architecture) + euro + early) / (MOST_SOVEREIGNTY + 10 + FOUNDING_MAX_TENTHS))
+}
+
+/** What integration adds to the group's output in a year, GDP-weighted %. */
+export function integrationGain(outcome: FoundingOutcome, year: number): number {
+  const y = outcome.years.find((candidate) => candidate.year === year)
+  if (y === undefined) return 0
+  return y.members.reduce((sum, m) => sum + (FOUNDING_MEMBERS.find((f) => f.id === m.id)?.weight ?? 0) * m.tradeGain, 0)
+}
+
+/** The founding era's line and theory (the recap of 1950–1990). */
+export function foundingRecap(
+  yours: FoundingOutcome,
+  record: FoundingOutcome,
+  standing: FoundingStanding,
+): { readonly text: string; readonly good: boolean; readonly theory: { readonly id: string; readonly name: string; readonly line: string } } {
+  const mine = integrationGain(yours, 1990)
+  const past = integrationGain(record, 1990)
+  const theory =
+    standing.policy.trade >= 3
+      ? {
+          id: 'viner',
+          name: 'Trade creation and diversion (Viner)',
+          line: 'A customs union pays when the trade it creates among its members outweighs the trade it diverts from cheaper outsiders. In Europe it did, by far.',
+        }
+      : {
+          id: 'balassa',
+          name: 'Balassa’s ladder',
+          line: 'Without a customs union, Europe stays on the lowest rungs: each market keeps its barriers, and the gains of scale and competition (Krugman) stay small.',
+        }
+  return {
+    text: `By 1990, the market you built adds ${mine.toFixed(0)} % to Europe’s output. History’s added ${past.toFixed(0)} %.`,
+    good: mine >= past - 0.5,
+    theory,
+  }
 }
 
 export function polityName(id: PolityId): string {
@@ -96,13 +141,22 @@ export function exitsBetween(outcome: HistoryOutcome, from: number, to: number):
 }
 
 /** History's road on this seed, cached: the comparison every screen uses. */
-const historyCache = new Map<string, { readonly outcome: HistoryOutcome; readonly score: number }>()
-export function historyOn(seed: string): { readonly outcome: HistoryOutcome; readonly score: number } {
-  const cached = historyCache.get(seed)
+const historyCache = new Map<string, HistoryOnSeed>()
+
+interface HistoryOnSeed {
+  readonly outcome: HistoryOutcome
+  readonly score: number
+  readonly founding: FoundingOutcome | null
+}
+
+export function historyOn(seed: string, start: 1950 | 1991 = 1991): HistoryOnSeed {
+  const key = `${start}:${seed}`
+  const cached = historyCache.get(key)
   if (cached !== undefined) return cached
-  const run = historyRun(seed)
-  const value = { outcome: playEurope(run).outcome, score: scoreOfRun(run) }
-  historyCache.set(seed, value)
+  const run = historyRun(seed, start)
+  const played = playEurope(run)
+  const value = { outcome: played.outcome, score: scoreOfRun(run), founding: played.founding?.outcome ?? null }
+  historyCache.set(key, value)
   return value
 }
 

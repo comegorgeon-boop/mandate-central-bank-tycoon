@@ -131,7 +131,7 @@ export default function HomePage() {
           className="block rounded-lg border border-edge-accent bg-accent p-4 text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
         >
           <span className="block text-lg font-semibold">Build Europe</span>
-          <span className="mt-1 block text-sm">From Maastricht to 2024: money, budget, treaties — and maybe a federation.</span>
+          <span className="mt-1 block text-sm">From 1950 to 2024: trade, money, budget — and maybe a federation.</span>
         </Link>
       </div>
 

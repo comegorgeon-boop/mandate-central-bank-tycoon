@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { LADDER, ladderPosition, rungOf, type Architecture } from '../../../simulation/index.ts'
+import { LADDER, foundingRung, ladderPosition, rungOf, type Architecture, type FoundingStanding } from '../../../simulation/index.ts'
 import { sovereigntyShare } from './europeView.ts'
 
 /**
@@ -75,19 +75,18 @@ function sovereigntyWord(share: number): string {
   return 'Most'
 }
 
-export function SovereigntyGauge({ architecture }: { readonly architecture: Architecture }) {
-  const share = sovereigntyShare(architecture)
+export function SovereigntyGauge({ architecture, founding = null }: { readonly architecture: Architecture; readonly founding?: FoundingStanding | null }) {
+  const share = sovereigntyShare(architecture, founding)
   return <Gauge label="Sovereignty given up" share={share} word={sovereigntyWord(share)} />
 }
 
-export function BalassaGauge({ architecture }: { readonly architecture: Architecture }) {
-  return (
-    <Gauge
-      label="Balassa’s ladder"
-      share={(ladderPosition(architecture) + 1) / LADDER.length}
-      word={rungOf(architecture)}
-    />
-  )
+const FOUNDING_RUNG_WORD: Readonly<Record<string, string>> = { '-1': 'National markets', '-0.5': 'Coal and steel' }
+
+export function BalassaGauge({ architecture, founding = null }: { readonly architecture: Architecture; readonly founding?: FoundingStanding | null }) {
+  // Before 1991 the ladder is read from the founding union; after, from the euro's levers.
+  const position = founding === null ? ladderPosition(architecture) : foundingRung(founding)
+  const word = founding === null ? rungOf(architecture) : (FOUNDING_RUNG_WORD[String(position)] ?? LADDER[Math.min(LADDER.length - 1, Math.floor(position))] ?? LADDER[0])
+  return <Gauge label="Balassa’s ladder" share={(position + 1.5) / (LADDER.length + 0.5)} word={word} />
 }
 
 export function supportWord(value: number): string {
