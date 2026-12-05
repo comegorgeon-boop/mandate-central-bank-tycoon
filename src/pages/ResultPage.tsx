@@ -1,6 +1,7 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
   BANKED,
+  pledgeOf,
   SCENARIOS,
   getInstitution,
   type RunSession,
@@ -63,7 +64,7 @@ export default function ResultPage() {
   const outcome = session.outcome
   const history = session.state.history
   const meetingsServed = session.state.meetingIndex
-  const report = buildMandateReport(session.state, outcome, score)
+  const report = buildMandateReport(session.state, outcome, score, pledgeOf(session.decisions))
   const banked = bankedTotal(session.state)
   const verdict = scenarioVerdict(session.state, outcome)
   // The objective that cost the most points: weight times what was missed.

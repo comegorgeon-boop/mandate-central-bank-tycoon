@@ -865,6 +865,7 @@ export function createInitialState(
     // No forecast outstanding at the opening: a committee that has not met
     // has not published anything.
     call: null,
+    pledge: null,
     guidance: INITIAL_GUIDANCE,
     pendingEffects: [],
     eventLog: [],

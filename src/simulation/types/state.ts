@@ -1,6 +1,6 @@
 import type { DiagnosticEvent, RunConfig } from './core.ts'
 import type { ForecastCall } from '../policy/forecastCall.ts'
-import type { GuidanceState, PolicyStance } from './policy.ts'
+import type { GuidanceState, Pledge, PolicyStance } from './policy.ts'
 import type { PendingEventEffect, ResolvedEventRecord } from './events.ts'
 import type { PrngState } from '../rng/prng.ts'
 import type { MemberId } from '../config/members.ts'
@@ -283,6 +283,13 @@ export interface SimulationState {
    * `policy/forecastCall.ts`.
    */
   readonly call: ForecastCall | null
+  /**
+   * The dated objective outstanding, if the chair named one. Paid in
+   * credibility the meeting it is kept or falls due, then cleared. See
+   * `scoring/pledge.ts`. Optional so a state written before it existed still
+   * reads as "no pledge".
+   */
+  readonly pledge?: (Pledge & { readonly issuedAt: number }) | null
   /** Event effects scheduled to fire at a future internal sub-step. */
   readonly pendingEffects: readonly PendingEventEffect[]
   /** Events already resolved in this run, newest last. */

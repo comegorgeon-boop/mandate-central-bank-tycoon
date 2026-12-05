@@ -1857,3 +1857,19 @@ The same fault came back on every screen: the detail laid out in front of the de
 Every fix is the phase 2 rule applied again: fold the detail, and give the folded panel a lid that says its state in a few words.
 
 **Fixed in passing:** "What went well" led with the equity index on a mandate where it sat 53 % below neutral. Full marks there mean nothing was charged, not that anything was achieved. That component is now left out of "went well" and stays in the table; the score is unchanged.
+
+## 39 — Phase 5 begins: a second decision, and a promise
+
+**The feedback reread.** DIRECTION.md's central finding still stands after three phases of legibility work: "one lever with three positions". "Not dynamic enough" and "not enough dopamine" are the same complaint seen from the player's side. A clearer screen with nothing to decide on it is still nothing to decide.
+
+**The press conference** (QUESTIONS #36).
+- After a decision 50 bp or more from what was priced, a reporter asks one question and the chair picks one of three answers.
+- Each answer is a statement the engine already prices, so the mechanic adds a decision without adding a model.
+- The reaction screen reads the answer back, so the player learns that words are priced.
+
+**The dated objective** (QUESTIONS #37).
+- At the first meeting the reporter asks for a date. The first draft offered "back near target within four meetings". I measured it against the staff's own rule over 20 seeds: it is almost never reached even in sixteen meetings.
+- So the objective became "halfway back", within eight or twelve meetings. The first is a bold bet, the second a reasonable one.
+- It is judged in the open: a green or red moment on the reaction screen the meeting it settles, and the first line of the report.
+
+**What I would measure next.** Whether a player who names a date plays differently afterwards. If not, the pledge needs a price in credibility to matter.

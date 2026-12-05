@@ -1185,3 +1185,67 @@ whatever is merged by then.
 
    **Open:** the model has no cost of the investment itself and no growth gain either. Giving it both, a deficit now against potential later, would make the report a real gamble. **To reverse the choice:** turn the line into a toggle that feeds `withInvestmentPlan`.
 4. **Core vs periphery is a correlation of output gaps with Germany's, over the years the union stood. The threshold is 0.6.** It is computed on the run, so the architecture moves it (Frankel–Rose). **To reverse:** `CORE_THRESHOLD`.
+
+
+## 36. Phase 5: the press conference (APPLIED — reversible)
+
+**What it is.** DIRECTION.md's central finding is that "one lever with three positions" is not a decision problem. Among its three ideas that were recorded but never designed, the press conference is the cheapest way to add a second decision.
+
+**How it works.**
+- On medium and hard, after a move 50 bp or more away from what the market priced, a reporter asks one question before the decision is submitted. The question depends on which way the market was surprised.
+- There are three answers. Each one is an ordinary `CommunicationChoice` on the `press_conference` channel, at commitment `none` or `weak_bias`, which every scenario allows.
+- The engine already prices what words do to expectations, and charges in credibility an answer that fights the decision. So nothing new is modelled.
+- Moving the dial closes the card. The tools answer "meeting by meeting" (neutral), so their runs stay comparable.
+
+**Why not on easy, and why 50 bp.** The channel does not exist on easy. At 25 bp, a quarter-point move with nothing priced would have asked the question at almost every meeting.
+
+**To reverse:** make `pressQuestion` return null, or raise `NEWSWORTHY`.
+
+
+## 37. Phase 5: the dated objective (APPLIED — reversible)
+
+**What it is.** DIRECTION.md's second idea that was recorded but never designed. On medium and hard, when published inflation starts at least 1 point off target, the first meeting's press card asks: "When will you have it halfway back, to X %?"
+
+**The answers.** Within 8 meetings, within 12, or "I will not give a date". The chosen answer travels in the package (`PolicyPackage.pledge`).
+
+**How it is judged.** Against true inflation, by `scoring/pledge.ts`:
+- the reaction screen shows a green or red moment the meeting it is kept or falls due;
+- the result report opens its "went well" or "went wrong" column with it.
+
+**Why halfway, and why 8 and 12.** I measured the staff's own rule (`toolkitRule`, 20 seeds):
+- a medium or hard opening is almost never back within half a point inside 16 meetings;
+- halving the gap takes it about 9 to 13 meetings, when it happens at all.
+
+So "all the way back in 4" would have been a trap. Halfway in 8 is a bold bet, and in 12 a reasonable one.
+
+**Priced (follow-up commit).** The engine now pays the pledge in credibility at settlement. The state field `pledge` is settled in `applyPolicyPackage`, on the same pattern as the forecast wager, and the stakes are in `pledgeStakes`:
+- 8 meetings: kept +6, missed −3;
+- 12 meetings: kept +3, missed −2;
+- both scaled by the difficulty's sensitivity.
+
+Unlike the wager, keeping pays more than missing costs: the odds are set by the economy, not chosen by the player. The bold date loses money below a one-in-three record and earns above it.
+
+The card shows the stakes on each answer. The reaction moment appears on the screen where credibility moves (the decision taken at the settling meeting) and names the amount.
+
+The balance suites are untouched, because no bot pledges.
+
+**To soften:** lower `pledgeStakes`. **To reverse:** remove the engine block, which is marked "The dated objective, paid when it settles".
+
+**Known gap — FIXED in the next commit, and it was worse than written here.** The decision-log format encoded neither `pledge`, `call` nor `demandResponse`. I wrote that runs are not persisted mid-mandate: that was wrong. `saveRun` stores the mandate in progress after every decision, and a reload resumes it by replaying the log, so a resumed mandate lost its wagers, and their credibility, without a word. The log now carries all three in a `#` block at the end of a meeting slot. A slot without them encodes exactly as before, so old saves still decode. Tested in `replay/commitments.test.ts`, which fails on the old encoder.
+
+**To reverse:** make `pledgeQuestion` return null.
+
+
+## 38. Phase 5: the committee's no-confidence vote — NOT BUILT, on purpose (reversible)
+
+**The idea.** DIRECTION.md's third unbuilt idea: a committee vote that can unseat the player.
+
+**Why it is declined.** It contradicts the game's own honesty rules:
+- No Fed Chair has ever been removed. The only sanction ever used is not being reappointed, and the game already has it (`not_reappointed`, `config/tenure.ts`).
+- An ECB President cannot be removed by the Governing Council at all.
+
+A game that teaches "the documented record is the authority" cannot invent the sanction that never happened.
+
+**What already gives the other members a voice.** Recorded dissents, their credibility cost (`vote.credibilityCost`), and the reappointment hearing.
+
+**To reverse:** if you want it anyway as a fictional-mode rule, it fits as a new `EndConditionId` evaluated on accumulated dissents, in fictional mode only and never in a historical scenario.

@@ -87,6 +87,12 @@ export interface CommunicationChoice {
   readonly channel: CommunicationChannel
 }
 
+/** A dated objective: inflation within `within` points of target by meeting `by`. */
+export interface Pledge {
+  readonly by: number
+  readonly within: number
+}
+
 /** Everything the player confirms at one meeting. */
 export interface PolicyPackage {
   readonly actions: readonly PolicyAction[]
@@ -125,6 +131,14 @@ export interface PolicyPackage {
    * See `politics/demands.ts`.
    */
   readonly demandResponse?: DemandResponse | null
+  /**
+   * A dated objective, announced at the first meeting's press conference:
+   * inflation within `within` points of target by meeting `by` (a
+   * `meetingIndex`) — halfway back from where it was announced. Not priced by the engine — it is judged, in the open, by
+   * `scoring/pledge.ts` (docs/DIRECTION.md, "a dated objective"). Carried in
+   * the package so a replay keeps it.
+   */
+  readonly pledge?: Pledge | null
 }
 
 /**

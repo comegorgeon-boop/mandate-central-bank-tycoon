@@ -12,7 +12,7 @@
  * turns that into the one page to look at.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
-import { BASE_URL, VIEWPORTS, clearBulletin, open, quiet } from './drive.mjs'
+import { BASE_URL, VIEWPORTS, answerThePress, clearBulletin, open, quiet } from './drive.mjs'
 
 const institution = process.env.MANDATE_INSTITUTION ?? 'fed'
 const OUT = `captures/first-five/${institution}`
@@ -158,6 +158,10 @@ try {
         }
       }
       await confirm.click()
+      if (await page.locator('[data-press]').isVisible().catch(() => false)) {
+        await shot(`meeting-${decisions + 1}-press`)
+        await answerThePress(page)
+      }
       decisions += 1
       continue
     }

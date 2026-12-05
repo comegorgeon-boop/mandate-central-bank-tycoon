@@ -13,7 +13,28 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-05, morning — phase 3 deployed)
+## Now (2026-12-05, late morning — phase 4 done, phase 5 started)
+
+- **PHASE 4 DONE.**
+  - Foundations propagated to every screen (records, home, setup, result, briefing, the room on a phone, the reaction screen).
+  - First-five walk rerun on fed, ecb and campaign; the ECB reaction screen went from 254 words and 36 figures to about 200 and 26.
+  - Two batches merged and deployed (d0225507, bc4feaf5).
+- **PHASE 5 STARTED.** The rule: reread the feedback, fix the constant complaints, measure, start again.
+  - **The press conference** (QUESTIONS #36). On medium and hard, after a decision 50 bp or more from what was priced, a question with three answers that the engine prices. The reaction screen echoes the answer.
+  - **The dated objective** (QUESTIONS #37). The first meeting asks for a date to be halfway back. Paid in credibility when it settles, shown on the reaction screen and in the report.
+  - JOURNAL 39. Committed up to the press-card note fix; contrast9 is running. **Merge and deploy when it is clean.**
+  - **NEXT BATCH, in order.**
+    1. **DONE (`replay/commitments.test.ts`).** Bug, predates phase 5: `replay/decisionLog.ts` encodes only actions, communication and procedure. `call` (the forecast wager) and `demandResponse` are lost, so a saved run that used them replays differently from what was played. Encode `call`, `demandResponse` and `pledge`, and add a round-trip test (play, encode, decode, replay, compare the state).
+    2. **DONE.** Price the pledge in credibility at settlement (state field + engine, the same pattern as `forecastCall.ts`), then rerun the balance suites.
+    3. ~~The committee's no-confidence vote~~: declined, QUESTIONS #38 (no real chair was ever removed by their committee).
+    4. Next: measure phase 5. Run the first-five walk on medium (the press card at meeting 1). Then the euro chapters in the chair, played to the end.
+  - Next candidates (DIRECTION.md):
+    - a dated public objective judged at the end;
+    - a committee vote that can unseat the chair;
+    - the euro chapters in the chair played to the end;
+    - then the first-five walk again.
+
+## Earlier (2026-12-05, morning — phase 3 deployed)
 
 - **Phase 3 built in full on `winter/phase-3-euro`** (up to `921db57`). This includes:
   - point 8;
@@ -50,7 +71,9 @@
     - meeting one points to the order;
     - the campaign's end places your euro on a scale of roads (expert, history, bare Maastricht) with a verdict line.
 
-    1417 tests pass. Deploy after a contrast run.
+    Also: the era line draws itself, and the room's "Review policy package" is pinned on a phone.
+
+    **Merged and DEPLOYED (version bc4feaf5).** Contrast was clean on 796 states, 1417 tests passed, the other checks were green, and offline is clean against the site.
 
 ## Earlier (2026-12-05, night)
 

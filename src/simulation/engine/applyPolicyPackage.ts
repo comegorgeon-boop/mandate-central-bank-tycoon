@@ -22,6 +22,7 @@ import {
   type CommitteeVote,
 } from '../policy/committeeVote.ts'
 import { settleCall, type CallOutcome } from '../policy/forecastCall.ts'
+import { pledgeDue, pledgeStakes } from '../scoring/pledge.ts'
 import {
   COMMUNICATION_AVAILABILITY,
   POLICY_RATE_FLOOR,
@@ -936,6 +937,25 @@ export function applyPolicyPackage(
     }
   }
 
+  // ---- The dated objective, paid when it settles ---------------------------
+  // Recorded once, at the meeting it is named; paid in credibility the
+  // meeting inflation is found halfway back, or charged the meeting the date
+  // arrives without it. See `scoring/pledge.ts` for the stakes and why
+  // keeping pays more than missing costs.
+  let pledge = state.pledge ?? null
+  let pledgeSettled: 'kept' | 'missed' | null = null
+  if (pledge !== null) {
+    pledgeSettled = pledgeDue(state, pledge)
+    if (pledgeSettled !== null) {
+      const stakes = pledgeStakes(pledge.by - pledge.issuedAt)
+      const change = (pledgeSettled === 'kept' ? stakes.reward : -stakes.cost) * sensitivity
+      latent.credibility = Math.max(0, Math.min(100, latent.credibility + change))
+      pledge = null
+    }
+  } else if (pkg.pledge !== undefined && pkg.pledge !== null && state.history.length <= 1) {
+    pledge = { ...pkg.pledge, issuedAt: state.meetingIndex }
+  }
+
   // Charged last, on top of everything else the package cost: the record is
   // published with the decision, so it lands with it.
   if (vote.credibilityCost > 0) {
@@ -957,6 +977,7 @@ export function applyPolicyPackage(
       stance,
       guidance,
       call,
+      pledge,
       // Accumulated across the mandate, never reset — see
       // `SimulationState.contradictionCost`'s own doc comment for why.
       contradictionCost: state.contradictionCost + packageContradictionCost,

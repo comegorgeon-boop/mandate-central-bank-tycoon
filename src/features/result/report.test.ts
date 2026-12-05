@@ -10,7 +10,7 @@ import {
   playRun,
   type EndConditionResult,
 } from '../../simulation/index.ts'
-import { buildMandateReport } from './report.ts'
+import { buildMandateReport, pledgeLine } from './report.ts'
 
 /**
  * The written postmortem is assembled from a finished session's own data —
@@ -204,5 +204,13 @@ describe('what went well is something the player did', () => {
       const report = buildMandateReport(state, outcome, score)
       if (prosperity !== undefined) expect(report.whatWentWell.join(' ')).not.toContain(prosperity.explanation)
     }
+  })
+})
+
+describe('the dated objective in the report', () => {
+  it('reads kept, missed, or never reached, with the meetings as the player counted them', () => {
+    expect(pledgeLine({ by: 7, verdict: 'met', metAt: 5 })).toMatch(/kept it.*meeting 6.*8/)
+    expect(pledgeLine({ by: 7, verdict: 'missed', metAt: null })).toMatch(/missed it.*meeting 8/)
+    expect(pledgeLine({ by: 7, verdict: 'due', metAt: null })).toMatch(/did not reach/)
   })
 })
