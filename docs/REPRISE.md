@@ -15,7 +15,7 @@
 
 ## Now (2026-12-05, evening) — START HERE
 
-**The state in one line.** CAMPAGNE-EUROPE steps 1, 2, **3a and 3b** are merged and deployed (version **4e8be65f**, offline clean against the site; captures artifact version 1796506180-5073). Since 3a: competition policy at 1986 (#49), Triffin among the founding lessons, part 6's six roads from 1950 tested and tabled (#50), the band opt-out bug fixed (#51). Next: **3c, the finish** — reread the screens of a whole run from 1950 on a phone (the final screen's length, the recap's one line), then phase 5's loop (BRIEF: reread the feedback, fix the constant complaints, measure).
+**The state in one line.** CAMPAGNE-EUROPE steps 1–3 are merged and deployed (version **1a4fa003**, offline clean against the site; captures artifact version 1796509432-4759, with the whole run from 1950). Step 3c: the final screen names each theory once, folds the rest, and counts the score up (JOURNAL 45). **Now: phase 5's loop on Build Europe** (BRIEF: too much text, unclear, not enough dopamine; measure, fix, start again). Committed, not yet deployed: the 1991–1998 recap says the support as a clause.
 
 ### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
 
