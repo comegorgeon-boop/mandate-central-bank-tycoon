@@ -267,6 +267,9 @@ describe('the eras and the grand recap', () => {
     // One theory, named once: the founding trinity and Maastricht's triangle are the same idea.
     const ids = all('[data-lesson]').map((li) => li.getAttribute('data-lesson'))
     expect(ids.includes('triangle') && (ids.includes('realignments') || ids.includes('quartet'))).toBe(false)
+    // One theory open, the rest folded under a header that says how many.
+    expect(q('[data-more-lessons] summary')?.textContent).toMatch(/(One|\d) more theor(y|ies) you lived/)
+    expect(q('[data-final-score]')?.getAttribute('data-gap')).toMatch(/^-?\d+$/)
   }, 60_000)
 
   it('a failed era says why: its chain of causes, each with the theory that predicted it', () => {
