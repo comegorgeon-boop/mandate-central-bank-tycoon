@@ -1,0 +1,450 @@
+/**
+ * The founding decades as a road (CAMPAGNE-EUROPE step 2): the player
+ * proposes, the Six — then the Nine, the Twelve — ratify, and the economy of
+ * `founding.ts` runs on what passed. At the end of 1990 the union it leaves —
+ * who is in, how its peoples feel, whether it already shares a currency or a
+ * government — is where Maastricht starts (`playRoad`).
+ *
+ * The same peoples and the same votes as after 1991 (`support.ts`): only the
+ * price list differs, because the levers differ. Trade, the CAP and the bands
+ * were the ground the 1991 model is calibrated on, so they weigh on support
+ * when they are signed but leave no standing drag; a currency, majority voting
+ * and a government above the nations carry over and keep weighing.
+ *
+ * Pure and deterministic for a seed. No React, no network.
+ */
+
+import { type Architecture } from './architecture.ts'
+import {
+  FOUNDING_LAST_YEAR,
+  FOUNDING_MEMBERS,
+  FOUNDING_PARAMS,
+  NO_UNION,
+  foundingVerdict,
+  runFounding,
+  type FoundingChoices,
+  type FoundingId,
+  type FoundingOutcome,
+  type FoundingPolicy,
+  type MoneyRegime,
+  type TradeLevel,
+} from './founding.ts'
+import type { AreaYear, HistoryMemberId } from './history.ts'
+import {
+  BEFORE_MAASTRICHT,
+  POLITIES,
+  SUPPORT,
+  applyExits,
+  baseSupport,
+  canOptOut,
+  enlargementCost,
+  exitVotes,
+  liveYear,
+  oddsFor,
+  tenthsOf,
+  voteOn,
+  type OnRefusal,
+  type PolityId,
+  type PolityState,
+  type Ratification,
+} from './support.ts'
+
+export const FOUNDING_START = 1950
+export const FOUNDERS: readonly PolityId[] = ['de', 'fr', 'it', 'nl', 'be']
+
+/** What a proposal changes; what it leaves out stays as it is. */
+export interface FoundingMove {
+  readonly trade?: TradeLevel
+  readonly cap?: 0 | 1 | 2
+  readonly money?: MoneyRegime
+  readonly independent?: boolean
+  readonly capitalFree?: boolean
+  readonly cohesion?: 0 | 1 | 2
+  /** A government above the nations (the defence and political communities, 1952-54). */
+  readonly political?: boolean
+  readonly adoptsMajority?: boolean
+  /**
+   * Majority voting for the single market's laws only (the Single Act's
+   * article 100a): half the sovereignty of general majority voting, and the
+   * union does not vote by majority on everything after it.
+   */
+  readonly marketMajority?: boolean
+}
+
+export interface FoundingProposal {
+  readonly year: number
+  readonly move: FoundingMove
+  /** When it takes effect, if later than the year it is signed (Rome, 1958). */
+  readonly effective?: number
+  readonly parliamentary?: boolean
+  readonly onRefusal?: OnRefusal
+  /** Countries left out of the band or the currency in advance. */
+  readonly optOuts?: readonly PolityId[]
+  /**
+   * Parts of the move that take effect at their own date (the Single Act's
+   * market in 1993, capital freed in 1990): one vote on `move`, then each
+   * stage in force from its year, the rest from `effective`.
+   */
+  readonly stages?: ReadonlyArray<{ readonly effective: number; readonly move: FoundingMove }>
+}
+
+/** The union as it stands: its policy, and the two levers that carry past 1990. */
+export interface FoundingStanding {
+  readonly policy: FoundingPolicy
+  readonly political: boolean
+}
+
+/** Sovereignty per rung or regime, in tenths (Balassa: a rung is ten). */
+export const FOUNDING_TENTHS = {
+  /** Coal and steel under a High Authority; a free-trade area; the common market; the single market. */
+  trade: [0, 2, 1, 4, 3] as readonly number[],
+  /** A common agricultural policy (prices or aids). */
+  cap: [0, 1, 1] as readonly number[],
+  money: { float: 0, band: 1, anchored: 2, single: SUPPORT.euroTenths } as Readonly<Record<MoneyRegime, number>>,
+  independent: 2,
+  capitalFree: 2,
+  /** Points of support a payer gives up per level of cohesion funds, per unit of `payer`. */
+  cohesionMoney: 2,
+  /** Points per level of the CAP, per point of the country's net farm position (receivers gain). */
+  capMoney: 3,
+  /**
+   * Utilitarian support (Gabel): a people weighs what a trade rung will
+   * bring it — points of support per point of the level gain it expects
+   * (`FOUNDING_PARAMS.rungGain`, scaled by its openness).
+   */
+  gainFeel: 0.5,
+} as const
+
+/**
+ * Countries that had freed capital on their own before the union did (the
+ * United Kingdom in 1979, Germany by 1981, the Netherlands by 1986): freeing
+ * it in common takes nothing more from them.
+ */
+export const CAPITAL_ALREADY_FREE: readonly PolityId[] = ['uk', 'de', 'nl']
+
+/** How far the union has come on the ladder, for what a political union asks (Monnet, Haas). */
+export function foundingDepth(policy: FoundingPolicy): number {
+  const rung = [0, 0.1, 0.2, 0.4, 0.45][policy.trade] ?? 0
+  return Math.min(1, rung + (policy.money === 'single' ? 0.2 : 0))
+}
+
+const polity = (id: PolityId) => POLITIES.find((p) => p.id === id)!
+
+/** The founding economy a country lives in. */
+export function foundingEconomyOf(id: PolityId): FoundingId | null {
+  switch (id) {
+    case 'de':
+    case 'fr':
+    case 'it':
+    case 'nl':
+    case 'uk':
+    case 'es':
+    case 'gr':
+      return id
+    case 'be':
+    case 'dk':
+    case 'ie':
+    case 'pt':
+      return 'rest'
+    default:
+      return null
+  }
+}
+
+function farmOf(id: PolityId): number {
+  const economy = foundingEconomyOf(id)
+  return FOUNDING_MEMBERS.find((m) => m.id === economy)?.farm ?? 0
+}
+
+export function applyMove(standing: FoundingStanding, move: FoundingMove): FoundingStanding {
+  const { political, adoptsMajority, marketMajority, ...policy } = move
+  void adoptsMajority
+  void marketMajority
+  return { policy: { ...standing.policy, ...policy }, political: standing.political || political === true }
+}
+
+/** The support a country gives up for a founding move (negative: it gains). */
+export function foundingCost(state: PolityState, id: PolityId, from: FoundingStanding, move: FoundingMove, guaranteed = false): number {
+  const p = polity(id)
+  const to = applyMove(from, move).policy
+  const feel = 1 + SUPPORT.sovereignFeel * p.temperament
+  const size = 1 + SUPPORT.sizeCost * Math.max(0, state.members.length - 6)
+  const out = state.optOuts.some((o) => o.polity === id && o.lever === 'nationalCurrency')
+  const T = FOUNDING_TENTHS
+  let tenths = 0
+  let money = 0
+  const climb = (list: readonly number[], a: number, b: number) => {
+    let sum = 0
+    for (let l = Math.min(a, b) + 1; l <= Math.max(a, b); l += 1) sum += (list[l] ?? 0) * (b > a ? 1 : -0.5)
+    return sum
+  }
+  tenths += climb(T.trade, from.policy.trade, to.trade)
+  const economy = FOUNDING_MEMBERS.find((m) => m.id === foundingEconomyOf(id))
+  for (let rung = from.policy.trade + 1; rung <= to.trade; rung += 1) {
+    const gain = FOUNDING_PARAMS.rungGain[rung as 1 | 2 | 3 | 4] * Math.min(1, (economy?.openness ?? 0.3) / 0.4)
+    money -= T.gainFeel * gain
+  }
+  tenths += climb(T.cap, from.policy.cap, to.cap)
+  if (!out) {
+    const step = T.money[to.money] - T.money[from.policy.money]
+    tenths += step >= 0 ? step : 0.5 * step
+    if (to.independent === true && from.policy.independent !== true && to.money === 'single') tenths += T.independent
+  }
+  if (to.capitalFree && !from.policy.capitalFree && !CAPITAL_ALREADY_FREE.includes(id)) tenths += T.capitalFree
+  money += (to.cap - from.policy.cap) * -T.capMoney * farmOf(id)
+  money += (to.cohesion - from.policy.cohesion) * T.cohesionMoney * p.payer
+  let total = SUPPORT.pointsPerTenth * tenths * feel * size + money
+  if (move.political === true && !from.political) {
+    total += SUPPORT.pointsPerTenth * tenthsOf('politicalUnion', 1) * feel * size * (1.5 - foundingDepth(from.policy))
+  }
+  if (move.adoptsMajority === true && !state.qualifiedMajority) total += SUPPORT.pointsPerTenth * SUPPORT.majorityTenths * feel * size
+  else if (move.marketMajority === true && !state.qualifiedMajority) total += SUPPORT.pointsPerTenth * (SUPPORT.majorityTenths / 2) * feel * size
+  return guaranteed ? total * SUPPORT.guarantees : total
+}
+
+/** A treaty for every country, or a Council law; constitutional ones may go to the peoples. */
+export function foundingKind(from: FoundingStanding, move: FoundingMove): { treaty: boolean; constitutional: boolean } {
+  const to = applyMove(from, move).policy
+  const constitutional =
+    move.adoptsMajority === true || move.marketMajority === true || (move.political === true && !from.political) || (to.money === 'single' && from.policy.money !== 'single')
+  const tenths =
+    (FOUNDING_TENTHS.trade.slice(from.policy.trade + 1, to.trade + 1).reduce((s, t) => s + t, 0)) +
+    (to.capitalFree && !from.policy.capitalFree ? FOUNDING_TENTHS.capitalFree : 0) +
+    Math.max(0, FOUNDING_TENTHS.money[to.money] - FOUNDING_TENTHS.money[from.policy.money])
+  return { treaty: constitutional || tenths >= 3, constitutional }
+}
+
+export interface FoundingStep {
+  readonly index: number
+  readonly year: number
+  readonly attempt: number
+  readonly before: PolityState
+  readonly from: FoundingStanding
+  readonly to: FoundingStanding
+  readonly result: Ratification
+  readonly granted: readonly PolityId[]
+  readonly passed: boolean
+  readonly after: PolityState
+}
+
+export interface FoundingRoad {
+  readonly steps: readonly FoundingStep[]
+  readonly choices: FoundingChoices
+  readonly outcome: FoundingOutcome
+  readonly support: ReadonlyArray<{ readonly year: number; readonly support: Partial<Record<PolityId, number>> }>
+  readonly final: PolityState
+  readonly standing: FoundingStanding
+  /** Where Maastricht starts: the euro model's levers that the founding decades already pulled. */
+  readonly architecture: Architecture
+  /** Countries the record had in by 1990 that this road kept out. */
+  readonly refusedEntry: readonly PolityId[]
+  readonly verdict: number
+}
+
+/** The founding economy's year, read as the euro model's year so that peoples live it the same way. */
+export function asAreaYear(outcome: FoundingOutcome, year: number): AreaYear | undefined {
+  const y = outcome.years.find((candidate) => candidate.year === year)
+  if (y === undefined) return undefined
+  const ids: readonly HistoryMemberId[] = ['de', 'fr', 'it', 'es', 'nl', 'gr', 'rest']
+  return {
+    year,
+    rate: 0,
+    currency: y.policy.money === 'single' ? 'euro' : 'national',
+    broken: false,
+    members: ids.map((id) => {
+      const m = y.members.find((candidate) => candidate.id === id)!
+      return {
+        id,
+        inArea: m.member,
+        joined: m.member,
+        exited: false,
+        outputGap: m.outputGap,
+        unemployment: m.unemployment,
+        inflation: m.inflation,
+        debt: 40,
+        deficit: 0,
+        reportedDeficit: 0,
+        spread: 0,
+        bankStress: 0,
+        competitiveness: 0,
+      }
+    }),
+  }
+}
+
+export function playFounding(
+  proposals: readonly FoundingProposal[],
+  seed: string,
+  options: {
+    readonly lastYear?: number
+    /** Countries kept out when the record let them in. */
+    readonly refusedEntry?: readonly PolityId[]
+    /** Countries let in earlier than the record, and when. */
+    readonly admitAt?: Readonly<Partial<Record<PolityId, number>>>
+  } = {},
+): FoundingRoad {
+  const lastYear = Math.min(options.lastYear ?? 1990, FOUNDING_LAST_YEAR)
+  const refusedEntry = options.refusedEntry ?? []
+  const admitAt = options.admitAt ?? {}
+  const entryYear = (id: PolityId): number | null => {
+    if (FOUNDERS.includes(id)) return FOUNDING_START
+    if (admitAt[id] !== undefined) return admitAt[id]!
+    const p = polity(id)
+    return refusedEntry.includes(id) || p.joins > 1990 ? null : p.joins
+  }
+  let state: PolityState = {
+    year: FOUNDING_START,
+    support: Object.fromEntries(FOUNDERS.map((id) => [id, baseSupport(id)])),
+    members: [...FOUNDERS],
+    left: [],
+    optOuts: [],
+    qualifiedMajority: false,
+    lowYears: {},
+    exitVoted: {},
+  }
+  let standing: FoundingStanding = { policy: NO_UNION, political: false }
+  /** Every stage signed, in signature order: in force from its own date. */
+  const signed: Array<{ readonly effective: number; readonly move: FoundingMove }> = []
+  const policyOn = (date: number): FoundingPolicy =>
+    signed.filter((st) => st.effective <= date).reduce((acc, st) => applyMove(acc, st.move), { policy: NO_UNION, political: false }).policy
+  const outOfBand: Partial<Record<FoundingId, Array<[number, number]>>> = {}
+  const steps: FoundingStep[] = []
+  const support: Array<{ year: number; support: Partial<Record<PolityId, number>> }> = []
+  const pending = proposals.map((proposal, index) => ({ proposal, index })).sort((a, b) => a.proposal.year - b.proposal.year)
+  const revotes: Array<{ proposal: FoundingProposal; index: number; guaranteed: PolityId[] }> = []
+  /** The union exists for the economy once its first treaty is in force. */
+  let foundedIn: number | null = null
+
+  const choices = (through: number): FoundingChoices => {
+    const joins: Partial<Record<FoundingId, number>> = {}
+    if (foundedIn !== null) {
+      for (const p of POLITIES) {
+        const economy = foundingEconomyOf(p.id)
+        const year = entryYear(p.id)
+        if (economy === null || economy === 'rest' && !FOUNDERS.includes(p.id) || year === null || state.left.includes(p.id)) continue
+        joins[economy] = Math.max(year, foundedIn)
+      }
+    }
+    const dates = [...new Set(signed.map((st) => st.effective))].sort((a, b) => a - b)
+    return {
+      timeline: dates.map((date) => ({ year: date, policy: policyOn(date) })),
+      joins,
+      outOfBand: Object.fromEntries(Object.entries(outOfBand).map(([k, v]) => [k, v!.map(([a, b]) => [a, Math.min(b, through)] as const)])),
+    }
+  }
+
+  for (let year = FOUNDING_START; year <= lastYear; year += 1) {
+    // Entries: at the record's date unless refused, or earlier if admitted.
+    for (const p of POLITIES) {
+      if (FOUNDERS.includes(p.id) || entryYear(p.id) !== year || state.members.includes(p.id) || state.left.includes(p.id)) continue
+      const next: Partial<Record<PolityId, number>> = { ...state.support }
+      for (const id of state.members) next[id] = Math.max(0, (next[id] ?? 0) - enlargementCost(state, id, p.id))
+      state = { ...state, members: [...state.members, p.id], support: { ...next, [p.id]: baseSupport(p.id) } }
+      // A newcomer whose currency could not hold the band floats outside it
+      // (the pound, the drachma, the peseta at entry): it would be attacked.
+      const economy = FOUNDING_MEMBERS.find((m) => m.id === foundingEconomyOf(p.id))
+      if (standing.policy.money !== 'float' && standing.policy.money !== 'single' && (economy?.credibility ?? 1) < 0.5) {
+        state = { ...state, optOuts: [...state.optOuts, { polity: p.id, lever: 'nationalCurrency' }] }
+      }
+    }
+    state = { ...state, year }
+
+    const due = [
+      ...revotes.splice(0).map((r) => ({ ...r, attempt: 1 })),
+      ...pending.filter((p) => p.proposal.year === year).map(({ proposal, index }) => ({ proposal, index, guaranteed: [] as PolityId[], attempt: 0 })),
+    ]
+    for (const { proposal, index, guaranteed, attempt } of due) {
+      const from = standing
+      const to = applyMove(from, proposal.move)
+      const withAdvance: PolityState = {
+        ...state,
+        optOuts: [...state.optOuts, ...(proposal.optOuts ?? []).map((id) => ({ polity: id, lever: 'nationalCurrency' as const }))],
+      }
+      const kind = foundingKind(from, proposal.move)
+      const odds = oddsFor(
+        withAdvance,
+        withAdvance.members.map((id) => ({ polity: id, cost: foundingCost(withAdvance, id, from, proposal.move, guaranteed.includes(id)) })),
+        { ...kind, parliamentary: proposal.parliamentary ?? false },
+      )
+      const result = voteOn(withAdvance, odds, kind.treaty, `${seed}:founding`, attempt)
+      let granted: PolityId[] = []
+      let passes = result.passed
+      if (!passes && proposal.onRefusal === 'optOut' && result.blockers.every((id) => canOptOut(withAdvance, id))) {
+        granted = [...result.blockers]
+        passes = true
+      } else if (!passes && proposal.onRefusal !== undefined && proposal.onRefusal !== 'abandon' && attempt === 0) {
+        revotes.push({ proposal: { ...proposal, year: year + 1 }, index, guaranteed: [...result.blockers] })
+      }
+      const before = state
+      if (passes) {
+        const optOuts = [...withAdvance.optOuts, ...granted.map((id) => ({ polity: id, lever: 'nationalCurrency' as const }))]
+        const next = { ...state.support }
+        for (const v of result.votes) {
+          if (granted.includes(v.polity)) continue
+          next[v.polity] = Math.max(0, Math.min(100, (next[v.polity] ?? 0) - v.cost - (v.yes ? 0 : SUPPORT.outvoted)))
+        }
+        state = { ...withAdvance, optOuts, support: next, qualifiedMajority: state.qualifiedMajority || proposal.move.adoptsMajority === true }
+        standing = to
+        const main = proposal.effective ?? year + 1
+        const staged = new Set((proposal.stages ?? []).flatMap((st) => Object.keys(st.move)))
+        const rest = Object.fromEntries(Object.entries(proposal.move).filter(([k]) => !staged.has(k))) as FoundingMove
+        signed.push({ effective: main, move: rest }, ...(proposal.stages ?? []))
+        if (foundedIn === null) foundedIn = main
+      }
+      steps.push({ index, year, attempt, before, from, to, result, granted, passed: passes, after: state })
+    }
+
+    // Those out of the band float this year.
+    for (const o of state.optOuts) {
+      const economy = foundingEconomyOf(o.polity)
+      if (economy === null || economy === 'rest') continue
+      const spans = (outOfBand[economy] ??= [])
+      const last = spans.at(-1)
+      if (last !== undefined && last[1] >= year - 1) last[1] = year
+      else spans.push([year, year])
+    }
+
+    // The year is lived.
+    const outcome = runFounding(choices(year), year)
+    const lived = asAreaYear(outcome, year)
+    const previous = asAreaYear(outcome, year - 1)
+    state = liveYear(state, BEFORE_MAASTRICHT, lived === undefined ? null : { year: lived, previous }, [])
+    const votes = exitVotes(state, `${seed}:founding`)
+    state = applyExits(state, votes)
+    support.push({ year: year + 1, support: { ...state.support } })
+  }
+
+  const final = choices(FOUNDING_LAST_YEAR)
+  const outcome = runFounding(final, FOUNDING_LAST_YEAR)
+  return {
+    steps,
+    choices: final,
+    outcome,
+    support,
+    final: state,
+    standing,
+    architecture: {
+      ...BEFORE_MAASTRICHT,
+      nationalCurrency: standing.policy.money === 'single' ? 0 : 1,
+      politicalUnion: standing.political ? 1 : 0,
+    },
+    refusedEntry: POLITIES.filter((p) => p.joins <= 1990 && !state.members.includes(p.id)).map((p) => p.id),
+    verdict: foundingVerdict(outcome),
+  }
+}
+
+
+/** What was proposed, at its dates (the EDC fell in the French Assembly in 1954). */
+export const HISTORY_FOUNDING_PROPOSALS: readonly FoundingProposal[] = [
+  { year: 1951, move: { trade: 1 }, effective: 1952 },
+  { year: 1954, move: { political: true } },
+  { year: 1957, move: { trade: 3 }, effective: 1958 },
+  { year: 1962, move: { cap: 2 } },
+  { year: 1972, move: { money: 'band' } },
+  { year: 1975, move: { cohesion: 1 } },
+  { year: 1979, move: { money: 'anchored' } },
+  // The Single Act, a modest treaty: majority voting for the market, the market whole in 1993.
+  { year: 1986, move: { marketMajority: true, trade: 4 }, effective: 1993, parliamentary: true, onRefusal: 'revote' },
+  // 1988, by the Council: capital freed from 1990 (the directive), the funds doubled (the Delors package).
+  { year: 1988, move: { capitalFree: true, cohesion: 2 }, effective: 1990 },
+]
