@@ -681,28 +681,44 @@ export function QuickMeeting({
       {/* The action bar sits on the chassis rather than in a panel — it
           paints no ground of its own and inherits `bg-page`, which is dark in
           both directions. So it takes the room's text pair. */}
-      <div className="flex items-stretch border-t border-edge-strong bg-room">
-        <motion.button
-          type="button"
-          onClick={confirm}
-          data-confirm=""
-          whileTap={reduced ? undefined : { scale: 0.99 }}
-          transition={SPRING}
-          className="flex-1 bg-accent px-3 py-2.5 font-mono text-sm font-semibold uppercase tracking-[0.18em] text-on-accent"
-        >
-          {move === 0 ? 'Hold' : 'Take it'}
-        </motion.button>
-        {has('advisers') && (
-        <button
-          type="button"
-          onClick={onOpenRoom}
-          data-open-room=""
-          className="border-l border-edge-strong px-3 py-2.5 font-mono text-2xs uppercase tracking-[0.18em] text-onwood-soft hover:bg-inset hover:text-onwood"
-        >
-          Open the room
-        </button>
-        )}
-      </div>
+      {/* While the press card is open it is the only thing to answer: the
+          bar gives way to a way back, or "Hold" would ask the same question
+          again beside the one already asked (first-five walk, medium). */}
+      {press === null ? (
+        <div className="flex items-stretch border-t border-edge-strong bg-room">
+          <motion.button
+            type="button"
+            onClick={confirm}
+            data-confirm=""
+            whileTap={reduced ? undefined : { scale: 0.99 }}
+            transition={SPRING}
+            className="flex-1 bg-accent px-3 py-2.5 font-mono text-sm font-semibold uppercase tracking-[0.18em] text-on-accent"
+          >
+            {move === 0 ? 'Hold' : 'Take it'}
+          </motion.button>
+          {has('advisers') && (
+          <button
+            type="button"
+            onClick={onOpenRoom}
+            data-open-room=""
+            className="border-l border-edge-strong px-3 py-2.5 font-mono text-2xs uppercase tracking-[0.18em] text-onwood-soft hover:bg-inset hover:text-onwood"
+          >
+            Open the room
+          </button>
+          )}
+        </div>
+      ) : (
+        <div className="border-t border-edge-strong bg-room px-3 py-2">
+          <button
+            type="button"
+            data-press-back=""
+            onClick={() => setPress(null)}
+            className="font-mono text-2xs uppercase tracking-[0.18em] text-onwood-soft underline underline-offset-2 hover:text-onwood"
+          >
+            Back to the dial
+          </button>
+        </div>
+      )}
 
       {/* ── The foot. The seal stays; **the serial does not.**
 
