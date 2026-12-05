@@ -1820,3 +1820,29 @@ I played ECB medium fictional to the end, five times. Each time I read the scree
   - Game 5's shocks were heavy enough that "choose the pace" was the whole game for thirty meetings. Inflation averaged 3.65 points from the objective.
   - The score forgave that, by design, because the objective moved. A player may still read 1 % on price stability as failure.
   - The end-of-game report should say plainly that this was the weather.
+
+
+## 36 — Point 8: institutions that wait for their crisis
+
+The campaign let a player build a banking union in 2004, with a calm Council voting it through only because the "expert" reference strategy said so. When I checked that strategy against the Council itself, it was blocked at three of its tables.
+
+The euro area did not build its institutions from foresight, but from the crisis in front of it. The game now says so: a lever goes on the table at the crisis that showed it was missing, tagged with that crisis in one line.
+
+Foresight survives where it really existed: at the crisis table itself. Supervision started in the crash lowers the 2010–2012 peak, and the medium preview now says so, because it reads to the end of history and not just the two years of its era.
+
+Easy got an adviser whose road holds the union from any start I could test, medium got the model, hard got the governments' debate. It is the same scale as the rate game, applied to a different decision.
+
+**What bothers me:** in medium, most packages at most tables still read "and the union breaks" for the rest of history. That is true, because one table never saves it alone. But a player may take it as a verdict on the package rather than on stopping there. The line says "if nothing more is signed", which may not be enough.
+
+
+## 37 — The rest of phase 3: before the euro, and after it
+
+The prologue is a small model of its own, the trilemma lived first and named afterwards. The snake chapter opens on the Werner plan and the 1992 chapter on the EMS it breaks. On easy, the adviser says "leave" in 1992. That is the British road, and it is the cheapest one.
+
+After the record ends, the history model runs on to 2040 on seeded shocks. Some futures are now calm, because a future that always has a crisis in it is a future where insurance cannot lose.
+
+The sandbox frees every lever and still charges sovereignty. It shows the two-speed split (cycles measured against Germany's) moving with the architecture: the expert's road pulls Spain from 0.17 to 0.55.
+
+Admissions became decisions once joining was given a value, scaled by openness. The admission card reads the criteria from the model rather than stating them, so Greece's debt shows "Missed", and the table's line was changed to match. A fifth adviser, the sovereigntist, speaks against rules from above. Rodrik's trilemma sits under the ladder. Imbalances are named once prices drift 10 % apart.
+
+**What bothers me:** in this model, common debt after 2020 is close to dominant. One more step of it wins even a calm future. So the 2024 report is a comparison line rather than a switch (QUESTIONS #35). The honest fix is a cost and a gain for the investment itself, neither of which the model has.

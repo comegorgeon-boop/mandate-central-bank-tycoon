@@ -1128,3 +1128,60 @@ whatever is merged by then.
 10. **Fast endings give early notice.** These are banks, spreads and markets, each over in two meetings. While one is only watched, one "Risk:" line with an **Act** button sits under the order (the most advanced risk wins). Under competent play they are watched on 15–21 % of meetings. **To reverse:** set `early` to `[]` in `leadingOrder`.
 11. **Point 7 figure, reported to the player: 36/40.** Competent ECB medium play is still in office at meeting 32 on 36 seeds out of 40. The 4 losses are banking crises.
 
+
+
+## 33. PHASE 2bis point 8: the euro campaign under the new rules (APPLIED — each reversible)
+
+1. **An institution goes on the table at the table of the crisis that showed it was missing, never before** (`BORN_OF` in `euro/tables.ts`):
+   - banking union in 2008;
+   - lender of last resort and unemployment reinsurance in 2010;
+   - common debt in 2020.
+
+   What Maastricht itself argued over is there from 1999: federal budget, pact, mobility, funds, wage floor.
+
+   The other reading was "unlocked the table *after* the crisis". It would have put the backstop at 2012, after the sovereign crisis it answers, and removed all foresight. At the crisis table itself, a player who reads the crash can still start supervision before the spreads open.
+
+   **To reverse:** empty `BORN_OF`.
+2. **The expert reference strategy was rewritten to respect it, and to pass the Council of each year.** The old expert built a banking union in 2004 and a federal budget in calm, which no calm Council passes (44 %): it was a strategy nobody could have signed. The new one is tested on both counts.
+
+   Spain peaks at 18.4 % (history: 24.5 %), nobody leaves, and the naive/bad separation still holds.
+
+   **To reverse:** the old timeline is in git (`c8e2d11^`).
+3. **Difficulty at the treaty table follows the rate game's scale.**
+   - **Easy:** an adviser walks the expert's road from wherever the player stands, trimmed until the Council passes it. Following it keeps the union whole, and it rescues every signable detour at the first two tables (tested).
+   - **Medium:** omniscient. It shows the proposal's era and the rest of history if nothing more is signed, both against signing nothing. The rest-of-history line exists because an institution pays in the *next* crisis: the era alone would say the 2008 supervision did nothing.
+   - **Hard:** the debate only.
+
+   The chair takes the same difficulty. **To reverse:** `tableHelp` in `euro/tutor.ts`.
+4. **Saved constructions that built an institution before its crisis are cut** at the first table that could no longer sign them. This means local progress lost for anyone who played the campaign before today. **To reverse:** remove the `signable` check in `loadConstruction`.
+
+
+## 34. Phase 3: admissions priced, the East, the policy mix (APPLIED — each reversible)
+
+1. **A refused member used to cost nothing, because the verdict simply did not count it, so refusing always won.** An admission now credits the verdict with 2.5 (`VERDICT_PRICES.admission`): what joining brings, in trade and integration. Measured on Greece:
+   - expert architecture: admitting wins (25.9 vs 26.9);
+   - history's architecture: about even (42.6 vs 42.0);
+   - a bare union: admitting costs 16–22.
+
+   **To reverse:** set `admission: 0`.
+2. **The Baltic states are one composite member** (weight 1 %, low debt, catch-up inflation, energy-heavy) that asks at the 2014 table. With the credit, admitting them is an informed yes, as it was in history. The cost shows in their 2022 inflation (11.9 % inside vs 11.2 % outside: the Walters critique). This decision is lighter than Greece's, on purpose: not every admission was a gamble. **To reverse:** `joins: null` and remove the 2014 `admission`.
+3. **The policy-mix panel reads only public information**: spreads, the architecture, published unemployment. A member reads as in a downturn when its published unemployment is 0.75 point above the area. On hard this is noisier than the truth, which is the point. **To reverse:** `DOWNTURN_GAP`.
+4. **The prologue is a small model of its own, not the rate engine.** A peg is defended period by period with a premium, controls and reserves; the rate engine has none of those.
+   - Easy's adviser is a rollout, like the rate game's tutor. It says "leave" in 1992, which is the British road and the cheapest.
+   - Leaving in the 1970s costs three times the adviser's road, because the currency overshoots.
+
+   **To reverse:** delete the route; the chapters stay listed.
+
+5. **What an admission brings now depends on openness (McKinnon): `1.5 + 5 × openness`.** Greece (0.2) keeps exactly 2.5, so #34.1's measures hold. The Baltic states (0.75) bring 5.25. **To reverse:** `admissionGain` returns `VERDICT_PRICES.admission`.
+6. **The admission card reads the model, it is not written by hand.** The Greek debt in the model rises before 2001, so the card shows "Missed", and the 2001 table no longer says "meets the criteria on paper". The Baltic inflation misses by a few tenths in 2013. That is close to what happened to Lithuania in 2006, and it was left as the model computes it. **To reverse:** restore the old `moment` text.
+7. **The sovereigntist is a fifth adviser.** The debate still picks two or three speakers by greatest disagreement. **To reverse:** remove it from `ADVISERS`.
+
+
+## 35. Phase 3: the future, the 2024 report, two speeds (APPLIED — each reversible)
+
+1. **Futures can be calm (0 to 5 episodes, drawn by weight).** With 3 to 5 every time, insurance could never lose. **To reverse:** go back to `count = 3 + rng.nextInt(3)`.
+2. **The future's cost counts 2025 onward only**, with sovereignty prorated to 16 years out of 26, so the future does not reward whoever was best at the past.
+3. **The 2024 report is a comparison line, not a switch.** It is one more step of common debt from 2025, which is close to dominant in this model. On an architecture without common debt it wins nearly every future, even a calm one (expert: 4.11 → 3.48 in a calm draw), because common debt lightens the debt loading the area carries out of 2020. A switch would be a no-brainer, and the BRIEF forbids a dominant option. So the line shows the price and the sovereignty and leaves the decision to the player.
+
+   **Open:** the model has no cost of the investment itself and no growth gain either. Giving it both, a deficit now against potential later, would make the report a real gamble. **To reverse the choice:** turn the line into a toggle that feeds `withInvestmentPlan`.
+4. **Core vs periphery is a correlation of output gaps with Germany's, over the years the union stood. The threshold is 0.6.** It is computed on the run, so the architecture moves it (Frankel–Rose). **To reverse:** `CORE_THRESHOLD`.

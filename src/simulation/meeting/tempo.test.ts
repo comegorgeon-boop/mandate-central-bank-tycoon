@@ -171,3 +171,30 @@ describe('the published forecast', () => {
     expect(settleCall({ ...session.state, meetingIndex: 1 }, call, 2.1)).toBeNull()
   })
 })
+
+describe('the objective moves once per episode', () => {
+  it('never reopens the room for it twice within REGIME_MEMORY meetings', async () => {
+    const { REGIME_MEMORY } = await import('./tempo.ts')
+    let fired = 0
+    for (const institution of ['fed', 'ecb'] as const) {
+      for (let k = 0; k < 12; k += 1) {
+        let session = startRun(
+          createRunConfig({ institution, difficulty: 'medium', seed: `REGIME-${k}`, simulationVersion: SIMULATION_VERSION }),
+        )
+        let last = -Infinity
+        for (let meeting = 0; meeting < 40; meeting += 1) {
+          if (/objective has moved/.test(readTempo(session).because ?? '')) {
+            expect(meeting - last, `${institution} REGIME-${k} at ${meeting}`).toBeGreaterThan(REGIME_MEMORY)
+            last = meeting
+            fired += 1
+          }
+          const result = submitMeeting(session, HOLD)
+          if (!result.ok) break
+          session = result.session
+          if (session.outcome.status !== 'active') break
+        }
+      }
+    }
+    expect(fired).toBeGreaterThan(0)
+  })
+})

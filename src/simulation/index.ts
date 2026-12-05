@@ -361,8 +361,10 @@ export {
 } from './euro/history.ts'
 export type { HistoryOutcome, HistoryMemberId, HistoryChoices, AreaYear, MemberYear } from './euro/history.ts'
 export { HISTORICAL_CHOICES, REFERENCE_STRATEGIES, finalSovereignty, verdict } from './euro/strategies.ts'
-export { TREATY_TABLES, choicesFrom, eraEnd, withinOneStep } from './euro/tables.ts'
+export { BORN_OF, TREATY_TABLES, choicesFrom, eraEnd, newAtTable, onTheTable, signable, withinOneStep } from './euro/tables.ts'
 export type { TableDecision, TreatyTable } from './euro/tables.ts'
+export { eraPreview, tableAdvice, tableHelp } from './euro/tutor.ts'
+export type { EraPreview, EraReading, TableAdvice } from './euro/tutor.ts'
 export { lessonsOf, ownRate } from './euro/lessons.ts'
 export type { Lesson, LessonId } from './euro/lessons.ts'
 export { ADVISERS, treatyDebate } from './euro/advisers.ts'
@@ -371,3 +373,28 @@ export { tutorAdvice } from './policy/tutor.ts'
 export type { TutorAdvice } from './policy/tutor.ts'
 export { promiseHorizon } from './config/promiseHorizon.ts'
 export { remedyFor, type Remedy } from './policy/remedy.ts'
+export {
+  BAND_CHAPTERS,
+  FORCED_PENALTY,
+  SUSTAINABLE_UNEMPLOYMENT,
+  bandAdvice,
+  bandHelp,
+  bandPressure,
+  bandScore,
+  isBandOver,
+  runBand,
+  startBand,
+  stepBand,
+} from './euro/band.ts'
+export type { BandAction, BandChapter, BandChapterId, BandDecision, BandRun, BandState, Corners } from './euro/band.ts'
+export { DOWNTURN_GAP, policyMix, policyMixLine } from './euro/policyMix.ts'
+export type { BudgetStance, MemberMix, PolicyMix } from './euro/policyMix.ts'
+export { FUTURE_FIRST, FUTURE_LAST, futureEvents, futureShocks, readFuture, runFuture, withInvestmentPlan } from './euro/future.ts'
+export type { FutureEpisode, FutureEvent, FutureReading } from './euro/future.ts'
+export { admissionCard } from './euro/admission.ts'
+export type { AdmissionCard, Criterion } from './euro/admission.ts'
+export { admissionGain } from './euro/strategies.ts'
+export { rodrik, rodrikLine } from './euro/rodrik.ts'
+export type { RodrikCorner, RodrikReading } from './euro/rodrik.ts'
+export { CORE_THRESHOLD, coreAndPeriphery } from './euro/core.ts'
+export type { CoreReading } from './euro/core.ts'

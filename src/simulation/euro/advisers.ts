@@ -1,7 +1,7 @@
 /**
  * The treaty table's advisers (BRIEF phase 3 E): positions, never people.
  *
- * Four schools argue each proposal. Two of them are named after the economist
+ * Five schools argue each proposal. Two of them are named after the economist
  * whose published argument they carry ("after De Grauwe", "after Krugman"),
  * because that is how a course cites a position; none of them is given a
  * sentence the economist said. The only real quotation in the game is
@@ -16,7 +16,7 @@
 
 import { LEVERS, LEVER_MAX, type Architecture, type Lever } from './architecture.ts'
 
-export type AdviserId = 'federalist' | 'ordoliberal' | 'fragility' | 'specialisation'
+export type AdviserId = 'federalist' | 'ordoliberal' | 'fragility' | 'specialisation' | 'sovereigntist'
 
 export interface Adviser {
   readonly id: AdviserId
@@ -56,6 +56,18 @@ export const ADVISERS: readonly Adviser[] = [
     stance: {
       federalBudget: 0.9, bankingUnion: 0.2, fiscalRules: -0.4, lastResort: 0.3, commonDebt: 0.3,
       unemploymentReinsurance: 0.9, mobility: 0.6, structuralFunds: -0.2, wageFloor: 0,
+    },
+  },
+  {
+    // The voice of the calls to leave (BRIEF phase 3): every power moved up
+    // is a power a parliament lost, and a currency of one's own is the
+    // adjustment the euro took away. It dislikes rules from above as much as
+    // transfers, which is what sets it apart from the ordoliberal.
+    id: 'sovereigntist',
+    label: 'The sovereigntist',
+    stance: {
+      federalBudget: -0.9, bankingUnion: -0.5, fiscalRules: -0.7, lastResort: -0.4, commonDebt: -0.9,
+      unemploymentReinsurance: -0.5, mobility: -0.3, structuralFunds: 0.2, wageFloor: -0.4,
     },
   },
 ]
@@ -125,6 +137,17 @@ function argue(adviser: AdviserId, lever: Lever, side: 'for' | 'against', c: Deb
       fiscalRules: ['Rules assume shocks are symmetric. They are not.', 'One rule for economies that specialise apart is no rule at all.'],
       lastResort: ['A backstop buys time for adjustment.', 'A member hit alone needs time it will not get.'],
       commonDebt: ['Pool the borrowing for shocks no member chose.', 'Each member alone carries its own specialisation’s risk.'],
+    },
+    sovereigntist: {
+      federalBudget: ['Taxes are voted where the voters are, not in a treaty.', `A budget run from the centre will not be run for ${c.unemployment.member}.`],
+      commonDebt: ['A debt we did not vote on is a debt we will be told to repay.', 'Borrowing in common means being governed in common.'],
+      fiscalRules: ['Budgets belong to parliaments, not to a rulebook drawn up elsewhere.', `With ${jobless}, a rule from outside decides who keeps a job.`],
+      bankingUnion: ['Whoever supervises the banks decides which ones live.', 'Our savers, our banks, our supervisor.'],
+      lastResort: ['A rescue always comes with a programme someone else wrote.', 'Help with conditions is a loan of sovereignty, never repaid.'],
+      unemploymentReinsurance: ['Social protection is the heart of a national pact.', 'A common floor today is a common welfare state tomorrow, never voted.'],
+      mobility: ['A country that exports its young does not recover.', 'Moving is the adjustment for people who could not keep their currency.'],
+      structuralFunds: ['Money spent at home, chosen at home, is the one thing the union does right.', 'Funds returned with strings attached are still our own money.'],
+      wageFloor: ['Wages are settled at home, between those who pay and those who earn them.', 'A floor set elsewhere prices our workers out of their own jobs.'],
     },
   }
   const pair = table[adviser]?.[lever]

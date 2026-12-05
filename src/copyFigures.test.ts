@@ -55,6 +55,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'indicators.ts: 200 basis points': 'an illustration in a tooltip, plainly marked as an example',
   'filler.ts: two quarters': 'fictional press filler',
   'pressPage.ts: five years': 'the name of the horizon the long expectation is measured over',
+  'ProloguePage.tsx: ten years': 'a historical fact about the 1970 plan (one currency within a decade), not a figure of the game',
 }
 
 /** String literals outside comments, with `${…}` blanked out. */

@@ -1,4 +1,10 @@
-import type { AreaObservation, MemberObservation } from '../../../simulation/index.ts'
+import {
+  policyMix,
+  policyMixLine,
+  type AreaObservation,
+  type Architecture,
+  type MemberObservation,
+} from '../../../simulation/index.ts'
 
 /**
  * The area is not one economy.
@@ -98,7 +104,18 @@ function Row({
   )
 }
 
-export function DispersionPanel({ area }: { readonly area: AreaObservation }) {
+const BUDGET_WORD = { cutting: 'budget cutting', supported: 'budget supported', 'its own': 'budget its own' } as const
+
+export function DispersionPanel({
+  area,
+  architecture,
+}: {
+  readonly area: AreaObservation
+  /** The campaign's architecture, when the chair sits on one. */
+  readonly architecture?: Architecture
+}) {
+  const mix = policyMix(area, architecture)
+  const mixLine = policyMixLine(mix)
   const { highestInflation, lowestInflation, inflationRange } = area
   const spread =
     highestInflation !== null &&
@@ -192,6 +209,25 @@ export function DispersionPanel({ area }: { readonly area: AreaObservation }) {
           </tbody>
         </table>
       </div>
+
+      {/* The policy mix (BRIEF phase 3): one rate, and how much of it each
+          member actually receives, beside what its own budget is doing. */}
+      <section data-policy-mix aria-labelledby="policy-mix-heading" className="mt-3 border-t border-edge pt-3">
+        <h4 id="policy-mix-heading" className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-faint">
+          The policy mix
+        </h4>
+        <p data-policy-mix-line className="mt-1 text-sm text-ink">
+          {mixLine ?? 'Your rate reaches every member, and no budget is fighting it.'}
+        </p>
+        <ul className="mt-1 grid gap-x-4 text-xs text-ink-soft sm:grid-cols-2">
+          {mix.members.map((entry) => (
+            <li key={entry.member.id} data-mix-member={entry.member.id}>
+              {entry.member.name}: {Math.round(entry.reach * 100)} % of the rate
+              {entry.inDownturn ? ` · ${BUDGET_WORD[entry.budget]}` : ''}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <dl className="mt-3 grid gap-3 border-t border-edge pt-3 text-sm sm:grid-cols-2">
         <div>

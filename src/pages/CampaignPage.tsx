@@ -4,15 +4,26 @@ import {
   CHAPTERS,
   LADDER,
   LAUNCH_ARCHITECTURE,
+  TREATY_TABLES,
+  choicesFrom,
   ladderPosition,
+  rodrik,
+  rodrikLine,
   rungOf,
   type Architecture,
   type Chapter,
+  type Difficulty,
 } from '../simulation/index.ts'
 import { useRun } from '../features/game/runContext.ts'
 import { randomSeed } from '../features/game/seed.ts'
 import { Construction } from '../features/campaign/Construction.tsx'
-import { loadCampaign, loadConstruction } from '../features/campaign/storage.ts'
+import { FuturePanel } from '../features/campaign/FuturePanel.tsx'
+import {
+  loadCampaign,
+  loadCampaignDifficulty,
+  loadConstruction,
+  saveCampaignDifficulty,
+} from '../features/campaign/storage.ts'
 
 /**
  * The euro-area campaign (docs/EURO.md). First, build the union: treaty
@@ -36,7 +47,54 @@ function Ladder({ architecture }: { readonly architecture: Architecture }) {
           </li>
         ))}
       </ol>
+      <figcaption data-rodrik={rodrik(architecture).corner} className="mt-2 text-xs text-onwood-soft">
+        <span className="font-semibold text-onwood">Pick two, again.</span> {rodrikLine(rodrik(architecture))}
+      </figcaption>
     </figure>
+  )
+}
+
+/**
+ * The same scale as the rate game (BRIEF, PHASE 2bis, point 8). At the treaty
+ * table, easy has an adviser whose road keeps the union whole, medium shows
+ * what each package does to the era, hard has only the debate; in the chair,
+ * the difficulty is the rate game's own.
+ */
+const CAMPAIGN_DIFFICULTY: Readonly<Record<Difficulty, { readonly name: string; readonly summary: string }>> = {
+  easy: { name: 'Easy', summary: 'An adviser names the package. Follow it and the union holds.' },
+  medium: { name: 'Medium', summary: 'See what each package does to the years it opens.' },
+  hard: { name: 'Hard', summary: 'Only the debate, as the governments had it.' },
+}
+
+function DifficultyChoice({
+  value,
+  onChange,
+}: {
+  readonly value: Difficulty
+  readonly onChange: (difficulty: Difficulty) => void
+}) {
+  return (
+    <fieldset data-campaign-difficulty className="mt-6">
+      <legend className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">Difficulty</legend>
+      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        {(['easy', 'medium', 'hard'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={value === id}
+            onClick={() => onChange(id)}
+            className={`rounded-md border px-3 py-2 text-left ${
+              value === id ? 'border-edge-accent bg-accent text-on-accent' : 'border-edge-room text-onwood'
+            }`}
+          >
+            <span className="block text-sm font-semibold">{CAMPAIGN_DIFFICULTY[id].name}</span>
+            <span className={`block text-xs ${value === id ? 'text-on-accent' : 'text-onwood-soft'}`}>
+              {CAMPAIGN_DIFFICULTY[id].summary}
+            </span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
   )
 }
 
@@ -46,12 +104,17 @@ export default function CampaignPage() {
   const [decisions, setDecisions] = useState(() => loadConstruction())
   const architecture = decisions[decisions.length - 1]?.architecture ?? LAUNCH_ARCHITECTURE
   const records = loadCampaign().chapters
+  const [difficulty, setDifficulty] = useState<Difficulty>(() => loadCampaignDifficulty())
+  const choose = (next: Difficulty): void => {
+    setDifficulty(next)
+    saveCampaignDifficulty(next)
+  }
 
   const chair = (chapter: Chapter): void => {
     if (chapter.scenario === null) return
     begin({
       institution: 'ecb',
-      difficulty: 'medium',
+      difficulty,
       seed: randomSeed(),
       scenario: chapter.scenario,
       architecture,
@@ -67,8 +130,41 @@ export default function CampaignPage() {
         insurance costs sovereignty — and history runs on what you signed.
       </p>
 
+      <DifficultyChoice value={difficulty} onChange={choose} />
+
+      <section aria-labelledby="prologue-heading" data-prologue className="mt-8">
+        <h2 id="prologue-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
+          Before the euro
+        </h2>
+        <p className="mt-1 text-sm text-onwood-soft">
+          Keep a currency inside its band against the anchor — and find out why the governments gave up trying.
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-4">
+          {(['snake', 'ems'] as const).map((id) => {
+            const chapter = CHAPTERS.find((candidate) => candidate.id === id)
+            return chapter === undefined ? null : (
+              <li key={id} className="border-l-2 border-edge-room pl-3">
+                <p className="text-2xs uppercase tracking-[0.14em] text-onwood-faint">{chapter.years}</p>
+                <Link
+                  to={`/campaign/prologue/${id}`}
+                  data-play-prologue={id}
+                  className="text-sm font-semibold text-accent-onwood underline underline-offset-2"
+                >
+                  {chapter.title}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
       <Ladder architecture={architecture} />
-      <Construction onChange={setDecisions} />
+      <Construction onChange={setDecisions} difficulty={difficulty} />
+      {decisions.length >= TREATY_TABLES.length && (
+        <FuturePanel
+          choices={choicesFrom(decisions)}
+          label="Your federation, as you built it at the tables, against a future drawn at random."
+        />
+      )}
 
       <section aria-labelledby="chair-heading" className="mt-12 border-t border-edge-room pt-6">
         <h2 id="chair-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
@@ -103,9 +199,23 @@ export default function CampaignPage() {
             )
           })}
         </ul>
-        <p className="mt-4 text-xs text-onwood-faint">
-          Coming: the prologue — the snake, the EMS and the 1992 crisis.
+
+      </section>
+
+      <section aria-labelledby="sandbox-heading" className="mt-10 border-t border-edge-room pt-6">
+        <h2 id="sandbox-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
+          The sandbox
+        </h2>
+        <p className="mt-1 text-sm text-onwood-soft">
+          No Council and no dates: build any euro you like, run all of history on it, and take the chair.
         </p>
+        <Link
+          to="/campaign/sandbox"
+          data-open-sandbox
+          className="mt-2 inline-block text-sm font-semibold text-accent-onwood underline underline-offset-2"
+        >
+          Open the sandbox
+        </Link>
       </section>
 
       <nav className="mt-10 text-sm text-onwood-soft">

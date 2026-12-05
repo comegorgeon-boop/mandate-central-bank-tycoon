@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   HISTORICAL_CHOICES,
   HISTORY_MEMBERS,
@@ -8,7 +8,9 @@ import {
   MEMBERS,
   QUALIFIED_MAJORITY,
   TREATY_TABLES,
+  admissionCard,
   choicesFrom,
+  type AdmissionCard,
   FIRST_YEAR,
   eraEnd,
   finalSovereignty,
@@ -19,7 +21,13 @@ import {
   runHistory,
   sovereigntyCost,
   withLever,
-  withinOneStep,
+  BORN_OF,
+  newAtTable,
+  onTheTable,
+  signable,
+  eraPreview,
+  tableAdvice,
+  tableHelp,
   type Architecture,
   type DebateContext,
   type HistoryMemberId,
@@ -28,6 +36,9 @@ import {
   type LessonId,
   type Lever,
   type TableDecision,
+  type Difficulty,
+  type EraReading,
+  type TableAdvice,
 } from '../../simulation/index.ts'
 import { LEVER_COPY, LEVER_TRADE } from './copy.ts'
 import { loadConstruction, saveConstruction } from './storage.ts'
@@ -42,6 +53,47 @@ import { loadConstruction, saveConstruction } from './storage.ts'
  */
 
 const HISTORY = runHistory(HISTORICAL_CHOICES)
+
+/**
+ * What the treaty checks and what it misses (BRIEF phase 3: the criteria,
+ * real convergence, McKinnon's openness). Figures only; no verdict.
+ */
+function AdmissionFacts({ card }: { readonly card: AdmissionCard }) {
+  const pct = (value: number) => `${value.toFixed(1)} %`
+  return (
+    <div data-admission-card className="mt-2 grid gap-3 rounded-md bg-inset p-3 text-xs sm:grid-cols-2">
+      <div>
+        <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">The criteria, {card.year}</p>
+        <ul className="mt-1 space-y-0.5 text-onwood">
+          {card.criteria.map((criterion) => (
+            <li key={criterion.id} data-criterion={criterion.id} data-met={criterion.met ? 'yes' : 'no'}>
+              <span className={criterion.met ? 'text-good-onwood' : 'text-bad-onwood'}>{criterion.met ? 'Met' : 'Missed'}</span>{' '}
+              {criterion.label}: <span className="tabular-nums">{criterion.id === 'longRate' ? `${criterion.value.toFixed(1)} pt` : pct(criterion.value)}</span>
+              {criterion.id === 'debt' && criterion.met && criterion.value > criterion.limit ? ' (over 60, but falling)' : ''}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">What they do not measure</p>
+        <ul data-admission-real className="mt-1 space-y-0.5 text-onwood">
+          <li>
+            Out of work: <span className="tabular-nums">{card.unemploymentGap >= 0 ? '+' : ''}{card.unemploymentGap.toFixed(1)}</span> pt
+            against the area.
+          </li>
+          <li>
+            Prices still catching up: <span className="tabular-nums">+{card.catchUp.toFixed(1)}</span> pt a year — the one rate
+            will be low for it.
+          </li>
+          <li>
+            Trade with the area: <span className="tabular-nums">{Math.round(card.openness * 100)} %</span> of output —{' '}
+            {card.openness >= 0.5 ? 'its own exchange rate was doing little for it.' : 'its own exchange rate still mattered.'}
+          </li>
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 function nameOf(id: HistoryMemberId): string {
   return HISTORY_MEMBERS.find((m) => m.id === id)?.name ?? id
@@ -237,6 +289,26 @@ function FinalRecap({
   )
 }
 
+/** The adviser's package in one sentence. */
+function describeAdvice(base: Architecture, advice: TableAdvice, admission: HistoryMemberId | undefined): string {
+  const steps = LEVERS.filter((lever) => advice.architecture[lever] !== base[lever]).map(
+    (lever) => `${LEVER_COPY[lever].name} to ${LEVER_COPY[lever].levels[advice.architecture[lever]]?.toLowerCase()}`,
+  )
+  const door =
+    admission === undefined ? '' : `${advice.admitted === false ? 'Refuse' : 'Admit'} ${nameOf(admission)}. `
+  return `${door}${steps.length === 0 ? 'Sign nothing this time.' : `${steps.join(', ')}.`}`
+}
+
+/** One era, read: the worst-hit member, and who left. */
+function readingLine(reading: EraReading): string {
+  const left = reading.broken
+    ? ', and the union breaks'
+    : reading.exits.length > 0
+      ? `, and ${reading.exits.map(nameOf).join(' and ')} leave${reading.exits.length === 1 ? 's' : ''}`
+      : ''
+  return `unemployment peaks at ${reading.worst.unemployment.toFixed(1)} % in ${nameOf(reading.worst.member)}${left}`
+}
+
 /** The player's own state the year before a table, for the advisers. */
 function contextFor(decisions: readonly TableDecision[], year: number, crisis: boolean): DebateContext {
   const outcome = runHistory(choicesFrom(decisions))
@@ -258,11 +330,13 @@ function Table({
   index,
   base,
   decisions,
+  difficulty,
   onSign,
 }: {
   readonly index: number
   readonly base: Architecture
   readonly decisions: readonly TableDecision[]
+  readonly difficulty: Difficulty
   readonly onSign: (decision: TableDecision) => void
 }) {
   const table = TREATY_TABLES[index]
@@ -277,7 +351,23 @@ function Table({
     [decisions, table?.year, table?.crisis],
   )
   const debate = useMemo(() => treatyDebate(base, proposal, context), [base, proposal, context])
+  const help = tableHelp(difficulty)
+  const advice = useMemo(
+    () => (help === 'adviser' ? tableAdvice(decisions, index) : null),
+    [help, decisions, index],
+  )
+  const preview = useMemo(
+    () =>
+      help === 'preview'
+        ? eraPreview(decisions, index, {
+            architecture: proposal,
+            ...(table?.admission === undefined ? {} : { admitted: admitted ?? true }),
+          })
+        : null,
+    [help, decisions, index, proposal, table?.admission, admitted],
+  )
   if (table === undefined) return null
+  const card = table.admission === undefined ? null : admissionCard(table.admission, table.year, choicesFrom(decisions))
   const changed = LEVERS.some((lever) => proposal[lever] !== base[lever])
   const needsAdmission = table.admission !== undefined && admitted === null
   const canSign = council.passed && !needsAdmission
@@ -312,15 +402,43 @@ function Table({
           ))}
         </div>
       )}
+      {card !== null && <AdmissionFacts card={card} />}
+
+      {/* Easy's adviser comes first, under the moment and the admission: it
+          is this screen's order, and it sat below five levers, ~1,700 px down
+          a phone (first-five walk, campaign). */}
+      {advice !== null && (
+        <div data-table-adviser className="mt-4 rounded-md border-l-4 border-edge-accent bg-inset p-3">
+          <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">Your adviser</p>
+          <p className="text-sm text-onwood">{describeAdvice(base, advice, table.admission)}</p>
+          <button
+            type="button"
+            data-follow-adviser
+            onClick={() => onSign(advice)}
+            className="mt-2 rounded-md border border-edge-accent bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent"
+          >
+            Do it
+          </button>
+        </div>
+      )}
 
       <ul className="mt-4 space-y-2">
-        {LEVERS.map((lever) => {
+        {/* Only what history has put on the table (BRIEF, PHASE 2bis, point
+            8): an institution arrives with the crisis that asked for it,
+            and says so the first time it is there. */}
+        {LEVERS.filter((lever) => onTheTable(lever, index)).map((lever) => {
           const level = proposal[lever]
-          const canUp = level < LEVER_MAX[lever] && withinOneStep(base, withLever(proposal, lever, 1))
-          const canDown = level > 0 && withinOneStep(base, withLever(proposal, lever, -1))
+          const canUp = level < LEVER_MAX[lever] && signable(base, withLever(proposal, lever, 1), index)
+          const canDown = level > 0 && signable(base, withLever(proposal, lever, -1), index)
+          const arrived = newAtTable(lever, index) ? BORN_OF[lever] : undefined
           return (
             <li key={lever} data-lever={lever} className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
+                {arrived !== undefined && (
+                  <p data-born-of={lever} className="text-2xs font-semibold uppercase tracking-[0.12em] text-accent-onwood">
+                    New on the table · {arrived.why}
+                  </p>
+                )}
                 <p className="text-sm text-onwood">
                   {LEVER_COPY[lever].name}:{' '}
                   <span data-level className={level !== base[lever] ? 'font-semibold text-accent-onwood' : ''}>
@@ -352,6 +470,29 @@ function Table({
         })}
       </ul>
       <p className="mt-2 text-xs text-onwood-soft">One step per lever per table.</p>
+
+
+      {preview !== null && (
+        <div data-era-preview className="mt-4 space-y-1 text-sm text-onwood">
+          {changed ? (
+            <>
+              <p>
+                {preview.from}–{preview.to}, as proposed: {readingLine(preview.signed)}. Signing nothing:{' '}
+                {readingLine(preview.nothing)}.
+              </p>
+              <p data-era-preview-rest className="text-onwood-soft">
+                To {preview.rest.to}, if nothing more is signed: {readingLine(preview.rest.signed)}, against{' '}
+                {readingLine(preview.rest.nothing)}.
+              </p>
+            </>
+          ) : (
+            <p>
+              Signing nothing: {preview.from}–{preview.to}, {readingLine(preview.nothing)}; to {preview.rest.to},{' '}
+              {readingLine(preview.rest.nothing)}.
+            </p>
+          )}
+        </div>
+      )}
 
       {debate.length > 0 && (
         <ul data-debate className="mt-4 space-y-2">
@@ -416,7 +557,10 @@ function Table({
 
 export function Construction({
   onChange,
+  difficulty = 'medium',
 }: {
+  /** What the table tells the player: adviser, model or debate. */
+  readonly difficulty?: Difficulty
   /** Told after every signature and restart, with the decisions so far. */
   readonly onChange?: (decisions: readonly TableDecision[]) => void
 }) {
@@ -428,7 +572,18 @@ export function Construction({
   const finished = played >= TREATY_TABLES.length || brokenBy !== undefined
   const base = decisions[decisions.length - 1]?.architecture ?? LAUNCH_ARCHITECTURE
 
+  // After a signature, bring the years just run into view: the recap and the
+  // next table appeared mid-page, below where the player was looking.
+  const root = useRef<HTMLDivElement>(null)
+  const signedHere = useRef(false)
+  useEffect(() => {
+    if (!signedHere.current) return
+    signedHere.current = false
+    root.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [played])
+
   const sign = (decision: TableDecision): void => {
+    signedHere.current = true
     const next = [...decisions, decision]
     setDecisions(next)
     saveConstruction(next)
@@ -441,12 +596,12 @@ export function Construction({
   }
 
   return (
-    <div data-construction>
+    <div data-construction ref={root} className="scroll-mt-4">
       {outcome !== null && lastPlayed >= 0 && <EraRecap key={lastPlayed} outcome={outcome} index={lastPlayed} decisions={decisions} />}
       {finished && outcome !== null ? (
         <FinalRecap outcome={outcome} decisions={decisions} onRestart={restart} />
       ) : (
-        <Table key={played} index={played} base={base} decisions={decisions} onSign={sign} />
+        <Table key={played} index={played} base={base} decisions={decisions} difficulty={difficulty} onSign={sign} />
       )}
     </div>
   )

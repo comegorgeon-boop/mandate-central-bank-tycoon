@@ -12,6 +12,8 @@ import ResultPage from './pages/ResultPage.tsx'
 import SetupPage from './pages/SetupPage.tsx'
 import MotionLab from './pages/MotionLab.tsx'
 import CampaignPage from './pages/CampaignPage.tsx'
+import ProloguePage from './pages/ProloguePage.tsx'
+import SandboxPage from './pages/SandboxPage.tsx'
 
 function App() {
   return (
@@ -24,6 +26,8 @@ function App() {
           <Route path="/records" element={<RecordsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/campaign" element={<CampaignPage />} />
+          <Route path="/campaign/prologue/:chapter" element={<ProloguePage />} />
+          <Route path="/campaign/sandbox" element={<SandboxPage />} />
           <Route path="/play/setup" element={<SetupPage />} />
           <Route path="/play/briefing" element={<BriefingPage />} />
           <Route path="/play/meeting/:turn" element={<MeetingPage />} />

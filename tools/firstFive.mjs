@@ -63,7 +63,35 @@ async function clickIfVisible(locator) {
   return false
 }
 
+/**
+ * The campaign's first five minutes (BRIEF phase 4: "sur chaque mode"):
+ * home, the big campaign link, easy, then the first treaty tables as a
+ * newcomer plays them — the adviser's "Do it", then sign — with the era recap
+ * between each. `MANDATE_INSTITUTION=campaign node tools/firstFive.mjs`.
+ */
+async function campaignWalk() {
+  await page.goto(`${BASE_URL}/`, { waitUntil: 'load' })
+  await shot('arrival')
+  await page.locator('[data-campaign-link]').first().click()
+  await page.waitForSelector('[data-table]')
+  await shot('campaign')
+  await clickIfVisible(page.locator('[data-campaign-difficulty] button:has-text("Easy"), [data-campaign-difficulty] label:has-text("Easy")'))
+  for (let table = 0; table < DECISIONS; table += 1) {
+    const year = await page.locator('[data-table]').first().getAttribute('data-table')
+    await shot(`table-${year}`)
+    await clickIfVisible(page.locator('[data-admission] button:has-text("Admit")'))
+    if (!(await clickIfVisible(page.locator('[data-follow-adviser]')))) {
+      await page.locator('[data-sign]').first().click()
+    }
+    await page.waitForTimeout(400)
+    if (await page.locator('[data-era-recap]').first().isVisible().catch(() => false)) await shot(`recap-${year}`)
+  }
+}
+
 try {
+  if (institution === 'campaign') {
+    await campaignWalk()
+  } else {
   await page.goto(`${BASE_URL}/`, { waitUntil: 'load' })
   await shot('arrival')
   await page.locator('[data-start]').click()
@@ -151,6 +179,7 @@ try {
       const buttons = await page.locator('button:visible').allInnerTexts()
       console.log('unmatched; buttons:', buttons.slice(0, 30).join(' | '))
     }
+  }
   }
 } finally {
   await writeFile(
