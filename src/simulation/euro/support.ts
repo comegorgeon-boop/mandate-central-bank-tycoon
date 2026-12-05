@@ -937,7 +937,10 @@ export function playRoad(
         ratifications.push(result)
         let granted: PolityId[] = []
         let passes = result.passed
-        if (!passes && proposal.onRefusal === 'optOut' && result.blockers.every((id) => canOptOut(withAdvance, id))) {
+        // An opt-out asked for, or the guarantees of a second vote (Edinburgh,
+        // 1992: Denmark's were opt-outs) for countries small enough to stay out.
+        const smallBlockers = result.blockers.length > 0 && result.blockers.every((id) => canOptOut(withAdvance, id))
+        if (!passes && smallBlockers && (proposal.onRefusal === 'optOut' || attempt === 1)) {
           granted = [...result.blockers]
           passes = true
         } else if (!passes && (proposal.onRefusal === 'revote' || proposal.onRefusal === 'optOut') && attempt === 0) {
