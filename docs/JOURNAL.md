@@ -1912,3 +1912,11 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Measured.** Mean of 40 seeds, lower is better: mastermind 24.3, no euro 32.3, history 42.3, a federation proposed in 1999 56.6 (it passes 2 times in 40 and leaves a bare euro), the bare euro 103.6. Denmark's 1992 Maastricht vote is a coin toss (39 %), as it was.
 
 **Still bothers.** The model gives the 2005 Constitution 87 % in France and 99 % in the Netherlands: both said no. Brexit stays rare on history's road (2 seeds in 40): the migration channel and domestic politics are missing.
+
+## 42 — Build Europe, step 1d: the stops on screen
+
+**Done.** Fifteen stops from Maastricht to 2024 (`euro/europe.ts`), each at most four screens — the moment, the reform cards, the ratification, the effect — then the years and a recap per era. The corridor is removed. QUESTIONS #46.
+
+**Measured.** Easy's adviser beats history on 40 seeds of 40 (17.9 against 30.9). The walk to the first recap: 20 screens, all passing the four rules.
+
+**Still bothers.** The cards screen of Maastricht is long (8 cards, about 200 words). It is a choice screen, not the quick surface, but step 3 should trim it.

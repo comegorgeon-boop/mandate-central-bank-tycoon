@@ -1493,3 +1493,26 @@ What holds, in tests: the federation of 1999 almost never passes and is no longe
 **To reverse any of this:** each rule is one entry in `SUPPORT` or one branch in `support.ts`. The roads are in `roads.ts` (`PROPOSAL_ROADS`).
 
 **Next: 1d.** The stops from 1990 to 2024 and their screens, built on `ratificationOdds`, `ratify`, `signMove`, `liveYear` and `crisisWindow`. The support gauge sits next to sovereignty, and the per-country detail sits behind a gesture.
+
+## 46. Build Europe, step 1d: the stops 1992–2024 on screen (APPLIED — reversible)
+
+The corridor (`src/features/campaign/story/`) is gone. In its place: `src/simulation/euro/europe.ts` (the 15 stops as reform cards, pure) and `src/features/campaign/europe/` (`BuildEurope.tsx`, `europeView.ts`, `europeStorage.ts`, `pieces.tsx`). A run is saved under `mandate.campaign.europe.v1`; the old key is no longer read.
+
+**Choices I made.**
+1. **The stops.** Maastricht 1992, the EMS 1993, the Pact 1997, who enters 1998, Greece 2001, the East 2003, the Constitution 2005, 2008, 2010, 2012, Greece 2015, Brexit 2016, 2020, 2022, 2024. Every stop has history's card(s), bolder and more modest ones, "Propose political union" and "Propose nothing".
+   - **Brexit is a stop only if the UK is strained** (its support under 44). Otherwise there is nothing to decide in 2016.
+   - The four founding choices of the old corridor became Maastricht's cards. **The opt-outs card covers Denmark in advance**, as well as the UK: without it, the adviser's road lost Denmark in a third of the seeds.
+2. **A stop is at most four screens** (part 3): the moment, the cards (several can be signed; support and sovereignty follow the ticks), the ratification (a treaty, or a law the Council refused), the immediate effect. Then the years run, with "Skip", and a recap closes each era (1991–98, 1999–2019). The last era ends on the final screen against history.
+   - **The moment of a crisis from 1999** shows the coming unemployment on *your* Europe next to history's (the three worst-hit members). History's choice sits at the bottom as a landmark.
+   - The per-country support is folded behind "By country", whose summary names the lowest country in one word (the figure rule).
+3. **When a treaty fails**, the player picks: give up, vote again next year with guarantees, or an opt-out (only countries under 10 % of the population). **An opt-out asked where it is not allowed falls back to a revote** in the engine (the remedies offered never include it).
+4. **The adviser (easy)** follows `adviserDecision`: it beats history on **40 seeds of 40** (score 17.9 against 30.9, no exit). I split its 2010 bundle (the stability mechanism and banking union in 2010, reinsurance in 2012) and dropped the 2020 federal budget from its advice: both lost to referendums or a Danish veto.
+5. **Medium** shows each card's pass odds and the worst slump four years on; **hard** shows the polls (the real odds plus a seeded error of 15 points, rounded to 5) and two advisers' debate, nothing else.
+6. **The EMS crisis window is 1993 only**: it opened on Maastricht itself otherwise, and the currency treaty cost half.
+7. **The home page** now says "Build Europe — From Maastricht to 2024: money, budget, treaties — and maybe a federation." CAMPAGNE part 8 suggests "From 1950 to 2040"; that will be true with step 2, so the line changes then.
+
+**Not modelled yet** (noted, not bent): the 2015 debt relief, a common defence in 2022, a special status for the UK in 2016, the 2012 second stage of banking union as a separate card (it is in history's 2012 cards).
+
+**The roads, recalculated** (40 seeds, `npx tsx src/simulation/dev/europe.ts`, lower is better). With the opt-out fallback the federation proposed in 1999 now passes at its revote in 2000 in about 16 seeds of 40, so it drops from 56.6 (#45) to **39.5**. History 40.6, the mastermind 18.3, no euro 32.3, the bare euro 114.1.
+
+**To reverse:** restore `src/features/campaign/story/` from commit `342854f` and its `CampaignPage.tsx`.
