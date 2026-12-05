@@ -123,6 +123,32 @@ export default function CampaignPage() {
       </p>
 
       <DifficultyChoice value={difficulty} onChange={choose} />
+
+      <section aria-labelledby="prologue-heading" data-prologue className="mt-8">
+        <h2 id="prologue-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
+          Before the euro
+        </h2>
+        <p className="mt-1 text-sm text-onwood-soft">
+          Keep a currency inside its band against the anchor — and find out why the governments gave up trying.
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-4">
+          {(['snake', 'ems'] as const).map((id) => {
+            const chapter = CHAPTERS.find((candidate) => candidate.id === id)
+            return chapter === undefined ? null : (
+              <li key={id} className="border-l-2 border-edge-room pl-3">
+                <p className="text-2xs uppercase tracking-[0.14em] text-onwood-faint">{chapter.years}</p>
+                <Link
+                  to={`/campaign/prologue/${id}`}
+                  data-play-prologue={id}
+                  className="text-sm font-semibold text-accent-onwood underline underline-offset-2"
+                >
+                  {chapter.title}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
       <Ladder architecture={architecture} />
       <Construction onChange={setDecisions} difficulty={difficulty} />
 
@@ -159,9 +185,7 @@ export default function CampaignPage() {
             )
           })}
         </ul>
-        <p className="mt-4 text-xs text-onwood-faint">
-          Coming: the prologue — the snake, the EMS and the 1992 crisis.
-        </p>
+
       </section>
 
       <nav className="mt-10 text-sm text-onwood-soft">

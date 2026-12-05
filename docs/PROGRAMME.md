@@ -11,7 +11,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | concept | year | where in the game | named on screen | status |
 | --- | --- | --- | --- | --- |
 | Balassa's stages of integration | 1961 | treaty table progress bar, every era | "The ladder" | built (the ladder on /campaign) |
-| Mundell's trilemma (fixed rate, free capital, own policy) | 1963 | prologue: the band you defend; aid on the treaty table | "Pick two" | planned |
+| Mundell's trilemma (fixed rate, free capital, own policy) | 1963 | prologue: the band you defend; aid on the treaty table | "Pick two" | built (the prologue: corners shown each period, named in the recap) |
 | Rodrik's political trilemma | 2000 | treaty table aid (sovereignty vs integration vs democracy) | "Pick two, again" | planned |
 | Optimum currency area: shock symmetry, labour mobility (Mundell) | 1961 | members panel; mobility lever | "One rate, six economies"; "Labour mobility" | built (members; mobility lever) |
 | Openness criterion (McKinnon) | 1963 | admission card: trade share inside the area | "How open" | planned |
@@ -27,10 +27,10 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | The policy mix, IS–LM–BP (Mundell–Fleming) | 1962–63 | era 2 on: area fiscal stance beside the rate | "The policy mix" | partly (lesson in the era recap; panel planned) |
 | Low natural rate, savings glut (Aglietta–Valla line) | 2010s | era 5: zero lower bound, the rate alone | "The floor" | partly (floor built) |
 | Werner plan | 1970 | prologue opening card | "The Werner plan" | planned |
-| The snake, the tunnel, FECOM | 1972–1978 | prologue era 0 | "The snake" | planned |
-| EMS, ECU, ERM bands, divergence indicator | 1979 | prologue / era 1 | "The EMS" | planned |
-| ERM crisis, bands widened to 15 % | 1992–1993 | era 1 | "Black Wednesday" (as an event, no person named) | planned |
-| Delors report, three stages | 1989 | era 1 ending card | "Three stages" | planned |
+| The snake, the tunnel, FECOM | 1972–1978 | prologue era 0 | "The snake" | built (prologue chapter, 1972–1978, half-years) |
+| EMS, ECU, ERM bands, divergence indicator | 1979 | prologue / era 1 | "The EMS" | partly (named in the snake's recap; the 1992 chapter plays inside its bands) |
+| ERM crisis, bands widened to 15 % | 1992–1993 | era 1 | "Black Wednesday" (as an event, no person named) | built (prologue chapter, 1992–1993; the widening closes it) |
+| Delors report, three stages | 1989 | era 1 ending card | "Three stages" | partly (the 1993 recap: "in three stages, for one currency") |
 | Maastricht criteria (nominal convergence) | 1992 | admission card | "The criteria" | partly (the 2001 admission is a decision; no criteria card yet) |
 | Real convergence | — | admission card, beside the criteria | "What the criteria miss" | planned |
 | Stability and Growth Pact | 1997 | fiscal rules lever | "Fiscal rules" | built (fiscal rules lever, from 1999) |

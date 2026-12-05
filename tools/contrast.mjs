@@ -349,6 +349,14 @@ async function walk({
     await page.goto(`${base}/campaign`)
     await page.getByRole('button', { name: /^Easy/ }).click()
     await audit(page, `${direction}:page:campaign:easy`)
+    // The prologue: a band under pressure, then its recap with the trilemma.
+    await page.goto(`${base}/campaign/prologue/ems`)
+    await audit(page, `${direction}:page:prologue:period`)
+    await page.locator('[data-band-follow]').click()
+    for (let i = 0; i < 12 && (await page.locator('[data-band-follow]').count()) > 0; i += 1) {
+      await page.locator('[data-band-follow]').click()
+    }
+    await audit(page, `${direction}:page:prologue:recap`)
     await page.evaluate(() => globalThis.localStorage.removeItem('mandate.campaign.difficulty'))
     await page.goto(`${base}/`)
   }

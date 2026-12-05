@@ -1,0 +1,72 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, describe, expect, it } from 'vitest'
+import App from '../App'
+import { BAND_CHAPTERS } from '../simulation/index.ts'
+
+/**
+ * The prologue through the real app (BRIEF phase 3): a currency in its band,
+ * the trilemma lived and then named, on the campaign's difficulty scale.
+ */
+
+afterEach(() => {
+  cleanup()
+  globalThis.localStorage?.clear()
+})
+
+function open(path: string): void {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+const action = (name: 'hold' | 'realign' | 'leave'): void => {
+  fireEvent.click(document.querySelector(`[data-band-action="${name}"]`) as HTMLElement)
+}
+const setPremium = (value: number): void => {
+  fireEvent.change(screen.getByRole('slider'), { target: { value: String(value) } })
+}
+
+describe('the prologue', () => {
+  it('is reached from the campaign', () => {
+    open('/campaign')
+    fireEvent.click(document.querySelector('[data-play-prologue="ems"]') as HTMLElement)
+    expect(document.querySelector('[data-band-period="1992 Q1"]')).not.toBeNull()
+  })
+
+  it('1992: an undefended band breaks, and the recap names what broke it', () => {
+    open('/campaign/prologue/ems')
+    setPremium(0)
+    for (let i = 0; i < BAND_CHAPTERS.ems.periods.length; i += 1) {
+      const button = document.querySelector('[data-band-action="hold"]')
+      if (button === null) break
+      fireEvent.click(button)
+    }
+    expect(document.querySelector('[data-band-recap]')?.textContent).toMatch(/market won/)
+    expect(document.querySelector('[data-band-lesson]')?.textContent).toMatch(/Mundell’s trilemma/)
+  })
+
+  it('shows which corners of the triangle are held, and leaving trades one for another', () => {
+    open('/campaign/prologue/ems')
+    expect(document.querySelector('[data-corner="fixedRate"]')?.getAttribute('data-held')).toBe('yes')
+    expect(document.querySelector('[data-corner="ownPolicy"]')?.getAttribute('data-held')).toBe('no')
+    action('leave')
+    expect(document.querySelector('[data-corner="fixedRate"]')?.getAttribute('data-held')).toBe('no')
+    expect(document.querySelector('[data-corner="ownPolicy"]')?.getAttribute('data-held')).toBe('yes')
+  })
+
+  it('medium previews the next period; easy has an adviser whose road is never forced out', () => {
+    open('/campaign/prologue/snake')
+    expect(document.querySelector('[data-band-preview]')).not.toBeNull()
+    cleanup()
+    globalThis.localStorage?.setItem('mandate.campaign.difficulty', 'easy')
+    open('/campaign/prologue/snake')
+    expect(document.querySelector('[data-band-preview]')).toBeNull()
+    for (let i = 0; i < BAND_CHAPTERS.snake.periods.length; i += 1) {
+      fireEvent.click(document.querySelector('[data-band-follow]') as HTMLElement)
+    }
+    expect(document.querySelector('[data-band-recap]')?.textContent).not.toMatch(/market won/)
+  })
+})
