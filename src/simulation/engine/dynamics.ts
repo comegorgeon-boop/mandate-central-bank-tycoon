@@ -242,9 +242,12 @@ export function advanceSubstep(
   }
   next.expectedInflationShort = latent.expectedInflationShort + shortDelta
 
-  const longTargetWeight =
+  const longTargetWeight = Math.min(
+    1,
     EXPECTATIONS.longTargetBase +
-    EXPECTATIONS.longTargetSlope * (latent.credibility / 100) * latent.anchoring
+      EXPECTATIONS.longTargetSlope * (latent.credibility / 100) * latent.anchoring +
+      diff.targetPull,
+  )
   const longTarget =
     longTargetWeight * target + (1 - longTargetWeight) * latent.expectedInflationShort
   next.expectedInflationLong =

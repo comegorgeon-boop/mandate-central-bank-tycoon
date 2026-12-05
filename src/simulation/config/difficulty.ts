@@ -71,11 +71,25 @@ export interface DifficultyConfig {
    */
   readonly costPushCeiling: number
   /**
+   * Added to the weight long-run expectations put on the objective itself.
+   *
+   * Above zero on easy only (BRIEF, PHASE 2bis, point 3: follow the tutor and
+   * you win). Measured before it, the binding constraint on easy was the
+   * anchor, and it was circular: long-run expectations took most of their
+   * cue from short-run ones, which took theirs from long-run ones, so an
+   * anchor inherited at 2.9 % stayed there however hard the rate worked, core
+   * converged on it, and a 2.5 % bar was out of reach in many seeds whatever
+   * the policy — a tutor with perfect foresight lost three in ten, a bot
+   * holding unemployment at the bar did no better. A tutorial's public
+   * believes the objective sooner.
+   */
+  readonly targetPull: number
+  /**
    * Scales the ambient cost-push drift (the supply process in
    * `config/shocks.ts`), on top of `shockScale`.
    *
-   * Easy's is small (BRIEF, PHASE 2bis, point 3: follow the tutor and you
-   * win). Measured before it: the drift alone carried headline from 3.4 % to
+   * Easy's is zero (BRIEF, PHASE 2bis, point 3: follow the tutor and you
+   * win): energy shocks reach a tutorial only as named events. Measured before it: the drift alone carried headline from 3.4 % to
    * 7 % over fifteen meetings on easy seeds, with core near 3.5 % and no
    * event at all — energy inflation the rate barely touches, in the mode that
    * promises problems with a right answer, and the reason a tutor with
@@ -283,16 +297,24 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // Roughly two thirds of a single minor energy spike's opening move (1.6):
     // one cost-push shock may be outstanding, a second may not land on top.
     costPushCeiling: 1.0,
-    ambientSupplyScale: 0.35,
+    targetPull: 0.6,
+    ambientSupplyScale: 0,
     openingCrisisCharacters: ['demand', 'financial'],
     // Thresholds and hold length are measured, not chosen — see
     // `simulation/scoring/tutorial.test.ts` and docs/BALANCE.md.
     tutorialGoal: {
       // On the Fed, whose objective is 2.0 % and whose sustainable rate is
-      // 4.2 %, these resolve to "inflation below 2.5 % and unemployment below
-      // 5.0 %" — the goal in the brief, stated so that the ECB gets its own
-      // honest equivalent rather than an unreachable one.
-      inflationAboveTargetBy: 0.5,
+      // 4.2 %, these resolve to "inflation below 3 % and unemployment below
+      // 5.4 %", and the ECB gets its own honest equivalent.
+      //
+      // **Widened from 0.5 in December 2026** (BRIEF, PHASE 2bis, point 3:
+      // follow the tutor and you win, every time). At 2.5 % a tutor with
+      // perfect foresight still lost seeds: the last half point of headline
+      // was imported prices and the opening's energy shock fading, which no
+      // rate removes in 28 meetings. At 3 %, with the ambient energy drift off
+      // and a firmer anchor (`targetPull`), the tutor wins 40 of 40 on both
+      // institutions (`dev/tutorHold.ts`).
+      inflationAboveTargetBy: 1.0,
       /*
        * Widened from 0.8 when the opening became a real wreck.
        *
@@ -320,7 +342,13 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
        */
       unemploymentAboveNaturalBy: 1.2,
       heldForMeetings: 2,
-      maxMeetings: 28,
+      // 28 until December 2026. Raised because on some seeds energy events
+      // keep headline above any reachable bar for the first dozen meetings
+      // whatever the rate — measured with constant rates from 4 % to 9 % —
+      // and the goal only comes within reach near meeting thirty. The
+      // backstop is a safety net, not a deadline (BRIEF, PHASE 2bis, point
+      // 3: follow the tutor and you win, every time).
+      maxMeetings: 36,
     },
     clueThreshold: 0.1,
     credibilitySensitivity: 0.7,
@@ -358,6 +386,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // the first is still working through — but not while the economy is
     // already carrying two. Stagflation is medium's lesson, not its diet.
     costPushCeiling: 3.0,
+    targetPull: 0,
     ambientSupplyScale: 1,
     openingCrisisCharacters: null,
     tutorialGoal: null,
@@ -405,6 +434,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // defended rather than on whether inflation was returned to target.
     shockMix: { demand: 1, supply: 1.5, financial: 1.2, institutional: 1.2 },
     costPushCeiling: Number.POSITIVE_INFINITY,
+    targetPull: 0,
     ambientSupplyScale: 1,
     openingCrisisCharacters: null,
     tutorialGoal: null,
