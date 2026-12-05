@@ -142,7 +142,7 @@ async function campaignWalk() {
       } else if (now === 'run') {
         await page.locator('[data-skip]').click()
       } else {
-        if (now === 'recap' || now === 'shock') await storyShot(`${now}-${(await page.locator('[data-story-year]').first().textContent()) ?? ''}`)
+        if (now === 'recap' || now === 'shock') await storyShot(`${now}-${((await page.locator('[data-story-year]').first().textContent()) ?? '').replace(/[^0-9]+/g, '-')}`)
         await page.locator('[data-primary]').click()
       }
       await page.waitForTimeout(250)
