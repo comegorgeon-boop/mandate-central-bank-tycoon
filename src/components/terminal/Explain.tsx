@@ -61,6 +61,7 @@ export function OrderBanner({
   severity,
   compact = false,
   warnings = [],
+  onFollow,
 }: {
   readonly command: string
   readonly detail: string
@@ -86,6 +87,8 @@ export function OrderBanner({
    * belongs.
    */
   readonly compact?: boolean
+  /** Easy's tutor: one tap does exactly what the order says. */
+  readonly onFollow?: () => void
 }) {
   const edge =
     severity === 'urgent'
@@ -106,6 +109,16 @@ export function OrderBanner({
       <p className="mt-0.5 font-mono text-xs leading-relaxed text-ink-soft">
         {compact ? firstSentence(detail) : detail}
       </p>
+      {onFollow !== undefined && (
+        <button
+          type="button"
+          data-follow-tutor=""
+          onClick={onFollow}
+          className="mt-1.5 border border-edge-accent bg-accent px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-on-accent"
+        >
+          Do it
+        </button>
+      )}
       {warnings.length > 0 && (
         <ul className="mt-1 border-t border-bad pt-1">
           {warnings.map((warning) => (

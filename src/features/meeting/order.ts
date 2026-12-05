@@ -6,6 +6,7 @@ import {
   publishedView,
   getDifficulty,
   hasArrived,
+  type TutorAdvice,
 } from '../../simulation/index.ts'
 
 /**
@@ -61,6 +62,25 @@ export interface MeetingOrder {
 
 /** Percentage points of miss above which an objective is "the" problem. */
 const MATERIAL = 0.5
+
+/**
+ * Easy's order: the tutor's instruction, exactly (BRIEF, PHASE 2bis, point
+ * 3 — "un conseiller me dit absolument tout ce qu'il faut faire"). The
+ * command is the move; the detail says what it buys, in meetings.
+ */
+export function tutorOrder(advice: TutorAdvice): MeetingOrder {
+  const bp = advice.basisPoints
+  const command =
+    bp === 0 ? 'Hold the rate.' : `${bp > 0 ? 'Raise' : 'Cut'} the rate by ${Math.abs(bp)} bp.`
+  const goal = `inflation under ${advice.goal.inflationBelow.toFixed(1)} %, unemployment under ${advice.goal.unemploymentBelow.toFixed(1)} %`
+  const when =
+    advice.meetingsToGoal === null
+      ? `It is the shortest road to the goal: ${goal}.`
+      : advice.meetingsToGoal <= 1
+        ? `Do it and you reach the goal: ${goal}.`
+        : `Do it and the goal is ${advice.meetingsToGoal} meetings away: ${goal}.`
+  return { command, detail: when, severity: 'watch' }
+}
 
 export function readOrder(session: RunSession): MeetingOrder {
   const { state } = session

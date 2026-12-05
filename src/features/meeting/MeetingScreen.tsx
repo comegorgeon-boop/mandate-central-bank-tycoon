@@ -14,6 +14,7 @@ import {
   unlockedAt,
   hasArrived,
   theScore,
+  tutorAdvice,
 } from '../../simulation/index.ts'
 import { realiseDue, type LedgerEntry } from '../policy/instrumentLedger.ts'
 import type { SettledPromise } from '../policy/settledPromise.ts'
@@ -39,7 +40,7 @@ import { ObjectivePanel } from './panels/ObjectivePanel.tsx'
 import { StandingPanel } from './panels/StandingPanel.tsx'
 import { OrderBanner } from '../../components/terminal/Explain.tsx'
 import { GuillocheBand } from '../../components/engraving/Guilloche.tsx'
-import { readOrder } from './order.ts'
+import { readOrder, tutorOrder } from './order.ts'
 import { AimDisclosure } from './AimDisclosure.tsx'
 import { BulletinFlash } from './BulletinFlash.tsx'
 import { TutorialGoalPanel } from './panels/TutorialGoalPanel.tsx'
@@ -133,7 +134,10 @@ export function MeetingScreen({
   // because the component is remounted at each one.
   const [roomOpen, setRoomOpen] = useState(false)
   const quick = tempo === 'quick' && !roomOpen
-  const order = readOrder(session)
+  // Easy's tutor (`policy/tutor.ts`): its instruction is the order, and one
+  // tap submits exactly its package. Null on medium and hard.
+  const tutor = useMemo(() => tutorAdvice(session), [session])
+  const order = tutor === null ? readOrder(session) : tutorOrder(tutor)
 
   /*
    * The bulletin that takes the screen: a major event, or something critical
@@ -461,6 +465,7 @@ export function MeetingScreen({
             detail={order.detail}
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
+            {...(tutor === null ? {} : { onFollow: () => onConfirm(tutor.pkg) })}
             warnings={severeWarnings.map((warning) => warning.message)}
           />
 
