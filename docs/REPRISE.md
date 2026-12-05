@@ -20,7 +20,9 @@
   - First-five walk rerun on fed, ecb and campaign; the ECB reaction screen went from 254 words and 36 figures to about 200 and 26.
   - Two batches merged and deployed (d0225507, bc4feaf5).
 - **PHASE 5 STARTED.** The rule: reread the feedback, fix the constant complaints, measure, start again.
-  - First change: **the press conference** (QUESTIONS #36). On medium and hard, after a decision 50 bp or more from what was priced, a question with three answers that the engine prices. Committed (`b6ede78`), not deployed yet.
+  - **The press conference** (QUESTIONS #36). On medium and hard, after a decision 50 bp or more from what was priced, a question with three answers that the engine prices. The reaction screen echoes the answer.
+  - **The dated objective** (QUESTIONS #37). The first meeting asks for a date to be halfway back. Judged on the reaction screen and in the report; not priced by the engine yet.
+  - JOURNAL 39. Committed up to the press-card note fix; contrast9 is running. **Merge and deploy when it is clean.**
   - Next candidates (DIRECTION.md):
     - a dated public objective judged at the end;
     - a committee vote that can unseat the chair;
