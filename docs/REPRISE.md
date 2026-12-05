@@ -15,7 +15,7 @@
 
 ## Now (2026-12-05, evening) — START HERE
 
-**The state in one line.** Step 1c (support and ratification) is built; see below for whether it is merged and deployed. Last deployed version before it: **66d58b54**. Offline is clean against the site. The work branch is `winter/phase-3-euro`, level with `main`. Nothing is uncommitted.
+**The state in one line.** Steps 1a, 1b and 1c are merged into `main` and deployed (version **ddf32dc6**). Offline is clean against the site. The branch `winter/phase-3-euro` is level with `main`. Next: **1d**. Offline is clean against the site. The work branch is `winter/phase-3-euro`, level with `main`. Nothing is uncommitted.
 
 ### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
 
@@ -39,7 +39,7 @@ Step 1 (part 9, due around 10 Dec) is split into four parts, planned in QUESTION
   - `verdict` (in `strategies.ts`) subtracts `tradeGain` and adds `0.5 × inflationCost`.
   - Roads (part 6): `euro/roads.ts`, `roads.test.ts`, `npx tsx src/simulation/dev/europe.ts`. Lower is better: mastermind 17.1, history 38.8, no euro 33.2, bare euro 116.2, federation 17.1.
   - **The federation is cheapest because it has no political price yet: that is 1c.**
-- **1c DONE, QUESTIONS #45, JOURNAL 41.** `src/simulation/euro/support.ts` (+ `support.test.ts`, 29 tests):
+- **1c DONE, deployed (ddf32dc6), QUESTIONS #45, JOURNAL 41.** `src/simulation/euro/support.ts` (+ `support.test.ts`, 29 tests):
   - 14 countries of the union (the UK and Denmark included; the economy model is unchanged, the UK's own economy comes with step 2);
   - support per country, computed: temperament, the reform's sovereignty price and money, size (Alesina–Spolaore), era (Monnet, Haas), results (Scharpf), programmes, transfers, enlargement;
   - crisis windows read from *your* Europe (`crisisWindow`): blamed (2008–12) keeps the purse shut, fate (2020) opens it;
