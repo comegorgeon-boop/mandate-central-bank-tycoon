@@ -412,6 +412,21 @@ async function walk({
         const max = Number((await slider.getAttribute('max')) ?? 150)
         await slider.fill(String(Math.round(max / step) * step))
         await audit(page, `${direction}:${tag}:m${meeting}:quick:stake`)
+        // The press conference: a move this far from the priced path asks
+        // its question on medium and hard. Audited, then closed unanswered by
+        // returning the dial — a changed decision closes the card.
+        // Medium and hard only (easy has no press conference, and a confirm
+        // there would submit the meeting). If no question comes, the meeting
+        // was submitted: settle it and go on to the next.
+        if (/\/(medium|hard)/.test(tag)) {
+          await page.locator('[data-confirm]').click()
+          if (await page.locator('[data-press]').isVisible().catch(() => false)) {
+            await audit(page, `${direction}:${tag}:m${meeting}:quick:press`)
+          } else {
+            if ((await settleMeeting(page)) === 'result') break
+            continue
+          }
+        }
         await slider.fill('0')
       }
     }

@@ -601,6 +601,7 @@ export async function decideAndAdvance(page, { move = 0, openTheRoom = false } =
       }
     }
     await page.locator('[data-confirm]').click()
+    await answerThePress(page)
     return settleMeeting(page)
   }
 
@@ -623,4 +624,15 @@ export async function decideAndAdvance(page, { move = 0, openTheRoom = false } =
   await page.waitForSelector('text=Confirm the policy package')
   await page.getByRole('button', { name: 'Confirm and advance' }).click()
   return settleMeeting(page)
+}
+
+/**
+ * A decision that surprised the market is followed by the press conference
+ * (`features/meeting/pressConference.ts`) on medium and hard. The tools answer
+ * the neutral way — meeting by meeting — so their runs stay comparable with
+ * what they played before the press conference existed.
+ */
+export async function answerThePress(page) {
+  const answer = page.locator('[data-press-answer="meeting"]')
+  if (await answer.isVisible().catch(() => false)) await answer.click()
 }

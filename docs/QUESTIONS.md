@@ -1185,3 +1185,18 @@ whatever is merged by then.
 
    **Open:** the model has no cost of the investment itself and no growth gain either. Giving it both, a deficit now against potential later, would make the report a real gamble. **To reverse the choice:** turn the line into a toggle that feeds `withInvestmentPlan`.
 4. **Core vs periphery is a correlation of output gaps with Germany's, over the years the union stood. The threshold is 0.6.** It is computed on the run, so the architecture moves it (Frankel–Rose). **To reverse:** `CORE_THRESHOLD`.
+
+
+## 36. Phase 5: the press conference (APPLIED — reversible)
+
+**What it is.** DIRECTION.md's central finding is that "one lever with three positions" is not a decision problem. Among its three ideas that were recorded but never designed, the press conference is the cheapest way to add a second decision.
+
+**How it works.**
+- On medium and hard, after a move 50 bp or more away from what the market priced, a reporter asks one question before the decision is submitted. The question depends on which way the market was surprised.
+- There are three answers. Each one is an ordinary `CommunicationChoice` on the `press_conference` channel, at commitment `none` or `weak_bias`, which every scenario allows.
+- The engine already prices what words do to expectations, and charges in credibility an answer that fights the decision. So nothing new is modelled.
+- Moving the dial closes the card. The tools answer "meeting by meeting" (neutral), so their runs stay comparable.
+
+**Why not on easy, and why 50 bp.** The channel does not exist on easy. At 25 bp, a quarter-point move with nothing priced would have asked the question at almost every meeting.
+
+**To reverse:** make `pressQuestion` return null, or raise `NEWSWORTHY`.

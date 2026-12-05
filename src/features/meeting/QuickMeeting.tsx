@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   getInstrument,
   getInstrumentRange,
@@ -22,6 +22,7 @@ import {
 } from '../../simulation/index.ts'
 import { RateSlider, type GhostMarker } from '../policy/RateSlider.tsx'
 import { pricedMoveBp, surpriseStake } from './surprise.ts'
+import { pressQuestion, type PressQuestion } from './pressConference.ts'
 import { CallPanel } from './CallPanel.tsx'
 import { FoldedPanel } from '../../components/terminal/FoldedPanel.tsx'
 import { Chip, Seal } from '../../components/engraving/Chip.tsx'
@@ -167,6 +168,15 @@ export function QuickMeeting({
   const [rejected, setRejected] = useState<string | null>(null)
   const [callCentre, setCallCentre] = useState<number | null>(null)
   const [callBand, setCallBand] = useState<CallBand>('even')
+  // A decision that surprised the market is followed by a reporter's
+  // question before it is submitted (`pressConference.ts`).
+  const [press, setPress] = useState<{ readonly question: PressQuestion; readonly pkg: PolicyPackage } | null>(null)
+  // The question opens above the button just pressed, which may be the
+  // bottom of a long page: bring it into view.
+  const pressRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (press !== null) pressRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }, [press])
   const reduced = useReducedMotion()
 
   const { config } = session.state
@@ -240,18 +250,25 @@ export function QuickMeeting({
           growth: before.realGrowth,
         }
 
-  const confirm = () => {
-    const pkg: PolicyPackage = {
-      actions: move === 0 ? [] : [{ instrument: 'policy_rate', magnitude: move }],
-      communication: null,
-      call: callCentre === null ? null : { centre: callCentre, band: callBand },
-    }
+  const submit = (pkg: PolicyPackage) => {
+    setPress(null)
     const result = onConfirm(pkg)
     if (!result.ok) {
       setRejected(
         result.validation.rejections[0]?.message ?? 'The desk refused that package.',
       )
     }
+  }
+
+  const confirm = () => {
+    const pkg: PolicyPackage = {
+      actions: move === 0 ? [] : [{ instrument: 'policy_rate', magnitude: move }],
+      communication: null,
+      call: callCentre === null ? null : { centre: callCentre, band: callBand },
+    }
+    const question = pressQuestion(session, move)
+    if (question === null) submit(pkg)
+    else setPress({ question, pkg })
   }
 
   return (
@@ -470,6 +487,8 @@ export function QuickMeeting({
               hint={touched || has('desk') ? null : `Moves in ${range.increment} bp steps — arrow keys work.`}
               onChange={(basisPoints) => {
                 setMove(basisPoints)
+                // A changed decision is a different question, if any.
+                setPress(null)
                 rememberTheDial()
                 setTouched(true)
                 setRejected(null)
@@ -624,6 +643,36 @@ export function QuickMeeting({
         >
           {rejected}
         </p>
+      )}
+
+      {press !== null && (
+        <section
+          ref={pressRef}
+          data-press
+          aria-label="The press conference"
+          className="border-t border-edge-strong bg-room px-3 py-3 text-onwood"
+        >
+          <p className="font-mono text-2xs uppercase tracking-[0.16em] text-onwood-faint">The press conference</p>
+          <p data-press-question className="mt-1 font-display text-lg leading-snug text-onwood">
+            “{press.question.question}”
+          </p>
+          <div className="mt-3 grid gap-2">
+            {press.question.answers.map((answer) => (
+              <button
+                key={answer.id}
+                type="button"
+                data-press-answer={answer.id}
+                onClick={() => submit({ ...press.pkg, communication: answer.communication })}
+                className="rounded-md border border-edge-room px-3 py-2 text-left text-sm text-onwood hover:border-edge-accent hover:bg-inset"
+              >
+                {answer.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-onwood-soft">
+            Your words move expectations too. Words that fight your decision cost credibility.
+          </p>
+        </section>
       )}
 
       {/* ── The committing row. ─────────────────────────────────────── */}
