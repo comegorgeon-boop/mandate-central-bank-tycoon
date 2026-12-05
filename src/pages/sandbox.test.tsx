@@ -19,7 +19,9 @@ function open(path: string): void {
 const outcome = (): string => document.querySelector('[data-sandbox-outcome]')?.textContent ?? ''
 
 describe('the sandbox (BRIEF phase 3)', () => {
-  it('is reached from the campaign', () => {
+  it('is reached from the campaign, under Other modes once the story has been played', () => {
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
+    globalThis.localStorage.setItem('mandate.campaign.story.v1', JSON.stringify({ phase: 'final', picks: { founding: [], stops: [] } }))
     open('/campaign')
     fireEvent.click(document.querySelector('[data-open-sandbox]') as HTMLElement)
     expect(document.querySelector('[data-sandbox-lever="lastResort"]')).not.toBeNull()

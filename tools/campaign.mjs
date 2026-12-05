@@ -17,28 +17,26 @@ page.on('pageerror', (error) => errors.push(String(error)))
 
 await page.goto(`${BASE_URL}/campaign`)
 
-// Build the euro: supervision at Maastricht, admit Greece, the bargain in
-// 2008 (a conditional backstop for tighter rules), then sign what stands.
-const plan = {
-  1999: ['More Banking union'],
-  2004: ['More Banking union'],
-  2008: ['More Lender of last resort', 'More Fiscal rules'],
-  2012: ['More Banking union'],
-  2020: ['More Common debt', 'More Unemployment reinsurance'],
+// Build the euro through the storyboard, following easy's adviser (or
+// history's mark where the adviser is silent), to the grand recap.
+for (let i = 0; i < 80; i += 1) {
+  const phase = await page.locator('[data-story-phase]').getAttribute('data-story-phase')
+  if (phase === 'final') break
+  if (phase === 'run') {
+    await page.click('[data-skip]')
+    continue
+  }
+  if (phase === 'choice') {
+    const advised = page.locator('[data-option]:has([data-advised])')
+    await ((await advised.count()) > 0 ? advised : page.locator('[data-option]:has([data-history-mark])')).first().click()
+  }
+  await page.click('[data-primary]')
 }
-for (let i = 0; i < 12; i += 1) {
-  const table = await page.locator('[data-table]').getAttribute('data-table').catch(() => null)
-  if (table === null) break
-  for (const name of plan[table] ?? []) await page.getByRole('button', { name }).click()
-  if (await page.locator('[data-admission]').isVisible()) await page.getByRole('button', { name: 'Admit' }).click()
-  await page.click('[data-sign]')
-}
-const final = await page.textContent('[data-final-recap] h3')
-const peak = await page.textContent('[data-final-peak]')
-console.log(`Construction: ${final} Worst slump ${peak}.`)
+const final = await page.textContent('[data-final-verdict]')
+console.log(`Construction: ${final}`)
 await page.screenshot({ path: 'captures/construction.png', fullPage: true })
 
-await page.click('[data-play-chapter="sovereign"]')
+await page.click('[data-primary]') // Take the ECB chair — 2010–2012
 await enterFirstMeeting(page)
 
 let meetings = 1
@@ -51,8 +49,7 @@ await page.waitForURL(/\/play\/result\//, { timeout: 30_000 })
 const strained = await page.textContent('[data-strained]')
 console.log(`Chapter played: ${meetings} steps, members under strain: ${strained}`)
 await page.click('[data-back-to-campaign]')
-const record = await page.textContent('[data-chapter="sovereign"] [data-chapter-record]')
-console.log('Campaign remembers:', record)
+console.log('Back on the campaign:', await page.locator('[data-story-phase]').getAttribute('data-story-phase'))
 await page.screenshot({ path: 'captures/campaign.png', fullPage: true })
 await browser.close()
 

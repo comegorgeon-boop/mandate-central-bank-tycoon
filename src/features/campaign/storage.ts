@@ -128,6 +128,15 @@ const DIFFICULTY_KEY = 'mandate.campaign.difficulty'
  * The campaign's difficulty, the same scale as the rate game (BRIEF, PHASE
  * 2bis, point 8): what the treaty table tells you, and the chair you take.
  */
+/** Whether a difficulty was ever chosen for the campaign (storyboard, screen 0). */
+export function campaignDifficultyChosen(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(DIFFICULTY_KEY) != null
+  } catch {
+    return false
+  }
+}
+
 export function loadCampaignDifficulty(): Difficulty {
   try {
     const raw = globalThis.localStorage?.getItem(DIFFICULTY_KEY)

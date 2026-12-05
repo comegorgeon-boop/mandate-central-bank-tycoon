@@ -1327,3 +1327,33 @@ A game that teaches "the documented record is the authority" cannot invent the s
 - showing the anchor on the quick surface (today it is in the room's readings only).
 
 **Correction to #39.** "Waiting scores best" came from 4 seeds. On 24 seeds with the anchor still fixed, waiting already scored worst.
+
+
+## 42. The storyboard, as built: what I had to decide (APPLIED — reversible)
+
+The storyboard was implemented as written. Where it left something open, I decided as follows. Each point can be reversed in `features/campaign/story/script.ts`.
+
+1. **Where the years stop.**
+   - The stops are 2001 (Greece), 2010 (the debt crisis), 2014 (the Baltic states), 2020 (the pandemic) and 2022 (energy).
+   - The 2008 crash and the 2012 "whatever it takes" pass as events while the years run, and the architecture is carried through them unchanged.
+   - To add a stop, add an entry to `STOPS`.
+2. **When there is a recap.** After years that contain a crisis, last three years or more, or end the story. So the first two years (1999–2000) go straight to Greece. Rule: `recapWorthy`.
+3. **The crisis options.** These are levels in the existing model:
+   - 2010:
+     - the rescue fund = conditional lender of last resort (history's choice);
+     - banking union = supervision plus resolution;
+     - the ECB buys the debt = unconditional lender of last resort;
+     - common debt = eurobonds.
+   - 2020: loans for jobs, a recovery fund, or both (history's choice).
+   - 2022: a spread shield (unconditional lender, history's choice), a European minimum wage, or nothing new.
+   - The storyboard puts common debt on the 2010 table. The model used to keep it for 2020 (`BORN_OF`). I followed the storyboard.
+4. **The three difficulties.**
+   - Easy: the adviser marks the option that leaves the best euro at the end of the record, if nothing more were signed after it.
+   - Medium: each option adds one line, the worst slump up to the year before the stop that follows the next crisis.
+   - Hard: only what each option brings and costs.
+   - **Note:** at Maastricht the adviser recommends **"No rule"** over the Pact. That is what the model rewards: in it, the rules deepen slumps more than they reassure markets. If you find that wrong for the game's teaching, change the model, not the adviser.
+5. **Measured.**
+   - Following the adviser to the end: score 22.8 (lower is better) against history's 39.8, and "Better than what was actually built".
+   - Taking history's mark at every choice: 41.6, close to history. It is not equal, because history also tightened the rules in 2012 and built the banking union in 2014–16 with no crisis to prompt them.
+6. **The final score** is shown as 100 − the verdict ("Score 77 · history 60"), so that higher is better.
+7. **"Other modes"** (the chair and the sandbox) appears on the arrival only once the story has been finished or a chapter played.

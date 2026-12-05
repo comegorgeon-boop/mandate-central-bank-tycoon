@@ -1887,3 +1887,19 @@ Now about 243 words. The two papers stay: they are the euro area's own feature.
 - **The first era draws no chart.** 1999–2000 is two points: a flat line in an empty box. A chart is drawn from three years.
 
 Result: about −50 words on every table and recap (first table 296, first recap 371).
+
+
+## 40 — The campaign as a storyboard
+
+**Why.** The player, who designed the game and is studying the euro area, could not get past the campaign's first screen. The five-minute test had been green: it judges screens, it does not feel confusion. The old page put everything at once: a difficulty choice, a ladder, a prologue, a treaty table with nine levers, a Council, the chair and the sandbox. Each was defensible on its own, and together they were unreadable.
+
+**What.** One screen per moment, as `docs/STORYBOARD-EURO.md` draws it:
+- the difficulty, then 1991 with the mission;
+- four founding choices, one per screen;
+- the treaty, set against history's;
+- the years running on their own, as moving bars, and stopping at the next decision;
+- a crisis shown as its shock before the choice;
+- a recap with one striking line set against the record, then the theory, named after the fact;
+- the grand recap, and only then the chair and the sandbox.
+
+**Check.** `tools/storyboardPage.mjs` checks every capture against the storyboard's rules: the year at the top, one sentence, exactly one primary button (none while the years run). All 20 screens pass, and there are no console errors.

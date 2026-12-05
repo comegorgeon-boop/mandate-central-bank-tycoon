@@ -36,6 +36,8 @@ describe('the prologue', () => {
   })
 
   it('is reached from the campaign', () => {
+    // From the arrival, as one discreet link (docs/STORYBOARD-EURO.md, screen 1).
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
     open('/campaign')
     fireEvent.click(document.querySelector('[data-play-prologue="ems"]') as HTMLElement)
     expect(document.querySelector('[data-band-period="1992 Q1"]')).not.toBeNull()

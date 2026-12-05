@@ -36,7 +36,11 @@
   - **#39 decided by the player → QUESTIONS #41:**
     - BUILT: the hidden anchor, the anchor reading, the credit drag, `chairDifficulty`.
     - STILL TO DO: the two-sided debrief (point 3), and the anchor on the quick surface.
-  - **ABSOLUTE PRIORITY (player, 2026-12-05):** "I could not get past the campaign's arrival screen." Implement `docs/STORYBOARD-EURO.md` screen by screen, as written. Deploy as soon as it holds, and show the captures of the walk.
+  - **ABSOLUTE PRIORITY (player, 2026-12-05):** "I could not get past the campaign's arrival screen." Implement `docs/STORYBOARD-EURO.md` screen by screen, as written.
+    - **BUILT** (`features/campaign/story/`): `script.ts` holds the choices, stops and record; `EuroStory.tsx` the screens; `storyStorage.ts` resumes where the player was.
+    - The old treaty-table page (`Construction.tsx`) is removed. Decisions taken: QUESTIONS #42.
+    - Walk: `MANDATE_INSTITUTION=campaign FIRST_FIVE_DECISIONS=9 node tools/firstFive.mjs && node tools/storyboardPage.mjs` gives `captures/first-five/campaign/storyboard.html`: 20 screens, 0 failing.
+    - **Deploy when contrast12 is clean.**
 
 ## Earlier (2026-12-05, morning — phase 3 deployed)
 
