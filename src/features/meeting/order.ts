@@ -236,17 +236,24 @@ export function leadingOrder(
    * Measured under competent play, these are watched on 15–21 % of meetings,
    * against 70–81 % for the slow ones, so the line is news, not wallpaper.
    */
-  readonly early: readonly string[]
+  readonly early: readonly { readonly line: string; readonly pkg: PolicyPackage }[]
 } {
   const institution = session.state.config.institution
   const room = { observation: session.observation, difficulty: session.state.config.difficulty }
-  const early = session.outcome.warnings
+  const early = [...session.outcome.warnings]
+    .sort((a, b) => b.meetingsHeld - a.meetingsHeld)
     .filter((warning) => warning.severity === 'watch' && warning.meetingsToTrigger !== null && warning.meetingsToTrigger <= 2)
     .map((warning) => {
       const remedy = remedyFor(warning.id, institution, room)
-      return remedy === null ? null : `Risk: ${warning.label.toLowerCase()}. ${remedy.command}`
+      return remedy === null
+        ? null
+        : { line: `Risk: ${warning.label.toLowerCase()}. ${remedy.command}`, pkg: remedy.pkg }
     })
-    .filter((line): line is string => line !== null)
+    .filter((entry): entry is { line: string; pkg: PolicyPackage } => entry !== null)
+    // One line, the most advanced: a played ECB room showed banks, spreads and
+    // markets watched at once — three lines, thirty-six words on a surface
+    // budgeted at sixty-five, for remedies that are mostly the same liquidity.
+    .slice(0, 1)
   if (tutor !== null) return { order: tutorOrder(tutor), follow: tutor.pkg, early }
   const remedy =
     session.outcome.warnings

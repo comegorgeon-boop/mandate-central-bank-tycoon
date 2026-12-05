@@ -467,7 +467,8 @@ export function MeetingScreen({
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
             {...(follow === null ? {} : { onFollow: () => onConfirm(follow) })}
-            warnings={[...severeWarnings.map((warning) => warning.message), ...early]}
+            warnings={severeWarnings.map((warning) => warning.message)}
+            early={early.map((entry) => ({ line: entry.line, onAct: () => onConfirm(entry.pkg) }))}
           />
 
           {/* "What am I trying to do?", at one gesture, on both surfaces.

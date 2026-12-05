@@ -77,3 +77,43 @@ describe('the Council remedy does what it says', () => {
     else expect(remedy.command).toContain(`${Math.abs(move)} bp`)
   })
 })
+
+describe('the early "Act" on spreads answers a rate-only player (hand-played ECB game 4)', () => {
+  it('clears a watched fragmentation risk that the rate alone leaves standing', async () => {
+    const { toolkitPackage } = await import('./toolkitRule.ts')
+    const rateOnly = (session: RunSession): PolicyPackage => ({
+      actions: toolkitPackage(session, 'ecb', 'medium').actions.filter((action) => action.instrument === 'policy_rate'),
+      communication: null,
+    })
+    const watched = (session: RunSession) => session.outcome.warnings.some((w) => w.id === 'fragmentation_crisis')
+    const after = (from: RunSession, first: PolicyPackage): RunSession => {
+      let session = from
+      for (const pkg of [first, null, null]) {
+        if (session.outcome.status !== 'active') break
+        const result = submitMeeting(session, pkg ?? rateOnly(session))
+        if (!result.ok) throw new Error("rejected")
+        session = result.session
+      }
+      return session
+    }
+    let cases = 0, cleared = 0, clearedAnyway = 0
+    for (let k = 0; k < 4 && cases < 20; k++) {
+      let session = startRun(createRunConfig({ institution: 'ecb', difficulty: 'medium', seed: `f-${k}`, simulationVersion: SIMULATION_VERSION }))
+      for (let m = 0; m < 48 && session.outcome.status === 'active' && cases < 20; m++) {
+        if (session.outcome.warnings.some((w) => w.id === 'fragmentation_crisis' && w.severity === 'watch')) {
+          const remedy = remedyFor('fragmentation_crisis', 'ecb', { observation: session.observation, difficulty: 'medium' })
+          if (remedy === null) throw new Error('no remedy')
+          cases += 1
+          if (!watched(after(session, remedy.pkg))) cleared += 1
+          if (!watched(after(session, rateOnly(session)))) clearedAnyway += 1
+        }
+        const result = submitMeeting(session, rateOnly(session))
+        if (!result.ok) throw new Error("rejected")
+        session = result.session
+      }
+    }
+    expect(cases).toBeGreaterThan(5)
+    expect(cleared / cases).toBeGreaterThan(0.9)
+    expect(cleared).toBeGreaterThan(clearedAnyway * 3)
+  }, 120_000)
+})

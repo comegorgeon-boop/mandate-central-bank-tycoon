@@ -247,6 +247,7 @@ describe('the fast endings give early notice (BRIEF, PHASE 2bis, point 6)', () =
     }
     const { order, early } = leadingOrder(watched, null)
     expect(order.command).toBe(readOrder(watched).command)
-    expect(early).toEqual([expect.stringMatching(/^Risk: systemic banking crisis\. Shore up the banks/)])
+    expect(early.map((entry) => entry.line)).toEqual([expect.stringMatching(/^Risk: systemic banking crisis\. Shore up the banks/)])
+    expect(early[0]?.pkg.actions.length).toBeGreaterThan(0)
   })
 })
