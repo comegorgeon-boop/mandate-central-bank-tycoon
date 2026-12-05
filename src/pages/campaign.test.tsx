@@ -152,6 +152,11 @@ describe('the campaign on the difficulty scale (BRIEF, PHASE 2bis, point 8)', ()
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
   }
 
+  it('a newcomer starts on easy, as in the rate game', () => {
+    open()
+    expect(screen.getByRole('button', { name: /^Easy/ }).getAttribute('aria-pressed')).toBe('true')
+  })
+
   it('easy: an adviser names the package, and Do it signs it', () => {
     open()
     choose('Easy')
@@ -169,6 +174,7 @@ describe('the campaign on the difficulty scale (BRIEF, PHASE 2bis, point 8)', ()
 
   it('medium: the table shows what the package does to its era, against signing nothing', () => {
     open()
+    choose('Medium')
     expect(document.querySelector('[data-era-preview]')?.textContent).toMatch(/^Signing nothing: 1999–2000/)
     press('More Labour mobility')
     expect(document.querySelector('[data-era-preview]')?.textContent).toMatch(/1999–2000, as proposed: .*Signing nothing/)

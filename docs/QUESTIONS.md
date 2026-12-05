@@ -1277,3 +1277,12 @@ A game that teaches "the documented record is the authority" cannot invent the s
 - (c) Leave it, and have the chapter's debrief say plainly that in this model waiting would have been as good — a provocative but honest lesson.
 
 **Not reversible / nothing applied.** Only the probe was extended.
+
+
+## 40. Phase 5: the campaign starts a newcomer on easy (APPLIED — reversible)
+
+**Why.** The rate game's setup defaults to easy, but the campaign defaulted to medium, because medium predates the difficulty choice. A first-time player therefore met the first treaty table without the adviser who names the package. That is the constant "we don't know where to go" complaint.
+
+**What changed.** The default is now easy. A choice already stored is kept.
+
+**To reverse:** the default in `loadCampaignDifficulty` (`features/campaign/storage.ts`).

@@ -63,6 +63,7 @@ describe('the prologue', () => {
   })
 
   it('medium previews the next period; easy has an adviser whose road is never forced out', () => {
+    globalThis.localStorage?.setItem('mandate.campaign.difficulty', 'medium')
     open('/campaign/prologue/snake')
     expect(document.querySelector('[data-band-preview]')).not.toBeNull()
     cleanup()

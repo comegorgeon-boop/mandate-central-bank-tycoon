@@ -131,9 +131,13 @@ const DIFFICULTY_KEY = 'mandate.campaign.difficulty'
 export function loadCampaignDifficulty(): Difficulty {
   try {
     const raw = globalThis.localStorage?.getItem(DIFFICULTY_KEY)
-    return raw === 'easy' || raw === 'hard' ? raw : 'medium'
+    // A newcomer starts on easy, as in the rate game's setup: the adviser
+    // names the package, which answers "where do I go" at the first table
+    // (phase 5). Medium used to be the default because it predates the
+    // difficulty choice. A stored choice is kept.
+    return raw === 'medium' || raw === 'hard' ? raw : 'easy'
   } catch {
-    return 'medium'
+    return 'easy'
   }
 }
 
