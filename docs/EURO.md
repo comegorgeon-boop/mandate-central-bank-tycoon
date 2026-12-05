@@ -175,3 +175,24 @@ comparison only, the screen shows the figures.
 after all, a federation) and loses the calm decade to a lighter build: in a
 decade without a crisis its moral hazard and its sovereignty are paid for
 nothing. And a calm Council will not vote it. Tested.
+
+## Before the euro: 1950–1998 (`src/simulation/euro/founding.ts`)
+
+A separate yearly model for the decades that made the euro (CAMPAGNE-EUROPE step 2). Eight economies: Germany, France, Italy, the Netherlands, "Belgium and the rest", the United Kingdom, Spain, Greece. The union's policy is a trade rung (Balassa: coal and steel, free-trade area, customs union and common market, single market), the CAP (none, income aids, guaranteed prices), the money regime after Bretton Woods (float, band, a band anchored on the mark, a single currency with or without an independent bank), capital freedom and the cohesion funds.
+
+Mechanisms, one per theory: catching up (Solow, Ben-David), trade creation and diversion (Viner, Krugman, Cecchini), the CAP's waste and transfers, the exchange rate absorbing asymmetric shocks (Mundell, Friedman), the inflation bias (Barro–Gordon) and imported credibility (Giavazzi–Pagano), the incompatible quartet (Padoa-Schioppa), the real-wage gap (Bruno–Sachs), hysteresis (Blanchard–Summers), and lost competitiveness inside a fixed rate.
+
+**The record it is held to** (rounded; Maddison for growth per head, AMECO/OECD for prices and unemployment; `founding.test.ts` checks orders of magnitude, not decimals):
+
+| | 1950–73 growth per head | 1974–92 | inflation 1975 | 1980 | 1990 | unemployment 1960 | 1985 | 1993 |
+|---|---|---|---|---|---|---|---|---|
+| Germany | 5.0 | 2.1 | 6 | 5 | 3 | 1 | 7 | 8 |
+| France | 4.0 | 1.9 | 12 | 14 | 3 | 2 | 10 | 11 |
+| Italy | 5.0 | 2.4 | 17 | 21 | 6 | 5 | 10 | 10 |
+| United Kingdom | 2.4 | 1.8 | 24 | 18 | 8 | 2 | 11 | 10 |
+| Spain | 5.8 | 1.9 | 17 | 16 | 7 | 2 | 21 | 22 |
+| Greece | 6.2 | 1.3 | 13 | 25 | 20 | 5 | 8 | 9 |
+
+**Known misses** (not bent): growth after 1973 is about half a point too low for France and Italy; British inflation falls too slowly in the 1980s and British unemployment stays too low (the domestic disinflation of 1979–83 is not modelled); German unemployment stays near 3 % instead of 7–8 %; Spain's 1980s unemployment reaches 10–16 %, not 21 %.
+
+**The score of the era** (`foundingVerdict`) is on the euro model's scale: output lost, half the excess unemployment, half the inflation off 2 %, less integration's level gain. A permanent level gain counts every year it lasts, so the trade ladder weighs more than any cycle: it is the course's lesson that the first rungs brought most of Europe's prosperity.
