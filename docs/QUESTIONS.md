@@ -1518,3 +1518,37 @@ The corridor (`src/features/campaign/story/`) is gone. In its place: `src/simula
 **To reverse:** restore `src/features/campaign/story/` from commit `342854f` and its `CampaignPage.tsx`.
 
 **#46 addendum (after the deploy): a failed second vote.** The browser walk on the site ended without a euro: the player chose "vote again" after France's no, then Denmark said no to the second vote and nothing was offered. The engine's adviser never met this, because its decision carried the opt-out into the revote. **Rule now (both roads): when a second vote fails only on countries small enough to stay out, they stay out and the treaty passes** — the guarantees of a second vote were opt-outs (Edinburgh, 1992). The walk's policy now loses the euro in 5 seeds of 200 (France saying no twice), against 17 before; easy's adviser still beats history on 399 seeds of 400; history's road 40.1 (was 40.6). To reverse: drop `attempt === 1` from the opt-out test in `playRoad`.
+
+## 47. Build Europe, step 2: from 1950 (APPLIED — reversible)
+
+Three parts, on the branch `winter/phase-3-euro-step2`:
+- **2a, the economy 1950–1998** (`euro/founding.ts`, docs/EURO.md "Before the euro"): eight economies, the trade ladder, the CAP, money regimes after Bretton Woods, capital freedom, cohesion funds; one mechanism per theory (catching up, Viner, Barro–Gordon, Giavazzi–Pagano, Padoa-Schioppa's quartet, Bruno–Sachs, hysteresis, lost competitiveness).
+- **2b, the founding road** (`euro/foundingRoad.ts`): the founding moves are priced and ratified by the same peoples and votes as after 1991 (`oddsFor`/`voteOn` factored out of `support.ts`). At the end of 1990 the union it leaves (members, support, a currency or a government already signed) is where Maastricht starts (`playRoad`'s `initialState`).
+- **2c, the screens**: the arrival offers "Start in 1950" (primary) or "Or start at Maastricht, in 1991"; nine stops 1950–1986 (Schuman, the Defence Community, Rome, the CAP, the empty chair, Werner, the snake and the first enlargement, the EMS, the Single Act); a recap of 1950–1990; the band mini-game is optional at the 1972 and 1979 stops (no longer on the arrival).
+
+**Choices I made.**
+1. **The UK's economy** is in the founding model (it joins in 1973 by the record; a card keeps it out, another brings it in in 1958). After 1991 it still reads the area's cycle (#45): the euro model is unchanged.
+2. **Trade, the CAP and the bands weigh on support when signed but leave no standing drag**: the 1991 calibration assumed them. A currency, majority voting and a government above the nations carry over and keep weighing.
+3. **Utilitarian support (Gabel)**: a people weighs what a trade rung will bring it (0.5 point of support per point of expected level gain, by openness). Without it Denmark sank the Single Act in 37 seeds of 40.
+4. **The Single Act's majority voting is for the market's laws only**: half the price of general majority voting, and it does not switch the union to majority voting (Maastricht and Lisbon do).
+5. **Freeing capital takes nothing from the countries already free** (the UK since 1979, Germany by 1981, the Netherlands by 1986): without it Britain vetoed the 1988 directive it had championed.
+6. **A single currency before Maastricht has the members' average credibility unless its bank is independent** (Werner's plan had no independent bank; independence was Germany's condition in 1992). An independent bank costs 2 more tenths.
+7. **A newcomer whose currency could not hold a band floats outside it** (credibility under 0.5: the pound, the drachma, the peseta at entry).
+8. **The score of a 1950 run adds the founding era's** (`foundingVerdict`: output lost, half the excess unemployment, half the inflation, less integration's level gain). A permanent level gain counts every year, so the trade ladder outweighs any cycle. **The final screen therefore shows the score against history** ("Against history: +N points") rather than an absolute number, for either start.
+9. **The Single Act and the 1988 measures are separate cards** of one stop (1986): the market from 1993, capital freed from 1990, funds doubled from 1990, each from its own date (`stages`).
+10. **Sovereignty given up now counts the founding union too** (history's 1990 union for a run that starts at Maastricht), so its gauge reads higher than in 1d at the same architecture.
+
+**Measured** (40 seeds, lower is better; `npx tsx src/simulation/dev/founding.ts`, `dev/foundingRoad.ts`):
+- From 1991 nothing changes: history 30.9, easy's adviser 17.9.
+- From 1950: history −71.5, easy's adviser −102.3 (beats history on 40 seeds of 40).
+- Part 6 from 1950: the federation forced in 1954 −99.9; the customs union forever −78.1; "everyone at once" (Britain from 1958) −129.3; Werner in 1970 −102.3.
+
+**What the theory predicts and the model does not give yet** (not bent; part 6 says look for the missing mechanism):
+- **The federation of 1954 does not "break"**: it fails in France (passes 33 % of the time, against "almost impossible") and the road goes on as if it had not been tried. Missing: the cost of a failed great ambition to the later treaties (France's 1954 no poisoned supranationalism for a decade).
+- **"Everyone at once" comes out best**: bringing Britain in from 1958 adds its trade. Missing: de Gaulle's vetoes (1963, 1967) and Britain's preference for free trade over the union; Spain, Portugal and Greece cannot be admitted early in this version (they were dictatorships until the 1970s).
+- **Werner in 1970 never passes** (a referendum on giving up the currency in France and the Netherlands at the support of 1970), so it scores as if it had not been proposed; when forced in the model (2a's test), a pooled bank makes Germany import inflation and the union does worse than history, as the course says.
+- **The Single Act passes in about a third of history's seeds**: Denmark's referendum (model about 25 % a vote; real 56 % yes in 1986).
+- **Capital freedom has no modelled gain**, only the risk of attacks; the adviser therefore leaves it out.
+- Growth after 1973 half a point low for France and Italy; British disinflation in the 1980s and German unemployment too low (docs/EURO.md).
+
+**To reverse:** the arrival's primary back to Maastricht (`ArrivalScreen`); remove `FOUNDING_STOPS` from `STOPS`; `EuropeRun.start` then defaults to 1991 and every 1991 run is unchanged.
