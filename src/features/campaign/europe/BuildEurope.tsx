@@ -149,7 +149,7 @@ function ByCountry({ support }: { readonly support: Readonly<Partial<Record<stri
       <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
         {rows.map((p) => (
           <li key={p.id} data-country={p.id} className="flex justify-between">
-            <span className="truncate">{PolityName(p.id)}</span>
+            <span className="truncate">{rowName(PolityName(p.id))}</span>
             <span className="tabular-nums text-onwood">{Math.round(support[p.id] ?? 0)}</span>
           </li>
         ))}
@@ -422,7 +422,7 @@ function VoteScreen({
       <ul data-votes className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         {step.result.votes.map((v) => (
           <li key={v.polity} data-vote={v.polity} data-yes={v.yes} className="flex justify-between border-t border-edge-room py-1">
-            <span className="truncate text-onwood">{PolityName(v.polity)}</span>
+            <span className="truncate text-onwood">{rowName(PolityName(v.polity))}</span>
             <span className={v.yes ? 'text-good-onwood' : 'font-semibold text-bad-onwood'}>
               {v.yes ? 'Yes' : 'No'} <span className="text-2xs text-onwood-soft">{METHOD[v.method]}</span>
             </span>
@@ -567,7 +567,7 @@ function RunScreen({
               .filter((m) => m.member)
               .map((m) => (
                 <li key={m.id} data-run-member={m.id} className="grid grid-cols-[7rem_1fr] items-center gap-2">
-                  <span className="truncate text-sm text-onwood">{foundingName(m.id)}</span>
+                  <span className="truncate text-sm text-onwood">{rowName(foundingName(m.id))}</span>
                   <span className="block">
                     <span className="block h-3 rounded-sm bg-accent transition-[width] duration-500" style={{ width: `${Math.min(100, (m.unemployment / 25) * 100)}%` }} />
                     <span className="mt-0.5 block h-1 rounded-sm bg-bad-onwood transition-[width] duration-500" style={{ width: `${Math.min(100, (Math.max(0, m.inflation) / 25) * 100)}%` }} />
@@ -582,7 +582,7 @@ function RunScreen({
           <ul data-run-members className="mt-2 space-y-2">
             {POLITIES.filter((p) => support[p.id] !== undefined).map((p) => (
               <li key={p.id} data-run-member={p.id} className="grid grid-cols-[7rem_1fr] items-center gap-2">
-                <span className="truncate text-sm text-onwood">{PolityName(p.id)}</span>
+                <span className="truncate text-sm text-onwood">{rowName(PolityName(p.id))}</span>
                 <span className="block h-3 rounded-sm bg-accent transition-[width] duration-500" style={{ width: `${support[p.id] ?? 0}%` }} />
               </li>
             ))}
@@ -604,7 +604,7 @@ function RunScreen({
               if (m === undefined) return null
               return (
                 <li key={profile.id} data-run-member={profile.id} className="grid grid-cols-[7rem_1fr] items-center gap-2">
-                  <span className="truncate text-sm text-onwood">{profile.name}</span>
+                  <span className="truncate text-sm text-onwood">{rowName(profile.name)}</span>
                   <span className="block">
                     <span className="block h-3 rounded-sm bg-accent transition-[width] duration-500" style={{ width: `${Math.min(100, (m.unemployment / 30) * 100)}%` }} />
                     <span className="mt-0.5 block h-1 rounded-sm bg-bad-onwood transition-[width] duration-500" style={{ width: `${Math.min(100, (Math.max(0, m.spread) / 1000) * 100)}%` }} />
@@ -620,6 +620,19 @@ function RunScreen({
       </button>
     </section>
   )
+}
+
+/**
+ * A country's name in a bar row, short enough for a phone's 7rem column:
+ * "Belgium and th…" and "The United Kin…" were cut in the captures.
+ */
+function rowName(name: string): string {
+  const short: Readonly<Record<string, string>> = {
+    'the united kingdom': 'Britain',
+    'the netherlands': 'Netherlands',
+    'belgium and the rest': 'Belgium & co.',
+  }
+  return short[name.toLowerCase()] ?? name.charAt(0).toUpperCase() + name.slice(1)
 }
 
 // ---------------------------------------------------------------- the era recap

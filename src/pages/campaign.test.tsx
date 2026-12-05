@@ -159,6 +159,8 @@ describe('a stop, screen by screen (part 3)', () => {
     click('[data-primary]')
     expect(phase()).toBe('vote')
     expect(all('[data-vote]').length).toBe(11)
+    // Names fit a phone's column: no "The United Ki…".
+    expect(q('[data-vote="uk"]')?.textContent).toMatch(/^Britain/)
     expectRules()
     if (q('[data-remedy]') !== null) click('[data-remedy="revote"]')
     click('[data-primary]')
