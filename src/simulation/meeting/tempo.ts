@@ -120,7 +120,7 @@ export function readTempo(session: RunSession): TempoReading {
    * is what keeps that from drowning the player.
    */
   if (index === 0) {
-    return { tempo: 'quick', because: 'Every tool is yours. Bring inflation into the zone.' }
+    return { tempo: 'quick', because: 'Every tool is yours. The order above says where to start.' }
   }
 
   // The world as it was at the last meeting, for every "has this changed"

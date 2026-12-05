@@ -47,6 +47,10 @@ describe('the sandbox (BRIEF phase 3)', () => {
     open('/campaign/sandbox')
     fireEvent.click(document.querySelector('[data-sandbox-chair="sovereign"]') as HTMLElement)
     expect(screen.getByRole('button', { name: 'Enter the first meeting' })).toBeInTheDocument()
+    // The briefing says what is happening and on what (phase 4 walk).
+    expect(document.querySelector('[data-briefing-scenario]')?.textContent?.length ?? 0).toBeGreaterThan(80)
+    expect(document.querySelector('[data-briefing-architecture]')?.textContent).toMatch(/you built/)
+    expect(document.body.textContent).not.toMatch(/fictional and generated/)
   })
 })
 
