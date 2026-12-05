@@ -8,11 +8,17 @@ import {
   rungOf,
   type Architecture,
   type Chapter,
+  type Difficulty,
 } from '../simulation/index.ts'
 import { useRun } from '../features/game/runContext.ts'
 import { randomSeed } from '../features/game/seed.ts'
 import { Construction } from '../features/campaign/Construction.tsx'
-import { loadCampaign, loadConstruction } from '../features/campaign/storage.ts'
+import {
+  loadCampaign,
+  loadCampaignDifficulty,
+  loadConstruction,
+  saveCampaignDifficulty,
+} from '../features/campaign/storage.ts'
 
 /**
  * The euro-area campaign (docs/EURO.md). First, build the union: treaty
@@ -40,18 +46,67 @@ function Ladder({ architecture }: { readonly architecture: Architecture }) {
   )
 }
 
+/**
+ * The same scale as the rate game (BRIEF, PHASE 2bis, point 8). At the treaty
+ * table, easy has an adviser whose road keeps the union whole, medium shows
+ * what each package does to the era, hard has only the debate; in the chair,
+ * the difficulty is the rate game's own.
+ */
+const CAMPAIGN_DIFFICULTY: Readonly<Record<Difficulty, { readonly name: string; readonly summary: string }>> = {
+  easy: { name: 'Easy', summary: 'An adviser names the package. Follow it and the union holds.' },
+  medium: { name: 'Medium', summary: 'See what each package does to the years it opens.' },
+  hard: { name: 'Hard', summary: 'Only the debate, as the governments had it.' },
+}
+
+function DifficultyChoice({
+  value,
+  onChange,
+}: {
+  readonly value: Difficulty
+  readonly onChange: (difficulty: Difficulty) => void
+}) {
+  return (
+    <fieldset data-campaign-difficulty className="mt-6">
+      <legend className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">Difficulty</legend>
+      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        {(['easy', 'medium', 'hard'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={value === id}
+            onClick={() => onChange(id)}
+            className={`rounded-md border px-3 py-2 text-left ${
+              value === id ? 'border-edge-accent bg-accent text-on-accent' : 'border-edge-room text-onwood'
+            }`}
+          >
+            <span className="block text-sm font-semibold">{CAMPAIGN_DIFFICULTY[id].name}</span>
+            <span className={`block text-xs ${value === id ? 'text-on-accent' : 'text-onwood-soft'}`}>
+              {CAMPAIGN_DIFFICULTY[id].summary}
+            </span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 export default function CampaignPage() {
   const navigate = useNavigate()
   const { begin } = useRun()
   const [decisions, setDecisions] = useState(() => loadConstruction())
   const architecture = decisions[decisions.length - 1]?.architecture ?? LAUNCH_ARCHITECTURE
   const records = loadCampaign().chapters
+  const [difficulty, setDifficulty] = useState<Difficulty>(() => loadCampaignDifficulty())
+  const choose = (next: Difficulty): void => {
+    setDifficulty(next)
+    saveCampaignDifficulty(next)
+  }
 
   const chair = (chapter: Chapter): void => {
     if (chapter.scenario === null) return
     begin({
       institution: 'ecb',
-      difficulty: 'medium',
+      difficulty,
       seed: randomSeed(),
       scenario: chapter.scenario,
       architecture,
@@ -67,8 +122,9 @@ export default function CampaignPage() {
         insurance costs sovereignty — and history runs on what you signed.
       </p>
 
+      <DifficultyChoice value={difficulty} onChange={choose} />
       <Ladder architecture={architecture} />
-      <Construction onChange={setDecisions} />
+      <Construction onChange={setDecisions} difficulty={difficulty} />
 
       <section aria-labelledby="chair-heading" className="mt-12 border-t border-edge-room pt-6">
         <h2 id="chair-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">

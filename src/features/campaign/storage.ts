@@ -2,9 +2,11 @@ import {
   LAUNCH_ARCHITECTURE,
   decodeArchitecture,
   encodeArchitecture,
+  signable,
   type Architecture,
   type CampaignFigures,
   type ChapterId,
+  type Difficulty,
   type TableDecision,
 } from '../../simulation/index.ts'
 
@@ -88,6 +90,11 @@ export function loadConstruction(): readonly TableDecision[] {
     for (const entry of parsed as Array<{ a?: unknown; admitted?: unknown }>) {
       const architecture = typeof entry.a === 'string' ? decodeArchitecture(entry.a) : null
       if (architecture === null) break
+      // A construction saved before institutions waited for their crisis
+      // (BRIEF, PHASE 2bis, point 8) stops at the first table it could no
+      // longer sign: the rest of it is a history that cannot happen now.
+      const previous = decisions[decisions.length - 1]?.architecture ?? LAUNCH_ARCHITECTURE
+      if (!signable(previous, architecture, decisions.length)) break
       decisions.push({
         architecture,
         ...(typeof entry.admitted === 'boolean' ? { admitted: entry.admitted } : {}),
@@ -112,5 +119,28 @@ export function saveConstruction(decisions: readonly TableDecision[]): void {
     )
   } catch {
     // Not remembered; the campaign continues in this tab.
+  }
+}
+
+const DIFFICULTY_KEY = 'mandate.campaign.difficulty'
+
+/**
+ * The campaign's difficulty, the same scale as the rate game (BRIEF, PHASE
+ * 2bis, point 8): what the treaty table tells you, and the chair you take.
+ */
+export function loadCampaignDifficulty(): Difficulty {
+  try {
+    const raw = globalThis.localStorage?.getItem(DIFFICULTY_KEY)
+    return raw === 'easy' || raw === 'hard' ? raw : 'medium'
+  } catch {
+    return 'medium'
+  }
+}
+
+export function saveCampaignDifficulty(difficulty: Difficulty): void {
+  try {
+    globalThis.localStorage?.setItem(DIFFICULTY_KEY, difficulty)
+  } catch {
+    // A browser that refuses storage plays at the default next time.
   }
 }

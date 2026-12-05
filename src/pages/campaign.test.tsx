@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../App'
 import { TREATY_TABLES } from '../simulation/index.ts'
+import { openingLine } from '../features/meeting/mascotLine.ts'
 
 /**
  * Build the euro through the real app (BRIEF phase 3): treaty tables at the
@@ -35,9 +36,23 @@ describe('build the euro', () => {
   it('opens at Maastricht, one step per lever', () => {
     open()
     expect(table()).toBe('1999')
-    press('More Banking union')
-    expect(screen.getByRole('button', { name: 'More Banking union' })).toBeDisabled()
+    press('More Labour mobility')
+    expect(screen.getByRole('button', { name: 'More Labour mobility' })).toBeDisabled()
     expect(document.querySelector('[data-ladder]')).not.toBeNull()
+  })
+
+  it('brings each institution with the crisis that asked for it (BRIEF, PHASE 2bis, point 8)', () => {
+    open()
+    expect(screen.queryByRole('button', { name: 'More Banking union' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'More Lender of last resort' })).toBeNull()
+    sign() // 1999
+    press('Admit')
+    sign() // 2001
+    sign() // 2004
+    expect(table()).toBe('2008')
+    expect(screen.getByRole('button', { name: 'More Banking union' })).toBeEnabled()
+    expect(document.querySelector('[data-born-of="bankingUnion"]')?.textContent).toMatch(/crash/)
+    expect(screen.queryByRole('button', { name: 'More Lender of last resort' })).toBeNull()
   })
 
   it('runs the years after a signature and compares the era with the record', () => {
@@ -69,7 +84,7 @@ describe('build the euro', () => {
 
   it('blocks a lone insurance in calm', () => {
     open()
-    press('More Lender of last resort')
+    press('More Structural funds')
     expect(screen.getByRole('status').textContent).toMatch(/^Blocked/)
     expect(document.querySelector('[data-sign]')).toBeDisabled()
   })
@@ -104,5 +119,50 @@ describe('the advisers at the table', () => {
     open()
     sign()
     expect(document.querySelector('[data-lesson="walters"]')).not.toBeNull()
+  })
+})
+
+describe('the campaign on the difficulty scale (BRIEF, PHASE 2bis, point 8)', () => {
+  const choose = (name: 'Easy' | 'Medium' | 'Hard'): void => {
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
+  }
+
+  it('easy: an adviser names the package, and Do it signs it', () => {
+    open()
+    choose('Easy')
+    expect(document.querySelector('[data-table-adviser]')).not.toBeNull()
+    expect(document.querySelector('[data-era-preview]')).toBeNull()
+    fireEvent.click(document.querySelector('[data-follow-adviser]') as HTMLElement)
+    expect(table()).toBe('2001')
+    // The adviser answers the admission too.
+    expect(document.querySelector('[data-table-adviser]')?.textContent).toMatch(/Admit|Refuse/)
+  })
+
+  it('medium: the table shows what the package does to its era, against signing nothing', () => {
+    open()
+    expect(document.querySelector('[data-era-preview]')?.textContent).toMatch(/^Signing nothing: 1999–2000/)
+    press('More Labour mobility')
+    expect(document.querySelector('[data-era-preview]')?.textContent).toMatch(/1999–2000, as proposed: .*Signing nothing/)
+    expect(document.querySelector('[data-era-preview-rest]')?.textContent).toMatch(/^To 20\d\d, if nothing more is signed/)
+    expect(document.querySelector('[data-table-adviser]')).toBeNull()
+  })
+
+  it('hard: only the debate', () => {
+    open()
+    choose('Hard')
+    expect(document.querySelector('[data-era-preview]')).toBeNull()
+    expect(document.querySelector('[data-table-adviser]')).toBeNull()
+    expect(document.querySelectorAll('[data-adviser]').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('remembers the choice and takes the chair at it', () => {
+    open()
+    choose('Hard')
+    cleanup()
+    open()
+    expect(screen.getByRole('button', { name: /^Hard/ })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(document.querySelector('[data-play-chapter="sovereign"]') as HTMLElement)
+    expect(document.body.textContent).toContain(openingLine('hard'))
+    expect(document.body.textContent).not.toContain(openingLine('medium'))
   })
 })

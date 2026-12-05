@@ -327,19 +327,29 @@ async function walk({
     // Council's red and green chips), then an era recap with its chart, then
     // the final recap of a union that broke.
     await page.goto(`${base}/campaign`)
-    await page.getByRole('button', { name: 'More Lender of last resort' }).click()
+    // Structural funds: on the table from 1999 and blocked by a calm Council
+    // (the lender of last resort now waits for 2010, BRIEF 2bis point 8).
+    await page.getByRole('button', { name: 'More Structural funds' }).click()
     await audit(page, `${direction}:page:campaign:table`)
-    await page.getByRole('button', { name: 'Less Lender of last resort' }).click()
+    await page.getByRole('button', { name: 'Less Structural funds' }).click()
     await page.click('[data-sign]')
     await audit(page, `${direction}:page:campaign:era`)
     for (let i = 0; i < 12 && (await page.locator('[data-sign]').count()) > 0; i += 1) {
       if ((await page.locator('[data-admission]').count()) > 0) {
         await page.getByRole('button', { name: 'Admit' }).click()
       }
+      if ((await page.locator('[data-born-of]').count()) > 0 && i < 3) {
+        await audit(page, `${direction}:page:campaign:born-of`)
+      }
       await page.click('[data-sign]')
     }
     await audit(page, `${direction}:page:campaign:final`)
     await page.evaluate(() => globalThis.localStorage.removeItem('mandate.construction.v1'))
+    // Easy: the adviser's box and its Do it.
+    await page.goto(`${base}/campaign`)
+    await page.getByRole('button', { name: /^Easy/ }).click()
+    await audit(page, `${direction}:page:campaign:easy`)
+    await page.evaluate(() => globalThis.localStorage.removeItem('mandate.campaign.difficulty'))
     await page.goto(`${base}/`)
   }
 

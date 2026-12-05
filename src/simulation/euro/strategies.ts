@@ -8,8 +8,8 @@
  *   (2012), supervision (2014) and resolution (2016), the recovery fund and
  *   unemployment reinsurance loans (2020), the transmission protection
  *   instrument and the minimum-wage directive (2022).
- * - expert: reads what is coming and builds before it comes, within what a
- *   calm Council will pass, then completes it in the crisis.
+ * - expert: builds what is on the table before it is needed, and each
+ *   institution the moment its crisis brings it (`tables.ts`, `BORN_OF`).
  * - naive: never returns to the treaty table after Maastricht.
  * - bad: answers everything with discipline and nothing with insurance,
  *   and adds a wage floor that blocks the one adjustment left (wages).
@@ -48,14 +48,32 @@ export const HISTORICAL_CHOICES: HistoryChoices = {
 export const REFERENCE_STRATEGIES: Readonly<Record<'expert' | 'naive' | 'bad', HistoryChoices>> = {
   expert: {
     refused: [],
+    // Builds what is on the table before it is needed, and each institution
+    // the moment its crisis puts it there (`tables.ts`, `BORN_OF`) — and only
+    // what the Council of that year passes (`tables.test.ts` checks both).
+    // In the calm the Council passes mobility and nothing else; the crash
+    // lets supervision and the funds through, 2010 the backstop and the
+    // reinsurance, 2012 the first federal budget.
     timeline: [
       { from: 1999, architecture: L },
-      { from: 2004, architecture: { ...L, bankingUnion: 1 } },
-      { from: 2006, architecture: { ...L, bankingUnion: 2, mobility: 1 } },
-      { from: 2008, architecture: { ...L, bankingUnion: 2, mobility: 1, lastResort: 1, federalBudget: 1 } },
+      { from: 2001, architecture: { ...L, mobility: 1 } },
+      { from: 2004, architecture: { ...L, mobility: 2 } },
+      { from: 2008, architecture: { ...L, mobility: 2, bankingUnion: 1, structuralFunds: 2 } },
       {
         from: 2010,
-        architecture: { ...L, bankingUnion: 3, mobility: 1, lastResort: 1, federalBudget: 1, unemploymentReinsurance: 1 },
+        architecture: { ...L, mobility: 2, bankingUnion: 2, structuralFunds: 2, lastResort: 1, unemploymentReinsurance: 1 },
+      },
+      {
+        from: 2012,
+        architecture: {
+          ...L,
+          mobility: 2,
+          bankingUnion: 2,
+          structuralFunds: 2,
+          lastResort: 1,
+          unemploymentReinsurance: 1,
+          federalBudget: 1,
+        },
       },
     ],
   },
