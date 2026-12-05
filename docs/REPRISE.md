@@ -30,11 +30,17 @@
     4. Euro chapters in the chair measured (probe extended): 2010 is sound; in 2021 waiting scores best, see QUESTIONS #39 (open, nothing changed).
     5. First-five on medium is done (`MANDATE_DIFFICULTY=medium`): no console errors, and screens stay in the easy walk's budget. Two fixes: the press card is never asked at two meetings running, and while it is open the action bar gives way to "Back to the dial". **Merged and DEPLOYED (version 935e9c4c).** Contrast was clean on 812 states; offline is clean against the site.
   - **Where phase 5 stands.** All three ideas DIRECTION.md left unbuilt have been dealt with: the press conference and the dated objective are built; the no-confidence vote is declined.
-  - **Next, euro area first:**
-    1. ECB first-five on medium (`MANDATE_INSTITUTION=ecb MANDATE_DIFFICULTY=medium`).
-    2. Then the campaign walk again.
-    3. Fix what they show.
-  - **Open for the player:** QUESTIONS #39 (the 2021 chapter, where waiting scores best).
+  - **ECB first-five on medium: DONE.** No console errors. The reaction screen was the heaviest, at 270 words and 32 figures. Dissents now say their fact once and the neutral press answer is no longer echoed, which brings it to about 243. **Merged and DEPLOYED (version 232b48de).** Offline is clean against the site.
+  - **Campaign walk: DONE.** No console errors. The debate folds on easy, and the first era draws no chart. About −50 words per table and recap. Committed; contrast11 is running. **Merge and deploy as phase 5 batch 4 when it is clean.**
+  - **Next:** the campaign landing page (350 words before the first table: the intro, the difficulty choice, the ladder, the prologue, the chair, the sandbox). See what can fold before the first signature.
+  - **#39 decided by the player → QUESTIONS #41:**
+    - BUILT: the hidden anchor, the anchor reading, the credit drag, `chairDifficulty`.
+    - STILL TO DO: the two-sided debrief (point 3), and the anchor on the quick surface.
+  - **ABSOLUTE PRIORITY (player, 2026-12-05):** "I could not get past the campaign's arrival screen." Implement `docs/STORYBOARD-EURO.md` screen by screen, as written.
+    - **BUILT** (`features/campaign/story/`): `script.ts` holds the choices, stops and record; `EuroStory.tsx` the screens; `storyStorage.ts` resumes where the player was.
+    - The old treaty-table page (`Construction.tsx`) is removed. Decisions taken: QUESTIONS #42.
+    - Walk: `MANDATE_INSTITUTION=campaign FIRST_FIVE_DECISIONS=9 node tools/firstFive.mjs && node tools/storyboardPage.mjs` gives `captures/first-five/campaign/storyboard.html`: 20 screens, 0 failing.
+    - **Deploy when contrast12 is clean.**
 
 ## Earlier (2026-12-05, morning — phase 3 deployed)
 

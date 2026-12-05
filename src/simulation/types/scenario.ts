@@ -297,6 +297,17 @@ export interface Scenario {
    */
   readonly phillipsGapSlope: number
   /**
+   * An anchor whose strength nobody knew at the time (QUESTIONS #39).
+   *
+   * When set, each run draws — from its seed, hidden from the player — a
+   * multiplier on how hard an inflation miss erodes the anchor, between
+   * `robust` and `fragile`. Some runs the expectations hold through the
+   * shock; some runs they let go and the wage-price spiral starts. Waiting
+   * becomes a bet and raising an insurance with a price. Absent: 1, as
+   * everywhere else. See `anchorFragility`.
+   */
+  readonly uncertainAnchor?: { readonly robust: number; readonly fragile: number }
+  /**
    * How fast this economy closes its own output gap.
    *
    * The 1983 recovery was violent — real GDP grew 4.6 % — while the real funds

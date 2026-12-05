@@ -291,4 +291,17 @@ export const MEMBER_DYNAMICS = {
   transmissionBreakSpread: 250,
   /** Share of policy transmission lost at twice the break spread. */
   transmissionBreakLoss: 0.55,
+  /**
+   * The credit crunch a strained member pays (QUESTIONS #39, point 4):
+   * points of its output gap lost a year per hundred basis points of spread
+   * beyond the break. Beyond the break its banks and its government borrow at
+   * its own premium, so credit tightens, firms cut, jobs go — as in 2010-12.
+   *
+   * Unlike every other member channel this one is NOT renormalised away: the
+   * member's loss, weighted by its size, comes off the area's own output gap
+   * (`fragmentationDrag`). Before it, a member's crisis averaged to zero by
+   * construction, the area never felt it, and the architecture changed the
+   * spreads but never the score — half the euro mode was decorative.
+   */
+  creditDrag: 1.0,
 } as const

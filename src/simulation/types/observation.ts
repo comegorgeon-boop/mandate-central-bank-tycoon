@@ -6,6 +6,7 @@ export type SeriesId =
   | 'core_inflation'
   | 'inflation_expectations'
   | 'inflation_expectations_1y'
+  | 'expectations_anchor'
   | 'neutral_rate_estimate'
   | 'wage_growth'
   | 'import_prices'

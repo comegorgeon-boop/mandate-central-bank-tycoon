@@ -104,6 +104,12 @@ export interface SubstepContext {
    */
   readonly inflationTarget: number
   /**
+   * Multiplier on how hard an inflation miss erodes the anchor: 1 in every
+   * mandate but one whose scenario declares an uncertain anchor, where it is
+   * drawn per run from the seed. See `Scenario.uncertainAnchor`.
+   */
+  readonly anchorFragility?: number
+  /**
    * How far the inflation this mandate inherited sat from its objective, in
    * points, and how much of the mandate has elapsed.
    *
@@ -291,16 +297,22 @@ export function advanceSubstep(
 
   const anchoringTarget = clamp(
     1 -
-      EXPECTATIONS.anchoringMissSensitivity * missPressure +
+      EXPECTATIONS.anchoringMissSensitivity * (ctx.anchorFragility ?? 1) * missPressure +
       EXPECTATIONS.anchoringCredibility * ((latent.credibility - 50) / 50) +
       anchorResolve -
       EXPECTATIONS.anchoringIndependence * independencePressure,
     0,
     1,
   )
+  // A fragile anchor gives way faster as well as further; recovery keeps the
+  // model's own pace whatever the draw (QUESTIONS #39). 1 everywhere else.
+  const fragility = ctx.anchorFragility ?? 1
+  const anchoringSpeed =
+    anchoringTarget < latent.anchoring
+      ? EXPECTATIONS.anchoringAdjustment * fragility
+      : EXPECTATIONS.anchoringAdjustment
   next.anchoring =
-    latent.anchoring +
-    EXPECTATIONS.anchoringAdjustment * (anchoringTarget - latent.anchoring) * dt
+    latent.anchoring + anchoringSpeed * (anchoringTarget - latent.anchoring) * dt
 
   // ---- 6. Phillips curve: core inflation ---------------------------------
   const unitLabourCost =

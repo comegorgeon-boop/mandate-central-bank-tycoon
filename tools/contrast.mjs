@@ -323,32 +323,34 @@ async function walk({
       await page.goto(`${base}/${path}`)
       await audit(page, `${direction}:page:${path}`)
     }
-    // The euro campaign: the first treaty table with a blocked proposal (the
-    // Council's red and green chips), then an era recap with its chart, then
-    // the final recap of a union that broke.
+    // The euro campaign, as the storyboard draws it: every kind of screen,
+    // once, from the difficulty to the grand recap (docs/STORYBOARD-EURO.md).
+    await page.evaluate(() => {
+      globalThis.localStorage.removeItem('mandate.campaign.story.v1')
+      globalThis.localStorage.removeItem('mandate.campaign.difficulty')
+    })
     await page.goto(`${base}/campaign`)
-    // Structural funds: on the table from 1999 and blocked by a calm Council
-    // (the lender of last resort now waits for 2010, BRIEF 2bis point 8).
-    await page.getByRole('button', { name: 'More Structural funds' }).click()
-    await audit(page, `${direction}:page:campaign:table`)
-    await page.getByRole('button', { name: 'Less Structural funds' }).click()
-    await page.click('[data-sign]')
-    await audit(page, `${direction}:page:campaign:era`)
-    for (let i = 0; i < 12 && (await page.locator('[data-sign]').count()) > 0; i += 1) {
-      if ((await page.locator('[data-admission]').count()) > 0) {
-        await page.getByRole('button', { name: 'Admit' }).click()
+    const storyPhase = () => page.locator('[data-story-phase]').first().getAttribute('data-story-phase')
+    const seen = new Set()
+    for (let i = 0; i < 60; i += 1) {
+      const now = await storyPhase()
+      if (!seen.has(now)) {
+        seen.add(now)
+        if (now === 'choice') await page.locator('[data-option]').first().click()
+        await audit(page, `${direction}:page:campaign:${now}`)
       }
-      if ((await page.locator('[data-born-of]').count()) > 0 && i < 3) {
-        await audit(page, `${direction}:page:campaign:born-of`)
+      if (now === 'final') break
+      if (now === 'run') await page.locator('[data-skip]').click()
+      else {
+        if (now === 'choice') {
+          const advised = page.locator('[data-option]:has([data-advised])')
+          await (await advised.count() > 0 ? advised : page.locator('[data-option]')).first().click()
+        }
+        await page.locator('[data-primary]').click()
       }
-      await page.click('[data-sign]')
+      await page.waitForTimeout(150)
     }
-    await audit(page, `${direction}:page:campaign:final`)
-    await page.evaluate(() => globalThis.localStorage.removeItem('mandate.construction.v1'))
-    // Easy: the adviser's box and its Do it.
-    await page.goto(`${base}/campaign`)
-    await page.getByRole('button', { name: /^Easy/ }).click()
-    await audit(page, `${direction}:page:campaign:easy`)
+    await page.evaluate(() => globalThis.localStorage.removeItem('mandate.campaign.story.v1'))
     // The prologue: a band under pressure, then its recap with the trilemma.
     await page.goto(`${base}/campaign/prologue/ems`)
     await audit(page, `${direction}:page:prologue:period`)

@@ -3,6 +3,7 @@ import type { SeriesId } from '../types/observation.ts'
 import type { InstrumentId, PolicyPackage } from '../types/policy.ts'
 import type { SimulationState } from '../types/state.ts'
 import { clampLatentState } from '../config/bounds.ts'
+import type { MemberLatent } from '../types/state.ts'
 import { advanceTrueState, applyEffects } from '../engine/advanceTrueState.ts'
 import { applyPolicyPackage } from '../engine/applyPolicyPackage.ts'
 import { resolveEvent } from '../events/resolveEvent.ts'
@@ -188,8 +189,30 @@ export function advanceArm(
       ? base.latent
       : clampLatentState(applyEffects(base.latent, immediate), base.stepIndex, [])
 
+  // The members the events hit, hit the same way in the arm: a member's
+  // offsets move its spread, and past the break its spread moves the area.
+  const deltas = events.flatMap((record) => record.memberDeltas ?? [])
+  const members: readonly MemberLatent[] =
+    deltas.length === 0
+      ? base.members
+      : base.members.map((member) =>
+          deltas
+            .filter((delta) => delta.id === member.id)
+            .reduce<MemberLatent>(
+              (current, delta) => ({
+                ...current,
+                inflationOffset: current.inflationOffset + delta.inflationOffset,
+                outputGapOffset: current.outputGapOffset + delta.outputGapOffset,
+                unemploymentOffset: current.unemploymentOffset + delta.unemploymentOffset,
+                spread: current.spread + delta.spread,
+              }),
+              member,
+            ),
+        )
+
   return advanceTrueState({
     ...base,
+    members,
     rng: drawn,
     latent: { ...withEffects, meetingsSinceEvent: sinceEvent },
     pendingEffects: [...base.pendingEffects, ...pending],

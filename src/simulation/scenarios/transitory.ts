@@ -817,6 +817,11 @@ export const TRANSITORY_ECB_2021: Scenario = {
   // true here: almost all of the area's inflation arrived through the import
   // bill and left the same way.
   phillipsGapSlope: 0.14,
+  // **The anchor nobody could read** (QUESTIONS #39, the player's decision).
+  // In 2021-22 the Council did not know whether expectations would hold
+  // through an energy shock; a fixed anchoring settles that in advance. Each
+  // run draws, hidden, how hard a miss erodes the anchor.
+  uncertainAnchor: { robust: 0.05, fragile: 3.0 },
   gapMeanReversion: 0.8,
   okun: 0.5,
 

@@ -48,6 +48,18 @@ export interface RunConfig {
    * dynamics, so it must replay.
    */
   readonly architecture?: Architecture
+  /**
+   * The difficulty the player chose before taking a historical chair, where
+   * it differs from the scenario's own rules.
+   *
+   * A scenario keeps its rules (`difficulty` above): the instruments, the
+   * measurement and the thresholds are the year's. What follows the player's
+   * choice is only how much of a hidden quantity is shown — today, the
+   * anchor in a scenario that declares it uncertain (QUESTIONS #39): seen as
+   * it is up to medium, through a noisy survey on hard. Before it, the
+   * campaign's difficulty choice never reached the chair at all.
+   */
+  readonly chairDifficulty?: Difficulty
 }
 
 /**

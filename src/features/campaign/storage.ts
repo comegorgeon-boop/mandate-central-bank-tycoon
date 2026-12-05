@@ -128,12 +128,25 @@ const DIFFICULTY_KEY = 'mandate.campaign.difficulty'
  * The campaign's difficulty, the same scale as the rate game (BRIEF, PHASE
  * 2bis, point 8): what the treaty table tells you, and the chair you take.
  */
+/** Whether a difficulty was ever chosen for the campaign (storyboard, screen 0). */
+export function campaignDifficultyChosen(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(DIFFICULTY_KEY) != null
+  } catch {
+    return false
+  }
+}
+
 export function loadCampaignDifficulty(): Difficulty {
   try {
     const raw = globalThis.localStorage?.getItem(DIFFICULTY_KEY)
-    return raw === 'easy' || raw === 'hard' ? raw : 'medium'
+    // A newcomer starts on easy, as in the rate game's setup: the adviser
+    // names the package, which answers "where do I go" at the first table
+    // (phase 5). Medium used to be the default because it predates the
+    // difficulty choice. A stored choice is kept.
+    return raw === 'medium' || raw === 'hard' ? raw : 'easy'
   } catch {
-    return 'medium'
+    return 'easy'
   }
 }
 

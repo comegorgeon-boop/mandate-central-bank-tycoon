@@ -1253,7 +1253,7 @@ A game that teaches "the documented record is the authority" cannot invent the s
 **To reverse:** if you want it anyway as a fictional-mode rule, it fits as a new `EndConditionId` evaluated on accumulated dissents, in fictional mode only and never in a historical scenario.
 
 
-## 39. Phase 5 measure: in the 2021 chapter, waiting scores best (OPEN — for you)
+## 39. Phase 5 measure: in the 2021 chapter, waiting scores best (DECIDED by the player — see #41; and the claim was a 4-seed artifact)
 
 **What the probe shows.** `npx tsx src/simulation/dev/campaign.ts` now also plays a hawk (+50 bp per meeting up to 4 %), with and without the transmission instrument. Results on the energy shock (`transitory_ecb_2021`, launch architecture, 4 seeds):
 
@@ -1277,3 +1277,83 @@ A game that teaches "the documented record is the authority" cannot invent the s
 - (c) Leave it, and have the chapter's debrief say plainly that in this model waiting would have been as good — a provocative but honest lesson.
 
 **Not reversible / nothing applied.** Only the probe was extended.
+
+
+## 40. Phase 5: the campaign starts a newcomer on easy (APPLIED — reversible)
+
+**Why.** The rate game's setup defaults to easy, but the campaign defaulted to medium, because medium predates the difficulty choice. A first-time player therefore met the first treaty table without the adviser who names the package. That is the constant "we don't know where to go" complaint.
+
+**What changed.** The default is now easy. A choice already stored is kept.
+
+**To reverse:** the default in `loadCampaignDifficulty` (`features/campaign/storage.ts`).
+
+
+## 41. The 2021 chapter, after the player's decision on #39 (APPLIED, partly — reversible)
+
+**The decision, in short.** Make the anchor uncertain and hidden; give the signals to read it (the real anchor on medium, noisy signals on hard); write an honest two-sided debrief; make the architecture change the score through the real economy of strained members. Then measure: no dominant strategy on the same seeds, and a wide gap between reading the signals well and badly.
+
+**Built.**
+1. **A hidden anchor** (`Scenario.uncertainAnchor`, `anchorFragilityOf`). Each run draws from its seed a fragility between 0.05 and 3.0. It multiplies both how far and how fast an inflation miss erodes the anchor; recovery keeps the model's own pace. It is a pure function of the configuration, so replays and counterfactuals live with the same anchor.
+2. **The anchor as a reading** (`expectations_anchor`, "The anchor /100"). Published only in a scenario with an uncertain anchor: exact up to medium, through a survey with 12 points of noise on hard.
+   - The existing signals did NOT carry the draw. Their correlation with fragility at meetings 5–9 is between −0.3 and +0.2 for one-year and long-run expectations and wages. The anchor itself carries it: −0.87 at meeting 5, −0.95 at meeting 7.
+   - **Bug fixed on the way:** a historical scenario forced its own rules, so the difficulty chosen in the campaign never reached the chair. It now travels as `RunConfig.chairDifficulty`, which governs only what is shown of a hidden quantity, and is saved in the decision log's difficulty field.
+4. **Strained members pay in the real economy** (`creditDrag`, `fragmentationDrag`). Past the 250 bp transmission break, a member loses output to its own credit crunch, and its loss, weighted by its size, comes off the area aggregate. Before this, member variables were offsets renormalised to zero, so a member's crisis could never reach the score.
+   - Not on easy, whose tutorial economy must stay servable from the order line alone.
+   - Side fix: the counterfactual arm now applies events' member hits, spreads included (`memberDeltas`). It used to skip them, which was harmless until members reached the aggregate.
+
+**Measured** (`npx tsx src/simulation/dev/anchor2021.ts`, 40 seeds, launch architecture).
+
+| strategy | medium | hard |
+|---|---|---|
+| reads the anchor | **1599** | **1651** |
+| misreads it | 1380 | 1409 |
+| staff rule | 1524 | 1524 |
+| insure early | 1529 | 1529 |
+| the record's path | 1482 | 1482 |
+| wait | 1303 (13 failures on the fragile third) | 1303 |
+
+- **The gap between reading well and badly is wide:** 219 points on medium, 242 on hard. Reading the anchor beats every fixed strategy.
+- **Waiting is now a bet that loses badly when the anchor gives way:** 13 of the 13 fragile-third runs end in dismissal or a spiral.
+- **The architecture changes the score in 2010.** A hawk loses 256 points on no architecture against an insurer build, and the competent player 139.
+
+**What does NOT hold, stated plainly.**
+- **Waiting does not win even when the anchor holds** (robust third: wait 1377 against insure 1544). The reason is the economy, not the anchor: the reopening runs hot, so early rises improve the jobs gap as well as prices. The documented record agrees: unemployment fell to 6.6 % through the hikes. Making waiting win would need a jobs cost the record does not show. I did not invent one.
+- **The architecture barely changes the 2021 score**, because the spreads mostly stay under the break, as they did in 2022.
+- On hard the noisy reader scores a little *above* the exact one. My threshold reader is crude, and noise sometimes makes it raise earlier, which is rarely wrong here.
+- **If you want waiting to be a winning bet on robust seeds**, the honest lever is the scenario's natural rate of unemployment (7.5 %, labelled "the conservative reading" in the file). I tried 7.0 and it changed little.
+
+**Not built yet (in REPRISE):**
+- point 3, the two-sided debrief;
+- showing the anchor on the quick surface (today it is in the room's readings only).
+
+**Correction to #39.** "Waiting scores best" came from 4 seeds. On 24 seeds with the anchor still fixed, waiting already scored worst.
+
+
+## 42. The storyboard, as built: what I had to decide (APPLIED — reversible)
+
+The storyboard was implemented as written. Where it left something open, I decided as follows. Each point can be reversed in `features/campaign/story/script.ts`.
+
+1. **Where the years stop.**
+   - The stops are 2001 (Greece), 2010 (the debt crisis), 2014 (the Baltic states), 2020 (the pandemic) and 2022 (energy).
+   - The 2008 crash and the 2012 "whatever it takes" pass as events while the years run, and the architecture is carried through them unchanged.
+   - To add a stop, add an entry to `STOPS`.
+2. **When there is a recap.** After years that contain a crisis, last three years or more, or end the story. So the first two years (1999–2000) go straight to Greece. Rule: `recapWorthy`.
+3. **The crisis options.** These are levels in the existing model:
+   - 2010:
+     - the rescue fund = conditional lender of last resort (history's choice);
+     - banking union = supervision plus resolution;
+     - the ECB buys the debt = unconditional lender of last resort;
+     - common debt = eurobonds.
+   - 2020: loans for jobs, a recovery fund, or both (history's choice).
+   - 2022: a spread shield (unconditional lender, history's choice), a European minimum wage, or nothing new.
+   - The storyboard puts common debt on the 2010 table. The model used to keep it for 2020 (`BORN_OF`). I followed the storyboard.
+4. **The three difficulties.**
+   - Easy: the adviser marks the option that leaves the best euro at the end of the record, if nothing more were signed after it.
+   - Medium: each option adds one line, the worst slump up to the year before the stop that follows the next crisis.
+   - Hard: only what each option brings and costs.
+   - **Note:** at Maastricht the adviser recommends **"No rule"** over the Pact. That is what the model rewards: in it, the rules deepen slumps more than they reassure markets. If you find that wrong for the game's teaching, change the model, not the adviser.
+5. **Measured.**
+   - Following the adviser to the end: score 22.8 (lower is better) against history's 39.8, and "Better than what was actually built".
+   - Taking history's mark at every choice: 41.6, close to history. It is not equal, because history also tightened the rules in 2012 and built the banking union in 2014–16 with no crisis to prompt them.
+6. **The final score** is shown as 100 − the verdict ("Score 77 · history 60"), so that higher is better.
+7. **"Other modes"** (the chair and the sandbox) appears on the arrival only once the story has been finished or a chapter played.

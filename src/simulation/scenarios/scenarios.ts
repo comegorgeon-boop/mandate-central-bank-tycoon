@@ -5,6 +5,7 @@ import type { Scenario, ScenarioId } from '../types/scenario.ts'
 import { getDifficulty } from '../config/difficulty.ts'
 import { getInstitution } from '../config/institutions.ts'
 import { THRESHOLDS } from '../config/thresholds.ts'
+import { hashUnit } from '../rng/prng.ts'
 import { GREAT_CONTRACTION_1929 } from './greatContraction.ts'
 import { NIXON_BURNS_1972 } from './nixonBurns.ts'
 import { VOLCKER_1979 } from './volcker.ts'
@@ -182,4 +183,18 @@ export function instrumentRangesFor(
 export function meetingLabel(config: RunConfig, meetingIndex: number): string | null {
   const scenario = scenarioOf(config)
   return scenario?.calendar[meetingIndex]?.label ?? null
+}
+
+
+/**
+ * This run's hidden anchor fragility (QUESTIONS #39): 1 unless the scenario
+ * declares an uncertain anchor, and then a draw from the seed between its
+ * robust and fragile bounds. A pure function of the configuration, so a
+ * replay, a counterfactual arm and a doctrine trial all live with the same
+ * anchor the player did — and the player cannot read it off the seed.
+ */
+export function anchorFragilityOf(config: RunConfig): number {
+  const range = scenarioOf(config)?.uncertainAnchor
+  if (range === undefined) return 1
+  return range.robust + (range.fragile - range.robust) * hashUnit(config.seed, 'anchor-fragility')
 }

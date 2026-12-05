@@ -1875,3 +1875,31 @@ Every fix is the phase 2 rule applied again: fold the detail, and give the folde
 **What I would measure next.** Whether a player who names a date plays differently afterwards. If not, the pledge needs a price in credibility to matter.
 
 **Measured after the cooldown.** How often the press card comes up for a sensible player (the staff rule, 20 seeds, meetings 2 to 16): 14 % of meetings on Fed medium, 21 % on ECB medium, about 30 % on hard. That is one meeting in four to seven, on top of the dated objective at meeting 1. Rare enough to stay a moment, frequent enough that every mandate meets it. Nothing changed.
+
+**The ECB walk on medium.** The reaction screen was the heaviest of the turn (270 words). Two lines were filler:
+- Each dissent said its fact twice. It now reads "Voted against: wanted +200 bp, 150 bp tighter".
+- The neutral press answer was echoed back ("you promised nothing"), which told the player what they had just chosen. It is no longer echoed.
+
+Now about 243 words. The two papers stay: they are the euro area's own feature.
+
+**The campaign walk.** The treaty table and its recap were the heaviest screens in the game (341 and 423 words). Two fixes:
+- **The debate folds on easy.** There the adviser has already named the package, so the three quoted voices sit behind "The debate · 3 voices". Medium and hard keep them open, because there the debate is the help.
+- **The first era draws no chart.** 1999–2000 is two points: a flat line in an empty box. A chart is drawn from three years.
+
+Result: about −50 words on every table and recap (first table 296, first recap 371).
+
+
+## 40 — The campaign as a storyboard
+
+**Why.** The player, who designed the game and is studying the euro area, could not get past the campaign's first screen. The five-minute test had been green: it judges screens, it does not feel confusion. The old page put everything at once: a difficulty choice, a ladder, a prologue, a treaty table with nine levers, a Council, the chair and the sandbox. Each was defensible on its own, and together they were unreadable.
+
+**What.** One screen per moment, as `docs/STORYBOARD-EURO.md` draws it:
+- the difficulty, then 1991 with the mission;
+- four founding choices, one per screen;
+- the treaty, set against history's;
+- the years running on their own, as moving bars, and stopping at the next decision;
+- a crisis shown as its shock before the choice;
+- a recap with one striking line set against the record, then the theory, named after the fact;
+- the grand recap, and only then the chair and the sandbox.
+
+**Check.** `tools/storyboardPage.mjs` checks every capture against the storyboard's rules: the year at the top, one sentence, exactly one primary button (none while the years run). All 20 screens pass, and there are no console errors.

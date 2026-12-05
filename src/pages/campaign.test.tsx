@@ -1,19 +1,20 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import { TREATY_TABLES } from '../simulation/index.ts'
+import { FOUNDING, NO_PICKS, STOPS, advice, currentChoice, scoreOf, withPick, HISTORY_SCORE, type StoryPicks } from '../features/campaign/story/script.ts'
 import { openingLine } from '../features/meeting/mascotLine.ts'
 
 /**
- * Build the euro through the real app (BRIEF phase 3): treaty tables at the
- * real dates, one step per lever per table, the Council votes, the years run
- * on what was signed, and each era is set against what happened.
+ * The euro campaign as the storyboard draws it (docs/STORYBOARD-EURO.md): one
+ * screen per moment, and on every screen the year, one sentence and one
+ * primary button.
  */
 
 afterEach(() => {
   cleanup()
   globalThis.localStorage?.clear()
+  vi.useRealTimers()
 })
 
 function open(): void {
@@ -24,195 +25,200 @@ function open(): void {
   )
 }
 
-const press = (name: string): void => {
-  fireEvent.click(screen.getByRole('button', { name }))
+const phase = (): string | null => document.querySelector('[data-story-phase]')?.getAttribute('data-story-phase') ?? null
+const q = (selector: string): HTMLElement | null => document.querySelector(selector)
+const primary = (): HTMLButtonElement => q('[data-primary]') as HTMLButtonElement
+const click = (selector: string): void => {
+  fireEvent.click(q(selector) as HTMLElement)
 }
-const sign = (): void => {
-  fireEvent.click(document.querySelector('[data-sign]') as HTMLElement)
+const pick = (id: string): void => click(`[data-option="${id}"]`)
+
+/** Every screen of the storyboard answers its three questions at the top. */
+function expectRules(): void {
+  expect(q('[data-story-year]')?.textContent?.length ?? 0).toBeGreaterThan(0)
+  expect(document.querySelectorAll('[data-primary]').length).toBeLessThanOrEqual(1)
 }
-const table = (): string | null => document.querySelector('[data-table]')?.getAttribute('data-table') ?? null
 
-describe('build the euro', () => {
-  it('opens at Maastricht, one step per lever', () => {
+function toTable(): void {
+  open()
+  click('[data-primary]') // difficulty → arrival
+  click('[data-primary]') // arrival → Maastricht
+}
+
+describe('the arrival (screens 0 and 1)', () => {
+  it('a newcomer chooses a difficulty first, easy preselected, then lands on 1991', () => {
     open()
-    expect(table()).toBe('1999')
-    press('More Labour mobility')
-    expect(screen.getByRole('button', { name: 'More Labour mobility' })).toBeDisabled()
-    expect(document.querySelector('[data-ladder]')).not.toBeNull()
-    // Rodrik: Maastricht keeps the nations' budgets, under rules.
-    expect(document.querySelector('[data-rodrik]')?.getAttribute('data-rodrik')).toBe('straitjacket')
+    expect(phase()).toBe('difficulty')
+    expect(q('[data-story-difficulty="easy"]')?.getAttribute('aria-pressed')).toBe('true')
+    expectRules()
+    click('[data-primary]')
+    expect(phase()).toBe('arrival')
+    expect(q('[data-story-year]')?.textContent).toBe('1991 — Maastricht')
+    expect(q('[data-mission]')?.textContent).toMatch(/Not necessarily history’s/)
+    expect(document.querySelectorAll('[data-step]')).toHaveLength(3)
+    expect(primary().textContent).toBe('Take your seat at the table')
+    expectRules()
   })
 
-  it('brings each institution with the crisis that asked for it (BRIEF, PHASE 2bis, point 8)', () => {
+  it('keeps everything else off the arrival: no chair, no sandbox, no ladder, no "sign nothing"', () => {
     open()
-    expect(screen.queryByRole('button', { name: 'More Banking union' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'More Lender of last resort' })).toBeNull()
-    sign() // 1999
-    press('Admit')
-    sign() // 2001
-    sign() // 2004
-    expect(table()).toBe('2008')
-    expect(screen.getByRole('button', { name: 'More Banking union' })).toBeEnabled()
-    expect(document.querySelector('[data-born-of="bankingUnion"]')?.textContent).toMatch(/crash/)
-    expect(screen.queryByRole('button', { name: 'More Lender of last resort' })).toBeNull()
+    click('[data-primary]')
+    expect(q('[data-play-chapter]')).toBeNull()
+    expect(q('[data-open-sandbox]')).toBeNull()
+    expect(q('[data-ladder]')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/Sign nothing/i)
+    // The prologue is one discreet link.
+    expect(q('[data-play-prologue="ems"]')?.textContent).toMatch(/1992/)
   })
 
-  it('once a table is signed, folds the difficulty to one word and puts the prologue under the tables', () => {
+  it('skips the difficulty screen once a difficulty was chosen', () => {
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'hard')
     open()
-    expect(document.querySelector('[data-campaign-difficulty-folded]')).toBeNull()
-    sign() // 1999
-    expect(document.querySelector('[data-campaign-difficulty-folded] summary')?.textContent).toMatch(/Difficulty: (Easy|Medium|Hard)/)
-    const table = document.querySelector('[data-table]') as Node
-    const prologue = document.querySelector('[data-prologue]') as Node
-    expect(table.compareDocumentPosition(prologue) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(phase()).toBe('arrival')
   })
+})
 
-  it('shows the criteria and what they miss at an admission table', () => {
-    open()
-    sign() // 1999
-    expect(table()).toBe('2001')
-    expect(document.querySelector('[data-criterion="deficit"]')?.getAttribute('data-met')).toBe('yes')
-    expect(document.querySelector('[data-criterion="debt"]')?.getAttribute('data-met')).toBe('no')
-    expect(document.querySelector('[data-admission-real]')?.textContent).toMatch(/Trade with the area/)
-  })
-
-  it('runs the years after a signature and compares the era with the record', () => {
-    open()
-    sign()
-    expect(document.querySelector('[data-era-recap]')).not.toBeNull()
-    expect(document.querySelector('[data-era-chart]')).not.toBeNull()
-    expect(table()).toBe('2001')
-  })
-
-  it('makes the admission a decision: no signature until it is taken', () => {
-    open()
-    sign()
-    expect(document.querySelector('[data-sign]')).toBeDisabled()
-    press('Refuse')
-    sign()
-    expect(table()).toBe('2004')
-  })
-
-  it('lets a union that never returns to the table break', () => {
-    open()
-    for (let i = 0; i < TREATY_TABLES.length && document.querySelector('[data-sign]') !== null; i += 1) {
-      if (document.querySelector('[data-admission]') !== null) press('Admit')
-      sign()
+describe('the table of Maastricht (screens 2 to 5)', () => {
+  it('asks one choice per screen, in order, with the sovereignty gauge and the mark of history', () => {
+    toTable()
+    for (const [index, choice] of FOUNDING.entries()) {
+      expect(q('[data-screen="choice"]')?.getAttribute('data-choice')).toBe(choice.id)
+      expect(q('[data-kicker]')?.textContent).toBe(`Maastricht · choice ${index + 1} of ${FOUNDING.length}`)
+      expect(q('[data-gauge="Sovereignty given up"]')).not.toBeNull()
+      expect(document.querySelectorAll('[data-history-mark]')).toHaveLength(1)
+      expect(primary()).toBeDisabled()
+      expectRules()
+      pick(choice.options[0]!.id)
+      expect(primary().textContent).toBe('Sign this choice')
+      click('[data-primary]')
     }
-    expect(document.querySelector('[data-broken]')).not.toBeNull()
-    expect(screen.getByText('The euro did not survive your architecture.')).toBeInTheDocument()
+    expect(phase()).toBe('treaty')
   })
 
-  it('blocks a lone insurance in calm', () => {
-    open()
-    press('More Structural funds')
-    expect(screen.getByRole('status').textContent).toMatch(/^Blocked/)
-    expect(document.querySelector('[data-sign]')).toBeDisabled()
+  it('easy: the adviser names one option, in one line', () => {
+    toTable()
+    expect(document.querySelectorAll('[data-advised]')).toHaveLength(1)
+    expect(q('[data-adviser-line]')).not.toBeNull()
+    expect(q('[data-projection]')).toBeNull()
   })
 
-  it('remembers the construction across visits', () => {
+  it('medium: each option says what it will cause; hard: only what it brings and costs', () => {
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'medium')
     open()
-    sign()
+    click('[data-primary]')
+    expect(document.querySelectorAll('[data-projection]').length).toBe(FOUNDING[0]!.options.length)
+    expect(q('[data-advised]')).toBeNull()
     cleanup()
+    globalThis.localStorage.clear()
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'hard')
     open()
-    expect(table()).toBe('2001')
-  })
-
-  it('takes the chair on the architecture built', () => {
-    open()
-    fireEvent.click(document.querySelector('[data-play-chapter="sovereign"]') as HTMLElement)
-    expect(screen.getByRole('button', { name: 'Enter the first meeting' })).toBeInTheDocument()
+    click('[data-primary]')
+    expect(q('[data-projection]')).toBeNull()
+    expect(q('[data-advised]')).toBeNull()
   })
 })
 
-describe('the advisers at the table', () => {
-  it('debate before anything is proposed, and change when the proposal does', () => {
-    open()
-    const before = [...document.querySelectorAll('[data-adviser]')].map((n) => n.textContent)
-    expect(before.length).toBeGreaterThanOrEqual(2)
-    press('More Fiscal rules')
-    const after = [...document.querySelectorAll('[data-adviser]')].map((n) => n.textContent)
-    expect(after).not.toEqual(before)
-    expect(document.querySelector('[data-adviser="ordoliberal"]')).not.toBeNull()
-  })
-
-  it('name the theories the era lived', () => {
-    open()
-    sign()
-    expect(document.querySelector('[data-lesson="walters"]')).not.toBeNull()
-  })
-})
-
-describe('the campaign on the difficulty scale (BRIEF, PHASE 2bis, point 8)', () => {
-  const choose = (name: 'Easy' | 'Medium' | 'Hard'): void => {
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
+function signTreaty(): void {
+  toTable()
+  for (const choice of FOUNDING) {
+    pick(choice.options.find((option) => option.history === true)!.id)
+    click('[data-primary]')
   }
+}
 
-  it('easy: an adviser names the package, and Do it signs it', () => {
-    open()
-    choose('Easy')
-    expect(document.querySelector('[data-table-adviser]')).not.toBeNull()
-    expect(document.querySelector('[data-era-preview]')).toBeNull()
-    // The order of this screen comes before the levers (first-five walk).
-    const adviser = document.querySelector('[data-table-adviser]') as Node
-    const lever = document.querySelector('[data-lever]') as Node
-    expect(adviser.compareDocumentPosition(lever) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    fireEvent.click(document.querySelector('[data-follow-adviser]') as HTMLElement)
-    expect(table()).toBe('2001')
-    // The adviser answers the admission too.
-    expect(document.querySelector('[data-table-adviser]')?.textContent).toMatch(/Admit|Refuse/)
+describe('the treaty, the years, the stops (screens 6 to 9)', () => {
+  it('shows the treaty in two columns, two opposed advisers, and launches 1999', () => {
+    signTreaty()
+    expect(document.querySelectorAll('[data-treaty-row]')).toHaveLength(FOUNDING.length)
+    expect(document.querySelectorAll('[data-adviser]').length).toBeLessThanOrEqual(2)
+    expect(primary().textContent).toBe('Launch the euro — 1999')
+    expectRules()
   })
 
-  it('medium: the table shows what the package does to its era, against signing nothing', () => {
-    open()
-    expect(document.querySelector('[data-era-preview]')?.textContent).toMatch(/^Signing nothing: 1999–2000/)
-    press('More Labour mobility')
-    expect(document.querySelector('[data-era-preview]')?.textContent).toMatch(/1999–2000, as proposed: .*Signing nothing/)
-    expect(document.querySelector('[data-era-preview-rest]')?.textContent).toMatch(/^To 20\d\d, if nothing more is signed/)
-    expect(document.querySelector('[data-table-adviser]')).toBeNull()
+  it('runs the years on their own and stops at the next decision: Greece', () => {
+    vi.useFakeTimers()
+    signTreaty()
+    click('[data-primary]')
+    expect(phase()).toBe('run')
+    expect(q('[data-run-year]')?.getAttribute('data-run-year')).toBe('1999')
+    for (let step = 0; step < 10; step += 1) {
+      act(() => {
+        vi.advanceTimersByTime(1_100)
+      })
+    }
+    expect(phase()).toBe('choice')
+    expect(q('[data-screen="choice"]')?.getAttribute('data-choice')).toBe('greece')
+    expect(q('[data-story-year]')?.textContent).toBe('2001')
   })
 
-  it('hard: only the debate', () => {
-    open()
-    choose('Hard')
-    expect(document.querySelector('[data-era-preview]')).toBeNull()
-    expect(document.querySelector('[data-table-adviser]')).toBeNull()
-    expect(document.querySelectorAll('[data-adviser]').length).toBeGreaterThanOrEqual(2)
+  it('after Greece, the years run to the crisis, recap with the record, then show the shock before the choice', () => {
+    signTreaty()
+    click('[data-primary]') // launch
+    click('[data-skip]')
+    pick('admit')
+    click('[data-primary]')
+    click('[data-skip]')
+    expect(phase()).toBe('recap')
+    expect(q('[data-striking]')?.textContent).toMatch(/^With your euro, .* In history/)
+    expect(q('[data-theory]')).not.toBeNull()
+    expect(primary().textContent).toBe('Continue — 2010')
+    expectRules()
+    click('[data-primary]')
+    expect(phase()).toBe('shock')
+    expect(document.querySelectorAll('[data-shock-member]').length).toBeGreaterThan(0)
+    click('[data-primary]')
+    expect(q('[data-screen="choice"]')?.getAttribute('data-choice')).toBe('debt-crisis')
+    expect(q('[data-story-line]')?.textContent).toMatch(/one institution/)
   })
 
-  it('remembers the choice and takes the chair at it', () => {
-    open()
-    choose('Hard')
+  it('remembers where the player was', () => {
+    signTreaty()
     cleanup()
     open()
-    expect(screen.getByRole('button', { name: /^Hard/ })).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(document.querySelector('[data-play-chapter="sovereign"]') as HTMLElement)
-    expect(document.body.textContent).toContain(openingLine('hard'))
-    expect(document.body.textContent).not.toContain(openingLine('medium'))
+    expect(phase()).toBe('treaty')
   })
 })
 
-describe('the end of the campaign: where your euro stands', () => {
-  const finalVerdict = () => document.querySelector('[data-final-verdict]')?.textContent ?? ''
+function playThrough(choose: (picks: StoryPicks) => string): void {
+  globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
+  open()
+  click('[data-primary]')
+  let picks = NO_PICKS
+  for (let guard = 0; guard < 60 && phase() !== 'final'; guard += 1) {
+    if (phase() === 'choice') {
+      const id = choose(picks)
+      picks = withPick(picks, id)
+      pick(id)
+      click('[data-primary]')
+    } else if (phase() === 'run') click('[data-skip]')
+    else click('[data-primary]')
+  }
+}
 
-  it("following easy's adviser lands on the good side of history, on the scale of roads", () => {
-    open()
-    fireEvent.click(screen.getByRole('button', { name: /^Easy/ }))
-    for (let i = 0; i < TREATY_TABLES.length + 2 && document.querySelector('[data-final-recap]') === null; i += 1) {
-      if (document.querySelector('[data-admission]') !== null) press('Admit')
-      fireEvent.click(document.querySelector('[data-follow-adviser]') as HTMLElement)
-    }
-    expect(finalVerdict()).toMatch(/^Better than/)
-    expect(document.querySelector('[data-road-scale]')).not.toBeNull()
-    expect(document.querySelector('[data-road-you]')).not.toBeNull()
+describe('the grand recap', () => {
+  it('following easy’s adviser beats history, and only then offers the chair and the sandbox', () => {
+    playThrough((picks) => advice(picks)!.id)
+    expect(phase()).toBe('final')
+    expect(q('[data-final-verdict]')?.textContent).toMatch(/^Better than/)
+    expect(q('[data-lessons]')).not.toBeNull()
+    expect(q('[data-gauge="Balassa’s ladder"]')).not.toBeNull()
+    expect(q('[data-open-sandbox]')).not.toBeNull()
+    expect(primary().textContent).toMatch(/^Take the ECB chair/)
   })
 
-  it('signing nothing hurts, and the verdict says so', () => {
-    open()
-    for (let i = 0; i < TREATY_TABLES.length + 2 && document.querySelector('[data-final-recap]') === null; i += 1) {
-      if (document.querySelector('[data-admission]') !== null) press('Admit')
-      sign()
+  it('takes the chair on the architecture built, at the chosen difficulty', () => {
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'hard')
+    playThrough((picks) => currentChoice(picks)!.options[0]!.id)
+    click('[data-primary]')
+    expect(document.body.textContent).toContain(openingLine('hard'))
+  })
+
+  it('history’s own choices land close to history', () => {
+    let picks = NO_PICKS
+    while (currentChoice(picks) !== null) {
+      picks = withPick(picks, currentChoice(picks)!.options.find((option) => option.history === true)!.id)
     }
-    expect(finalVerdict()).toMatch(/bare Maastricht|Worse than/)
+    expect(picks.stops).toHaveLength(STOPS.length)
+    expect(Math.abs(scoreOf(picks) - HISTORY_SCORE)).toBeLessThan(5)
   })
 })

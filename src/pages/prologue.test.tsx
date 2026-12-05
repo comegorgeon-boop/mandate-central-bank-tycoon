@@ -36,6 +36,8 @@ describe('the prologue', () => {
   })
 
   it('is reached from the campaign', () => {
+    // From the arrival, as one discreet link (docs/STORYBOARD-EURO.md, screen 1).
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
     open('/campaign')
     fireEvent.click(document.querySelector('[data-play-prologue="ems"]') as HTMLElement)
     expect(document.querySelector('[data-band-period="1992 Q1"]')).not.toBeNull()
@@ -63,6 +65,7 @@ describe('the prologue', () => {
   })
 
   it('medium previews the next period; easy has an adviser whose road is never forced out', () => {
+    globalThis.localStorage?.setItem('mandate.campaign.difficulty', 'medium')
     open('/campaign/prologue/snake')
     expect(document.querySelector('[data-band-preview]')).not.toBeNull()
     cleanup()

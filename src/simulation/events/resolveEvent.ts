@@ -421,6 +421,23 @@ export function resolveEvent(
     // Named so the press can report *which* member was hit rather than
     // reporting an area-wide event that half the area did not experience.
     members: asymmetric.hit,
+    memberDeltas: asymmetric.members.flatMap((after) => {
+      const before = state.members.find((member) => member.id === after.id)
+      if (before === undefined) return []
+      const delta = {
+        id: after.id,
+        inflationOffset: after.inflationOffset - before.inflationOffset,
+        outputGapOffset: after.outputGapOffset - before.outputGapOffset,
+        unemploymentOffset: after.unemploymentOffset - before.unemploymentOffset,
+        spread: after.spread - before.spread,
+      }
+      return delta.inflationOffset === 0 &&
+        delta.outputGapOffset === 0 &&
+        delta.unemploymentOffset === 0 &&
+        delta.spread === 0
+        ? []
+        : [delta]
+    }),
   }
 
   const nextState: SimulationState = {
