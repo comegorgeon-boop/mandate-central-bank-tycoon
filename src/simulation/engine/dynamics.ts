@@ -462,10 +462,17 @@ export function advanceSubstep(
   const balanceSheetImpulse = convolve(lags.balanceSheetImpulse, ctx.kernel)
   const efficiency = transmissionEfficiency(latent, inst.id)
 
-  const gapDelta =
+  // Only the policy impulses run faster (`demandTempo`): the shocks and the
+  // gap's own return to balance do not. Scaling the whole bracket by the full
+  // tempo, the first version, tripled a recovery already under way and
+  // printed 13.8 % growth on the ECB's second meeting — found by playing it.
+  const policyImpulse =
     (-IS_CURVE.rateSensitivity * ctx.rateTransmission * efficiency * rateImpulse -
       IS_CURVE.financialConditions * financialImpulse +
-      IS_CURVE.balanceSheet * balanceSheetImpulse * efficiency +
+      IS_CURVE.balanceSheet * balanceSheetImpulse * efficiency) *
+    diff.demandTempo
+  const gapDelta =
+    (policyImpulse +
       IS_CURVE.fiscal * latent.fiscalImpulse +
       IS_CURVE.credit * (latent.creditGrowth - IS_CURVE.creditNeutral) -
       IS_CURVE.exchangeRate *
@@ -475,7 +482,6 @@ export function advanceSubstep(
       IS_CURVE.supply * latent.supplyShock +
       latent.demandShock -
       ctx.gapMeanReversion * latent.outputGap) *
-    diff.economyTempo *
     dt
   next.outputGap = latent.outputGap + gapDelta
 

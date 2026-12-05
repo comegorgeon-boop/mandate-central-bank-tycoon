@@ -15,6 +15,7 @@ import {
   hasArrived,
   theScore,
   tutorAdvice,
+  readStance,
 } from '../../simulation/index.ts'
 import { realiseDue, type LedgerEntry } from '../policy/instrumentLedger.ts'
 import type { SettledPromise } from '../policy/settledPromise.ts'
@@ -40,7 +41,7 @@ import { ObjectivePanel } from './panels/ObjectivePanel.tsx'
 import { StandingPanel } from './panels/StandingPanel.tsx'
 import { OrderBanner } from '../../components/terminal/Explain.tsx'
 import { GuillocheBand } from '../../components/engraving/Guilloche.tsx'
-import { readOrder, tutorOrder } from './order.ts'
+import { leadingOrder } from './order.ts'
 import { AimDisclosure } from './AimDisclosure.tsx'
 import { BulletinFlash } from './BulletinFlash.tsx'
 import { TutorialGoalPanel } from './panels/TutorialGoalPanel.tsx'
@@ -137,7 +138,7 @@ export function MeetingScreen({
   // Easy's tutor (`policy/tutor.ts`): its instruction is the order, and one
   // tap submits exactly its package. Null on medium and hard.
   const tutor = useMemo(() => tutorAdvice(session), [session])
-  const order = tutor === null ? readOrder(session) : tutorOrder(tutor)
+  const { order, follow } = leadingOrder(session, tutor)
 
   /*
    * The bulletin that takes the screen: a major event, or something critical
@@ -465,7 +466,7 @@ export function MeetingScreen({
             detail={order.detail}
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
-            {...(tutor === null ? {} : { onFollow: () => onConfirm(tutor.pkg) })}
+            {...(follow === null ? {} : { onFollow: () => onConfirm(follow) })}
             warnings={severeWarnings.map((warning) => warning.message)}
           />
 
@@ -525,6 +526,11 @@ export function MeetingScreen({
                 setPanel('desk')
               }}
               shock={session.majorEvent?.title ?? session.minorEvents[0]?.title ?? null}
+              /* Easy: the dial starts on the tutor's move, so the big button
+                 says what the order says. It said HOLD under "Raise the rate
+                 by 100 bp", and the first-five walk — a newcomer pressing the
+                 big button — held. */
+              initialMove={tutor?.basisPoints ?? 0}
             />
           ) : narrow ? (
             <>
@@ -692,14 +698,25 @@ export function MeetingScreen({
               <MandateChartPanel observation={session.observation} config={config} />
             </div>
 
-            <StanceStrip
-              objective={mandateObjective}
-              sustainable={sustainable}
-              observation={session.observation}
-              previousObservation={session.previousObservation}
-              difficulty={config.difficulty}
-              institution={config.institution}
-            />
+            {/* Folded to its one word (BRIEF, PHASE 2bis, point 4): five
+                figures and a paragraph of trust that a played ECB mandate
+                scrolled past at every meeting. */}
+            <details data-stance-fold="" className="mt-4 rounded border border-edge-room bg-room">
+              <summary className="flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2 text-xs uppercase tracking-wide text-onwood-faint">
+                <span>Stance, your word, public trust</span>
+                <span className="normal-case tracking-normal text-onwood-soft">
+                  {readStance(session.observation).label ?? 'unclear'}
+                </span>
+              </summary>
+              <StanceStrip
+                objective={mandateObjective}
+                sustainable={sustainable}
+                observation={session.observation}
+                previousObservation={session.previousObservation}
+                difficulty={config.difficulty}
+                institution={config.institution}
+              />
+            </details>
 
               </Fragment>
             </>
@@ -732,14 +749,25 @@ export function MeetingScreen({
               <MandateChartPanel observation={session.observation} config={config} />
             </div>
 
-            <StanceStrip
-              objective={mandateObjective}
-              sustainable={sustainable}
-              observation={session.observation}
-              previousObservation={session.previousObservation}
-              difficulty={config.difficulty}
-              institution={config.institution}
-            />
+            {/* Folded to its one word (BRIEF, PHASE 2bis, point 4): five
+                figures and a paragraph of trust that a played ECB mandate
+                scrolled past at every meeting. */}
+            <details data-stance-fold="" className="mt-4 rounded border border-edge-room bg-room">
+              <summary className="flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2 text-xs uppercase tracking-wide text-onwood-faint">
+                <span>Stance, your word, public trust</span>
+                <span className="normal-case tracking-normal text-onwood-soft">
+                  {readStance(session.observation).label ?? 'unclear'}
+                </span>
+              </summary>
+              <StanceStrip
+                objective={mandateObjective}
+                sustainable={sustainable}
+                observation={session.observation}
+                previousObservation={session.previousObservation}
+                difficulty={config.difficulty}
+                institution={config.institution}
+              />
+            </details>
 
               </Fragment>
               <Fragment key="work">

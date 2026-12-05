@@ -149,7 +149,10 @@ export function QuickMeeting({
   onOpenRoom,
   shock = null,
   counterfactual = null,
+  initialMove = 0,
 }: {
+  /** Where the dial starts, in bp: the tutor's move on easy, else a hold. */
+  readonly initialMove?: number
   readonly session: RunSession
   /** What the policy has delivered so far, for the recap strip. */
   readonly counterfactual?: CounterfactualLine | null
@@ -159,7 +162,7 @@ export function QuickMeeting({
   /** Title of a crisis that landed in the interval, if one did. */
   readonly shock?: string | null
 }) {
-  const [move, setMove] = useState(0)
+  const [move, setMove] = useState(initialMove)
   const [touched, setTouched] = useState(hasUsedTheDial)
   const [rejected, setRejected] = useState<string | null>(null)
   const [callCentre, setCallCentre] = useState<number | null>(null)
@@ -321,8 +324,11 @@ export function QuickMeeting({
               default screen. `LIVE SHOCKS — 2` says whether it is worth
               opening, which is the rule that makes folding a saving rather
               than a click in front of each piece. */}
+        {/* The folded wire, on a row of its own, so the dial below never
+            changes column when a shock arrives or the lessons retire. */}
+        <div className="grid grid-cols-1 gap-px sm:col-span-3 sm:grid-cols-2">
         {shocks.length > 0 && has('shocks') && (
-          <div className="sm:col-span-2">
+          <div>
             <FoldedPanel
               id="live-shocks"
               title="Live shocks"
@@ -393,6 +399,7 @@ export function QuickMeeting({
           )}
         </FoldedPanel>
         )}
+        </div>
 
         {/* The desk's own sentence is **not** on the quick surface any more.
 
@@ -515,6 +522,7 @@ export function QuickMeeting({
               dial is from what the market has priced, which is the one number
               the four rows exist to produce: `THE BOOK — 60 bp of surprise`. */}
         {has('wager') && (
+        <div className="sm:col-span-3">
         <FoldedPanel
           id="the-book"
           title="Against the priced path"
@@ -568,6 +576,7 @@ export function QuickMeeting({
             )}
           </Row>
         </FoldedPanel>
+        </div>
         )}
 
         {/* NOTE: a second copy of the dial, the wire, the desk and the old

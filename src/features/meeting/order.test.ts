@@ -7,9 +7,10 @@ import {
   submitMeeting,
   type Difficulty,
   type Institution,
+  type RunSession,
 } from '../../simulation/index.ts'
 import { toolkitPackage } from '../../simulation/policy/toolkitRule.ts'
-import { readOrder } from './order.ts'
+import { leadingOrder, readOrder } from './order.ts'
 
 /**
  * The rule the player asked to be made executable:
@@ -192,5 +193,40 @@ describe('every meeting opens with an order, never a description', () => {
       if (session.outcome.status !== 'active') break
     }
     expect(sawIt).toBe(true)
+  })
+})
+
+describe('an alarm leads with its remedy (BRIEF, PHASE 2bis, point 6)', () => {
+  const base = startRun(
+    createRunConfig({ institution: 'ecb', difficulty: 'medium', seed: 'remedy-order', simulationVersion: SIMULATION_VERSION }),
+  )
+  const alarmed: RunSession = {
+    ...base,
+    outcome: {
+      ...base.outcome,
+      warnings: [
+        {
+          id: 'currency_dysfunction',
+          label: 'Currency and market dysfunction',
+          message: 'Market volatility is at dysfunctional levels.',
+          severity: 'severe',
+          meetingsHeld: 1,
+          meetingsToTrigger: 2,
+        },
+      ],
+    },
+  }
+
+  it('names the tool, and Do it carries it out', () => {
+    const { order, follow } = leadingOrder(alarmed, null)
+    expect(order.command).toMatch(/Calm the markets/)
+    expect(order.command).not.toMatch(/Nothing needs fixing/)
+    expect(follow?.actions.some((action) => action.instrument === 'targeted_refinancing')).toBe(true)
+  })
+
+  it('stays the plain reading, with no button, when nothing is alarming', () => {
+    const { order, follow } = leadingOrder(base, null)
+    expect(order.command).toBe(readOrder(base).command)
+    expect(follow).toBeNull()
   })
 })

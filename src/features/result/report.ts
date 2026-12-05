@@ -232,9 +232,9 @@ function describeWhyThisScore(
   if (score.supplyRegimeShare > SUPPLY_REGIME_WORTH_SAYING) {
     paragraphs.push(
       `Costs were being pushed up from outside domestic demand for much of this mandate, ` +
-        `so returning inflation to ${inst.inflationTarget.toFixed(1)} % inside it was not ` +
-        `available at any policy the desk could have run: the tightening required would have ` +
-        `worked by destroying output rather than by removing the shock. The mandate was ` +
+        `so getting inflation all the way to ${inst.inflationTarget.toFixed(1)} % quickly was a ` +
+        `choice of pace with a price in output: the rate slows a cost shock, it does not ` +
+        `remove it. The mandate was ` +
         `therefore judged on the objective that regime actually sets — holding the ` +
         `expectations anchor, and keeping the total damage down — with ` +
         `${(score.supplyRegimeShare * 100).toFixed(0)} % of the shift applied. Price stability ` +

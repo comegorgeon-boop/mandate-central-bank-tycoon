@@ -111,6 +111,16 @@ export interface DifficultyConfig {
    */
   readonly economyTempo: number
   /**
+   * How much faster the policy impulse reaches demand (the output gap): 1.5
+   * on easy and medium, 1 on hard. Separate from `economyTempo`, which speeds
+   * prices and jobs, because growth is the gap's rate of change: at three
+   * times the impulse, a loose start printed double-digit growth. Measured
+   * with competent play, 1.5 keeps easy and medium growth inside 3.4 % and
+   * 8.3 %, against 3.6 % and 7.1 % at 1, and +100 bp moves unemployment by
+   * 0.1 four meetings out.
+   */
+  readonly demandTempo: number
+  /**
    * Which kinds of crisis may open the mandate, or null for no scripted
    * opener.
    *
@@ -276,6 +286,8 @@ export const OMNISCIENT_LAG_RELIEF = 99
 
 /** See `DifficultyConfig.economyTempo`. Measured at 2 and 3; 3 kept. */
 const FAST_ECONOMY = 3
+/** See `DifficultyConfig.demandTempo`. */
+const FAST_DEMAND = 1.5
 
 export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
   easy: {
@@ -317,6 +329,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     targetPull: 0.6,
     ambientSupplyScale: 0,
     economyTempo: FAST_ECONOMY,
+    demandTempo: FAST_DEMAND,
     openingCrisisCharacters: ['demand', 'financial'],
     // Thresholds and hold length are measured, not chosen — see
     // `simulation/scoring/tutorial.test.ts` and docs/BALANCE.md.
@@ -407,6 +420,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     targetPull: 0,
     ambientSupplyScale: 1,
     economyTempo: FAST_ECONOMY,
+    demandTempo: FAST_DEMAND,
     openingCrisisCharacters: null,
     tutorialGoal: null,
     clueThreshold: 0.15,
@@ -456,6 +470,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     targetPull: 0,
     ambientSupplyScale: 1,
     economyTempo: 1,
+    demandTempo: 1,
     openingCrisisCharacters: null,
     tutorialGoal: null,
     clueThreshold: 0.22,

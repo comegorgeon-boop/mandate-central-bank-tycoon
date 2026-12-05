@@ -38,6 +38,12 @@ interface Series {
   readonly referenceLabel: string
 }
 
+function nominalNeutral(observation: ObservationSet): number | null {
+  const real = observation.indicators.neutral_rate_estimate?.value ?? null
+  const expected = observation.indicators.inflation_expectations_1y?.value ?? null
+  return real === null || expected === null ? null : real + expected
+}
+
 function seriesFor(
   config: RunConfig,
   observation: ObservationSet,
@@ -67,8 +73,14 @@ function seriesFor(
       // same error as everything else, and drawing a confident line through a
       // number the player has only a noisy read of would be the interface
       // claiming a precision the mode deliberately withholds.
-      reference: observation.indicators.neutral_rate_estimate?.value ?? null,
-      referenceLabel: 'neutral rate estimate',
+      //
+      // In nominal terms: the published estimate is a *real* rate, and the
+      // line it is drawn against is nominal. Drawn raw, the panel said
+      // "3.19 pp above the neutral rate" beside a stance block reading
+      // "accommodative" — found playing ECB medium. Expected inflation a year
+      // out converts it, as the stance block does.
+      reference: nominalNeutral(observation),
+      referenceLabel: 'neutral rate, nominal',
     },
   ]
 }

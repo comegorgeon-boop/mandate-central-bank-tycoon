@@ -7,6 +7,8 @@ import {
   getDifficulty,
   hasArrived,
   type TutorAdvice,
+  type PolicyPackage,
+  remedyFor,
 } from '../../simulation/index.ts'
 
 /**
@@ -146,8 +148,14 @@ export function readOrder(session: RunSession): MeetingOrder {
     // from the true drivers, and at hard the diagnosis is withheld on purpose
     // (`showsShockEvidence`, QUESTIONS #30).
     const diagnosed = getDifficulty(config.difficulty).showsShockEvidence
+    // And only when the unreachable part is *of* the miss: same direction, no
+    // larger. Inflation 0.9 below target with energy still pushing up printed
+    // "0.9 points below … and 2.4 of them energy" — found playing ECB medium.
+    const ofTheMiss =
+      Math.sign(priceMiss - inflation.reachable) === Math.sign(priceMiss) &&
+      outOfReach <= absPrice + 1e-9
     const unreachable =
-      diagnosed && leg !== null && leg.answersToRates === 'no' && leg.share > 0.3
+      diagnosed && ofTheMiss && leg !== null && leg.answersToRates === 'no' && leg.share > 0.3
     const parts: string[] = [
       unreachable
         ? `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective, and ${outOfReach.toFixed(1)} of them ${leg.label}: the rate can slow those, not remove them.`
@@ -200,5 +208,33 @@ export function readOrder(session: RunSession): MeetingOrder {
         ? 'Calm is where the next crisis is being built — the longer this lasts the larger it lands.'
         : 'Nothing needs fixing. The job is not to break it.'),
     severity,
+  }
+}
+
+/**
+ * The order the banner leads with, and the package "Do it" submits.
+ *
+ * Easy: the tutor's exact move. Elsewhere, **an alarm comes with its remedy**
+ * (BRIEF, PHASE 2bis, point 6): a severe warning that has one takes the order
+ * line, and "Do it" carries it out. Found by playing ECB medium to the end:
+ * "Mandate at risk" sat under "Hold the line. Nothing needs fixing." for the
+ * one meeting the player had, and the mandate died of a market a tool on the
+ * desk could have calmed. Otherwise the reading of the board, with no button.
+ */
+export function leadingOrder(
+  session: RunSession,
+  tutor: TutorAdvice | null,
+): { readonly order: MeetingOrder; readonly follow: PolicyPackage | null } {
+  if (tutor !== null) return { order: tutorOrder(tutor), follow: tutor.pkg }
+  const remedy =
+    session.outcome.warnings
+      .filter((warning) => warning.severity === 'severe')
+      .map((warning) => remedyFor(warning.id, session.state.config.institution))
+      .find((found) => found !== null) ?? null
+  const reading = readOrder(session)
+  if (remedy === null) return { order: reading, follow: null }
+  return {
+    order: { ...reading, command: remedy.command, detail: remedy.detail, severity: 'urgent' },
+    follow: remedy.pkg,
   }
 }

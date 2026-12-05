@@ -39,4 +39,12 @@ describe('the tutor on screen', () => {
     }
     expect(screen.getByRole('heading', { name: /Objective met/ })).toBeInTheDocument()
   }, 120_000)
+
+  it('starts the dial on the move the tutor gives, so the big button agrees with the order', () => {
+    start('TUTOR')
+    const order = document.querySelector('[data-order]')?.textContent ?? ''
+    const button = document.querySelector('[data-confirm]')?.textContent ?? ''
+    if (/Hold the rate/.test(order)) expect(button).toMatch(/Hold/)
+    else expect(button).toMatch(/Take it/)
+  })
 })
