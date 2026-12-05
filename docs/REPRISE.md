@@ -15,7 +15,7 @@
 
 ## Now (2026-12-05, evening) — START HERE
 
-**The state in one line.** Steps 1a–1d and **step 2** are merged into `main` and deployed (version **93cca5ed**, offline clean against the site; captures from 1950 to the first recap republished, artifact version 1796500403-d495). The step-2 worktree (`../mon-jeu-step2`, branch `winter/phase-3-euro-step2`) is merged and may be removed with `git worktree remove ../mon-jeu-step2` (never delete the branch). Next: **step 3**.
+**The state in one line.** Steps 1a–1d, 2 and **3a** are merged into `main` and deployed (version **2f9103d5**, offline clean against the site; captures republished, artifact version 1796503446-5d30). Next: **step 3b** — the social and industrial options (Airbus, competition policy), then 3c, the finish (Triffin named in the 1972 chair, the de Gaulle veto if it can be modelled, the founding economy's late-1980s boom).
 
 ### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
 
@@ -52,7 +52,8 @@ Step 1 (part 9, due around 10 Dec) is split into four parts, planned in QUESTION
 - **Step 2 DONE, deployed (93cca5ed), QUESTIONS #47, JOURNAL 43.** `euro/founding.ts` (economy 1950–1998), `euro/foundingRoad.ts` (the founding moves, same peoples and votes; `oddsFor`/`voteOn`), 9 stops 1950–1986 (`FOUNDING_STOPS`), `EuropeRun.start` (1950 | 1991), the arrival's "Start in 1950" / "Or start at Maastricht", a 1950–1990 recap, the band mini-game at the 1972 and 1979 stops. Contrast 820 states clean. From 1950 easy's adviser beats history 40/40; from 1991 nothing changed. From 1950 France reaches Maastricht at ~58 support and the euro fails twice in ~11 % of the adviser's runs (2 % from 1991): closer to France's real 51 % yes.
   - The misses of part 6 from 1950 (#47): the 1954 federation does not break; Britain from 1958 comes out best (no de Gaulle veto); Werner never passes; the Single Act passes in ~1/3 of history's seeds (Denmark).
 - **Step 2, the plan (done):** 1950–1990, the pre-euro model (trade: Viner, Krugman, Cecchini, the CAP; the snake and the EMS, the incompatible quartet, Giavazzi and Pagano), and the choice of starting point. The band prologue (`/campaign/prologue/*`, `ProloguePage`) becomes the 1972 and 1979 stops.
-- **Step 3 NEXT (early Jan):** calibration from 1950, explanations (a chain of three causes plus the theory), references to the programme in `docs/PROGRAMME.md`, social and industrial options, finish.
+- **Step 3a DONE, deployed (2f9103d5), QUESTIONS #48, JOURNAL 44:** why a Europe failed (`euro/causes.ts`, recap and final), refused treaties explained in the recap, the founding theories (`euro/foundingLessons.ts`), PROGRAMME.md rewritten, a signed government weighing on support before 1991, the 1986 oil counter-shock.
+- **Step 3 (early Jan), the rest:** calibration from 1950, explanations (a chain of three causes plus the theory), references to the programme in `docs/PROGRAMME.md`, social and industrial options, finish.
 
 ### What is live today in the campaign
 
