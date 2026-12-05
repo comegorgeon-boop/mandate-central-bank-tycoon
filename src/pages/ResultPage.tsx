@@ -9,6 +9,7 @@ import {
 import { LineChart, type ChartSeries } from '../components/LineChart.tsx'
 import { useRun } from '../features/game/runContext.ts'
 import { CampaignResult } from '../features/campaign/CampaignResult.tsx'
+import { AnchorDebriefPanel } from '../features/result/AnchorDebriefPanel.tsx'
 import { buildMandateReport } from '../features/result/report.ts'
 import { Mascot } from '../components/Mascot.tsx'
 import { closingLine } from '../features/meeting/mascotLine.ts'
@@ -136,6 +137,7 @@ export default function ResultPage() {
       )}
 
       <CampaignResult session={session} />
+      <AnchorDebriefPanel session={session} />
 
       {/* The banked total: both halves, always. The total alone is a
           leaderboard of length and the rate alone is the average this whole
