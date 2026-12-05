@@ -33,7 +33,7 @@ export interface TreatyTable {
 
 export const TREATY_TABLES: readonly TreatyTable[] = [
   { year: 1999, crisis: false, severity: 0, title: 'Maastricht, in force', moment: 'Eleven currencies become one. The pact is the only rule.' },
-  { year: 2001, crisis: false, severity: 0, title: 'A twelfth member', moment: 'Greece meets the criteria on paper.', admission: 'gr' },
+  { year: 2001, crisis: false, severity: 0, title: 'A twelfth member', moment: 'Greece asks to join: a debt far over the line, a deficit reported under it.', admission: 'gr' },
   { year: 2004, crisis: false, severity: 0, title: 'The quiet years', moment: 'Spreads have vanished. Credit is cheap where inflation is high.' },
   { year: 2008, crisis: true, severity: 1, title: 'The crash', moment: 'Banks fail across the Atlantic. The housing booms turn.' },
   { year: 2010, crisis: true, severity: 1, title: 'The sovereign crisis', moment: 'A deficit is revised. Markets ask who is next.' },

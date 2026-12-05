@@ -14,7 +14,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Mundell's trilemma (fixed rate, free capital, own policy) | 1963 | prologue: the band you defend; aid on the treaty table | "Pick two" | built (the prologue: corners shown each period, named in the recap) |
 | Rodrik's political trilemma | 2000 | treaty table aid (sovereignty vs integration vs democracy) | "Pick two, again" | planned |
 | Optimum currency area: shock symmetry, labour mobility (Mundell) | 1961 | members panel; mobility lever | "One rate, six economies"; "Labour mobility" | built (members; mobility lever) |
-| Openness criterion (McKinnon) | 1963 | admission card: trade share inside the area | "How open" | partly (an admission's gain is priced in the verdict; no openness card yet) |
+| Openness criterion (McKinnon) | 1963 | admission card: trade share inside the area | "How open" | built (openness on the admission card; an open member brings more by joining, in the verdict) |
 | Diversification and fiscal transfers (Kenen) | 1969 | federal budget lever | "Federal budget" | built (federal budget lever) |
 | Asymmetric shocks in Europe (Bayoumi–Eichengreen) | 1994 | era 2 opening; member shock correlation on the panel | "Not the same shock" | partly |
 | Core / periphery groups (Bayoumi–Eichengreen OCA index) | 1996 | era 6 sandbox ending: a two-speed area | "Two speeds" | planned |
@@ -31,8 +31,8 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | EMS, ECU, ERM bands, divergence indicator | 1979 | prologue / era 1 | "The EMS" | partly (named in the snake's recap; the 1992 chapter plays inside its bands) |
 | ERM crisis, bands widened to 15 % | 1992–1993 | era 1 | "Black Wednesday" (as an event, no person named) | built (prologue chapter, 1992–1993; the widening closes it) |
 | Delors report, three stages | 1989 | era 1 ending card | "Three stages" | partly (the 1993 recap: "in three stages, for one currency") |
-| Maastricht criteria (nominal convergence) | 1992 | admission card | "The criteria" | partly (the 2001 admission is a decision; no criteria card yet) |
-| Real convergence | — | admission card, beside the criteria | "What the criteria miss" | planned |
+| Maastricht criteria (nominal convergence) | 1992 | admission card | "The criteria" | built (admission card at 2001 and 2014: four criteria on published figures, the debt read as falling-or-not) |
+| Real convergence | — | admission card, beside the criteria | "What the criteria miss" | built (beside the criteria: unemployment against the area, price catch-up, openness) |
 | Stability and Growth Pact | 1997 | fiscal rules lever | "Fiscal rules" | built (fiscal rules lever, from 1999) |
 | Euro launch, eleven members | 1999 | era 2 | "The launch" | built (1999 treaty table) |
 | Greek admission | 2001 | era 2 admission | "A twelfth member" | built (admit or refuse at the 2001 table) |

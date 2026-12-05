@@ -55,6 +55,15 @@ describe('build the euro', () => {
     expect(screen.queryByRole('button', { name: 'More Lender of last resort' })).toBeNull()
   })
 
+  it('shows the criteria and what they miss at an admission table', () => {
+    open()
+    sign() // 1999
+    expect(table()).toBe('2001')
+    expect(document.querySelector('[data-criterion="deficit"]')?.getAttribute('data-met')).toBe('yes')
+    expect(document.querySelector('[data-criterion="debt"]')?.getAttribute('data-met')).toBe('no')
+    expect(document.querySelector('[data-admission-real]')?.textContent).toMatch(/Trade with the area/)
+  })
+
   it('runs the years after a signature and compares the era with the record', () => {
     open()
     sign()

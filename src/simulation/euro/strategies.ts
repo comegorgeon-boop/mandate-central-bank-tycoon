@@ -110,12 +110,23 @@ export function finalSovereignty(choices: HistoryChoices): number {
  */
 export const VERDICT_PRICES = { exit: 15, breakup: 40, sovereigntyTenth: 0.25, admission: 2.5 } as const
 
-/** Members that joined after the launch, by the player's choice. */
+/**
+ * What one admission brings, by the member's openness (McKinnon): a base,
+ * plus more the more it trades with the area. Greece (0.2) brings exactly
+ * `VERDICT_PRICES.admission`; the Baltic states (0.75) about twice as much.
+ */
+export function admissionGain(openness: number): number {
+  return VERDICT_PRICES.admission - 1 + 5 * openness
+}
+
+/** The gain from the members that joined after the launch, by the player's choice. */
 export function admitted(outcome: HistoryOutcome): number {
   const last = outcome.years[outcome.years.length - 1]
   if (last === undefined) return 0
-  const late = new Set(HISTORY_MEMBERS.filter((member) => member.joins !== null).map((member) => member.id))
-  return last.members.filter((member) => member.joined && late.has(member.id)).length
+  return last.members.reduce((sum, member) => {
+    const profile = HISTORY_MEMBERS.find((m) => m.id === member.id)
+    return profile === undefined || profile.joins === null || !member.joined ? sum : sum + admissionGain(profile.openness)
+  }, 0)
 }
 
 export function verdict(outcome: HistoryOutcome, choices: HistoryChoices): number {
@@ -125,6 +136,6 @@ export function verdict(outcome: HistoryOutcome, choices: HistoryChoices): numbe
     VERDICT_PRICES.exit * outcome.exits.length +
     (outcome.broken ? VERDICT_PRICES.breakup : 0) +
     VERDICT_PRICES.sovereigntyTenth * finalSovereignty(choices) -
-    VERDICT_PRICES.admission * admitted(outcome)
+    admitted(outcome)
   )
 }

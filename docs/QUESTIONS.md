@@ -1171,3 +1171,7 @@ whatever is merged by then.
    - Leaving in the 1970s costs three times the adviser's road, because the currency overshoots.
 
    **To reverse:** delete the route; the chapters stay listed.
+
+5. **What an admission brings now depends on openness (McKinnon): `1.5 + 5 × openness`.** Greece (0.2) keeps exactly 2.5, so #34.1's measures hold. The Baltic states (0.75) bring 5.25. **To reverse:** `admissionGain` returns `VERDICT_PRICES.admission`.
+6. **The admission card reads the model, it is not written by hand.** The Greek debt in the model rises before 2001, so the card shows "Missed", and the 2001 table no longer says "meets the criteria on paper". The Baltic inflation misses by a few tenths in 2013. That is close to what happened to Lithuania in 2006, and it was left as the model computes it. **To reverse:** restore the old `moment` text.
+7. **The sovereigntist is a fifth adviser.** The debate still picks two or three speakers by greatest disagreement. **To reverse:** remove it from `ADVISERS`.

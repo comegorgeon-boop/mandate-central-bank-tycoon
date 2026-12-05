@@ -45,6 +45,12 @@ export interface HistoryMemberProfile {
   readonly short: string
   /** Share of the area's GDP when in. */
   readonly weight: number
+  /**
+   * Trade with the rest of the area, as a share of output (McKinnon): the
+   * more open, the more a member gains from dropping its exchange rate and
+   * the less that rate could do for it anyway.
+   */
+  readonly openness: number
   /** Structural unemployment at the start, %. */
   readonly naturalUnemployment: number
   /** Unemployment points per point of negative output gap (Okun, by member). */
@@ -69,17 +75,17 @@ export interface HistoryMemberProfile {
  * and Portugal's housing and debt exposure folded in.
  */
 export const HISTORY_MEMBERS: readonly HistoryMemberProfile[] = [
-  { id: 'de', name: 'Germany', short: 'DE', weight: 0.27, naturalUnemployment: 8.5, okun: 0.35, debt: 60, structuralDeficit: -1.2, housing: 0.1, energy: 1.2, inflationDrift: -0.6, joins: null },
-  { id: 'fr', name: 'France', short: 'FR', weight: 0.2, naturalUnemployment: 9, okun: 0.45, debt: 60, structuralDeficit: -0.5, housing: 0.35, energy: 0.8, inflationDrift: 0, joins: null },
-  { id: 'it', name: 'Italy', short: 'IT', weight: 0.16, naturalUnemployment: 9, okun: 0.45, debt: 110, structuralDeficit: -2.4, housing: 0.25, energy: 1.25, inflationDrift: 0.4, joins: null },
-  { id: 'es', name: 'Spain', short: 'ES', weight: 0.11, naturalUnemployment: 11, okun: 1.45, debt: 62, structuralDeficit: -1.8, housing: 1.0, energy: 1.05, inflationDrift: 1.2, joins: null },
-  { id: 'nl', name: 'Netherlands', short: 'NL', weight: 0.06, naturalUnemployment: 4, okun: 0.35, debt: 60, structuralDeficit: -1.5, housing: 0.45, energy: 0.9, inflationDrift: 0.3, joins: null },
-  { id: 'gr', name: 'Greece', short: 'GR', weight: 0.02, naturalUnemployment: 10, okun: 1.1, debt: 104, structuralDeficit: -1.8, housing: 0.4, energy: 1.1, inflationDrift: 1.4, joins: 2001 },
+  { id: 'de', name: 'Germany', short: 'DE', weight: 0.27, openness: 0.45, naturalUnemployment: 8.5, okun: 0.35, debt: 60, structuralDeficit: -1.2, housing: 0.1, energy: 1.2, inflationDrift: -0.6, joins: null },
+  { id: 'fr', name: 'France', short: 'FR', weight: 0.2, openness: 0.3, naturalUnemployment: 9, okun: 0.45, debt: 60, structuralDeficit: -0.5, housing: 0.35, energy: 0.8, inflationDrift: 0, joins: null },
+  { id: 'it', name: 'Italy', short: 'IT', weight: 0.16, openness: 0.3, naturalUnemployment: 9, okun: 0.45, debt: 110, structuralDeficit: -2.4, housing: 0.25, energy: 1.25, inflationDrift: 0.4, joins: null },
+  { id: 'es', name: 'Spain', short: 'ES', weight: 0.11, openness: 0.3, naturalUnemployment: 11, okun: 1.45, debt: 62, structuralDeficit: -1.8, housing: 1.0, energy: 1.05, inflationDrift: 1.2, joins: null },
+  { id: 'nl', name: 'Netherlands', short: 'NL', weight: 0.06, openness: 0.7, naturalUnemployment: 4, okun: 0.35, debt: 60, structuralDeficit: -1.5, housing: 0.45, energy: 0.9, inflationDrift: 0.3, joins: null },
+  { id: 'gr', name: 'Greece', short: 'GR', weight: 0.02, openness: 0.2, naturalUnemployment: 10, okun: 1.1, debt: 104, structuralDeficit: -1.8, housing: 0.4, energy: 1.1, inflationDrift: 1.4, joins: 2001 },
   // The eastern members that joined after the crisis, as one: small, lightly
   // indebted, catching up — prices rising faster than the core's as incomes
   // converge — and heavily dependent on imported energy.
-  { id: 'east', name: 'the Baltic states', short: 'BAL', weight: 0.01, naturalUnemployment: 8, okun: 1.2, debt: 40, structuralDeficit: -0.8, housing: 0.8, energy: 1.5, inflationDrift: 1.6, joins: 2014 },
-  { id: 'rest', name: 'Rest of the area', short: 'Rest', weight: 0.18, naturalUnemployment: 7, okun: 0.6, debt: 60, structuralDeficit: -1, housing: 0.6, energy: 1, inflationDrift: 0.3, joins: null },
+  { id: 'east', name: 'the Baltic states', short: 'BAL', weight: 0.01, openness: 0.75, naturalUnemployment: 8, okun: 1.2, debt: 40, structuralDeficit: -0.8, housing: 0.8, energy: 1.5, inflationDrift: 1.6, joins: 2014 },
+  { id: 'rest', name: 'Rest of the area', short: 'Rest', weight: 0.18, openness: 0.5, naturalUnemployment: 7, okun: 0.6, debt: 60, structuralDeficit: -1, housing: 0.6, energy: 1, inflationDrift: 0.3, joins: null },
 ]
 
 /** The years the model runs, inclusive. */
@@ -151,6 +157,8 @@ export interface MemberYear {
   readonly inflation: number
   readonly debt: number
   readonly deficit: number
+  /** The deficit as published: the true one less what is being hidden. */
+  readonly reportedDeficit: number
   readonly spread: number
   /** Bank stress, 0 (sound) to 1 (failing). */
   readonly bankStress: number
@@ -497,6 +505,7 @@ export function runHistory(
           inflation: w.inflation,
           debt: w.debt,
           deficit: w.deficit,
+          reportedDeficit: w.deficit - w.hiddenDeficit,
           spread: w.spread,
           bankStress: w.stress,
           competitiveness: w.competitiveness,

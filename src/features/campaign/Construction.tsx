@@ -8,7 +8,9 @@ import {
   MEMBERS,
   QUALIFIED_MAJORITY,
   TREATY_TABLES,
+  admissionCard,
   choicesFrom,
+  type AdmissionCard,
   FIRST_YEAR,
   eraEnd,
   finalSovereignty,
@@ -51,6 +53,47 @@ import { loadConstruction, saveConstruction } from './storage.ts'
  */
 
 const HISTORY = runHistory(HISTORICAL_CHOICES)
+
+/**
+ * What the treaty checks and what it misses (BRIEF phase 3: the criteria,
+ * real convergence, McKinnon's openness). Figures only; no verdict.
+ */
+function AdmissionFacts({ card }: { readonly card: AdmissionCard }) {
+  const pct = (value: number) => `${value.toFixed(1)} %`
+  return (
+    <div data-admission-card className="mt-2 grid gap-3 rounded-md bg-inset p-3 text-xs sm:grid-cols-2">
+      <div>
+        <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">The criteria, {card.year}</p>
+        <ul className="mt-1 space-y-0.5 text-onwood">
+          {card.criteria.map((criterion) => (
+            <li key={criterion.id} data-criterion={criterion.id} data-met={criterion.met ? 'yes' : 'no'}>
+              <span className={criterion.met ? 'text-good-onwood' : 'text-bad-onwood'}>{criterion.met ? 'Met' : 'Missed'}</span>{' '}
+              {criterion.label}: <span className="tabular-nums">{criterion.id === 'longRate' ? `${criterion.value.toFixed(1)} pt` : pct(criterion.value)}</span>
+              {criterion.id === 'debt' && criterion.met && criterion.value > criterion.limit ? ' (over 60, but falling)' : ''}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">What they do not measure</p>
+        <ul data-admission-real className="mt-1 space-y-0.5 text-onwood">
+          <li>
+            Out of work: <span className="tabular-nums">{card.unemploymentGap >= 0 ? '+' : ''}{card.unemploymentGap.toFixed(1)}</span> pt
+            against the area.
+          </li>
+          <li>
+            Prices still catching up: <span className="tabular-nums">+{card.catchUp.toFixed(1)}</span> pt a year — the one rate
+            will be low for it.
+          </li>
+          <li>
+            Trade with the area: <span className="tabular-nums">{Math.round(card.openness * 100)} %</span> of output —{' '}
+            {card.openness >= 0.5 ? 'its own exchange rate was doing little for it.' : 'its own exchange rate still mattered.'}
+          </li>
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 function nameOf(id: HistoryMemberId): string {
   return HISTORY_MEMBERS.find((m) => m.id === id)?.name ?? id
@@ -324,6 +367,7 @@ function Table({
     [help, decisions, index, proposal, table?.admission, admitted],
   )
   if (table === undefined) return null
+  const card = table.admission === undefined ? null : admissionCard(table.admission, table.year, choicesFrom(decisions))
   const changed = LEVERS.some((lever) => proposal[lever] !== base[lever])
   const needsAdmission = table.admission !== undefined && admitted === null
   const canSign = council.passed && !needsAdmission
@@ -358,6 +402,7 @@ function Table({
           ))}
         </div>
       )}
+      {card !== null && <AdmissionFacts card={card} />}
 
       <ul className="mt-4 space-y-2">
         {/* Only what history has put on the table (BRIEF, PHASE 2bis, point
