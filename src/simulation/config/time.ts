@@ -97,10 +97,14 @@ export const MEETING_COUNT: Readonly<Record<Difficulty, number>> = {
 export const LAG_KERNEL: Readonly<
   Record<Difficulty, { readonly peakSubsteps: number; readonly scale: number }>
 > = {
-  // 1.5 meetings, about 10 weeks. 8 meetings / 2.5 ~= 3.2 loops.
-  easy: { peakSubsteps: 6, scale: 2 },
-  // 3.5 meetings, about 5 months. 16 meetings / 4.5 ~= 3.6 loops.
-  medium: { peakSubsteps: 14, scale: 4.5 },
+  // **Very short, never zero** (BRIEF, PHASE 2bis, point 5). The player:
+  // inflation and jobs taking meetings to answer the rate "kills the game's
+  // momentum". Easy and medium peak one meeting after the decision — enough
+  // that there is still something to anticipate (a rate that acts at once is
+  // a thermostat), short enough that the next meeting shows the answer. The
+  // realistic lag, and Friedman's lesson with it, is hard's alone.
+  easy: { peakSubsteps: 4, scale: 1.5 },
+  medium: { peakSubsteps: 4, scale: 1.5 },
   // 7 meetings, about 10 months: the realistic figure. 24 / 8 = 3 loops, the
   // bottom of the workable band — which is the price of the shorter term and
   // the reason hard is still the mode where the only strategy is to act on the

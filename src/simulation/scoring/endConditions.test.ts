@@ -52,7 +52,7 @@ const FAILURE_CASES: readonly FailureCase[] = [
     id: 'inflation_spiral',
     institution: 'fed',
     meetingsToFail: 3,
-    overrides: { inflationHeadline: 16 },
+    overrides: { inflationHeadline: 16, expectedInflationLong: 5 },
   },
   {
     id: 'deflation_spiral',
@@ -296,5 +296,14 @@ describe('a healthy economy ends nothing', () => {
     const result = evaluateEndConditions(healthy)
     expect(result.status).toBe('active')
     expect(result.warnings).toHaveLength(0)
+  })
+})
+
+describe('an energy spike alone is not a spiral (BRIEF, PHASE 2bis, point 6)', () => {
+  it('does not end a mandate on headline while expectations hold', () => {
+    const spiked = stateWith('fed', 'medium', { inflationHeadline: 16, expectedInflationLong: 3 })
+    for (const result of evaluateRepeatedly(spiked, 6)) {
+      expect(result.triggered).not.toBe('inflation_spiral')
+    }
   })
 })

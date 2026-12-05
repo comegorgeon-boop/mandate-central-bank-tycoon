@@ -31,7 +31,10 @@ export type Register =
 
 export function registerFor(difficulty: Difficulty): Register {
   const config = getDifficulty(difficulty)
-  if (config.namesShocks) return 'plain'
+  // The plain register is the tutorial's, which is guidance, not
+  // information: medium names shocks too now (it is omniscient), and still
+  // leads with the figure.
+  if (config.showsPolicyHints) return 'plain'
   return config.showsShockEvidence ? 'brief' : 'technical'
 }
 

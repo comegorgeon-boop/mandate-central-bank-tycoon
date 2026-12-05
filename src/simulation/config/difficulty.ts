@@ -71,6 +71,18 @@ export interface DifficultyConfig {
    */
   readonly costPushCeiling: number
   /**
+   * Scales the ambient cost-push drift (the supply process in
+   * `config/shocks.ts`), on top of `shockScale`.
+   *
+   * Easy's is small (BRIEF, PHASE 2bis, point 3: follow the tutor and you
+   * win). Measured before it: the drift alone carried headline from 3.4 % to
+   * 7 % over fifteen meetings on easy seeds, with core near 3.5 % and no
+   * event at all — energy inflation the rate barely touches, in the mode that
+   * promises problems with a right answer, and the reason a tutor with
+   * perfect foresight still lost three seeds in ten.
+   */
+  readonly ambientSupplyScale: number
+  /**
    * Which kinds of crisis may open the mandate, or null for no scripted
    * opener.
    *
@@ -228,16 +240,25 @@ export interface DifficultyConfig {
   readonly requiresCommunication: boolean
 }
 
+/**
+ * Larger than any series' publication lag: every figure is published for the
+ * meeting it describes. The omniscient rungs' setting.
+ */
+export const OMNISCIENT_LAG_RELIEF = 99
+
 export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
   easy: {
     id: 'easy',
     meetingCount: MEETING_COUNT.easy,
     shockScale: 0.6,
-    observationNoiseScale: 0.35,
-    revisionScale: 0.3,
+    // Omniscient, like medium (BRIEF, PHASE 2bis, point 3): the tutorial's
+    // adviser and the player read the true economy, so following the adviser
+    // to the letter wins.
+    observationNoiseScale: 0,
+    revisionScale: 0,
     missingObservationProbability: 0,
     forecastUncertaintyScale: 0.6,
-    publicationLagRelief: 1,
+    publicationLagRelief: OMNISCIENT_LAG_RELIEF,
     eventProbability: 0.35,
     /**
      * Scaled down to pay for the cadence.
@@ -262,6 +283,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // Roughly two thirds of a single minor energy spike's opening move (1.6):
     // one cost-push shock may be outstanding, a second may not land on top.
     costPushCeiling: 1.0,
+    ambientSupplyScale: 0.35,
     openingCrisisCharacters: ['demand', 'financial'],
     // Thresholds and hold length are measured, not chosen — see
     // `simulation/scoring/tutorial.test.ts` and docs/BALANCE.md.
@@ -317,11 +339,15 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     id: 'medium',
     meetingCount: MEETING_COUNT.medium,
     shockScale: 1.0,
-    observationNoiseScale: 1.0,
-    revisionScale: 1.0,
-    missingObservationProbability: 0.04,
-    forecastUncertaintyScale: 1.0,
-    publicationLagRelief: 0,
+    // **Omniscient** (BRIEF, PHASE 2bis, point 3): the true economy in real
+    // time — no measurement noise, no publication lag, no revision, nothing
+    // missing. Difficulty is information now, and medium is the rung where
+    // playing well is enough. Noise, lags and revisions are hard's.
+    observationNoiseScale: 0,
+    revisionScale: 0,
+    missingObservationProbability: 0,
+    forecastUncertaintyScale: 0.8,
+    publicationLagRelief: OMNISCIENT_LAG_RELIEF,
     eventProbability: 0.55,
     eventSeverityScale: 0.58,
     // The mode where you discover the trade-off. The catalog's own weights,
@@ -332,6 +358,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // the first is still working through — but not while the economy is
     // already carrying two. Stagflation is medium's lesson, not its diet.
     costPushCeiling: 3.0,
+    ambientSupplyScale: 1,
     openingCrisisCharacters: null,
     tutorialGoal: null,
     clueThreshold: 0.15,
@@ -340,10 +367,10 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     breachPatience: 0,
     scoreMultiplier: 1.0,
     showsPolicyHints: false,
-    namesShocks: false,
-    // The rung the ladder is actually about: the name goes, the reading stays.
+    // Omniscient: what hit the economy is information, and medium has all of
+    // it. What to do about it is guidance, and that is easy's.
+    namesShocks: true,
     showsShockEvidence: true,
-    // Shown, and fallible — it reads the same noisy prints the player does.
     showsStaffRecommendation: true,
     splitsCommittee: false,
     choosesTone: false,
@@ -378,6 +405,7 @@ export const DIFFICULTIES: Readonly<Record<Difficulty, DifficultyConfig>> = {
     // defended rather than on whether inflation was returned to target.
     shockMix: { demand: 1, supply: 1.5, financial: 1.2, institutional: 1.2 },
     costPushCeiling: Number.POSITIVE_INFINITY,
+    ambientSupplyScale: 1,
     openingCrisisCharacters: null,
     tutorialGoal: null,
     clueThreshold: 0.22,

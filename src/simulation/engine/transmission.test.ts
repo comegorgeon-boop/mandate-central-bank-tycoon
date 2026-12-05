@@ -153,62 +153,34 @@ function peakLagMeetings(difficulty: Difficulty): number {
  * Below three, a player's skill cannot show, because the consequence of a
  * decision lands after the credits. See docs/BALANCE.md.
  */
-describe('the lag is calibrated on the mandate-to-lag ratio', () => {
+describe('the lag is short in easy and medium, realistic in hard', () => {
+  /*
+   * BRIEF, PHASE 2bis, point 5. Easy and medium peak about a meeting after the
+   * decision — very short, never zero: a rate that acts at once is a
+   * thermostat and leaves nothing to anticipate. Hard keeps the realistic
+   * seven meetings, and Friedman's long and variable lags with it.
+   */
   const TARGET_PEAK: Readonly<Record<Difficulty, readonly [number, number]>> = {
-    easy: [1, 2],
-    medium: [3, 4],
+    easy: [0.75, 1.5],
+    medium: [0.75, 1.5],
     hard: [6, 8],
   }
 
   for (const difficulty of ['easy', 'medium', 'hard'] as const) {
     const [low, high] = TARGET_PEAK[difficulty]
-
     it(`peaks between ${low} and ${high} meetings on ${difficulty}`, () => {
       const peak = peakLagMeetings(difficulty)
       expect(peak).toBeGreaterThanOrEqual(low)
       expect(peak).toBeLessThanOrEqual(high)
     })
-
-    it(`leaves at least three closed loops on ${difficulty}`, () => {
-      // One publication lag on top of the transmission lag: the player cannot
-      // correct against an effect that has not been published yet.
-      const loops = MEETING_COUNT[difficulty] / (peakLagMeetings(difficulty) + 1)
-      expect(loops).toBeGreaterThanOrEqual(3)
-    })
   }
 
-  it('keeps every difficulty inside the workable band', () => {
-    // Three to five closed loops. Below three the consequence of a decision
-    // lands after the credits and skill cannot show; far above five the
-    // mandate is long enough that any error can be corrected twice over and
-    // the lag stops being a constraint at all.
-    //
-    // This replaces a max/min ratio under 1.5, and the replacement is the
-    // reason: the ratio was a proxy for the band and it was a worse one. It
-    // passed with all three difficulties at ten loops, and it failed the
-    // moment hard's term was cut to 24 meetings — at 3.0 loops against easy's
-    // 4.8 — even though every mode was still inside the band the design
-    // actually cares about. Asserting the band says what is meant.
-    for (const difficulty of ['easy', 'medium', 'hard'] as const) {
-      const loops = MEETING_COUNT[difficulty] / (peakLagMeetings(difficulty) + 1)
-      expect(loops, difficulty).toBeGreaterThanOrEqual(3)
-      expect(loops, difficulty).toBeLessThanOrEqual(5)
+  it('never acts at once: less than half the effect lands in the first meeting', () => {
+    for (const difficulty of ['easy', 'medium'] as const) {
+      const kernel = buildLagKernel(difficulty)
+      const first = kernel.slice(0, SUBSTEPS_PER_MEETING).reduce((sum, w) => sum + w, 0)
+      expect(first, difficulty).toBeLessThan(0.5)
     }
-  })
-
-  it('holds the loop count roughly constant across the two real mandates', () => {
-    // Difficulty must not change how many chances the player gets. It changes
-    // whether they can react or have to anticipate.
-    //
-    // Medium and hard only. Easy's `MEETING_COUNT` of 12 is not a mandate
-    // length — easy ends on a goal and its twelve is the number the
-    // transmission calibration needed, with `tutorialGoal.maxMeetings` of 28
-    // as the backstop — so comparing a tutorial's nominal clock against two
-    // full terms was always comparing two different things.
-    const loops = (['medium', 'hard'] as const).map(
-      (difficulty) => MEETING_COUNT[difficulty] / (peakLagMeetings(difficulty) + 1),
-    )
-    expect(Math.max(...loops) / Math.min(...loops)).toBeLessThan(1.5)
   })
 })
 
@@ -373,7 +345,9 @@ describe('the output gap is deliberately unreadable', () => {
   // visible state there. The Orphanides problem is what medium and hard are
   // for; making it bite at easy as well would teach the lesson before the
   // player can read any of the instruments.
-  for (const difficulty of ['medium', 'hard'] as const) {
+  // Hard only now: easy and medium are omniscient (BRIEF, PHASE 2bis, point
+  // 3), and the Orphanides problem is hard's.
+  for (const difficulty of ['hard'] as const) {
     it(`keeps the gap estimate noisier than any policy effect on ${difficulty}`, () => {
       const mandate = MEETING_COUNT[difficulty]
       const config = testConfig('fed', difficulty, `gap-noise-${difficulty}`)
@@ -392,7 +366,7 @@ describe('the output gap is deliberately unreadable', () => {
   }
 
   it('keeps the gap estimate the noisiest number on the table', () => {
-    for (const difficulty of ['easy', 'medium', 'hard'] as const) {
+    for (const difficulty of ['hard'] as const) {
       for (const other of ['headline_inflation', 'core_inflation', 'unemployment'] as const) {
         expect(publishedNoiseSd('output_gap_estimate', difficulty)).toBeGreaterThan(
           publishedNoiseSd(other, difficulty),
@@ -499,10 +473,10 @@ describe('difficulty decides whether one decision is legible on its own', () => 
       pathOf(control, 'inflationCore'),
     )
 
-    if (difficulty === 'easy') {
-      it('lets one decision register against the noise on easy', () => {
+    if (difficulty !== 'hard') {
+      it(`lets one decision register on ${difficulty}: there is no noise to hide it`, () => {
         expect(Math.abs(coreEffect[mandate])).toBeGreaterThan(
-          invisibleEffect('core_inflation', 'easy'),
+          invisibleEffect('core_inflation', difficulty),
         )
       })
     } else {
@@ -530,7 +504,7 @@ describe('difficulty decides whether the player reacts or anticipates', () => {
       )
     }
 
-    expect(delivered('easy')).toBeGreaterThan(delivered('medium'))
+    expect(delivered('easy')).toBeCloseTo(delivered('medium'), 1)
     expect(delivered('medium')).toBeGreaterThan(delivered('hard'))
   })
 })

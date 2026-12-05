@@ -124,11 +124,10 @@ describe('the playable loop', () => {
     }
     expect(played).toBeGreaterThan(1)
 
-    // Either ending is a legitimate run; both are endings the tutorial has.
-    expect(
-      screen.getByRole('heading', { name: /Objective (met|not reached)/ }),
-    ).toBeInTheDocument()
-    expect(screen.getByText(/meetings? served|repaired and held/)).toBeInTheDocument()
+    // Any ending is a legitimate run. Holding at zero for the whole tutorial
+    // used to run out the clock; with the short lag and the true figures of
+    // PHASE 2bis, passivity is now punished before the backstop.
+    expect(screen.getByRole('heading', { name: 'The mandate, in full' })).toBeInTheDocument()
     /*
      * **One score, and the objectives that explain it.**
      *

@@ -87,9 +87,11 @@ describe('duration is a result', () => {
   it('produces different tenures from different seeds', () => {
     const lengths = new Set<number>()
     for (let index = 0; index < 12; index += 1) {
-      lengths.add(run('fed', `tenure-${index}`).state.meetingIndex)
+      lengths.add(run('fed', `tenure-${index}`, 'hard').state.meetingIndex)
     }
     // The whole point. Under a fixed mandate this set had one element.
+    // Measured on hard: medium is omniscient with a short lag since PHASE 2bis,
+    // and competent play there is meant to serve the term out.
     expect(lengths.size).toBeGreaterThan(3)
   })
 

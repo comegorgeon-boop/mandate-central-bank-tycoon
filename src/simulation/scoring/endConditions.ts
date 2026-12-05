@@ -116,8 +116,10 @@ function conditionsFor(THRESHOLDS: ThresholdSet): readonly ConditionDefinition[]
       latent.inflationHeadline >
       scaleThreshold(THRESHOLDS.inflationSpiral.watchInflation, leniency, 'high'),
     fail: (latent, leniency) =>
-      latent.inflationHeadline >
-        scaleThreshold(THRESHOLDS.inflationSpiral.failInflation, leniency, 'high') ||
+      (latent.inflationHeadline >
+        scaleThreshold(THRESHOLDS.inflationSpiral.failInflation, leniency, 'high') &&
+        latent.expectedInflationLong >
+          scaleThreshold(THRESHOLDS.inflationSpiral.headlineNeedsExpectations, leniency, 'high')) ||
       latent.expectedInflationLong >
         scaleThreshold(THRESHOLDS.inflationSpiral.failExpectations, leniency, 'high'),
     summary:

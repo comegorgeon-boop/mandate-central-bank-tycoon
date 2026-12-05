@@ -158,8 +158,11 @@ export function advanceSubstep(
       scale = Math.sqrt(Math.max(0, (value - low) * (high - value))) / span
     }
 
+    // The draw is always taken, so the replay sequence does not depend on
+    // the difficulty's damping.
+    const supplyDamping = process.key === 'supplyShock' ? diff.ambientSupplyScale : 1
     const innovation =
-      process.volatility * diff.shockScale * sqrtDt * scale * prng.gaussian()
+      process.volatility * diff.shockScale * supplyDamping * sqrtDt * scale * prng.gaussian()
     next[process.key] = value + drift + innovation
   }
   next.fiscalImpulse =
