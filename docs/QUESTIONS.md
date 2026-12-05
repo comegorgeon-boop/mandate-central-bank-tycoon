@@ -1616,3 +1616,26 @@ From 1991, nothing changed.
 **Measured** (40 seeds from 1950): history −74.5, easy's adviser −107.1, the federation forced in 1954 −101.3. From 1991, nothing changed.
 
 **#49 addendum: Triffin.** He is named among the founding lessons, read off the mechanism that fired: Germany's inflation rising from 1965 to 1971, imported with the dollars it had to buy at the parity. The 1972 chair has no slot for a lesson after the game, and its briefing comes before play (theory after the experience), so it stays as it is.
+
+## 50. The six roads of part 6, from 1950 — the table the plan asks for
+
+Scores over 40 seeds from 1950 (lower is better; "broke" counts a breakup or an exit from the euro by 2024). The worst unemployment in 2010–12 is the highest of any member, averaged over those years. `npx tsx` on the six rules in `europe.test.ts` ("the six roads of part 6").
+
+| road | score | broke | worst unemployment 2010–12 | what the theory announced | met? |
+| --- | --- | --- | --- | --- | --- |
+| 1. history | −74.5 | 13 / 40 | 17.8 % | the landmark | — |
+| 2. the mastermind (easy's adviser: deepen in order, with support) | −107.1 | 0 / 40 | 14.9 % | beats history clearly | **yes** |
+| 3. the federation forced in 1954 | −105.3 | 0 / 40 | 13.0 % | breaks | **no** |
+| 4. the customs union forever | −80.2 | 0 / 40 | 13.1 % | worse than a well-built union, better than a bare euro in 2010–12 | **yes** |
+| 5. the bare euro (no budget, no banking union, no lender) | +10.6 | 39 / 40 | 21.8 % | breaks | **yes** |
+| 6. everyone at once (Britain from 1958) | −134.7 | 0 / 40 | 14.9 % | breaks | **no** |
+
+**Why each comes out as it does.**
+1. **History** breaks in about a third of the seeds from 1950: France reaches Maastricht weaker than in 1991 (#48), and a weaker euro brings exits in some debt crises.
+2. **The mastermind** deepens step by step, each step carried by the gains of the one before (Monnet, Haas). Its euro comes with a lender of last resort and a banking union before 2010, so the debt crisis does not turn into a panic (De Grauwe).
+3. **The federation of 1954** fails in France on two seeds in three and the road goes on as before. When it passes, the model's European government with a real budget absorbs shocks from the start (Kenen). That gain outweighs the support it costs, which #48 made heavier. **What is missing:** no mechanism makes a government above nations that had built nothing together fail once in place. It is legitimacy, not economics, and the model only prices it at the vote. The honest reading is that the theory predicts it would not have been ratified, which the model does give (33 %), not that it would have failed once ratified.
+4. **The customs union** keeps every exchange rate, so the 2010 shock is absorbed by devaluations (Mundell, Friedman) and no member's debt is in a currency it does not issue (De Grauwe). It loses the single market's gains and lives the 1970s and 1992 with floating rates.
+5. **The bare euro** has one money and nothing else: imbalances build up without an exchange rate, then the panic comes without a lender (the chain of #48 reads it on screen).
+6. **Everyone at once** adds Britain's trade from 1958: Viner's creation outweighs everything, and the score weighs trade levels heavily. **What is missing:** the vetoes. De Gaulle refused Britain in 1963 and 1967, for its Commonwealth trade, the CAP and its tie to the United States. In the model, Britain's later vetoes only cost deepening, which the score weighs less than trade. Modelling the 1963 veto would be a person's decision, not a mechanism. I have not invented it.
+
+Not bent: two of six announced results are missed, each with its reason.
