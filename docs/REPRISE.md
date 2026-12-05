@@ -13,7 +13,21 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-05, night)
+## Now (2026-12-05, morning)
+
+- **Phase 3 built in full on `winter/phase-3-euro`** (up to `921db57`). This includes:
+  - point 8;
+  - the prologue (snake and EMS, with the Werner and EMS cards);
+  - the policy-mix panel;
+  - admissions as decisions (Greece in 2001, the Baltic states in 2014) with the criteria card (criteria, real convergence, openness);
+  - the sandbox, with two speeds, the future to 2040, and the 2024 report's road;
+  - the sovereigntist adviser, Rodrik under the ladder, and the imbalances lesson.
+
+  All PROGRAMME rows are "built" or "partly". Checks on `9277f24`: build OK, 1409 tests, lint 0 errors, words max 49/65, figures inside the cap, classes and offline clean, no console error on the new pages. Contrast is re-running on that build.
+- Decisions: QUESTIONS #34 and #35. Journal: 37.
+- **Next: merge into `main`, deploy, run offline against the site; then phase 4 (propagate).**
+
+## Earlier (2026-12-05, night)
 
 - **PHASE 2bis point 8 built** (`c8e2d11`, branch `winter/phase-3-euro`):
   - institutions arrive with their crisis (`BORN_OF`);
