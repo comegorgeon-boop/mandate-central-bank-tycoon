@@ -3,17 +3,103 @@
 ## WINTER 2026-27 — read this block first (BRIEF.md is the plan)
 
 1. **What it is.** A static, seeded central-bank game: Fed or ECB, three difficulties, seven historical scenarios, a 6-member euro-area model, advisers who debate, survival structure (serve until revoked), one banked score.
-2. **What works.** The engine and its guardrails: 1177 tests, lint/contrast/classes/words/figures/offline checks, determinism, replay, counterfactuals, an advisers' room settled by replay.
+2. **What works.** The engine and its guardrails: about 1450 tests, lint/contrast/classes/words/figures/offline checks, determinism, replay, counterfactuals, an advisers' room settled by replay.
 3. **What testers say.** "Nobody understands it unless they are an economist", "we don't know where to go", too much text, no feeling of winning, interface not attractive. Someone who *knows* economics was lost on page one: it is the GAME that is unexplained.
 4. **What I saw (tools/firstFive.mjs, phone, fed/easy).** Meeting 1 for a newcomer is a 3,900 px page with ~620 words and ~72 figures; after the guide it lands on The Press, not the desk; the reaction screen lists ten market readings; the briefing is ~450 words.
-5. **Phase in progress: see "Now" below.** Order: 0 reprise → 1 mega check (≤3 days) → 2 foundations (progressive complexity, gauges with landing zones, recaps, congratulations, first-five test) → 3 euro-area campaign (the flagship) → 4 propagate → 5 own ideas.
+5. **Phase in progress: phase 5, and inside it the ABSOLUTE PRIORITY `docs/CAMPAGNE-EUROPE.md`. See "Now" below.** Order: 0 reprise → 1 mega check (≤3 days) → 2 foundations (progressive complexity, gauges with landing zones, recaps, congratulations, first-five test) → 3 euro-area campaign (the flagship) → 4 propagate → 5 own ideas.
 6. **Deadlines.** First playable euro mode deployed ~14 Dec 2026; complete and polished early Jan 2027. If budget runs short, the euro area must be the most advanced.
 7. **Sources.** `docs/sources/zone-euro/La_construction_europeenne_V2026.pdf` — the teacher's 50-page handout; READ IN FULL before phase 3 (own-words notes may go in `docs/sources/notes.md`, ignored). Never commit `docs/sources/`; never copy handout text.
 8. **Deploy** = `npm run deploy` (wrangler, needs the player's approval) at the end of each phase, after merging to main.
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-05, late morning — phase 4 done, phase 5 started)
+## Now (2026-12-05, evening) — START HERE
+
+**The state in one line.** Everything is committed, merged into `main` and deployed (version **66d58b54**). Offline is clean against the site. The work branch is `winter/phase-3-euro`, level with `main`. Nothing is uncommitted.
+
+### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
+
+The player wrote it on 5 Dec. BRIEF.md's priority block points to it. **Read it in full.**
+- It replaces the *route* of `docs/STORYBOARD-EURO.md` (the corridor deployed this morning), but its **four screen rules stay**: one thing per screen; at the top the year, one sentence and one primary button; history as a landmark, never an order; theory after the experience.
+- Implement it **in the order of its part 9**, deploying at each step, with phone captures of one complete stop and of the route to the first recap, each checked against the four rules, on a page the player can read in thirty seconds.
+- **The player said: do not ask, decide, and write each choice in QUESTIONS.md.**
+
+The player's answers on 5 Dec (in CAMPAGNE-EUROPE and in their message):
+- **QUESTIONS #42:**
+  - a stop at **every** crisis and key moment, 2008 and 2012 included;
+  - the fiscal rules fixed **in the model** (done, 1a);
+  - common debt on the table from 2010, but **much dearer in support than in 2020**: a shock blamed on some members does not pool like a pandemic.
+- **#39:** both caveats accepted. Each chapter tests something else. Nothing to do.
+
+Step 1 (part 9, due around 10 Dec) is split into four parts, planned in QUESTIONS #43:
+- **1a DONE, deployed (1655a552), QUESTIONS #43.** The fiscal rules have their reason to exist. In `euro/history.ts`: `deficitBias` (common pool, sized on the record's 2008 debts) and `contagion` (from the worst other spread onto the exposed). The Maastricht adviser now recommends the Pact.
+- **1b DONE, deployed (66d58b54), QUESTIONS #44.**
+  - Two new levers in `euro/architecture.ts`, appended so old codes still decode (4, 9 or 11 digits): `politicalUnion` and `nationalCurrency` (0 is the euro).
+  - Their effects in `history.ts`: credibility per member, the national rate, the currency premium, `floatingAbsorbs`, devaluations and their spillover, `nationalSpreadCap` with monetisation, the euro's trade gain, inflation cost, and the federation.
+  - `verdict` (in `strategies.ts`) subtracts `tradeGain` and adds `0.5 × inflationCost`.
+  - Roads (part 6): `euro/roads.ts`, `roads.test.ts`, `npx tsx src/simulation/dev/europe.ts`. Lower is better: mastermind 17.1, history 38.8, no euro 33.2, bare euro 116.2, federation 17.1.
+  - **The federation is cheapest because it has no political price yet: that is 1c.**
+- **1c NEXT: support and ratification.** A new pure module, `src/simulation/euro/support.ts`, with tests. What CAMPAGNE-EUROPE part 4 asks:
+  - one support gauge per country, computed by the model and never written by hand, with a temperament each (the UK and Denmark sovereigntist; Benelux and Italy federalist);
+  - every reform costs support, most in the countries that give up the most or pay;
+  - support rises with results (Scharpf) and falls with crises, imposed austerity and transfers paid for others;
+  - the larger and more heterogeneous the union, the harder unanimity (Alesina and Spolaore); qualified-majority voting eases that, at a price in sovereignty;
+  - **crises open windows**: a reform answering the crisis just lived costs less (failing forward: Jones, Kelemen and Meunier);
+  - **common debt in 2010 costs far more support than in 2020** (the player's answer to #42);
+  - a country whose support collapses can hold an exit referendum (Brexit).
+  - Ratification of big treaties is country by country. When it fails: give up, vote again later (Ireland), or grant an opt-out (Denmark, the UK): the treaty passes, but that country stays out of the reform.
+  - Part 5 also asks to **add the United Kingdom** to the model (joined 1973, left 2020, never in the euro). It is not in `HISTORY_MEMBERS` yet. Adding it means taking care of the weights and of the meaning of `inArea` (today "in the euro and in the union").
+  - The existing `euro/council.ts` (Council vote by creditor position) can be a starting point, or be replaced.
+- **1d THEN: the stops from 1990 to 2024, with their screens** (part 3).
+  - **Stops:** 1990–92 Maastricht (its four founding choices become cards), 1992–93 the EMS crisis, 1997 the Pact, 1998–99 who enters, 2001 Greece, 2004–07 the East, 2005 the Constitution, 2008, 2010, 2011–12, 2015, 2016 Brexit, 2020, 2022, 2024.
+  - **Options at every stop:**
+    - history's choice, at least one bolder option, and at least one more modest one;
+    - "Propose political union", whose cost depends on the era and on support;
+    - "Propose nothing".
+  - **Screens per stop (at most four):**
+    - the moment (the crisis on *your* Europe, next to history's);
+    - 3–6 reform cards, **several can be signed** while support follows, with support and sovereignty costs and the history mark; on easy the adviser ticks;
+    - the ratification (big treaties only);
+    - the immediate effect;
+    - then the years run (with "Skip"), and a recap per era.
+  - **The start:** 1950 is step 2. For step 1 the game starts at Maastricht (1991); the link "Start at Maastricht" is the arrival's secondary option.
+  - Difficulty (part 7): easy has the adviser; medium shows effects and the real ratification odds; hard has only the advisers' debate and imperfect polls.
+- **Step 2 (around 14 Dec):** 1950–1990, the pre-euro model (trade: Viner, Krugman, Cecchini, the CAP; the snake and the EMS, the incompatible quartet, Giavazzi and Pagano), and the choice of starting point. The band prologue (`/campaign/prologue/*`, `ProloguePage`) becomes the 1972 and 1979 stops.
+- **Step 3 (early Jan):** calibration from 1950, explanations (a chain of three causes plus the theory), references to the programme in `docs/PROGRAMME.md`, social and industrial options, finish.
+
+### What is live today in the campaign
+
+The **storyboard corridor** (deployed in f699425f).
+- Code: `src/features/campaign/story/` — `script.ts` holds the choices, stops and record; `EuroStory.tsx` the screens; `storyStorage.ts` resumes under `mandate.campaign.story.v1`.
+- `src/pages/CampaignPage.tsx` is a thin wrapper, with "Other modes" (the chair and the sandbox) for returning players.
+- 1d replaces `script.ts` and `EuroStory.tsx`, reusing their screen pieces: `Top`, `Primary`, `Gauge`, `RunScreen`, `ShockScreen`, `RecapScreen`, `FinalScreen`.
+- Tests: `src/pages/campaign.test.tsx`. Walk: `MANDATE_INSTITUTION=campaign FIRST_FIVE_DECISIONS=9 node tools/firstFive.mjs && node tools/storyboardPage.mjs`. The latter writes `captures/first-five/campaign/storyboard.html`, which checks each screen against the four rules.
+- That page was published as a private artifact for the player: https://claude.ai/artifact/8QTPvJkADU7eRQr9uro7UT (slug 3bf6580b-5619-4322-9acf-44e13af99c50). Republish it with `publish_files`, giving the slug and the last version, which was 1796477608-b23f.
+- `tools/campaign.mjs` plays the corridor to the end and then the 2010 chair. `tools/contrast.mjs` audits each story phase.
+
+### Also done today (all deployed)
+
+- **The 2021 chapter (QUESTIONS #39 and #41):**
+  - a hidden anchor fragility per seed (`anchorFragilityOf`);
+  - the reading "The anchor /100", exact up to medium, a noisy survey on hard; the player's difficulty reaches a historical chair through `RunConfig.chairDifficulty`;
+  - credit drag: a strained member costs the aggregate (`fragmentationDrag`, not on easy);
+  - the counterfactual applies events' member hits (`memberDeltas`);
+  - after the run, the two-camp debrief (`result/anchorDebrief.ts`, `AnchorDebriefPanel`);
+  - the anchor on the quick surface (`AnchorLine` in `QuickMeeting.tsx`).
+- **The home page:** the campaign's line now reads "From Maastricht to today…". CAMPAGNE-EUROPE part 8 wants it to become **"Build Europe"**, with a line such as "From 1950 to 2040: trade, money, budget — and maybe a federation." Do it with 1d or step 2.
+
+### How to work (lessons from today)
+
+- **Finish line (CLAUDE.md):**
+  - `npm run build`, `npm test`, `npm run lint` (0 errors), `check:words`, `check:figures`, `check:classes` (after a fresh build), `check:offline` (and again with `MANDATE_URL=https://mandate-central-bank-tycoon.comegorgeon.workers.dev` after deploying);
+  - `node tools/contrast.mjs` takes **about 25 min**. Run it in the background, and **do not rebuild `dist` while it runs**. It was skipped for 1a and 1b because they changed no UI. **Run it before deploying 1d.**
+- **Deploying:** commit on `winter/phase-3-euro`, push, `git checkout main && git pull --ff-only && git merge --no-ff winter/phase-3-euro`, push, `npm run build && npm run deploy`, offline against the site, then `git checkout winter/phase-3-euro && git merge --ff-only main`.
+- **Typecheck:** `npx tsc --noEmit -p tsconfig.app.json`. Quick probes: a `src/**/zz*.test.ts` that `throw new Error(output)` to print, deleted afterwards.
+- **Playwright tools:** a `locator.textContent()` on an element that is absent waits **30 s**. Always pass `{ timeout: 500 }` (that was what made `firstFive` crawl).
+- **A historical scenario forces its own rules** (`createRunConfig`): the chosen difficulty only travels as `chairDifficulty`.
+- **Model rule (CAMPAGNE-EUROPE part 6):** never bend a coefficient or invent a cost to force a result. Calibrate on the record, look for the missing mechanism, and report what does not hold in QUESTIONS.
+
+## Earlier (2026-12-05, late morning — phase 4 done, phase 5 started)
 
 - **PHASE 4 DONE.**
   - Foundations propagated to every screen (records, home, setup, result, briefing, the room on a phone, the reaction screen).
