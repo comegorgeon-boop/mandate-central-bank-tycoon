@@ -172,10 +172,16 @@ export function readTempo(session: RunSession): TempoReading {
   // The meeting the objective moves, and not the ones after it. A cost-push
   // regime changes what winning means; a player who is not shown that is
   // being scored on a rule nobody told them about. But it is shown *once*.
+  //
+  // Once per episode, not once per crossing: a shock hovering around the bar
+  // crossed it at several meetings in a row and reopened the room each time
+  // (a played ECB game, REPRISE). It fires only if none of the last
+  // `REGIME_MEMORY` meetings was already above it.
   const regimeBar = THRESHOLDS.inflationSpiral.watchInflation / 4
+  const recent = state.history.slice(-1 - REGIME_MEMORY, -1)
   if (
     state.latent.supplyShock > regimeBar &&
-    (before === null || before.supplyShock <= regimeBar)
+    !recent.some((entry) => entry.latent.supplyShock > regimeBar)
   ) {
     return {
       tempo: 'full',
@@ -197,6 +203,9 @@ export function readTempo(session: RunSession): TempoReading {
 
   return { tempo: 'quick', because: null }
 }
+
+/** Meetings an objective change is remembered for (see the regime rule). */
+export const REGIME_MEMORY = 6
 
 /**
  * Whether the government was already pressing at the previous meeting.
