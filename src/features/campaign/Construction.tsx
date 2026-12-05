@@ -150,7 +150,17 @@ function EraChart({
       >
         <line x1="4" y1={H - 4} x2={W - 4} y2={H - 4} className="stroke-edge-room" strokeWidth="1" />
         <polyline points={line(real)} fill="none" strokeWidth="2" strokeDasharray="4 3" className="stroke-onwood-faint" />
-        <polyline points={line(yours)} fill="none" strokeWidth="2.5" className="stroke-accent" />
+        {/* Drawn as the years run (the shared `animate-draw`; reduced motion
+            collapses it): an era you signed for should feel played, not
+            printed. Keyed on the era so each signature draws it again. */}
+        <polyline
+          key={until}
+          points={line(yours)}
+          fill="none"
+          strokeWidth="2.5"
+          pathLength={1}
+          className="animate-draw stroke-accent"
+        />
       </svg>
       <p className="flex gap-4 text-2xs text-onwood-soft">
         <span className="text-accent-onwood">━ yours</span>
