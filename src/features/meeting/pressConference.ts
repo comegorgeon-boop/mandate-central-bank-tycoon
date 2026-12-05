@@ -115,9 +115,9 @@ export function pressEcho(pkg: PolicyPackage | undefined): string | null {
   if ((said.tone === 'dovish' && move > 0) || (said.tone === 'hawkish' && move < 0)) {
     return 'At the press conference your words fought your decision. Credibility paid for it.'
   }
-  if (said.tone === 'neutral') {
-    return 'At the press conference you promised nothing. Expectations moved on the decision alone.'
-  }
+  // The neutral answer is not read back: "you promised nothing" told the
+  // player what they had just chosen, fourteen words at every press meeting.
+  if (said.tone === 'neutral') return null
   return 'At the press conference your words backed your decision. Expectations moved further.'
 }
 

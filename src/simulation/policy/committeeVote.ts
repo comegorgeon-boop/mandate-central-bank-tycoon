@@ -95,10 +95,10 @@ function statementFor(preferred: number, chair: number): string {
     preferred === 0
       ? 'no change'
       : `${preferred > 0 ? '+' : '−'}${Math.abs(preferred)} bp`
-  return (
-    `Voted against, preferring ${wanted}: a stance ${gap} basis points ` +
-    `${direction} than the one adopted.`
-  )
+  // Said once. "Preferring +200 bp: a stance 150 basis points tighter than
+  // the one adopted" gave the same fact twice, per dissenter, on the
+  // heaviest screen of the turn (ECB first-five walk, phase 5).
+  return `Voted against: wanted ${wanted}, ${gap} bp ${direction}.`
 }
 
 /**

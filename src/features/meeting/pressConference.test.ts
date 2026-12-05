@@ -75,11 +75,11 @@ describe('the press echo', () => {
     expect(pressEcho(undefined)).toBeNull()
     expect(pressEcho({ actions: [], communication: null })).toBeNull()
   })
-  it('names words that fight, back, or stay out of the decision', () => {
+  it('names words that fight or back the decision, and stays quiet on a neutral answer', () => {
     expect(pressEcho(pkg(100, 'dovish'))).toMatch(/fought/)
     expect(pressEcho(pkg(-100, 'hawkish'))).toMatch(/fought/)
     expect(pressEcho(pkg(100, 'hawkish'))).toMatch(/backed/)
-    expect(pressEcho(pkg(100, 'neutral'))).toMatch(/promised nothing/)
+    expect(pressEcho(pkg(100, 'neutral'))).toBeNull()
   })
 })
 
