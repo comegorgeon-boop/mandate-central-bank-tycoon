@@ -1234,3 +1234,18 @@ The balance suites are untouched, because no bot pledges.
 **Known gap — FIXED in the next commit, and it was worse than written here.** The decision-log format encoded neither `pledge`, `call` nor `demandResponse`. I wrote that runs are not persisted mid-mandate: that was wrong. `saveRun` stores the mandate in progress after every decision, and a reload resumes it by replaying the log, so a resumed mandate lost its wagers, and their credibility, without a word. The log now carries all three in a `#` block at the end of a meeting slot. A slot without them encodes exactly as before, so old saves still decode. Tested in `replay/commitments.test.ts`, which fails on the old encoder.
 
 **To reverse:** make `pledgeQuestion` return null.
+
+
+## 38. Phase 5: the committee's no-confidence vote — NOT BUILT, on purpose (reversible)
+
+**The idea.** DIRECTION.md's third unbuilt idea: a committee vote that can unseat the player.
+
+**Why it is declined.** It contradicts the game's own honesty rules:
+- No Fed Chair has ever been removed. The only sanction ever used is not being reappointed, and the game already has it (`not_reappointed`, `config/tenure.ts`).
+- An ECB President cannot be removed by the Governing Council at all.
+
+A game that teaches "the documented record is the authority" cannot invent the sanction that never happened.
+
+**What already gives the other members a voice.** Recorded dissents, their credibility cost (`vote.credibilityCost`), and the reappointment hearing.
+
+**To reverse:** if you want it anyway as a fictional-mode rule, it fits as a new `EndConditionId` evaluated on accumulated dissents, in fictional mode only and never in a historical scenario.
