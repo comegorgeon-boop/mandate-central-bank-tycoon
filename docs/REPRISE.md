@@ -13,7 +13,7 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-05, morning)
+## Now (2026-12-05, morning — phase 3 deployed)
 
 - **Phase 3 built in full on `winter/phase-3-euro`** (up to `921db57`). This includes:
   - point 8;
@@ -25,7 +25,18 @@
 
   All PROGRAMME rows are "built" or "partly". Checks on `9277f24`: build OK, 1409 tests, lint 0 errors, words max 49/65, figures inside the cap, classes and offline clean, no console error on the new pages. Contrast is re-running on that build.
 - Decisions: QUESTIONS #34 and #35. Journal: 37.
-- **Next: merge into `main`, deploy, run offline against the site; then phase 4 (propagate).**
+- **PHASE 3 DONE: merged into `main` (`27c5d4c`) and DEPLOYED (version 17cf2a98).**
+  - After the deploy: offline is clean against the site, and the served bundle carries the sandbox, the admission card and the two speeds.
+  - Before it: contrast clean on 796 states (on build `9277f24`; later commits change wording and one margin only), 1411 tests, lint 0 errors, words max 49/65, figures 13/13 at most, classes and offline clean.
+- **PHASE 4 IN PROGRESS (propagate and polish).**
+  - Done:
+    - campaign mode in `tools/firstFive.mjs`;
+    - the easy adviser above the levers;
+    - the page follows a signature;
+    - the empty band under "What am I trying to do?";
+    - "the objective has moved" at most once per 6 meetings;
+    - the low-but-fair equity line.
+  - Next: rerun the first-five walk on fed, ecb and campaign, and read every capture as a newcomer; then the screens that do not yet follow the phase 2 foundations (prologue, sandbox, records); polish the euro area up to January.
 
 ## Earlier (2026-12-05, night)
 
