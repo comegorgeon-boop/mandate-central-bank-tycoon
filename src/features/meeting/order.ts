@@ -267,7 +267,16 @@ export function leadingOrder(
             warning.meetingsHeld > 0 &&
             warning.meetingsToTrigger - warning.meetingsHeld <= 2),
       )
-      .map((warning) => remedyFor(warning.id, institution, room))
+      .map((warning) => {
+        const found = remedyFor(warning.id, institution, room)
+        if (found === null) return null
+        // Before it is severe the warning's own sentence is nowhere on the
+        // screen, so the banner carries it — "cut by 50 bp, as the room
+        // wants" with no word of how long the room has been against you was
+        // a command without its reason (hand-played ECB game 5).
+        const detail = warning.severity === 'severe' ? found.detail : `${warning.message} ${found.detail}`
+        return { ...found, detail }
+      })
       .find((found) => found !== null) ?? null
   const reading = readOrder(session)
   if (remedy === null) return { order: reading, follow: null, early }

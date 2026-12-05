@@ -1798,3 +1798,25 @@ needs the strategies defined and the chapters' shocks harder on members.
 **Bothers me.**
 - Speeding the economy rippled into guidance (promises went stale) and into three margins that I relaxed with their figures.
 - The room is still a long dossier.
+
+
+## 35 — Five games by hand, and the fifth one served the term
+
+I played ECB medium fictional to the end, five times. Each time I read the screenshot the player sees and chose a move, with no script deciding for me.
+
+- **Games 1 to 4 died:**
+  - game 1: market dysfunction, meeting 33
+  - game 2: the Council, meeting 36
+  - game 3: fragmentation, meeting 33
+  - game 4: fragmentation, meeting 47
+- **What each death had in common:** an alarm that named the danger and gave the player nothing to do, or a single meeting of notice.
+  - The Council's banner said "move toward what the dissenters asked for", and its button submitted a hold.
+  - The spreads risk sat for twenty-five meetings naming transmission protection, with no way to take it from the quick surface.
+- **Game 5 served all 64 meetings:** 2,859 banked, 45 a meeting, ahead of every committee school.
+  - I pressed Act eleven times, against banks, spreads and markets.
+  - I met the Council halfway once, which was enough, and took its median once, when halfway was not.
+- "Difficile oui, impuissant jamais" is now a measurement and not a slogan: for a rate-only player, the spreads Act clears the watch 400 times out of 400.
+- **What bothers me:**
+  - Game 5's shocks were heavy enough that "choose the pace" was the whole game for thirty meetings. Inflation averaged 3.65 points from the objective.
+  - The score forgave that, by design, because the objective moved. A player may still read 1 % on price stability as failure.
+  - The end-of-game report should say plainly that this was the weather.

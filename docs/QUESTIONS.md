@@ -1123,3 +1123,8 @@ whatever is merged by then.
    **To reverse:** `FAST_ECONOMY = 1` in `config/difficulty.ts`.
 6. **The trade-off is printed in figures on easy and medium only.** It shows inflation and unemployment four meetings out, against holding, using `projectSeries` with events off. Hard keeps the words: printing a forecast there would read the hidden state out loud. **To reverse:** `projectsInFigures` in `TradeOff.tsx`.
 7. **The detail folds by topic under the gauges.** There are four tabs, and only one is open at a time, none by default. The room's own long dossier is not refolded yet: it is phase 4's redo (FOUNDATIONS §7).
+8. **Demand speeds up less than prices and jobs.** `demandTempo` = 1.5 on easy and medium. It scales only the policy impulse in the IS curve: at 3×, growth printed 13.8 %. **To reverse:** `FAST_DEMAND` in `config/difficulty.ts`.
+9. **Every alarm that can end a mandate has a remedy, and the order line leads with it** (`policy/remedy.ts`, `leadingOrder`). The remedy leads when the alarm is severe, or two meetings from ending. Remedies hold the rate unless the remedy is the rate itself. The Council remedy submits the committee's median. **To reverse:** `leadingOrder` returns `readOrder` with no follow.
+10. **Fast endings give early notice.** These are banks, spreads and markets, each over in two meetings. While one is only watched, one "Risk:" line with an **Act** button sits under the order (the most advanced risk wins). Under competent play they are watched on 15–21 % of meetings. **To reverse:** set `early` to `[]` in `leadingOrder`.
+11. **Point 7 figure, reported to the player: 36/40.** Competent ECB medium play is still in office at meeting 32 on 36 seeds out of 40. The 4 losses are banking crises.
+
