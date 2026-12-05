@@ -158,6 +158,30 @@ export const SERIES: readonly SeriesDefinition[] = [
     institutions: BOTH,
   },
   {
+    // Published only where the anchor's strength is the question
+    // (`Scenario.uncertainAnchor`, QUESTIONS #39), and only through
+    // `anchorObservation` — no institution carries it by default, so every
+    // other mandate's dashboard is what it was.
+    id: 'expectations_anchor',
+    label: 'The anchor',
+    unit: '/100',
+    definition:
+      'How firmly people believe inflation will come back to the objective, ' +
+      'whatever it prints today. 100 is unshakeable; under 50, expectations ' +
+      'are following the prices instead of the objective.',
+    meaning:
+      'Holding: an energy shock can be looked through. Falling: wages start ' +
+      'to chase prices, and waiting becomes the expensive choice.',
+    read: (latent) => latent.anchoring * 100,
+    category: 'survey',
+    publicationLagMeetings: 0,
+    revisionLagMeetings: 0,
+    baseNoiseSd: 0,
+    baseRevisionSd: 0,
+    decimals: 0,
+    institutions: [],
+  },
+  {
     id: 'neutral_rate_estimate',
     label: 'Neutral real rate, staff estimate',
     unit: '%',

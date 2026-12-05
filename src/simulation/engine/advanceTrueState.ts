@@ -8,13 +8,14 @@ import { DT, SUBSTEPS_PER_MEETING, YEARS_PER_MEETING } from '../config/time.ts'
 import { advanceSubstep } from './dynamics.ts'
 import { IS_CURVE, LABOR, PHILLIPS } from '../config/model.ts'
 import {
+  anchorFragilityOf,
   inflationTargetFor,
   measurementRegime,
   scenarioOf,
 } from '../scenarios/scenarios.ts'
 import { realRateGap } from './indices.ts'
 import { buildLagKernel } from './lags.ts'
-import { advanceMembers } from './members.ts'
+import { advanceMembers, fragmentationDrag } from './members.ts'
 import { NEUTRAL_EFFECTS, effectsOf } from '../euro/architecture.ts'
 
 /**
@@ -127,6 +128,7 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
   const gapMeanReversion = scenario?.gapMeanReversion ?? IS_CURVE.meanReversion
   const okun = scenario?.okun ?? LABOR.okun
   const inflationTarget = inflationTargetFor(state.config)
+  const anchorFragility = anchorFragilityOf(state.config)
   // The economy this mandate opened on, read off its own first snapshot — so
   // a replay, a counterfactual arm and a doctrine trial all judge the
   // institution against the same inheritance the player was handed.
@@ -171,6 +173,7 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
         gapMeanReversion,
         okun,
         inflationTarget,
+        anchorFragility,
         inheritedMiss,
         mandateElapsed,
         dt: DT,
@@ -184,6 +187,16 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
     // restriction the aggregate just responded to, so dispersion and the
     // aggregate can never describe different quarters.
     members = advanceMembers(members, latent, realRateGap(latent), DT, architecture)
+    // What the strained members cost the area (QUESTIONS #39, point 4).
+    // Zero until a spread passes the transmission break, and zero outside a
+    // currency area, so every other mandate is bit for bit what it was.
+    // Not on easy: the tutorial's economy is healthy by design and must stay
+    // servable from the order line alone (`orderOnly.test.ts`); every
+    // historical chair runs on its own rules, medium or above.
+    const drag = state.config.difficulty === 'easy' ? 0 : fragmentationDrag(members)
+    if (drag > 0) {
+      latent = clampLatentState({ ...latent, outputGap: latent.outputGap - drag * DT }, stepIndex, diagnostics)
+    }
     lags = advanced.lags
     steps.push({ stepIndex, latent, landedEventIds })
   }

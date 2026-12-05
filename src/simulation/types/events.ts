@@ -260,6 +260,20 @@ export interface ResolvedEventRecord {
    * chair has to notice who did.
    */
   readonly members?: readonly MemberId[]
+  /**
+   * What the event did to each member it hit, as offsets added. The world's
+   * own fact, recorded so a counterfactual arm can apply it to *its* members:
+   * since a strained member's spread reaches the area's output
+   * (`fragmentationDrag`), an arm that skipped member hits drifted from the
+   * run it was meant to reproduce.
+   */
+  readonly memberDeltas?: readonly {
+    readonly id: MemberId
+    readonly inflationOffset: number
+    readonly outputGapOffset: number
+    readonly unemploymentOffset: number
+    readonly spread: number
+  }[]
 }
 
 /** Outcome of one call to resolveEvent. */

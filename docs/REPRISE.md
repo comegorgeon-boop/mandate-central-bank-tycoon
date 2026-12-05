@@ -33,7 +33,10 @@
   - **ECB first-five on medium: DONE.** No console errors. The reaction screen was the heaviest, at 270 words and 32 figures. Dissents now say their fact once and the neutral press answer is no longer echoed, which brings it to about 243. **Merged and DEPLOYED (version 232b48de).** Offline is clean against the site.
   - **Campaign walk: DONE.** No console errors. The debate folds on easy, and the first era draws no chart. About −50 words per table and recap. Committed; contrast11 is running. **Merge and deploy as phase 5 batch 4 when it is clean.**
   - **Next:** the campaign landing page (350 words before the first table: the intro, the difficulty choice, the ladder, the prologue, the chair, the sandbox). See what can fold before the first signature.
-  - **Open for the player:** QUESTIONS #39 (the 2021 chapter, where waiting scores best).
+  - **#39 decided by the player → QUESTIONS #41:**
+    - BUILT: the hidden anchor, the anchor reading, the credit drag, `chairDifficulty`.
+    - STILL TO DO: the two-sided debrief (point 3), and the anchor on the quick surface.
+  - **ABSOLUTE PRIORITY (player, 2026-12-05):** "I could not get past the campaign's arrival screen." Implement `docs/STORYBOARD-EURO.md` screen by screen, as written. Deploy as soon as it holds, and show the captures of the walk.
 
 ## Earlier (2026-12-05, morning — phase 3 deployed)
 

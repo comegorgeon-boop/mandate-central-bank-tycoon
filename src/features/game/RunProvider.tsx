@@ -269,7 +269,9 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
         saveRun({
           simulationVersion: SIMULATION_VERSION,
           institution: session.state.config.institution,
-          difficulty: session.state.config.difficulty,
+          // The chair's chosen difficulty where there is one, so a resumed
+          // historical mandate shows the same fog it was played in.
+          difficulty: session.state.config.chairDifficulty ?? session.state.config.difficulty,
           mode: session.state.config.mode,
           scenario: session.state.config.scenario,
           seed: session.state.config.seed,

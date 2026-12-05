@@ -466,6 +466,9 @@ export function generateObservation(
     indicators[series.id] = observeSeries(state, series, difficulty, seed)
   }
 
+  const anchor = anchorObservation(state)
+  if (anchor !== null) indicators.expectations_anchor = anchor
+
   const forecasts: ForecastFan[] = []
   for (const seriesId of FORECAST_SERIES) {
     const fan = buildForecast(state, seriesId, difficulty, seed)
@@ -509,4 +512,50 @@ export function generateObservation(
       named: difficulty.namesShocks,
     }),
   }
+}
+
+
+/**
+ * The anchor, published where its strength is the question (QUESTIONS #39).
+ *
+ * Read off the player's own difficulty, not the scenario's measurement
+ * regime: in the chair "the difficulty is the rate game's own". Easy and
+ * medium see the anchor as it is; hard sees it through a survey with
+ * `HARD_ANCHOR_NOISE` points of noise, drawn per meeting from the seed —
+ * the signal is there, and it has to be read through a fog.
+ */
+const HARD_ANCHOR_NOISE = 12
+
+function anchorObservation(state: SimulationState): IndicatorObservation | null {
+  if (scenarioOf(state.config)?.uncertainAnchor === undefined) return null
+  const series = getSeries('expectations_anchor')
+  if (series === undefined) return null
+  const noisy = (state.config.chairDifficulty ?? state.config.difficulty) === 'hard'
+  const at = (anchoring: number, meeting: number): number =>
+    clampAnchor(
+      Math.round(
+        anchoring * 100 +
+          (noisy ? hashGaussian(0, HARD_ANCHOR_NOISE, state.config.seed, 'anchor-survey', meeting) : 0),
+      ),
+    )
+  const past = state.history.slice(-6, -1)
+  return {
+    seriesId: series.id,
+    label: series.label,
+    unit: series.unit,
+    definition: series.definition,
+    meaning: series.meaning,
+    category: series.category,
+    value: at(state.latent.anchoring, state.meetingIndex),
+    previous: past.length === 0 ? null : at(past[past.length - 1].latent.anchoring, past[past.length - 1].meetingIndex),
+    revision: null,
+    publicationLagMeetings: 0,
+    trend: past.map((snapshot) => at(snapshot.latent.anchoring, snapshot.meetingIndex)),
+    uncertainty: noisy ? HARD_ANCHOR_NOISE : 0,
+    missing: false,
+  }
+}
+
+function clampAnchor(value: number): number {
+  return Math.max(0, Math.min(100, value))
 }

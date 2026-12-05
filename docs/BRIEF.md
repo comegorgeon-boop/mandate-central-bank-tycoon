@@ -9,6 +9,15 @@ reprends tout seul quand elle revient.
 
 ---
 
+## PRIORITÉ ABSOLUE — LE STORYBOARD DE LA CAMPAGNE (5 déc. 2026)
+
+Le joueur n'a pas réussi à sortir de l'écran d'arrivée de la campagne, alors
+qu'il étudie la zone euro en ce moment. Avant toute autre chose de la phase
+5, implémente **`docs/STORYBOARD-EURO.md`** écran par écran, tel quel. Il
+prime sur tout ce qui le contredit dans ce fichier.
+
+---
+
 ## CE QUE JE VEUX, EN UNE PHRASE
 
 Un **jeu de stratégie** que j'ai **envie** de jouer : éducatif ET fun. Si je

@@ -157,6 +157,27 @@ export function memberTransmission(spread: number): number {
   return 1 - MEMBER_DYNAMICS.transmissionBreakLoss * share
 }
 
+/** Points of output gap a year a member loses to its own spread past the break. */
+export function creditCrunch(spread: number): number {
+  const excess = Math.max(0, spread - MEMBER_DYNAMICS.transmissionBreakSpread)
+  return (MEMBER_DYNAMICS.creditDrag * excess) / 100
+}
+
+/**
+ * The area's share of its members' credit crunches: points of the area output
+ * gap lost a year, each member's crunch weighted by its size. The one member
+ * channel that reaches the aggregate (QUESTIONS #39, point 4): a strained
+ * member costs the whole area output and jobs, so building what keeps
+ * spreads down — a banking union, a lender of last resort — shows in the
+ * score and not only on the spread chart.
+ */
+export function fragmentationDrag(members: readonly MemberLatent[]): number {
+  const byId = new Map(MEMBERS.map((member) => [member.id, member.weight]))
+  let drag = 0
+  for (const member of members) drag += (byId.get(member.id) ?? 0) * creditCrunch(member.spread)
+  return drag
+}
+
 /**
  * Advances every member one sub-step.
  *
@@ -199,7 +220,13 @@ export function advanceMembers(
 
     const unemploymentDrift =
       cfg.labourTransmission * labourGap * restriction * reach
-    const gapDrift = -cfg.industrialTransmission * industrialGap * restriction * reach
+    // The member's own credit crunch past the break. Its mean is taken back
+    // out by the renormalisation like every offset — and put into the area's
+    // aggregate by `fragmentationDrag`, so the strain is felt where it falls
+    // and counted where the score is read.
+    const crunch = -creditCrunch(member.spread)
+    const gapDrift =
+      -cfg.industrialTransmission * industrialGap * restriction * reach + crunch
     const energyDrift = cfg.energyPassThrough * energyGap * latent.supplyShock
     const localPhillips = cfg.localPhillips * member.outputGapOffset
     // Fiscal rules make a member in a downturn consolidate, which deepens it;

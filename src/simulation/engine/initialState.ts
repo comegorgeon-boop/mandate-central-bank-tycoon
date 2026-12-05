@@ -510,6 +510,7 @@ export function createRunConfig(options: {
       meetingCount: definition.meetingCount,
       scenario,
       ...opening,
+      ...(options.difficulty !== definition.rules ? { chairDifficulty: options.difficulty } : {}),
     }
   }
   return {
