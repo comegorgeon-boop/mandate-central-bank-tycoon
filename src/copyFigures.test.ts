@@ -56,6 +56,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'filler.ts: two quarters': 'fictional press filler',
   'pressPage.ts: five years': 'the name of the horizon the long expectation is measured over',
   'ProloguePage.tsx: ten years': 'a historical fact about the 1970 plan (one currency within a decade), not a figure of the game',
+  'BuildEurope.tsx: Five years': 'a historical fact (1950 is five years after the war), not a figure of the game',
 }
 
 /** String literals outside comments, with `${…}` blanked out. */

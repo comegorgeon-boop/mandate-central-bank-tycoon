@@ -331,7 +331,7 @@ export function takesPart(state: PolityState, id: PolityId, lever: Lever, archit
 }
 
 /** Sovereignty one step of a lever costs, in tenths (`architecture.ts` is the price list). */
-function tenthsOf(lever: Lever, level: number): number {
+export function tenthsOf(lever: Lever, level: number): number {
   if (lever === 'nationalCurrency') return SUPPORT.euroTenths
   const at = (l: number) => sovereigntyCost({ ...NO_ARCHITECTURE, [lever]: l })
   return at(level) - at(level - 1)
@@ -460,11 +460,32 @@ export function ratificationOdds(
   guaranteed: readonly PolityId[] = [],
   parliamentary = false,
 ): CountryOdds[] {
-  const treaty = isTreaty(from, to, adoptsMajority)
-  const constitutional = isConstitutional(from, to, adoptsMajority)
+  const kind: VoteKind = { treaty: isTreaty(from, to, adoptsMajority), constitutional: isConstitutional(from, to, adoptsMajority), parliamentary }
   const who = participants(state, from, to, adoptsMajority)
-  return who.map((id) => {
-    const cost = reformCost(state, id, from, to, { window, size: state.members.length, guaranteed: guaranteed.includes(id) }, adoptsMajority)
+  return oddsFor(
+    state,
+    who.map((id) => ({
+      polity: id,
+      cost: reformCost(state, id, from, to, { window, size: state.members.length, guaranteed: guaranteed.includes(id) }, adoptsMajority),
+    })),
+    kind,
+  )
+}
+
+/** What kind of vote a move goes to. */
+export interface VoteKind {
+  /** A treaty goes to every country; otherwise the Council votes. */
+  readonly treaty: boolean
+  /** A constitutional treaty may go to the peoples. */
+  readonly constitutional: boolean
+  /** A modest treaty: governments that may choose ratify through parliament. */
+  readonly parliamentary: boolean
+}
+
+/** The chances of a yes, country by country, for any move whose cost to each is known. */
+export function oddsFor(state: PolityState, costs: ReadonlyArray<{ readonly polity: PolityId; readonly cost: number }>, kind: VoteKind): CountryOdds[] {
+  const { treaty, constitutional, parliamentary } = kind
+  return costs.map(({ polity: id, cost }) => {
     const supportAfter = (state.support[id] ?? 0) - cost
     if (!treaty) {
       // A government votes its interest: what costs it nothing it does not
@@ -511,6 +532,12 @@ export function ratify(
   const adoptsMajority = options.adoptsMajority ?? false
   const treaty = isTreaty(from, to, adoptsMajority)
   const odds = ratificationOdds(state, from, to, window, adoptsMajority, options.guaranteed ?? [], options.parliamentary ?? false)
+  return voteOn(state, odds, treaty, seed, options.attempt ?? 0)
+}
+
+/** Draws the votes on chances already computed (seeded), and counts them. */
+export function voteOn(state: PolityState, odds: readonly CountryOdds[], treaty: boolean, seed: string, attempt = 0): Ratification {
+  const options = { attempt }
   const votes = odds.map((o) => ({
     ...o,
     yes: o.method === 'council' ? o.odds === 1 : hashUnit(seed, 'ratify', state.year, options.attempt ?? 0, o.polity) < o.odds,
@@ -844,13 +871,15 @@ export function playRoad(
     readonly refusedEuro?: readonly HistoryMemberId[]
     /** Members pushed out at a stop (a Grexit), whatever their people say. */
     readonly departures?: ReadonlyArray<{ readonly member: HistoryMemberId; readonly year: number }>
+    /** The union as the founding decades left it (`foundingRoad.ts`), instead of the record's. */
+    readonly initialState?: PolityState
   } = {},
 ): RoadResult {
   const start = options.start ?? 1991
   const lastYear = options.lastYear ?? LAST_YEAR
   const shocks = options.shocks ?? HISTORICAL_SHOCKS
   const refusedEntry = options.refusedEntry ?? []
-  let state = initialPolity(start, refusedEntry)
+  let state = options.initialState === undefined ? initialPolity(start, refusedEntry) : { ...options.initialState, year: start }
   let standing = options.startArchitecture ?? BEFORE_MAASTRICHT
   let timeline: Array<{ from: number; architecture: Architecture }> = [{ from: start, architecture: standing }]
   const refused = new Set<HistoryMemberId>(options.refusedEuro ?? [])
