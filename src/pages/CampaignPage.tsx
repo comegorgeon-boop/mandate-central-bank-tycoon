@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { CHAPTERS, LAUNCH_ARCHITECTURE, type Architecture, type Chapter, type Difficulty } from '../simulation/index.ts'
 import { useRun } from '../features/game/runContext.ts'
 import { randomSeed } from '../features/game/seed.ts'
-import { EuroStory } from '../features/campaign/story/EuroStory.tsx'
-import { storyPlayed } from '../features/campaign/story/storyStorage.ts'
+import { BuildEurope } from '../features/campaign/europe/BuildEurope.tsx'
+import { europePlayed } from '../features/campaign/europe/europeStorage.ts'
 import {
   campaignDifficultyChosen,
   loadCampaign,
@@ -13,8 +13,8 @@ import {
 } from '../features/campaign/storage.ts'
 
 /**
- * The euro-area campaign, as the storyboard tells it (docs/STORYBOARD-EURO.md):
- * one screen per moment, from Maastricht to the grand recap. Everything that
+ * Build Europe (docs/CAMPAGNE-EUROPE.md): stop by stop from Maastricht to
+ * 2024, one screen per moment, as the storyboard's four rules require. Everything that
  * used to crowd the arrival — the prologue, the chair, the sandbox, the
  * ladder, Rodrik — now comes at its moment, or behind "Other modes" for a
  * player who has been here before.
@@ -24,6 +24,7 @@ export default function CampaignPage() {
   const { begin } = useRun()
   const [difficulty, setDifficulty] = useState<Difficulty>(() => loadCampaignDifficulty())
   const [chosen] = useState(() => campaignDifficultyChosen())
+  const [seed] = useState(() => randomSeed())
   const choose = (next: Difficulty): void => {
     setDifficulty(next)
     saveCampaignDifficulty(next)
@@ -35,7 +36,7 @@ export default function CampaignPage() {
     navigate('/play/briefing')
   }
 
-  const played = storyPlayed() || Object.keys(loadCampaign().chapters).length > 0
+  const played = europePlayed() || Object.keys(loadCampaign().chapters).length > 0
   const otherModes = played ? (
     <details data-other-modes className="mt-8 text-sm text-onwood-soft">
       <summary className="cursor-pointer">Other modes</summary>
@@ -63,9 +64,10 @@ export default function CampaignPage() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-xl px-4 py-8 text-onwood">
-      <EuroStory
+      <BuildEurope
         difficulty={difficulty}
         difficultyChosen={chosen}
+        seed={seed}
         onDifficulty={choose}
         onChair={chair}
         otherModes={otherModes}

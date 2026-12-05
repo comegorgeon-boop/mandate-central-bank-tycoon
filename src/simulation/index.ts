@@ -400,3 +400,46 @@ export { rodrik, rodrikLine } from './euro/rodrik.ts'
 export type { RodrikCorner, RodrikReading } from './euro/rodrik.ts'
 export { CORE_THRESHOLD, coreAndPeriphery } from './euro/core.ts'
 export type { CoreReading } from './euro/core.ts'
+
+// Build Europe (docs/CAMPAGNE-EUROPE.md): support, ratification, the stops.
+export {
+  POLITIES,
+  SUPPORT,
+  BEFORE_MAASTRICHT,
+  baseSupport,
+  crisisWindow,
+  playRoad,
+  ratificationOdds,
+  roadVerdict,
+} from './euro/support.ts'
+export type {
+  CountryOdds,
+  CrisisKind,
+  CrisisWindow,
+  OnRefusal,
+  Polity,
+  PolityId,
+  PolityState,
+  Ratification,
+  RoadResult,
+  RoadStep,
+} from './euro/support.ts'
+export {
+  ERAS,
+  STOPS as EUROPE_STOPS,
+  adviserDecision,
+  cardAvailable,
+  cardsOf,
+  historyDecision,
+  historyRun,
+  nextStop,
+  playBy,
+  playEurope,
+  previewOf,
+  remedies,
+  scoreOfRun,
+  standingOf,
+  toggleCard,
+  voteAt,
+} from './euro/europe.ts'
+export type { EraId, EuropeDecision, EuropeRun, EuropeStop, Preview, ReformCard, StopView } from './euro/europe.ts'

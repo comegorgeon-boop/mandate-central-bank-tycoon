@@ -64,20 +64,30 @@ async function clickIfVisible(locator) {
 }
 
 /**
- * The euro campaign, screen by screen as docs/STORYBOARD-EURO.md draws it:
- * from the difficulty to the first crisis choice, one capture per screen, a
- * newcomer following the adviser (easy) or history's mark. Each capture also
- * records the storyboard's checks: the year at the top, and how many primary
- * buttons there are (exactly one, or none while the years run).
+ * Build Europe, screen by screen (docs/CAMPAGNE-EUROPE.md, part 3): from the
+ * difficulty to the first era recap — every screen of the first stops, the
+ * years running, the recap — a newcomer following the adviser (easy) or
+ * history's mark. Each capture also records the four rules' checks: the year
+ * at the top, one sentence, and how many primary buttons (one, or none while
+ * the years run). With FIRST_FIVE_DECISIONS above 3, the walk goes on to the
+ * grand recap.
  */
 async function storyShot(name) {
   await shot(name)
   const last = shots[shots.length - 1]
   last.year = (await page.locator('[data-story-year]').first().textContent({ timeout: 500 }).catch(() => null)) ?? null
   last.line = (await page.locator('[data-story-line]').first().textContent({ timeout: 500 }).catch(() => null)) ?? null
-  last.primaries = await page.locator('[data-primary]:visible').count()
-  last.primary = (await page.locator('[data-primary]').first().textContent({ timeout: 500 }).catch(() => null)) ?? null
-  last.phase = await page.locator('[data-story-phase]').first().getAttribute('data-story-phase', { timeout: 500 }).catch(() => null)
+  // The phase and its buttons read in one go: the years may end meanwhile.
+  const now = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('[data-primary]')].filter((b) => b.offsetParent !== null)
+    return {
+      phase: document.querySelector('[data-story-phase]')?.getAttribute('data-story-phase') ?? null,
+      year: document.querySelector('[data-story-year]')?.textContent ?? null,
+      primaries: buttons.length,
+      primary: buttons[0]?.textContent ?? null,
+    }
+  })
+  Object.assign(last, now)
 }
 
 async function phase() {
@@ -89,10 +99,20 @@ async function waitPhase(wanted, timeout = 30_000) {
   await page.waitForTimeout(300)
 }
 
-async function choose() {
+/** Ticks the adviser's cards, or history's first, or nothing. */
+async function chooseCards() {
   const advised = page.locator('[data-option]:has([data-advised])')
-  const target = (await advised.count()) > 0 ? advised : page.locator('[data-option]:has([data-history-mark])')
-  await target.first().click()
+  const count = await advised.count()
+  if (count > 0) {
+    for (let i = 0; i < count; i += 1) await advised.nth(i).click()
+    return
+  }
+  const history = page.locator('[data-option]:has([data-history-mark])')
+  await ((await history.count()) > 0 ? history : page.locator('[data-option="nothing"]')).first().click()
+}
+
+async function yearOnScreen() {
+  return ((await page.locator('[data-story-year]').first().textContent({ timeout: 500 }).catch(() => '')) ?? '').replace(/[^0-9]+/g, '-')
 }
 
 async function campaignWalk() {
@@ -105,50 +125,32 @@ async function campaignWalk() {
   await waitPhase('arrival')
   await storyShot('1-arrival')
   await page.locator('[data-primary]').click()
-  for (let n = 1; n <= 4; n += 1) {
-    await waitPhase('choice')
-    await storyShot(`${n + 1}-maastricht-choice-${n}`)
-    await choose()
+  let recaps = 0
+  for (let guard = 0; guard < 120 && (await phase()) !== 'final'; guard += 1) {
+    await page.waitForTimeout(250)
+    const now = await phase()
+    const year = await yearOnScreen()
+    const capture = DECISIONS > 3 ? now === 'recap' || now === 'moment' : true
+    if (now === 'run') {
+      if (capture) await storyShot(`years-${await yearOnScreen()}`)
+      // A short stretch of years may have ended on its own meanwhile.
+      if ((await phase()) === 'run') await page.locator('[data-skip]').click({ timeout: 2_000 }).catch(() => {})
+      continue
+    }
+    if (capture) await storyShot(`${now}-${year}`)
+    if (now === 'cards') await chooseCards()
+    if (now === 'vote') {
+      const remedy = page.locator('[data-remedy="optOut"], [data-remedy="revote"]')
+      if ((await remedy.count()) > 0) await remedy.last().click()
+    }
+    if (now === 'recap') {
+      recaps += 1
+      if (DECISIONS <= 3) return
+    }
     await page.locator('[data-primary]').click()
   }
-  await waitPhase('treaty')
-  await storyShot('6-treaty')
-  await page.locator('[data-primary]').click()
-  await waitPhase('run')
-  await page.waitForTimeout(900)
-  await storyShot('7-years-run')
-  await waitPhase('choice')
-  await storyShot('8-stop-2001-greece')
-  await choose()
-  await page.locator('[data-primary]').click()
-  await waitPhase('run')
-  await page.waitForTimeout(3500)
-  await storyShot('7-years-run-2001')
-  await waitPhase('recap')
-  await storyShot('9-recap')
-  await page.locator('[data-primary]').click()
-  await waitPhase('shock')
-  await storyShot('8-stop-2010-shock')
-  await page.locator('[data-primary]').click()
-  await waitPhase('choice')
-  await storyShot('8-stop-2010-choice')
-  if (DECISIONS > 3) {
-    // The rest of the story, to the grand recap.
-    for (let guard = 0; guard < 40 && (await phase()) !== 'final'; guard += 1) {
-      const now = await phase()
-      if (now === 'choice') {
-        await choose()
-        await page.locator('[data-primary]').click()
-      } else if (now === 'run') {
-        await page.locator('[data-skip]').click()
-      } else {
-        if (now === 'recap' || now === 'shock') await storyShot(`${now}-${((await page.locator('[data-story-year]').first().textContent()) ?? '').replace(/[^0-9]+/g, '-')}`)
-        await page.locator('[data-primary]').click()
-      }
-      await page.waitForTimeout(250)
-    }
-    await storyShot('final')
-  }
+  await storyShot('final')
+  console.log(`recaps: ${recaps}`)
 }
 
 try {

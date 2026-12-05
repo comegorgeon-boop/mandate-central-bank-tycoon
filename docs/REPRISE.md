@@ -15,7 +15,7 @@
 
 ## Now (2026-12-05, evening) — START HERE
 
-**The state in one line.** Steps 1a, 1b and 1c are merged into `main` and deployed (version **ddf32dc6**). Offline is clean against the site. The branch `winter/phase-3-euro` is level with `main`. Nothing is uncommitted. Next: **1d**.
+**The state in one line.** Steps 1a–1d are merged into `main` and deployed (1d: see the deploy line below). Step 2 is under way on the branch `winter/phase-3-euro-step2` (worktree `../mon-jeu-step2`): 2a and 2b committed (engine), 2c (screens) in progress.
 
 ### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
 
@@ -48,20 +48,7 @@ Step 1 (part 9, due around 10 Dec) is split into four parts, planned in QUESTION
   - `playRoad(proposals, seed)` reruns the economy on what passed; `roadVerdict` adds the exits the economy does not carry.
   - Roads with politics (40 seeds, `npx tsx src/simulation/dev/europe.ts`): mastermind 24.3, no euro 32.3, history 42.3, federation 1999 56.6, bare euro 103.6.
   - Known misses (not bent): the 2005 Constitution passes too easily in FR and NL; Brexit is rare on history's road.
-- **1d NEXT: the stops from 1990 to 2024, with their screens** (part 3). Build them on `support.ts` (the gauge next to sovereignty, the per-country detail behind a gesture; medium shows `ratificationOdds`, hard noisy polls).
-  - **Stops:** 1990–92 Maastricht (its four founding choices become cards), 1992–93 the EMS crisis, 1997 the Pact, 1998–99 who enters, 2001 Greece, 2004–07 the East, 2005 the Constitution, 2008, 2010, 2011–12, 2015, 2016 Brexit, 2020, 2022, 2024.
-  - **Options at every stop:**
-    - history's choice, at least one bolder option, and at least one more modest one;
-    - "Propose political union", whose cost depends on the era and on support;
-    - "Propose nothing".
-  - **Screens per stop (at most four):**
-    - the moment (the crisis on *your* Europe, next to history's);
-    - 3–6 reform cards, **several can be signed** while support follows, with support and sovereignty costs and the history mark; on easy the adviser ticks;
-    - the ratification (big treaties only);
-    - the immediate effect;
-    - then the years run (with "Skip"), and a recap per era.
-  - **The start:** 1950 is step 2. For step 1 the game starts at Maastricht (1991); the link "Start at Maastricht" is the arrival's secondary option.
-  - Difficulty (part 7): easy has the adviser; medium shows effects and the real ratification odds; hard has only the advisers' debate and imperfect polls.
+- **1d DONE, deployed, QUESTIONS #46, JOURNAL 42.** `euro/europe.ts` (15 stops 1992–2024 as reform cards) and `src/features/campaign/europe/` (`BuildEurope.tsx`, `europeView.ts`, `europeStorage.ts`, `pieces.tsx`); the corridor (`story/`) is gone. Saved under `mandate.campaign.europe.v1`. Easy's adviser beats history on 40/40 seeds (17.9 against 30.9). Contrast: 820 states clean. Walk: `MANDATE_INSTITUTION=campaign node tools/firstFive.mjs && node tools/storyboardPage.mjs` (20 screens to the first recap, all passing the four rules).
 - **Step 2 (around 14 Dec):** 1950–1990, the pre-euro model (trade: Viner, Krugman, Cecchini, the CAP; the snake and the EMS, the incompatible quartet, Giavazzi and Pagano), and the choice of starting point. The band prologue (`/campaign/prologue/*`, `ProloguePage`) becomes the 1972 and 1979 stops.
 - **Step 3 (early Jan):** calibration from 1950, explanations (a chain of three causes plus the theory), references to the programme in `docs/PROGRAMME.md`, social and industrial options, finish.
 

@@ -243,9 +243,12 @@ const ANSWERS: Readonly<Record<Lever, readonly CrisisKind[]>> = {
   nationalCurrency: ['currency'],
 }
 
-/** Currency crises before the model's economy starts: the EMS, 1992–93. */
+/**
+ * Currency crises before the model's economy starts: the EMS storm of
+ * September 1992 to August 1993, met at the 1993 stop (Maastricht was signed
+ * in February 1992, before it).
+ */
 const EARLY_CRISES: Readonly<Record<number, CrisisWindow>> = {
-  1992: { kinds: ['currency'], blamed: false },
   1993: { kinds: ['currency'], blamed: false },
 }
 
@@ -772,6 +775,11 @@ export interface Proposal {
   readonly year: number
   /** The architecture it would leave standing. */
   readonly architecture: Architecture
+  /**
+   * Or the move, from whatever stands when it is put: a stop's reform cards
+   * add to what earlier ratifications actually left (`europe.ts`).
+   */
+  readonly move?: (standing: Architecture) => Architecture
   /** When it takes effect (Maastricht's currency: 1999). Defaults to `year`. */
   readonly effective?: number
   readonly adoptsMajority?: boolean
@@ -783,7 +791,23 @@ export interface Proposal {
   readonly onRefusal?: OnRefusal
 }
 
+/** What happened at one proposal: the state before, the vote, the state after. */
+export interface RoadStep {
+  readonly index: number
+  readonly year: number
+  readonly attempt: number
+  readonly before: PolityState
+  readonly from: Architecture
+  readonly to: Architecture
+  readonly window: CrisisWindow
+  readonly result: Ratification
+  readonly granted: readonly PolityId[]
+  readonly passed: boolean
+  readonly after: PolityState
+}
+
 export interface RoadResult {
+  readonly steps: readonly RoadStep[]
   readonly choices: HistoryChoices
   readonly outcome: HistoryOutcome
   readonly ratifications: readonly Ratification[]
@@ -818,6 +842,8 @@ export function playRoad(
     readonly shocks?: ShockHistory
     readonly refusedEntry?: readonly PolityId[]
     readonly refusedEuro?: readonly HistoryMemberId[]
+    /** Members pushed out at a stop (a Grexit), whatever their people say. */
+    readonly departures?: ReadonlyArray<{ readonly member: HistoryMemberId; readonly year: number }>
   } = {},
 ): RoadResult {
   const start = options.start ?? 1991
@@ -828,12 +854,13 @@ export function playRoad(
   let standing = options.startArchitecture ?? BEFORE_MAASTRICHT
   let timeline: Array<{ from: number; architecture: Architecture }> = [{ from: start, architecture: standing }]
   const refused = new Set<HistoryMemberId>(options.refusedEuro ?? [])
-  const departures: Array<{ member: HistoryMemberId; year: number }> = []
+  const departures: Array<{ member: HistoryMemberId; year: number }> = [...(options.departures ?? [])]
+  const steps: RoadStep[] = []
   const ratifications: Ratification[] = []
   const exits: ExitVote[] = []
   const support: Array<{ year: number; support: Partial<Record<PolityId, number>> }> = []
-  const pending: Proposal[] = [...proposals].sort((a, b) => a.year - b.year)
-  const revotes: Array<{ proposal: Proposal; guaranteed: PolityId[] }> = []
+  const pending = proposals.map((proposal, index) => ({ proposal, index })).sort((a, b) => a.proposal.year - b.proposal.year)
+  const revotes: Array<{ proposal: Proposal; index: number; guaranteed: PolityId[] }> = []
 
   const choices = (): HistoryChoices => ({
     refused: [...refused],
@@ -856,20 +883,21 @@ export function playRoad(
 
     const due = [
       ...revotes.splice(0).map((r) => ({ ...r, attempt: 1 })),
-      ...pending.filter((p) => p.year === year).map((proposal) => ({ proposal, guaranteed: [] as PolityId[], attempt: 0 })),
+      ...pending.filter((p) => p.proposal.year === year).map(({ proposal, index }) => ({ proposal, index, guaranteed: [] as PolityId[], attempt: 0 })),
     ]
     if (due.length > 0) {
       // What this year's crisis does to your Europe, before the answer.
       const window = crisisWindow(economyThrough(year), year)
-      for (const { proposal, guaranteed, attempt } of due) {
+      for (const { proposal, index, guaranteed, attempt } of due) {
         const from = standing
-        const to = proposal.architecture
+        const to = proposal.move?.(from) ?? proposal.architecture
         const adoptsMajority = proposal.adoptsMajority ?? false
         // Opt-outs negotiated in advance take effect before the vote.
-        const before = proposal.optOuts ?? []
+        const opened = state
+        const advance = proposal.optOuts ?? []
         const withAdvance: PolityState = {
           ...state,
-          optOuts: [...state.optOuts, ...before.flatMap((id) => optOutLevers(from, to).map((lever) => ({ polity: id, lever })))],
+          optOuts: [...state.optOuts, ...advance.flatMap((id) => optOutLevers(from, to).map((lever) => ({ polity: id, lever })))],
         }
         const result = ratify(withAdvance, from, to, window, seed, {
           adoptsMajority,
@@ -883,8 +911,10 @@ export function playRoad(
         if (!passes && proposal.onRefusal === 'optOut' && result.blockers.every((id) => canOptOut(withAdvance, id))) {
           granted = [...result.blockers]
           passes = true
-        } else if (!passes && proposal.onRefusal === 'revote' && attempt === 0) {
-          revotes.push({ proposal: { ...proposal, year: year + 1 }, guaranteed: [...result.blockers] })
+        } else if (!passes && (proposal.onRefusal === 'revote' || proposal.onRefusal === 'optOut') && attempt === 0) {
+          // A second vote; also what an opt-out falls back to when a blocker
+          // is too big to be left out (the screen only offers what is allowed).
+          revotes.push({ proposal: { ...proposal, year: year + 1 }, index, guaranteed: [...result.blockers] })
         }
         if (passes) {
           state = signMove(withAdvance, from, to, window, result, granted, adoptsMajority)
@@ -893,11 +923,12 @@ export function playRoad(
           // signature is never undone by an earlier one coming into force.
           const latest = Math.max(...timeline.map((entry) => entry.from))
           timeline = [...timeline, { from: Math.max(proposal.effective ?? year, year, latest), architecture: to }]
-          for (const id of [...before, ...granted]) {
+          for (const id of [...advance, ...granted]) {
             const member = economyOf(id)
             if (member !== null && from.nationalCurrency === 1 && to.nationalCurrency === 0) refused.add(member)
           }
         }
+        steps.push({ index, year, attempt, before: opened, from, to, window, result, granted, passed: passes, after: state })
       }
     }
 
@@ -920,6 +951,7 @@ export function playRoad(
 
   const final = choices()
   return {
+    steps,
     choices: final,
     outcome: runHistory(final, shocks, lastYear),
     ratifications,
