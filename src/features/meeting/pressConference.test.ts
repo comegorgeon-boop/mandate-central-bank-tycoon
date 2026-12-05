@@ -142,3 +142,17 @@ describe('the dated objective, settled', () => {
     expect(moments[3]).toMatch(/Promise missed.*Credibility −/)
   })
 })
+
+describe('the press conference cools down', () => {
+  it('is not asked at the meeting after one that had it', () => {
+    const s = session('medium')
+    const priced = pricedMoveBp(s) ?? 0
+    const after = {
+      ...s,
+      decisions: [{ meetingIndex: 0, package: { actions: [], communication: { tone: 'neutral' as const, emphasis: 'inflation' as const, commitment: 'none' as const, channel: 'press_conference' as const } } }],
+    }
+    expect(pressQuestion(after, step(priced + 100))).toBeNull()
+    const quiet = { ...s, decisions: [{ meetingIndex: 0, package: { actions: [], communication: null } }] }
+    expect(pressQuestion(quiet, step(priced + 100))).not.toBeNull()
+  })
+})

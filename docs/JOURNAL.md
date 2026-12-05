@@ -1873,3 +1873,5 @@ Every fix is the phase 2 rule applied again: fold the detail, and give the folde
 - It is judged in the open: a green or red moment on the reaction screen the meeting it settles, and the first line of the report.
 
 **What I would measure next.** Whether a player who names a date plays differently afterwards. If not, the pledge needs a price in credibility to matter.
+
+**Measured after the cooldown.** How often the press card comes up for a sensible player (the staff rule, 20 seeds, meetings 2 to 16): 14 % of meetings on Fed medium, 21 % on ECB medium, about 30 % on hard. That is one meeting in four to seven, on top of the dated objective at meeting 1. Rare enough to stay a moment, frequent enough that every mandate meets it. Nothing changed.

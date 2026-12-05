@@ -102,7 +102,9 @@ try {
   // institution asked for, then start. Selected by hooks, not labels.
   await clickIfVisible(page.locator('[data-scenario="fictional"]'))
   await clickIfVisible(page.locator(`[data-institution="${institution}"]`))
-  await clickIfVisible(page.locator('[data-difficulty="easy"]'))
+  // MANDATE_DIFFICULTY=medium walks the press conference and the dated
+  // objective, which easy never shows. A newcomer's default stays easy.
+  await clickIfVisible(page.locator(`[data-difficulty="${process.env.MANDATE_DIFFICULTY ?? 'easy'}"]`))
   await shot('setup-chosen')
   await page.getByRole('button', { name: 'Start the mandate' }).click()
   await page.waitForSelector('button:has-text("Enter the first meeting")')
