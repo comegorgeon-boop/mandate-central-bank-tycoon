@@ -640,7 +640,12 @@ export function MeetingScreen({
                 />
               )}
               {panel === 'area' && session.observation.area !== null && (
-                <DispersionPanel area={session.observation.area} />
+                <DispersionPanel
+                  area={session.observation.area}
+                  {...(session.state.config.architecture === undefined
+                    ? {}
+                    : { architecture: session.state.config.architecture })}
+                />
               )}
               {/* The public finances. Behind a tab, not above it, because they
                   are not in the mandate and a player who never opens this tab
@@ -876,7 +881,12 @@ export function MeetingScreen({
                 />
               )}
               {panel === 'area' && session.observation.area !== null && (
-                <DispersionPanel area={session.observation.area} />
+                <DispersionPanel
+                  area={session.observation.area}
+                  {...(session.state.config.architecture === undefined
+                    ? {}
+                    : { architecture: session.state.config.architecture })}
+                />
               )}
               {/* The public finances. Behind a tab, not above it, because they
                   are not in the mandate and a player who never opens this tab

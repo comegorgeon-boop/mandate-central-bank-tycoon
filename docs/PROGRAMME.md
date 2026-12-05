@@ -24,7 +24,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Natural rate, expectations-augmented Phillips curve (Friedman) | 1968 | the engine's Phillips curve; the doctrines | "Sustainable rate" | built |
 | Central bank independence and inflation (Alesina–Summers) | 1993 | political pressure mechanics | "Pressure" | built |
 | Fiscal dominance (Sargent–Wallace) | 1981 | public finances panel; dominance episodes | "Fiscal dominance" | built |
-| The policy mix, IS–LM–BP (Mundell–Fleming) | 1962–63 | era 2 on: area fiscal stance beside the rate | "The policy mix" | partly (lesson in the era recap; panel planned) |
+| The policy mix, IS–LM–BP (Mundell–Fleming) | 1962–63 | era 2 on: area fiscal stance beside the rate | "The policy mix" | built (The Area: how much of the rate reaches each member, beside its budget; era lesson) |
 | Low natural rate, savings glut (Aglietta–Valla line) | 2010s | era 5: zero lower bound, the rate alone | "The floor" | partly (floor built) |
 | Werner plan | 1970 | prologue opening card | "The Werner plan" | planned |
 | The snake, the tunnel, FECOM | 1972–1978 | prologue era 0 | "The snake" | built (prologue chapter, 1972–1978, half-years) |
