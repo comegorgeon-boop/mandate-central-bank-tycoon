@@ -1249,3 +1249,29 @@ A game that teaches "the documented record is the authority" cannot invent the s
 **What already gives the other members a voice.** Recorded dissents, their credibility cost (`vote.credibilityCost`), and the reappointment hearing.
 
 **To reverse:** if you want it anyway as a fictional-mode rule, it fits as a new `EndConditionId` evaluated on accumulated dissents, in fictional mode only and never in a historical scenario.
+
+
+## 39. Phase 5 measure: in the 2021 chapter, waiting scores best (OPEN — for you)
+
+**What the probe shows.** `npx tsx src/simulation/dev/campaign.ts` now also plays a hawk (+50 bp per meeting up to 4 %), with and without the transmission instrument. Results on the energy shock (`transitory_ecb_2021`, launch architecture, 4 seeds):
+
+| play | score | strained | worst spread |
+|---|---|---|---|
+| staff rule | 1768 | 0 | 278 |
+| passive | **1779** | 0 | 179 |
+| hawk | 1646 | 0.3 | 381 |
+| hawk + TPI | 1600 | 0 | 225 |
+
+**What it means.**
+1. **Doing nothing scores best.** The scorecard discounts imported inflation (by design, SCENARIOS.md), and with anchoring at 0.85 no wage-price spiral starts. So the chapter implicitly says waiting was right in 2021–23. That is an editorial claim about a real institution, and the documented record is not that simple.
+2. **"Raising is two decisions" barely bites.** Even the hawk without TPI strains a member a third of the time. TPI does halve the worst spread, but it costs score.
+3. **The architecture changes the spreads, never the score.** The chapter record line ("N members under strain") reads 0 in almost every run.
+
+**Why I did not change it.** It is the calibration of a historical scenario fitted to a documented table (`scenarioFit`). Retuning it to make hiking win would be inventing the answer. The 2010 chapter, by contrast, separates competent from passive play cleanly (3923 against 3176, with one failure).
+
+**Options, if you want it changed:**
+- (a) Lower the anchoring at the opening, so a spiral is a real risk.
+- (b) Make TPI cost nothing in score when spreads are actually wide.
+- (c) Leave it, and have the chapter's debrief say plainly that in this model waiting would have been as good — a provocative but honest lesson.
+
+**Not reversible / nothing applied.** Only the probe was extended.

@@ -50,7 +50,7 @@ for (const chapter of CHAPTERS) {
   if (chapter.scenario === null) continue
   console.log(`\n${chapter.title} (${chapter.scenario})`)
   for (const [name, architecture] of Object.entries(BUILDS)) {
-    for (const play of ['competent', 'passive'] as const) {
+    for (const play of ['competent', 'passive', 'hawk', 'hawk+tpi'] as const) {
       const rows = SEEDS.map((seed) => {
         const config = createRunConfig({
           institution: 'ecb',
@@ -62,7 +62,19 @@ for (const chapter of CHAPTERS) {
           architecture,
         })
         const session = playScenario(config, (s) =>
-          play === 'competent' ? toolkitPackage(s, 'ecb', s.state.config.difficulty) : { actions: [], communication: null },
+          play === 'competent'
+            ? toolkitPackage(s, 'ecb', s.state.config.difficulty)
+            : play === 'passive'
+              ? { actions: [], communication: null }
+              : {
+                  // A hawk: fifty points a meeting until the rate reaches 4 %,
+                  // with or without the transmission instrument switched on.
+                  actions: [
+                    ...(s.state.stance.targetRate < 4 ? [{ instrument: 'policy_rate' as const, magnitude: 50 }] : []),
+                    ...(play === 'hawk+tpi' && s.state.meetingIndex === 0 ? [{ instrument: 'transmission_protection' as const, magnitude: 1 }] : []),
+                  ],
+                  communication: null,
+                },
         )
         const figures = campaignFigures(session.state, architecture)
         return { score: bankedTotal(session.state).total, ...figures, status: session.outcome.status }

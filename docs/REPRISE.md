@@ -27,7 +27,8 @@
     1. **DONE (`replay/commitments.test.ts`).** Bug, predates phase 5: `replay/decisionLog.ts` encodes only actions, communication and procedure. `call` (the forecast wager) and `demandResponse` are lost, so a saved run that used them replays differently from what was played. Encode `call`, `demandResponse` and `pledge`, and add a round-trip test (play, encode, decode, replay, compare the state).
     2. **DONE.** Price the pledge in credibility at settlement (state field + engine, the same pattern as `forecastCall.ts`), then rerun the balance suites.
     3. ~~The committee's no-confidence vote~~: declined, QUESTIONS #38 (no real chair was ever removed by their committee).
-    4. Next: measure phase 5. Run the first-five walk on medium (the press card at meeting 1). Then the euro chapters in the chair, played to the end.
+    4. Euro chapters in the chair measured (probe extended): 2010 is sound; in 2021 waiting scores best, see QUESTIONS #39 (open, nothing changed).
+    5. Next: measure phase 5. Run the first-five walk on medium (the press card at meeting 1). Then the euro chapters in the chair, played to the end.
   - Next candidates (DIRECTION.md):
     - a dated public objective judged at the end;
     - a committee vote that can unseat the chair;
