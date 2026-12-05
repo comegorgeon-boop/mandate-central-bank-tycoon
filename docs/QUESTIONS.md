@@ -1199,6 +1199,8 @@ whatever is merged by then.
 
 **Why not on easy, and why 50 bp.** The channel does not exist on easy. At 25 bp, a quarter-point move with nothing priced would have asked the question at almost every meeting.
 
+**Cooldown (added after the medium first-five walk):** never at two meetings running. The walker, who kept surprising the market, met the card at meetings 1, 2 and 3.
+
 **To reverse:** make `pressQuestion` return null, or raise `NEWSWORTHY`.
 
 

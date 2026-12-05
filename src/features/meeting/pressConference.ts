@@ -65,6 +65,10 @@ const say = (
 export function pressQuestion(session: RunSession, move: number): PressQuestion | null {
   const { difficulty } = session.state.config
   if (!COMMUNICATION_AVAILABILITY[difficulty].channels.includes('press_conference')) return null
+  // Never two meetings running: a player who keeps surprising the market met
+  // the card at every meeting of the first-five walk, and a question every
+  // time is a form, not a moment.
+  if (session.decisions.at(-1)?.package.communication?.channel === 'press_conference') return null
   const priced = pricedMoveBp(session)
   if (priced === null) return null
   const surprise = move - priced
