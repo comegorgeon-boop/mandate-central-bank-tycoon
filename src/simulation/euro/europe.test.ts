@@ -17,7 +17,9 @@ import {
   scoreOfRun,
   toggleCard,
   voteAt,
+  type EuropeDecision,
   type EuropeRun,
+  type StopView,
 } from './europe.ts'
 import { BEFORE_MAASTRICHT } from './support.ts'
 
@@ -133,6 +135,16 @@ describe('difficulty and the roads (parts 6 and 7)', () => {
     expect(broken / SEEDS.length).toBeLessThan(0.2)
   })
 
+  it('from 1950 too, history keeps the union together, and a currency that floated outside the band is no euro opt-out', () => {
+    const roads = SEEDS.slice(0, 8).map((seed) => playEurope(historyRun(seed, 1950)))
+    expect(roads.filter((r) => r.outcome.broken || r.outcome.exits.length > 0).length).toBeLessThanOrEqual(1)
+    for (const r of roads) {
+      const euroOuts = r.final.optOuts.filter((o) => o.lever === 'nationalCurrency').map((o) => o.polity)
+      expect(euroOuts).not.toContain('gr')
+      expect(euroOuts).not.toContain('es')
+    }
+  }, 60_000)
+
   it('every stop’s history decision is a valid pick of its own cards', () => {
     for (const s of STOPS) {
       const decision = historyDecision(s)
@@ -140,3 +152,37 @@ describe('difficulty and the roads (parts 6 and 7)', () => {
     }
   })
 })
+
+describe('the six roads of part 6, from 1950', () => {
+  const seeds = ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7']
+  type Rule = (v: StopView) => EuropeDecision
+  const customsUnion: Rule = (v) => ({ stop: v.stop.id, cards: v.stop.id === 'schuman' ? ['coal'] : v.stop.id === 'rome' ? ['common-market'] : ['nothing'] })
+  const bareEuro: Rule = (v) => ({
+    stop: v.stop.id,
+    cards: v.stop.id === 'maastricht' ? ['euro'] : v.stop.id === 'schuman' ? ['coal'] : v.stop.id === 'rome' ? ['common-market'] : v.stop.id === 'single-act' ? ['market'] : ['nothing'],
+    onRefusal: 'optOut',
+  })
+  const mean = (rule: Rule) => seeds.reduce((s, seed) => s + scoreOfRun(playBy(seed, rule, 1950)), 0) / seeds.length
+  const worst2010 = (rule: Rule) =>
+    seeds.reduce((s, seed) => {
+      const ys = playEurope(playBy(seed, rule, 1950)).outcome.years.filter((y) => y.year >= 2010 && y.year <= 2012)
+      return s + ys.reduce((t, y) => t + Math.max(...y.members.filter((m) => m.joined || y.currency === 'national').map((m) => m.unemployment)), 0) / ys.length
+    }, 0) / seeds.length
+
+  it('the mastermind beats history clearly; the customs union does worse than it; the bare euro breaks', () => {
+    const history = seeds.reduce((s, seed) => s + scoreOfRun(historyRun(seed, 1950)), 0) / seeds.length
+    const mastermind = mean(adviserDecision)
+    expect(mastermind).toBeLessThan(history - 10)
+    expect(mean(customsUnion)).toBeGreaterThan(mastermind)
+    const broke = seeds.filter((seed) => {
+      const o = playEurope(playBy(seed, bareEuro, 1950)).outcome
+      return o.broken || o.exits.length > 0
+    }).length
+    expect(broke).toBeGreaterThanOrEqual(seeds.length - 1)
+  }, 120_000)
+
+  it('the customs union does better than the bare euro in 2010–12: the course’s lesson, not a bug', () => {
+    expect(worst2010(customsUnion)).toBeLessThan(worst2010(bareEuro) - 3)
+  }, 120_000)
+})
+

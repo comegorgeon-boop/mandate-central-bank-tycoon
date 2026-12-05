@@ -687,6 +687,18 @@ export function proposalsOf(decisions: readonly EuropeDecision[]): {
 /** A run played: from 1991 the road, and before it the founding decades if the run began there. */
 export type EuropeResult = RoadResult & { readonly founding: FoundingRoad | null }
 
+/**
+ * The peoples as the founding decades leave them for Maastricht. A currency
+ * that floated outside the band (the pound, the drachma, the peseta) is not
+ * a right to stay out of a single currency: only an opt-out from one already
+ * signed carries on. Before this, Greece entered the euro with Britain's
+ * opt-out and left it in a third of history's seeds (QUESTIONS #51).
+ */
+function handedOn(early: FoundingRoad): PolityState {
+  if (early.standing.policy.money === 'single') return early.final
+  return { ...early.final, optOuts: early.final.optOuts.filter((o) => o.lever !== 'nationalCurrency') }
+}
+
 /** Plays a run's decisions to `lastYear`, from 1950 or from Maastricht. */
 export function playEurope(run: EuropeRun, lastYear: number = LAST_YEAR): EuropeResult {
   const { proposals, refusedEuro, refusedEntry, departures, founding, admitAt } = proposalsOf(run.decisions)
@@ -700,7 +712,7 @@ export function playEurope(run: EuropeRun, lastYear: number = LAST_YEAR): Europe
     refusedEuro,
     refusedEntry: [...new Set([...refusedEntry, ...early.refusedEntry])],
     departures,
-    initialState: early.final,
+    initialState: handedOn(early),
     startArchitecture: early.architecture,
   })
   return { ...road, founding: early }
