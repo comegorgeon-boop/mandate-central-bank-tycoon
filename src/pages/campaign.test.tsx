@@ -266,6 +266,32 @@ describe('the eras and the grand recap', () => {
     expect(q('[data-lesson="viner"]')).not.toBeNull()
   }, 60_000)
 
+  it('a failed era says why: its chain of causes, each with the theory that predicted it', () => {
+    // The bare euro (part 6, road 5): Maastricht's money and nothing else.
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'hard')
+    seeded('a', 'arrival')
+    open()
+    click('[data-start-maastricht]')
+    for (let guard = 0; guard < 200 && !(phase() === 'recap' && q('[data-screen="recap"]')?.getAttribute('data-era') === 'euro'); guard += 1) {
+      const now = phase()
+      if (now === 'cards') {
+        const stop = q('[data-choice]')?.getAttribute('data-choice')
+        click(stop === 'maastricht' ? '[data-option="euro"]' : '[data-option="nothing"]')
+        click('[data-primary]')
+      } else if (now === 'vote') {
+        const remedy = q('[data-remedy="optOut"]') ?? q('[data-remedy="revote"]')
+        if (remedy !== null) fireEvent.click(remedy)
+        click('[data-primary]')
+      } else if (now === 'run') click('[data-skip]')
+      else click('[data-primary]')
+    }
+    const why = all('[data-why] [data-cause]')
+    expect(why.length).toBeGreaterThan(1)
+    expect(why.length).toBeLessThanOrEqual(3)
+    expect(why.map((li) => li.getAttribute('data-cause'))).toContain('De Grauwe')
+    expect(q('[data-theory]')).toBeNull() // the chain names the theories; no second lecture
+  }, 60_000)
+
   it('the bands come with their optional mini-game, at 1972 and 1979', () => {
     globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
     globalThis.localStorage.setItem(

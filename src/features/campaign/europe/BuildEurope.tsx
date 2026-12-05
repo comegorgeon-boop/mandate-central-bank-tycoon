@@ -38,6 +38,9 @@ import {
   type OnRefusal,
   type ReformCard,
   type StopView,
+  economicChain,
+  refusalLink,
+  foundingLessons,
 } from '../../../simulation/index.ts'
 import { BalassaGauge, Primary, SovereigntyGauge, SupportGauge, Top } from './pieces.tsx'
 import {
@@ -52,7 +55,7 @@ import {
   strikingLine,
   theoryOfEra,
   unionSupport,
-  whyNo,
+  refusalOfEra,
   worstOf,
 } from './europeView.ts'
 import { loadEurope, saveEurope, type EuropePhase, type EuropeState } from './europeStorage.ts'
@@ -400,7 +403,7 @@ function VoteScreen({
   const decided = run.decisions.find((d) => d.stop === stop.id)?.onRefusal
   const [remedy, setRemedy] = useState<OnRefusal | null>(null)
   if (vote === null) return null
-  const { step } = vote
+  const { step, depth } = vote
   const passed = step.result.passed
   const blocker = step.result.votes.filter((v) => !v.yes).sort((a, b) => b.cost - a.cost)[0]
   const line = passed
@@ -409,11 +412,12 @@ function VoteScreen({
       : 'Passed in the Council.'
     : blocker === undefined
       ? 'It did not pass.'
-      : whyNo(blocker.polity, step.before, blocker.cost)
+      : refusalLink(PolityName(blocker.polity), blocker.cost, step.before.support[blocker.polity] ?? 0, depth, stop.year)
+  const why = typeof line === 'string' ? line : line.text
   const choosing = !passed && decided === undefined
   return (
     <section data-screen="vote" data-passed={passed}>
-      <Top year={String(stop.year)} kicker={step.result.treaty ? 'The ratification' : 'The Council votes'} line={line} />
+      <Top year={String(stop.year)} kicker={step.result.treaty ? 'The ratification' : 'The Council votes'} line={why} />
       <ul data-votes className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         {step.result.votes.map((v) => (
           <li key={v.polity} data-vote={v.polity} data-yes={v.yes} className="flex justify-between border-t border-edge-room py-1">
@@ -654,6 +658,13 @@ function RecapScreen({
       : strikingLine(road.outcome, record, from, to)
   const later = useMemo(() => theoryOfEra(era, road.outcome, standing), [era, road.outcome, standing])
   const theory = early?.theory ?? later
+  // A failure says why: its chain of causes, each with the theory that predicted it.
+  // A proposal finally refused says why too, and comes first.
+  const chain = useMemo(() => {
+    const refused = refusalOfEra(road, from, to)
+    const economic = striking.good || era === 'founding' || era === 'maastricht' ? [] : economicChain(road.outcome, from, Math.min(to, LAST_YEAR), standing)
+    return [...(refused === null ? [] : [refused]), ...economic].slice(0, 3)
+  }, [striking.good, era, road, from, to, standing])
   const foundingStanding = founding?.standing ?? null
   return (
     <section data-screen="recap" data-era={era}>
@@ -669,10 +680,20 @@ function RecapScreen({
       <SupportGauge value={support} />
       <SovereigntyGauge architecture={standing} founding={foundingStanding} />
       <BalassaGauge architecture={standing} founding={foundingStanding} />
-      {theory !== null && (
-        <p data-theory className="mt-5 border-l-2 border-edge-accent pl-3 text-sm text-onwood">
-          <span className="font-semibold">{theory.name}.</span> {theory.line}
-        </p>
+      {chain.length > 0 ? (
+        <ol data-why className="mt-5 space-y-1 border-l-2 border-edge-accent pl-3 text-sm text-onwood">
+          {chain.map((link) => (
+            <li key={link.text} data-cause={link.theory}>
+              {link.text} <span className="font-semibold">({link.theory})</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        theory !== null && (
+          <p data-theory className="mt-5 border-l-2 border-edge-accent pl-3 text-sm text-onwood">
+            <span className="font-semibold">{theory.name}.</span> {theory.line}
+          </p>
+        )
       )}
       <Primary onClick={onContinue}>{next === null ? 'See your Europe against history' : `Continue — ${next}`}</Primary>
     </section>
@@ -703,7 +724,9 @@ function FinalScreen({
     [road.founding, history.founding],
   )
   const lessons = useMemo(() => {
-    const out: Array<{ id: string; name: string; line: string }> = early === null ? [] : [early.theory]
+    // The founding era gives its trade lesson and the most telling of its money lessons.
+    const out: Array<{ id: string; name: string; line: string }> =
+      early === null || road.founding === null ? [] : [early.theory, ...foundingLessons(road.founding.outcome).slice(0, 1)]
     const named = new Set<LessonId>()
     for (const era of ['maastricht', 'euro', 'future'] as const) {
       const theory = theoryOfEra(era, road.outcome, standing, named)
@@ -715,6 +738,12 @@ function FinalScreen({
   }, [road, standing, early])
   const euro = standing.nationalCurrency === 0
   const gap = Math.round(history.score - mine)
+  // Worse than history: why, in three links at most (part 5).
+  const why = useMemo(() => {
+    if (better) return []
+    const refused = refusalOfEra(road, start, LAST_YEAR)
+    return [...(refused === null ? [] : [refused]), ...economicChain(road.outcome, 1999, LAST_YEAR, standing)].slice(0, 3)
+  }, [better, road, start, standing])
   const [first, ...rest] = euro ? chapters : []
   return (
     <section data-screen="final" data-final-recap>
@@ -757,6 +786,15 @@ function FinalScreen({
           </li>
         )}
       </ul>
+      {why.length > 0 && (
+        <ol data-why className="mt-4 space-y-1 border-l-2 border-edge-accent pl-3 text-sm text-onwood">
+          {why.map((link) => (
+            <li key={link.text} data-cause={link.theory}>
+              {link.text} <span className="font-semibold">({link.theory})</span>
+            </li>
+          ))}
+        </ol>
+      )}
       <p data-final-score className="mt-4 text-sm text-onwood">
         Against history: <span className="font-semibold">{gap > 0 ? `+${gap}` : gap}</span> <span className="text-onwood-soft">points</span>
       </p>

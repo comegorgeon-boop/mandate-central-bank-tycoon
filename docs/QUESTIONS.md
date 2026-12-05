@@ -1554,3 +1554,49 @@ Three parts, on the branch `winter/phase-3-euro-step2`:
 **To reverse:** the arrival's primary back to Maastricht (`ArrivalScreen`); remove `FOUNDING_STOPS` from `STOPS`; `EuropeRun.start` then defaults to 1991 and every 1991 run is unchanged.
 
 **#47 addendum (after the deploy).** From 1950, France reaches 1991 with the support its founding decades left (about 58, against 65 for a run that starts at Maastricht), so Maastricht fails twice in about 11 % of easy's runs (2 % from 1991). It is closer to the record (France's 51 % yes in 1992, which #45 gave 90 %), so I left it; following the adviser still beats history.
+
+## 48. Build Europe, step 3a: why it failed, the founding theories, two calibration fixes (APPLIED — reversible)
+
+**What a player now sees.**
+- **A failed era says why** (CAMPAGNE-EUROPE part 5), in the recap and on the final screen when the Europe ends worse than history. It's a chain of three links at most, each read from this run's figures, each with the theory that predicted it (`euro/causes.ts`):
+  - the shock: "the slump hit Spain far harder than the rest (Mundell)", or "prices had risen N % above Germany's (imbalances)";
+  - what failed to cushion it: no federal budget (Kenen); no rules, deficits in the good years (Stability and Growth Pact);
+  - the panic: no lender of last resort (De Grauwe), or the doom loop;
+  - the exit, last.
+  A link appears only if its mechanism fired: build a lender of last resort and the De Grauwe link goes.
+- **A treaty finally refused says why too**, with its theory, in the era's recap (the vote screen keeps the plain sentence: theory after the experience, rule 4):
+  - an early federation: "you asked for a great deal of sovereignty from countries that had built little together yet (Monnet's method: concrete achievements first)";
+  - too much asked later (intergovernmentalism, Moravcsik);
+  - a people already against the union (from permissive consensus to constraining dissensus, Hooghe and Marks).
+- **The founding era names its money theories** (`euro/foundingLessons.ts`), only when lived, with the run's figures:
+  - realignments under controls (the impossible trinity);
+  - attacks under free capital (Padoa-Schioppa's quartet);
+  - Barro and Gordon when currencies float;
+  - Giavazzi and Pagano when anchored on the mark;
+  - Bruno and Sachs for the unemployment of 1973–85;
+  - a pooled bank's credibility for a Werner currency.
+  The final screen shows Viner and the most telling of these.
+- **docs/PROGRAMME.md rewritten for Build Europe**, with the 1st/2nd-year split and an honest status: *built* means lived and named, *model* means only in the mechanics.
+
+**Two calibration fixes from 1950** (missing mechanisms, not coefficients):
+1. **A signed currency or government above the nations now weighs on support before 1991 too.** The founding road fed the yearly support update the empty union (`BEFORE_MAASTRICHT`), so a 1954 federation stopped weighing once signed, against #47 choice 2. Effect: the forced federation of 1954, when it passes, leaves France at 56 instead of 59 in 1990 and doubles the exit votes (10 runs of 39 against 5). It now scores 5.6 points worse than the adviser (2.4 before). It still does not "break": the theory's prediction is only half met.
+2. **The 1986 oil counter-shock** (the price halved). The founding economy had the shocks of 1974 and 1980 but not their reversal. Sized at a third of the 1979 shock reversed (a fall helps less than a rise hurts, Hamilton), set before measuring. France's output gap in 1988–90 goes from −1.5 to −0.9; its support in 1992 from 58.3 to 58.8.
+
+**Measured** (40 seeds from 1950, lower is better):
+
+| road | score | founding era |
+| --- | --- | --- |
+| history | −75.7 | |
+| easy's adviser | −107.1 | −126.0 |
+| the federation forced in 1954 | −101.5 | −123.2 |
+| the customs union forever | −80.2 | −112.4 |
+| everyone at once | −134.7 | −153.6 |
+| Werner in 1970 | −107.1 | −126.0 |
+
+From 1991, nothing changed.
+
+**Still missed** (written, not bent):
+- **France reaches 1992 at about 58 support against 65 in the 1991 calibration**, so history's own road from 1950 misses the euro in about 1 seed in 5 (3 in 100 from 1991). The founding economy still has no late-1980s boom (France's real output gap was positive in 1989–90). It also keeps France's unemployment rise of 1973–85 at about 4 points against 7.5 in the record.
+- **Italy's inflation in 1990 is 2 % in the model against 6.5 %**, so the Giavazzi–Pagano line overstates the disinflation.
+- **"Everyone at once" still comes out best.** Britain's trade outweighs the deepening its vetoes cost, because the score weighs trade levels more than the deepening. There is no de Gaulle veto: a player who admits Britain early is not refused by France.
+- **Werner in 1970 never passes**, so it scores like the adviser.
