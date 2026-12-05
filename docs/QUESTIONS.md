@@ -1552,3 +1552,5 @@ Three parts, on the branch `winter/phase-3-euro-step2`:
 - Growth after 1973 half a point low for France and Italy; British disinflation in the 1980s and German unemployment too low (docs/EURO.md).
 
 **To reverse:** the arrival's primary back to Maastricht (`ArrivalScreen`); remove `FOUNDING_STOPS` from `STOPS`; `EuropeRun.start` then defaults to 1991 and every 1991 run is unchanged.
+
+**#47 addendum (after the deploy).** From 1950, France reaches 1991 with the support its founding decades left (about 58, against 65 for a run that starts at Maastricht), so Maastricht fails twice in about 11 % of easy's runs (2 % from 1991). It is closer to the record (France's 51 % yes in 1992, which #45 gave 90 %), so I left it; following the adviser still beats history.
