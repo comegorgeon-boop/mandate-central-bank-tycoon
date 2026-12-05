@@ -22,7 +22,7 @@ const BUILDS: Record<string, Architecture> = {
   launch: LAUNCH_ARCHITECTURE,
   bargain: { ...NO_ARCHITECTURE, federalBudget: 0, bankingUnion: 2, fiscalRules: 2, lastResort: 1 },
   insurer: { ...NO_ARCHITECTURE, federalBudget: 2, bankingUnion: 3, fiscalRules: 0, lastResort: 2 },
-  everything: { federalBudget: 3, bankingUnion: 3, fiscalRules: 2, lastResort: 2, commonDebt: 2, unemploymentReinsurance: 2, mobility: 2, structuralFunds: 2, wageFloor: 1 },
+  everything: { federalBudget: 3, bankingUnion: 3, fiscalRules: 2, lastResort: 2, commonDebt: 2, unemploymentReinsurance: 2, mobility: 2, structuralFunds: 2, wageFloor: 1, politicalUnion: 0, nationalCurrency: 0 },
 }
 const SEEDS = ['s1', 's2', 's3', 's4']
 

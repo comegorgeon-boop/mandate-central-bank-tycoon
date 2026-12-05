@@ -67,6 +67,14 @@ export interface HistoryMemberProfile {
   readonly inflationDrift: number
   /** The year it joins, if it is not a founder (subject to admission). */
   readonly joins: number | null
+  /**
+   * How well its own central bank anchors inflation, 0 to 1 (Barro and
+   * Gordon): 1 is the Bundesbank. Without the euro, a member below 1 keeps an
+   * inflation bias and pays a currency premium on its debt; inside, it
+   * imports the anchor's credibility (Giavazzi and Pagano). Rounded from the
+   * 1990s: inflation and long-rate gaps against Germany before convergence.
+   */
+  readonly credibility: number
 }
 
 /**
@@ -75,17 +83,17 @@ export interface HistoryMemberProfile {
  * and Portugal's housing and debt exposure folded in.
  */
 export const HISTORY_MEMBERS: readonly HistoryMemberProfile[] = [
-  { id: 'de', name: 'Germany', short: 'DE', weight: 0.27, openness: 0.45, naturalUnemployment: 8.5, okun: 0.35, debt: 60, structuralDeficit: -1.2, housing: 0.1, energy: 1.2, inflationDrift: -0.6, joins: null },
-  { id: 'fr', name: 'France', short: 'FR', weight: 0.2, openness: 0.3, naturalUnemployment: 9, okun: 0.45, debt: 60, structuralDeficit: -0.5, housing: 0.35, energy: 0.8, inflationDrift: 0, joins: null },
-  { id: 'it', name: 'Italy', short: 'IT', weight: 0.16, openness: 0.3, naturalUnemployment: 9, okun: 0.45, debt: 110, structuralDeficit: -2.4, housing: 0.25, energy: 1.25, inflationDrift: 0.4, joins: null },
-  { id: 'es', name: 'Spain', short: 'ES', weight: 0.11, openness: 0.3, naturalUnemployment: 11, okun: 1.45, debt: 62, structuralDeficit: -1.8, housing: 1.0, energy: 1.05, inflationDrift: 1.2, joins: null },
-  { id: 'nl', name: 'Netherlands', short: 'NL', weight: 0.06, openness: 0.7, naturalUnemployment: 4, okun: 0.35, debt: 60, structuralDeficit: -1.5, housing: 0.45, energy: 0.9, inflationDrift: 0.3, joins: null },
-  { id: 'gr', name: 'Greece', short: 'GR', weight: 0.02, openness: 0.2, naturalUnemployment: 10, okun: 1.1, debt: 104, structuralDeficit: -1.8, housing: 0.4, energy: 1.1, inflationDrift: 1.4, joins: 2001 },
+  { id: 'de', name: 'Germany', short: 'DE', weight: 0.27, openness: 0.45, naturalUnemployment: 8.5, okun: 0.35, debt: 60, structuralDeficit: -1.2, housing: 0.1, energy: 1.2, inflationDrift: -0.6, joins: null, credibility: 1 },
+  { id: 'fr', name: 'France', short: 'FR', weight: 0.2, openness: 0.3, naturalUnemployment: 9, okun: 0.45, debt: 60, structuralDeficit: -0.5, housing: 0.35, energy: 0.8, inflationDrift: 0, joins: null, credibility: 0.8 },
+  { id: 'it', name: 'Italy', short: 'IT', weight: 0.16, openness: 0.3, naturalUnemployment: 9, okun: 0.45, debt: 110, structuralDeficit: -2.4, housing: 0.25, energy: 1.25, inflationDrift: 0.4, joins: null, credibility: 0.4 },
+  { id: 'es', name: 'Spain', short: 'ES', weight: 0.11, openness: 0.3, naturalUnemployment: 11, okun: 1.45, debt: 62, structuralDeficit: -1.8, housing: 1.0, energy: 1.05, inflationDrift: 1.2, joins: null, credibility: 0.45 },
+  { id: 'nl', name: 'Netherlands', short: 'NL', weight: 0.06, openness: 0.7, naturalUnemployment: 4, okun: 0.35, debt: 60, structuralDeficit: -1.5, housing: 0.45, energy: 0.9, inflationDrift: 0.3, joins: null, credibility: 0.95 },
+  { id: 'gr', name: 'Greece', short: 'GR', weight: 0.02, openness: 0.2, naturalUnemployment: 10, okun: 1.1, debt: 104, structuralDeficit: -1.8, housing: 0.4, energy: 1.1, inflationDrift: 1.4, joins: 2001, credibility: 0.2 },
   // The eastern members that joined after the crisis, as one: small, lightly
   // indebted, catching up — prices rising faster than the core's as incomes
   // converge — and heavily dependent on imported energy.
-  { id: 'east', name: 'the Baltic states', short: 'BAL', weight: 0.01, openness: 0.75, naturalUnemployment: 8, okun: 1.2, debt: 40, structuralDeficit: -0.8, housing: 0.8, energy: 1.5, inflationDrift: 1.6, joins: 2014 },
-  { id: 'rest', name: 'Rest of the area', short: 'Rest', weight: 0.18, openness: 0.5, naturalUnemployment: 7, okun: 0.6, debt: 60, structuralDeficit: -1, housing: 0.6, energy: 1, inflationDrift: 0.3, joins: null },
+  { id: 'east', name: 'the Baltic states', short: 'BAL', weight: 0.01, openness: 0.75, naturalUnemployment: 8, okun: 1.2, debt: 40, structuralDeficit: -0.8, housing: 0.8, energy: 1.5, inflationDrift: 1.6, joins: 2014, credibility: 0.5 },
+  { id: 'rest', name: 'Rest of the area', short: 'Rest', weight: 0.18, openness: 0.5, naturalUnemployment: 7, okun: 0.6, debt: 60, structuralDeficit: -1, housing: 0.6, energy: 1, inflationDrift: 0.3, joins: null, credibility: 0.7 },
 ]
 
 /** The years the model runs, inclusive. */
@@ -169,6 +177,8 @@ export interface MemberYear {
 export interface AreaYear {
   readonly year: number
   readonly rate: number
+  /** The euro, or national currencies (CAMPAGNE-EUROPE: "pas d'euro"). */
+  readonly currency: 'euro' | 'national'
   readonly members: readonly MemberYear[]
   /** The union broke this year or earlier. */
   readonly broken: boolean
@@ -190,6 +200,18 @@ export interface HistoryOutcome {
    * postponed reforms) that output lost does not see.
    */
   readonly excessUnemployment: number
+  /**
+   * What the euro added in trade, GDP-weighted %-of-GDP-years (`euroTrade`):
+   * zero for a union without it.
+   */
+  readonly tradeGain: number
+  /** GDP-weighted inflation more than a point from 2 %, point-years. */
+  readonly inflationCost: number
+}
+
+/** How much markets price default risk in a year: little before the wake-up call. */
+function pricingOf(year: number): number {
+  return year < P.calmPricing.until ? P.calmPricing.factor : 1
 }
 
 /** Model parameters — chosen, not estimated; see the header. */
@@ -241,12 +263,45 @@ const P = {
    * while the money it moves runs to the safest (De Grauwe and Ji 2013).
    */
   contagion: 0.15,
+  /**
+   * Without the euro (CAMPAGNE-EUROPE part 5, "le change"). The inflation bias
+   * of a central bank with no credibility, points per unit of credibility
+   * missing (Barro and Gordon), and the currency premium its debt pays, bp
+   * (devaluation risk: Italy's long rates ran about 200–400 bp over
+   * Germany's in the mid-1990s).
+   */
+  inflationBias: 3,
+  currencyPremium: 380,
+  /**
+   * How much of a member's own shock the exchange rate absorbs without the
+   * euro (Mundell 1961, Friedman 1953): the gap takes this share of it.
+   */
+  floatingAbsorbs: 0.65,
+  /**
+   * A devaluation in a slump, % of competitiveness, and what it costs every
+   * other member per point, weighted by its size: competitive devaluations
+   * export the slump and divide the single market.
+   */
+  devaluation: 8,
+  devaluationSpill: 0.025,
+  /**
+   * What the euro adds to trade, as output, % of GDP per unit of openness
+   * once it has matured over ten years — modest, as the estimates came out
+   * (Rose 2000 for currency unions in general; Baldwin 2006 for the euro).
+   */
+  euroTrade: 1.2,
+  /**
+   * The most a member with its own central bank pays above its currency
+   * premium, bp: past it, the debt is monetised (inflation) rather than run
+   * on (De Grauwe 2012: the United Kingdom against Spain in 2010).
+   */
+  nationalSpreadCap: 250,
 } as const
 
-function rateRule(inflation: number, gap: number, year: number): number {
+function rateRule(inflation: number, gap: number, year: number, target = 2): number {
   const neutral =
     year >= P.neutralRate.switchYear ? P.neutralRate.after : P.neutralRate.before
-  return Math.max(0, neutral + inflation + 0.5 * (inflation - 2) + 0.5 * gap)
+  return Math.max(0, neutral + inflation + 0.5 * (inflation - target) + 0.5 * gap)
 }
 
 function architectureIn(timeline: ArchitectureTimeline, year: number): Architecture {
@@ -313,8 +368,28 @@ export function runHistory(
   let broken = false
   let fear = 0
 
+  let devaluedLastYear = 0
+  let tradeGain = 0
+  let inflationCost = 0
+  let currency: 'euro' | 'national' = 'euro'
+
   for (let year = FIRST_YEAR; year <= lastYear; year += 1) {
-    const arch = architectureIn(choices.timeline, year)
+    const signed = architectureIn(choices.timeline, year)
+    // A political union brings a European government: a real budget, a
+    // federal debt and a central bank that stands behind it. Its own effects
+    // on budgets and spreads are below.
+    const federal = signed.politicalUnion === 1
+    const arch: Architecture = federal
+      ? {
+          ...signed,
+          federalBudget: Math.max(signed.federalBudget, 3),
+          commonDebt: Math.max(signed.commonDebt, 2),
+          lastResort: Math.max(signed.lastResort, 2),
+        }
+      : signed
+    const national = signed.nationalCurrency === 1
+    currency = national ? 'national' : 'euro'
+    let devaluedThisYear = 0
     const shock = shocks[year] ?? { common: 0 }
 
     // Admissions.
@@ -340,7 +415,9 @@ export function runHistory(
     const hazard =
       0.3 * arch.lastResort + 0.35 * arch.commonDebt + 0.3 * arch.federalBudget +
       0.2 * arch.unemploymentReinsurance + (arch.bankingUnion === 3 ? 0.3 : 0)
-    const laxity = hazard * (1 - 0.3 * arch.fiscalRules)
+    // A federation governs its states' budgets from above, as the American
+    // states are bound by their own balanced-budget rules.
+    const laxity = hazard * (1 - 0.3 * arch.fiscalRules) * (federal ? 0.4 : 1)
     const discipline = 0.35 * arch.fiscalRules
     const commonImpulse = 0.35 * arch.commonDebt * Math.max(0, -areaGap)
     // Last year's spreads, for contagion: one member's distress, seen by all.
@@ -350,7 +427,10 @@ export function runHistory(
       const w = work.get(m.id) as Working
       // Outside the area (refused, not yet joined, or left): its own currency
       // absorbs part of the shock; it is followed loosely, for the record.
-      const member = w.inArea && !broken
+      // In the union; and in the euro, which is not the same once there are
+      // national currencies.
+      const inUnion = w.inArea && !broken
+      const member = inUnion && !national
       const own = (shock.asymmetric?.[m.id] ?? 0) + shock.common
 
       if (shock.revision !== undefined && shock.revision.member === m.id && w.hiddenDeficit > 0) {
@@ -365,7 +445,13 @@ export function runHistory(
         w.lostRevenue = 4.5 * m.housing * (w.inArea ? 1 : 0.5)
       }
 
-      const realGap = member ? rate - w.inflation - neutral : 0
+      // In the euro, one rate for all (Walters). With its own currency, a
+      // member's central bank follows its own economy — around the inflation
+      // its credibility allows: the bias is the equilibrium, not something it
+      // fights (Barro and Gordon 1983).
+      const bias = national && inUnion ? P.inflationBias * (1 - m.credibility) : 0
+      const ownRate = national ? rateRule(w.inflation, w.gap, year, 2 + bias) : rate
+      const realGap = member ? rate - w.inflation - neutral : national && inUnion ? ownRate - w.inflation - neutral : 0
       const boom = member && year < 2008 ? P.creditBoom * m.housing * Math.max(0, -realGap) : 0
       // A single supervisor sees the housing boom the national ones did not
       // (macroprudential policy leans against it).
@@ -380,9 +466,11 @@ export function runHistory(
       // The good years: without a rule, a share of the boom is spent rather
       // than saved, and the debt that should have fallen does not. Markets do
       // not stop it in time (spreads were near zero from 1999 to 2008).
-      if (member && w.gap > -0.5) fiscal += P.deficitBias * (1 - 0.45 * arch.fiscalRules)
+      if (member && w.gap > -0.5) fiscal += P.deficitBias * (1 - 0.45 * arch.fiscalRules) * (federal ? 0.3 : 1)
       const overDeficit = Math.max(0, w.deficit - 3)
-      if (member) fiscal -= discipline * overDeficit * (w.gap < 0 ? 1 : 0.4)
+      // The budget rules bind every member of the union, euro or not (the
+      // Pact covers them all).
+      if (inUnion) fiscal -= discipline * overDeficit * (w.gap < 0 ? 1 : 0.4)
       const cappedByLastResort = arch.lastResort > 0 && w.debt < P.sustainableDebt
       if (member && w.spread > P.marketLoss && !cappedByLastResort) {
         // Lost market access: a programme, or nothing — austerity either way,
@@ -392,7 +480,7 @@ export function runHistory(
 
       // Kenen: a federal budget and unemployment reinsurance pull a member's
       // slump toward the area's.
-      const transfers = member
+      const transfers = inUnion
         ? (0.16 * arch.federalBudget + (w.gap < -1 ? 0.12 * arch.unemploymentReinsurance : 0)) * (areaGap - w.gap)
         : 0
 
@@ -405,12 +493,19 @@ export function runHistory(
         P.bankDrag * w.stress -
         P.spreadDrag * Math.min(900, Math.max(0, w.spread - 60)) -
         P.competitivenessDrag * w.competitiveness +
-        transfers +
-        own * (member ? 1 : 0.7)
+        transfers -
+        // Competitive devaluations elsewhere: the slump exported to me.
+        (national && inUnion ? P.devaluationSpill * devaluedLastYear * m.openness : 0) +
+        own * (member ? 1 : national && inUnion ? P.floatingAbsorbs : 0.7)
 
       // Inflation: the area's, the member's boom, its energy exposure.
       const energy = (shock.energy ?? 0) * m.energy
-      const inflation = Math.max(-1, 0.4 * w.inflation + 0.6 * (2 + (member ? m.inflationDrift * (year < 2008 ? 1 : 0.2) : 0)) + P.phillips * gap + energy)
+      // Without the euro, a central bank short of credibility keeps an
+      // inflation bias (Barro and Gordon); inside, the anchor is imported.
+      // A debt its markets will not finance is monetised: the excess premium
+      // turns into inflation rather than into a default.
+      const monetised = national && inUnion ? Math.max(0, pricingOf(year) * w.debt * P.debtPremium / 100 - 3) * 0.3 : 0
+      const inflation = Math.max(-1, 0.4 * w.inflation + 0.6 * (2 + bias + monetised + (member ? m.inflationDrift * (year < 2008 ? 1 : 0.2) : 0)) + P.phillips * gap + energy)
 
       // Competitiveness: the price level drifts with the differential; a
       // slump forces wages down slowly (internal devaluation), slower with a
@@ -420,6 +515,12 @@ export function runHistory(
         competitiveness -= P.internalDevaluation * (1 - 0.35 * arch.wageFloor)
       }
       competitiveness -= 0.06 * arch.structuralFunds * Math.max(0, competitiveness) * (member ? 1 : 0)
+      if (national && inUnion && gap < -2) {
+        // The exchange rate does in a year what wages take a decade to do —
+        // at its neighbours' expense.
+        competitiveness -= P.devaluation
+        devaluedThisYear += P.devaluation * m.weight
+      }
       if (!member) competitiveness *= 0.85
 
       // Okun, with labour mobility damping the member's unemployment gap, and
@@ -438,7 +539,7 @@ export function runHistory(
       // The budget and the debt. Interest is paid on the stock at a long rate
       // that follows the policy rate slowly and the member's spread in part
       // (only maturing debt reprices).
-      const interest = (P.termPremium + 0.5 * rate + 0.3 * (w.spread / 100)) * (w.debt / 100)
+      const interest = (P.termPremium + 0.5 * (national ? ownRate : rate) + 0.3 * (w.spread / 100)) * (w.debt / 100)
       const bailout = shock.bust ? 12 * w.stress * (1 - 0.25 * arch.bankingUnion) : 0
       const deficit =
         m.structuralDeficit + w.hiddenDeficit + w.lostRevenue + 0.5 * Math.max(0, -gap) + fiscal + laxity -
@@ -466,6 +567,17 @@ export function runHistory(
       }
       if (cappedByLastResort) spread = Math.min(spread, arch.lastResort === 1 ? 450 : 220)
       if (!member) spread = Math.min(spread, 400)
+      if (national && inUnion) {
+        // Its own currency: a central bank stands behind its debt, so no
+        // self-fulfilling panic (De Grauwe) — but it pays for the
+        // devaluations it might make.
+        spread = 15 + P.currencyPremium * (1 - m.credibility) + Math.min(P.nationalSpreadCap, pricing * fundamentals)
+      }
+      if (federal && member) {
+        // The debt that matters is federal now; the states' own is small and
+        // priced like an American state's.
+        spread = 15 + 0.15 * pricing * fundamentals
+      }
 
       // The doom loop: a high spread damages the banks that hold the debt.
       const stress = Math.max(
@@ -479,6 +591,10 @@ export function runHistory(
         restructuredDebt = debt * 0.7
         w.restructured = true
       }
+
+      // What the union is worth in trade and in prices, for the score.
+      if (member) tradeGain += m.weight * m.openness * P.euroTrade * Math.min(1, (year - FIRST_YEAR + 1) / 10)
+      if (inUnion) inflationCost += m.weight * Math.max(0, Math.abs(inflation - 2) - 1)
 
       w.lostRevenue *= 0.85
       Object.assign(w, {
@@ -516,9 +632,11 @@ export function runHistory(
     }
 
     fear *= 0.6
+    devaluedLastYear = devaluedThisYear
     years.push({
       year,
       rate,
+      currency,
       broken,
       members: HISTORY_MEMBERS.map((m) => {
         const w = work.get(m.id) as Working
@@ -541,7 +659,7 @@ export function runHistory(
     })
   }
 
-  return summarise(years, exits, broken, profile)
+  return { ...summarise(years, exits, broken, profile), tradeGain, inflationCost }
 }
 
 function summarise(
@@ -549,7 +667,7 @@ function summarise(
   exits: readonly HistoryMemberId[],
   broken: boolean,
   profile: ReadonlyMap<HistoryMemberId, HistoryMemberProfile>,
-): HistoryOutcome {
+): Omit<HistoryOutcome, 'tradeGain' | 'inflationCost'> {
   let peakU = { member: 'de' as HistoryMemberId, value: 0, year: FIRST_YEAR }
   let peakS = { member: 'de' as HistoryMemberId, value: 0, year: FIRST_YEAR }
   let lost = 0

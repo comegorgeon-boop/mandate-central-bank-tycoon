@@ -34,6 +34,19 @@ export interface Architecture {
   readonly structuralFunds: number
   /** Wage floor: 0 none, 1 an adequate-minimum-wage framework. */
   readonly wageFloor: number
+  /**
+   * Political union: 0 none, 1 a European government with a real budget and
+   * a federal debt (CAMPAGNE-EUROPE part 2, always on the table). Its
+   * economic effects are in `history.ts`; its price is sovereignty and, from
+   * the support model, the peoples' consent.
+   */
+  readonly politicalUnion: number
+  /**
+   * The currency: 0 the euro, 1 national currencies (CAMPAGNE-EUROPE part 1:
+   * "pas d'euro" as a real option). Zero is the euro so that every
+   * architecture written before this lever existed keeps meaning the euro.
+   */
+  readonly nationalCurrency: number
 }
 
 export type Lever = keyof Architecture
@@ -48,6 +61,8 @@ export const LEVERS: readonly Lever[] = [
   'mobility',
   'structuralFunds',
   'wageFloor',
+  'politicalUnion',
+  'nationalCurrency',
 ]
 
 /** The levers the rate game's member engine reads (`effectsOf`). */
@@ -68,6 +83,8 @@ export const LEVER_MAX: Readonly<Record<Lever, number>> = {
   mobility: 2,
   structuralFunds: 2,
   wageFloor: 1,
+  politicalUnion: 1,
+  nationalCurrency: 1,
 }
 
 /** Nothing at all: the reference the effects are measured against. */
@@ -81,6 +98,8 @@ export const NO_ARCHITECTURE: Architecture = {
   mobility: 0,
   structuralFunds: 0,
   wageFloor: 0,
+  politicalUnion: 0,
+  nationalCurrency: 0,
 }
 
 /** What the area had at the euro's launch: a pact and the cohesion funds. */
@@ -108,6 +127,11 @@ const SOVEREIGNTY_PER_LEVEL: Readonly<Record<Lever, readonly number[]>> = {
   mobility: [0, 1, 1],
   structuralFunds: [0, 1, 2],
   wageFloor: [0, 2],
+  // A government above the nations: the most of all, and more than the
+  // budget, the debt and the lender it brings would cost one by one.
+  politicalUnion: [0, 14],
+  // Keeping one's currency costs nothing: it is the euro that is given up.
+  nationalCurrency: [0, 0],
 }
 
 /** Total sovereignty the architecture costs, in tenths of a rung. */
@@ -136,6 +160,9 @@ export type Rung = (typeof LADDER)[number]
 /** Index of monetary union on the ladder: where every campaign starts. */
 export const MONETARY_UNION = 3
 
+/** Index of the common market: where an area without the euro stands. */
+export const COMMON_MARKET = 2
+
 /**
  * Where the architecture puts the area on the ladder, as a fractional rung.
  *
@@ -143,7 +170,11 @@ export const MONETARY_UNION = 3
  * rung is reached at ten tenths; everything past it is the road to the last.
  */
 export function ladderPosition(architecture: Architecture): number {
-  return Math.min(LADDER.length - 1, MONETARY_UNION + sovereigntyCost(architecture) / 10)
+  if (clampLevel('politicalUnion', architecture.politicalUnion) === 1) return LADDER.length - 1
+  // Without the euro the area is a common market, whatever else it pools —
+  // and pooling budgets without a currency still climbs from there.
+  const base = clampLevel('nationalCurrency', architecture.nationalCurrency) === 1 ? COMMON_MARKET : MONETARY_UNION
+  return Math.min(LADDER.length - 2, base + sovereigntyCost(architecture) / 10)
 }
 
 /** The rung the area stands on (the one it has fully reached). */
@@ -239,7 +270,9 @@ export function encodeArchitecture(architecture: Architecture): string {
 }
 
 export function decodeArchitecture(text: string): Architecture | null {
-  if (!/^\d+$/.test(text) || (text.length !== 4 && text.length !== LEVERS.length)) return null
+  // Four digits (the first levers), nine (before political union and the
+  // currency), or all of them: the missing ones decode at zero.
+  if (!/^\d+$/.test(text) || ![4, 9, LEVERS.length].includes(text.length)) return null
   const digits = [...text].map(Number)
   const decoded = Object.fromEntries(
     LEVERS.map((lever, index) => [lever, digits[index] ?? 0]),

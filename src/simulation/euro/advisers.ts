@@ -32,6 +32,8 @@ export const ADVISERS: readonly Adviser[] = [
     stance: {
       federalBudget: 1, bankingUnion: 0.8, fiscalRules: -0.3, lastResort: 0.6, commonDebt: 1,
       unemploymentReinsurance: 0.8, mobility: 0.5, structuralFunds: 0.6, wageFloor: 0.5,
+    
+      politicalUnion: 1, nationalCurrency: -1,
     },
   },
   {
@@ -40,6 +42,8 @@ export const ADVISERS: readonly Adviser[] = [
     stance: {
       federalBudget: -0.8, bankingUnion: 0.2, fiscalRules: 1, lastResort: -1, commonDebt: -1,
       unemploymentReinsurance: -0.6, mobility: 0.4, structuralFunds: -0.3, wageFloor: -0.5,
+    
+      politicalUnion: -0.6, nationalCurrency: 0.3,
     },
   },
   {
@@ -48,6 +52,8 @@ export const ADVISERS: readonly Adviser[] = [
     stance: {
       federalBudget: 0.4, bankingUnion: 0.6, fiscalRules: -0.6, lastResort: 1, commonDebt: 0.7,
       unemploymentReinsurance: 0.3, mobility: 0, structuralFunds: 0, wageFloor: 0,
+    
+      politicalUnion: 0.6, nationalCurrency: 0.3,
     },
   },
   {
@@ -56,6 +62,8 @@ export const ADVISERS: readonly Adviser[] = [
     stance: {
       federalBudget: 0.9, bankingUnion: 0.2, fiscalRules: -0.4, lastResort: 0.3, commonDebt: 0.3,
       unemploymentReinsurance: 0.9, mobility: 0.6, structuralFunds: -0.2, wageFloor: 0,
+    
+      politicalUnion: 0.5, nationalCurrency: 0.2,
     },
   },
   {
@@ -68,6 +76,8 @@ export const ADVISERS: readonly Adviser[] = [
     stance: {
       federalBudget: -0.9, bankingUnion: -0.5, fiscalRules: -0.7, lastResort: -0.4, commonDebt: -0.9,
       unemploymentReinsurance: -0.5, mobility: -0.3, structuralFunds: 0.2, wageFloor: -0.4,
+    
+      politicalUnion: -1, nationalCurrency: 1,
     },
   },
 ]
@@ -110,6 +120,8 @@ function argue(adviser: AdviserId, lever: Lever, side: 'for' | 'against', c: Deb
       mobility: ['Let people follow the jobs without losing their rights.', 'Workers stuck at home are the cost of a single market left half-built.'],
       structuralFunds: ['Convergence is built region by region.', 'Cut the cohesion funds and the gaps widen again.'],
       wageFloor: ['A floor stops a race to the bottom between members.', 'Without a floor, wages become the exchange rate.'],
+      politicalUnion: ['A currency needs a state behind it, and a state needs voters.', 'Without a government, the union is run by the creditors.'],
+      nationalCurrency: ['Some members are not ready, and forcing them in breaks the union.', 'Twelve currencies are twelve chances to devalue against each other.'],
     },
     ordoliberal: {
       federalBudget: ['Transfers that never end become a reason never to reform.', 'Taxpayers in one member did not vote to pay for another’s budget.'],
@@ -121,6 +133,8 @@ function argue(adviser: AdviserId, lever: Lever, side: 'for' | 'against', c: Deb
       mobility: ['Mobile workers are the market’s own adjustment.', 'Free movement already exists; use it.'],
       structuralFunds: ['Funds without conditions finance the status quo.', 'Cohesion money rarely buys convergence.'],
       wageFloor: ['A wage floor blocks the one adjustment left without a currency.', 'Wages must be able to fall where productivity has.'],
+      politicalUnion: ['A federation with federal rules for state budgets, as in America, could work.', 'A transfer union with a flag is still a transfer union.'],
+      nationalCurrency: ['A hard currency at home beats a soft one shared.', 'Without the euro, the weak currencies devalue and call it policy.'],
     },
     fragility: {
       lastResort: [`${spread} is fear, not arithmetic. Only a lender of last resort ends it.`, `Remove the backstop and ${c.spread.member}'s spread decides the euro's fate.`],
@@ -129,6 +143,8 @@ function argue(adviser: AdviserId, lever: Lever, side: 'for' | 'against', c: Deb
       bankingUnion: ['Cut the tie between banks and their own state.', 'The doom loop is still wired in.'],
       federalBudget: ['A common budget makes default less thinkable.', 'Nothing stops a slump from becoming a solvency question.'],
       unemploymentReinsurance: ['Stabilise incomes and the debt stabilises with them.', 'The slump will be paid for twice: in jobs and in spreads.'],
+      politicalUnion: ['A federal debt cannot be run on like a member’s.', 'Nineteen debts, one currency, nobody behind them: that is the fragility.'],
+      nationalCurrency: ['A country with its own central bank cannot be forced into default by fear.', 'Give up the currency and you give up the lender behind your debt.'],
     },
     specialisation: {
       federalBudget: ['Integration concentrates industries; shocks will hit one member at a time. Transfers are the answer.', 'The more integrated the area, the more lopsided its shocks.'],
@@ -137,6 +153,8 @@ function argue(adviser: AdviserId, lever: Lever, side: 'for' | 'against', c: Deb
       fiscalRules: ['Rules assume shocks are symmetric. They are not.', 'One rule for economies that specialise apart is no rule at all.'],
       lastResort: ['A backstop buys time for adjustment.', 'A member hit alone needs time it will not get.'],
       commonDebt: ['Pool the borrowing for shocks no member chose.', 'Each member alone carries its own specialisation’s risk.'],
+      politicalUnion: ['A federal budget is the only insurance big enough for lopsided shocks.', 'Shocks hit one member at a time, and nobody shares them.'],
+      nationalCurrency: ['The exchange rate is the adjustment for shocks that hit one member.', 'Keep the currencies and the market stays divided by exchange risk.'],
     },
     sovereigntist: {
       federalBudget: ['Taxes are voted where the voters are, not in a treaty.', `A budget run from the centre will not be run for ${c.unemployment.member}.`],
@@ -148,6 +166,8 @@ function argue(adviser: AdviserId, lever: Lever, side: 'for' | 'against', c: Deb
       mobility: ['A country that exports its young does not recover.', 'Moving is the adjustment for people who could not keep their currency.'],
       structuralFunds: ['Money spent at home, chosen at home, is the one thing the union does right.', 'Funds returned with strings attached are still our own money.'],
       wageFloor: ['Wages are settled at home, between those who pay and those who earn them.', 'A floor set elsewhere prices our workers out of their own jobs.'],
+      politicalUnion: ['There is no European people to govern.', 'A federation nobody voted for will be voted down.'],
+      nationalCurrency: ['A currency of one’s own is a country that can still adjust.', 'Give up the currency and the rest of sovereignty follows.'],
     },
   }
   const pair = table[adviser]?.[lever]

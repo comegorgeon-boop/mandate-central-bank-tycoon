@@ -41,7 +41,9 @@
     - To merge with the next batch.
   - **NEW ABSOLUTE PRIORITY (player, 2026-12-05, afternoon): `docs/CAMPAGNE-EUROPE.md`**, implemented in the order of its part 9. It replaces the storyboard's route; the four screen rules stay.
     - The plan for step 1 is in QUESTIONS #43: 1a rules → 1b no euro and political union → 1c support and ratification → 1d stops 1990–2024.
-    - 1a DONE (the rules have their reason to exist), deployed: see below.
+    - 1a DONE, deployed (1655a552): the fiscal rules now have their reason to exist.
+    - 1b DONE (QUESTIONS #44): no euro and political union are levers in the model, and the score sees trade and inflation. Roads: `dev/europe.ts`.
+    - NEXT: 1c support and ratification (`euro/support.ts`), then 1d the stops from 1990 to 2024.
   - **(Previous) ABSOLUTE PRIORITY (player, 2026-12-05):** "I could not get past the campaign's arrival screen." Implement `docs/STORYBOARD-EURO.md` screen by screen, as written.
     - **BUILT** (`features/campaign/story/`): `script.ts` holds the choices, stops and record; `EuroStory.tsx` the screens; `storyStorage.ts` resumes where the player was.
     - The old treaty-table page (`Construction.tsx`) is removed. Decisions taken: QUESTIONS #42.
