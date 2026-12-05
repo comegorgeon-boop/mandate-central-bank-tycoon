@@ -357,6 +357,10 @@ async function walk({
       await page.locator('[data-band-follow]').click()
     }
     await audit(page, `${direction}:page:prologue:recap`)
+    // The sandbox, with the future chapter under it.
+    await page.goto(`${base}/campaign/sandbox`)
+    await page.getByRole('button', { name: 'More Lender of last resort' }).click()
+    await audit(page, `${direction}:page:sandbox`)
     await page.evaluate(() => globalThis.localStorage.removeItem('mandate.campaign.difficulty'))
     await page.goto(`${base}/`)
   }
