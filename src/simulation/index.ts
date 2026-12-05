@@ -373,3 +373,17 @@ export { tutorAdvice } from './policy/tutor.ts'
 export type { TutorAdvice } from './policy/tutor.ts'
 export { promiseHorizon } from './config/promiseHorizon.ts'
 export { remedyFor, type Remedy } from './policy/remedy.ts'
+export {
+  BAND_CHAPTERS,
+  FORCED_PENALTY,
+  SUSTAINABLE_UNEMPLOYMENT,
+  bandAdvice,
+  bandHelp,
+  bandPressure,
+  bandScore,
+  isBandOver,
+  runBand,
+  startBand,
+  stepBand,
+} from './euro/band.ts'
+export type { BandAction, BandChapter, BandChapterId, BandDecision, BandRun, BandState, Corners } from './euro/band.ts'
