@@ -30,7 +30,7 @@
     4. Euro chapters in the chair measured (probe extended): 2010 is sound; in 2021 waiting scores best, see QUESTIONS #39 (open, nothing changed).
     5. First-five on medium is done (`MANDATE_DIFFICULTY=medium`): no console errors, and screens stay in the easy walk's budget. Two fixes: the press card is never asked at two meetings running, and while it is open the action bar gives way to "Back to the dial". **Merged and DEPLOYED (version 935e9c4c).** Contrast was clean on 812 states; offline is clean against the site.
   - **Where phase 5 stands.** All three ideas DIRECTION.md left unbuilt have been dealt with: the press conference and the dated objective are built; the no-confidence vote is declined.
-  - **ECB first-five on medium: DONE.** No console errors. The reaction screen was the heaviest, at 270 words and 32 figures. Dissents now say their fact once and the neutral press answer is no longer echoed, which brings it to about 243. **Merged and DEPLOYED (version 232b48de).** The offline check against the site was running in the background at that point.
+  - **ECB first-five on medium: DONE.** No console errors. The reaction screen was the heaviest, at 270 words and 32 figures. Dissents now say their fact once and the neutral press answer is no longer echoed, which brings it to about 243. **Merged and DEPLOYED (version 232b48de).** Offline is clean against the site.
   - **Next:**
     1. The campaign walk again (`MANDATE_INSTITUTION=campaign`).
     2. Fix what it shows.
