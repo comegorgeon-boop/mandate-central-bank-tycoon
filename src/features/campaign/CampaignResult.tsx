@@ -66,7 +66,7 @@ export function CampaignResult({ session }: { readonly session: RunSession }) {
         data-back-to-campaign
         className="mt-2 inline-block text-sm font-semibold text-accent-onwood underline underline-offset-2"
       >
-        Back to the treaty table
+        Back to the campaign
       </Link>
     </section>
   )

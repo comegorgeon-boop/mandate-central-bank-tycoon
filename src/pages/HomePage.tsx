@@ -131,7 +131,7 @@ export default function HomePage() {
           className="block rounded-lg border border-edge-accent bg-accent p-4 text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
         >
           <span className="block text-lg font-semibold">Build the euro</span>
-          <span className="mt-1 block text-sm">From the 1970s to 2040: one currency, your institutions.</span>
+          <span className="mt-1 block text-sm">From Maastricht to today: you write the rules of the euro.</span>
         </Link>
       </div>
 

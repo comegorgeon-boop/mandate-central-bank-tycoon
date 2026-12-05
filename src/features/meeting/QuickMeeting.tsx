@@ -295,6 +295,7 @@ export function QuickMeeting({
               reading a number — and the two institutions get different
               boards, because their mandates are different. */}
           <MandateGauges board={board} previous={previousReadings} />
+          <AnchorLine session={session} />
           {/*
             Attached to the inflation figure, not laid under all three.
 
@@ -827,5 +828,25 @@ function Recap({
         </motion.p>
       )}
     </div>
+  )
+}
+
+/**
+ * The anchor, where it is the question (QUESTIONS #39, point 2): in a chapter
+ * whose anchor is hidden, one figure and one word under the gauges. Exact up
+ * to medium; on hard, a survey with its noise, and it says so.
+ */
+export function AnchorLine({ session }: { readonly session: RunSession }) {
+  const anchor = session.observation.indicators.expectations_anchor
+  if (anchor === undefined || anchor.value === null) return null
+  const change = anchor.previous === null ? 0 : anchor.value - anchor.previous
+  const word = change < -1 ? 'slipping' : change > 1 ? 'recovering' : 'holding'
+  const survey = anchor.uncertainty > 0
+  return (
+    <p data-anchor-line={word} className="mt-2 text-sm text-onwood-soft">
+      {survey ? 'The anchor, surveyed' : 'The anchor'}{' '}
+      <span className="font-semibold tabular-nums text-onwood">{Math.round(anchor.value)}/100</span>{' '}
+      <span className={word === 'slipping' ? 'font-semibold text-bad-onwood' : 'text-onwood'}>{word}</span>
+    </p>
   )
 }

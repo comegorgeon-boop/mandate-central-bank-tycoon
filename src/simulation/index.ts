@@ -216,6 +216,7 @@ export {
   meetingLabel,
   thresholdsFor,
   scenarioOf,
+  anchorFragilityOf,
 } from './scenarios/scenarios.ts'
 export { VOLCKER_1979 } from './scenarios/volcker.ts'
 export { goldFloorAt, goldLabel } from './scenarios/goldStandard.ts'
