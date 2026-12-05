@@ -207,7 +207,7 @@ describe('the options field', () => {
   it('carries the euro architecture and the full desk, together or apart', () => {
     const architecture = {
       federalBudget: 2, bankingUnion: 1, fiscalRules: 0, lastResort: 2,
-      commonDebt: 1, unemploymentReinsurance: 0, mobility: 2, structuralFunds: 1, wageFloor: 1,
+      commonDebt: 1, unemploymentReinsurance: 0, mobility: 2, structuralFunds: 1, wageFloor: 1, politicalUnion: 0, nationalCurrency: 0,
     }
     for (const log of [
       { ...base, architecture },

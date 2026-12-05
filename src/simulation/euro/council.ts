@@ -70,6 +70,13 @@ function stepSupport(lever: Lever, level: number, creditor: number): number {
       // High-wage members want a floor under competition; low-wage ones fear
       // it prices them out. Debt position is the economic proxy here.
       return 0.3 * creditor
+    case 'politicalUnion':
+      // The creditors fear a transfer union; everyone fears the loss of a state.
+      return -0.8 - 1.0 * creditor
+    case 'nationalCurrency':
+      // Leaving the euro is the debtors' temptation and the creditors' fear
+      // of competitive devaluations.
+      return -0.4 * creditor
   }
 }
 

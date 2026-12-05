@@ -40,7 +40,8 @@ describe('the architecture', () => {
   it('costs more sovereignty the more is built, and climbs the ladder', () => {
     expect(sovereigntyCost(NO_ARCHITECTURE)).toBe(0)
     expect(rungOf(NO_ARCHITECTURE)).toBe('Monetary union')
-    for (const lever of LEVERS) {
+    // Keeping one's currency costs no sovereignty: it is the euro that is given up.
+    for (const lever of LEVERS.filter((l) => l !== 'nationalCurrency')) {
       let previous = 0
       for (let level = 1; level <= LEVER_MAX[lever]; level += 1) {
         const cost = sovereigntyCost(withLever(NO_ARCHITECTURE, lever, level))
@@ -58,8 +59,16 @@ describe('the architecture', () => {
     }
     expect(decodeArchitecture('9000')).toBeNull()
     expect(decodeArchitecture('12')).toBeNull()
-    expect(encodeArchitecture(LAUNCH_ARCHITECTURE)).toBe('001000010')
+    expect(encodeArchitecture(LAUNCH_ARCHITECTURE)).toBe('00100001000')
     expect(decodeArchitecture('0010')).toEqual({ ...NO_ARCHITECTURE, fiscalRules: 1 })
+    // Codes written before political union and the currency still decode.
+    expect(decodeArchitecture('001000010')).toEqual(LAUNCH_ARCHITECTURE)
+  })
+
+  it('puts political union on the top rung, and an area without the euro on the common market', () => {
+    expect(rungOf({ ...NO_ARCHITECTURE, politicalUnion: 1 })).toBe('Political union')
+    expect(rungOf({ ...NO_ARCHITECTURE, nationalCurrency: 1 })).toBe('Common market')
+    expect(rungOf(LAUNCH_ARCHITECTURE)).toBe('Monetary union')
   })
 
   it('leaves the engine bit for bit as it was when nothing is built', () => {

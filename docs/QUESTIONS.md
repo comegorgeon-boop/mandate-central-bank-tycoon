@@ -1391,3 +1391,44 @@ The player's answer to #42.1 was to fix the model, not the adviser (CAMPAGNE-EUR
 - 1b "no euro" and political union as real options in the model, with a score that sees growth and inflation;
 - 1c support and ratification;
 - 1d the multi-reform stops from 1990 to 2024, with their screens.
+
+
+## 44. Build Europe, step 1b: "no euro" and political union are real options in the model (APPLIED — reversible)
+
+There are two new levers, appended to the encoding so that old codes still decode.
+- **`nationalCurrency`:** 0 is the euro, so that everything written before keeps meaning the euro.
+- **`politicalUnion`:** costs 14 tenths of sovereignty, the most of all.
+
+Each effect is a theory from the course, named in `euro/history.ts`.
+
+**Without the euro:**
+- each member's central bank follows its own economy, around the inflation its credibility allows (Barro and Gordon: the bias is the equilibrium);
+- its debt pays a currency premium (380 bp × missing credibility);
+- the exchange rate absorbs 35 % of a member's own shock (Mundell, Friedman);
+- a slump brings a devaluation that costs the neighbours (competitive devaluations divide the single market);
+- with its own central bank there is no self-fulfilling panic: past a ceiling, the debt is monetised (inflation) rather than run on (De Grauwe);
+- the euro's trade gain is lost (Rose; Baldwin: modest, 1.2 % of GDP per unit of openness after ten years).
+
+**Political union:** a European government brings a real budget, a federal debt and a central bank behind it. It also brings federal discipline on state budgets, as with the American states' own rules: the deficit bias falls by 70 % and laxity by 60 %. The states' own spreads are priced like an American state's.
+
+**The score sees growth and inflation** (part 5): the verdict now subtracts the euro's trade gain and adds inflation more than a point off 2 %. Credibility values are rounded from the 1990s; the parameters are chosen, and say so.
+
+**The roads (part 6), today for 1999–2024 only.** Lower is better; `npx tsx src/simulation/dev/europe.ts`.
+
+| road | score | why |
+|---|---|---|
+| history | 38.8 | Spain peaks at 27 %; the institutions come late, after each crisis |
+| the mastermind | **17.1** | each institution before its crisis; nobody leaves, Spain peaks at 18 % |
+| no euro (single market, national currencies) | 33.2 | no Walters boom, no self-fulfilling panic, but no trade gain, and the periphery pays its currency premium |
+| the money without shock absorbers | 116.2 | Greece and Italy leave |
+| a federation from 1999 | 17.1 | no sovereign crisis, **and no political price yet**: that comes with support (1c) |
+
+**What holds** (`roads.test.ts`):
+- the mastermind beats history clearly;
+- no euro does worse than a well-built union, and better than the money without absorbers in 2010–12;
+- the bare euro breaks, and no euro does not.
+
+**What to know.**
+- **No euro also beats the euro as it was actually built** (33 against 39). That is the theory in the model: the boom of the 2000s comes from one rate for all. I did not twist it either way. If that is not the lesson you want, the honest lever is the euro's trade gain, the most uncertain figure in the literature.
+- **The federation is the cheapest road for now.** Nothing in the economy stops it, and the theory says it is politics that does (Alesina and Spolaore). That is step 1c.
+- The customs union forever, the forced federation of 1954 and everyone admitted at once need the model from 1950 (step 2).

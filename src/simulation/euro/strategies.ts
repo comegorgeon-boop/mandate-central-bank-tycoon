@@ -136,6 +136,10 @@ export function verdict(outcome: HistoryOutcome, choices: HistoryChoices): numbe
     VERDICT_PRICES.exit * outcome.exits.length +
     (outcome.broken ? VERDICT_PRICES.breakup : 0) +
     VERDICT_PRICES.sovereigntyTenth * finalSovereignty(choices) -
-    admitted(outcome)
+    admitted(outcome) -
+    // What the euro adds in trade, and what inflation off its target costs
+    // (CAMPAGNE-EUROPE part 5: the same score whatever the road).
+    outcome.tradeGain +
+    0.5 * outcome.inflationCost
   )
 }

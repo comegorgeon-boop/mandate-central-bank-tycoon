@@ -20,6 +20,8 @@ export const LEVER_COPY: Readonly<Record<Lever, { name: string; levels: readonly
   mobility: { name: 'Labour mobility', levels: ['On paper', 'Portable rights', 'Full portability'] },
   structuralFunds: { name: 'Structural funds', levels: ['None', 'Cohesion funds', 'Doubled'] },
   wageFloor: { name: 'Wage floor', levels: ['None', 'Adequate minimum wages'] },
+  politicalUnion: { name: 'Political union', levels: ['None', 'A European government'] },
+  nationalCurrency: { name: 'Currency', levels: ['The euro', 'National currencies'] },
 }
 
 /** What each lever buys and what it costs, in a line each. */
@@ -33,5 +35,7 @@ export const LEVER_TRADE: Readonly<Record<Lever, string>> = {
   mobility: 'Workers move to the jobs; regions they leave age.',
   structuralFunds: 'Slowly narrows the gaps between regions.',
   wageFloor: 'Curbs wage competition; slows wage adjustment.',
+  politicalUnion: 'A government, a budget and a debt for the whole union; the most sovereignty of all.',
+  nationalCurrency: 'Each keeps its own rate and can devalue; the market stays divided by exchange risk.',
 }
 
