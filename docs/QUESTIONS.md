@@ -1614,3 +1614,5 @@ From 1991, nothing changed.
 **Social Europe** already has its cards: portable rights (1997, 2001, 2003), the minimum wage (2022), unemployment reinsurance (2010, 2012, 2022).
 
 **Measured** (40 seeds from 1950): history −74.5, easy's adviser −107.1, the federation forced in 1954 −101.3. From 1991, nothing changed.
+
+**#49 addendum: Triffin.** He is named among the founding lessons, read off the mechanism that fired: Germany's inflation rising from 1965 to 1971, imported with the dollars it had to buy at the parity. The 1972 chair has no slot for a lesson after the game, and its briefing comes before play (theory after the experience), so it stays as it is.

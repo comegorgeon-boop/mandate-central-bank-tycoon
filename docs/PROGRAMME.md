@@ -86,7 +86,7 @@ docs/CAMPAGNE-EUROPE.md).
 | Fiscal dominance (Sargent–Wallace) | 2nd | 1981 | the chair's public finances | "Fiscal dominance" | built |
 | The gold standard | 1st | to 1931 | the chair, 1929–33, and the October 1931 rise | the scenario | built |
 | Bretton Woods, the dollar's inflation exported | 1st | 1944–1971 | the founding economy before 1971 (`founding.ts`) | — | model |
-| Triffin's dilemma | 1st | 1960 | the chair, 1972–74, just after the dollar's convertibility ended | — | planned |
+| Triffin's dilemma | 1st | 1960 | the founding economy: the dollar's inflation imported until 1971 | "The end of Bretton Woods (Triffin)", with the run's German inflation, among the founding lessons | built |
 | Floating rates absorb shocks (Friedman; Mundell) | 2nd | 1953 / 1961 | the founding era's floating currencies; "no euro" after 1991 | — | model |
 | Oil shocks and the wage-price spiral (Bruno–Sachs) | 2nd | 1985 | the founding economy: 1974, 1980, and the 1986 counter-shock | "Wages, oil and jobs (Bruno and Sachs)" when unemployment rose | built |
 | Exchange-rate crises | 2nd | 1992–1993 | the band mini-game; the 1993 stop | "Black Wednesday" (event, no person named) | built |
