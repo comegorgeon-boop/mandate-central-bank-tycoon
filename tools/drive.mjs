@@ -633,6 +633,8 @@ export async function decideAndAdvance(page, { move = 0, openTheRoom = false } =
  * what they played before the press conference existed.
  */
 export async function answerThePress(page) {
-  const answer = page.locator('[data-press-answer="meeting"]')
-  if (await answer.isVisible().catch(() => false)) await answer.click()
+  // "meeting" for a surprise, "nodate" for the first meeting's dated
+  // objective: the neutral answer either way.
+  const answer = page.locator('[data-press-answer="meeting"], [data-press-answer="nodate"]')
+  if (await answer.first().isVisible().catch(() => false)) await answer.first().click()
 }

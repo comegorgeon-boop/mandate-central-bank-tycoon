@@ -1,4 +1,7 @@
 import {
+  settlePledge,
+  type Pledge,
+  type SettledPledge,
   getInstitution,
   isMajorEvent,
   isScheduledMajor,
@@ -324,14 +327,33 @@ export function buildMandateReport(
   state: SimulationState,
   outcome: EndConditionResult,
   score: ScoreBreakdown,
+  pledge: Pledge | null = null,
 ): MandateReport {
   const institution = state.config.institution
+  const kept = pledge === null ? null : settlePledge(state, pledge)
+  const well = describeWhatWentWell(state, score)
+  const wrong = describeWhatWentWrong(state, score)
   return {
     whatHappened: describeWhatHappened(state, outcome, institution),
-    whatWentWell: describeWhatWentWell(state, score),
-    whatWentWrong: describeWhatWentWrong(state, score),
+    // The dated objective, judged in the open (`scoring/pledge.ts`): first in
+    // its column, because it is the one line the player wrote themselves.
+    whatWentWell:
+      kept?.verdict === 'met' ? [pledgeLine(kept), ...well] : well,
+    whatWentWrong:
+      kept?.verdict === 'missed' ? [pledgeLine(kept), ...wrong] : wrong,
     whyThisScore: describeWhyThisScore(state, score, institution),
   }
+}
+
+/** The dated objective, in one sentence. Meeting numbers as the player saw them. */
+export function pledgeLine(kept: SettledPledge): string {
+  if (kept.verdict === 'met') {
+    return `You named a date and kept it: inflation was halfway back at meeting ${(kept.metAt ?? kept.by) + 1}, inside the ${kept.by + 1} you promised.`
+  }
+  if (kept.verdict === 'missed') {
+    return `You named a date and missed it: inflation was not halfway back by meeting ${kept.by + 1}.`
+  }
+  return `You named a date, meeting ${kept.by + 1}, that the mandate did not reach.`
 }
 
 function capital(text: string): string {

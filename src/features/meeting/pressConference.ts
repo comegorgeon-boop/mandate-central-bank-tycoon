@@ -1,7 +1,12 @@
 import {
   COMMUNICATION_AVAILABILITY,
+  PLEDGE_BAND,
+  pledgeOf,
+  settlePledge,
+  inflationTargetFor,
   type CommunicationChoice,
   type PolicyPackage,
+  type Pledge,
   type RunSession,
 } from '../../simulation/index.ts'
 import { pricedMoveBp } from './surprise.ts'
@@ -31,9 +36,11 @@ import { pricedMoveBp } from './surprise.ts'
 export const NEWSWORTHY = 50
 
 export interface PressAnswer {
-  readonly id: 'more' | 'meeting' | 'enough'
+  readonly id: 'more' | 'meeting' | 'enough' | 'soon' | 'later' | 'nodate'
   readonly label: string
   readonly communication: CommunicationChoice
+  /** A dated objective, for the first meeting's question. */
+  readonly pledge?: Pledge | null
 }
 
 export interface PressQuestion {
@@ -90,6 +97,9 @@ export function pressEcho(pkg: PolicyPackage | undefined): string | null {
   const said = pkg?.communication
   if (said === null || said === undefined || said.channel !== 'press_conference') return null
   const move = pkg?.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0
+  if (pkg?.pledge !== null && pkg?.pledge !== undefined) {
+    return `At the press conference you named a date: halfway back by meeting ${pkg.pledge.by + 1}. The record will say whether you kept it.`
+  }
   if ((said.tone === 'dovish' && move > 0) || (said.tone === 'hawkish' && move < 0)) {
     return 'At the press conference your words fought your decision. Credibility paid for it.'
   }
@@ -97,4 +107,61 @@ export function pressEcho(pkg: PolicyPackage | undefined): string | null {
     return 'At the press conference you promised nothing. Expectations moved on the decision alone.'
   }
   return 'At the press conference your words backed your decision. Expectations moved further.'
+}
+
+/** How many meetings ahead each dated answer names. */
+export const PLEDGE_HORIZONS = { soon: 8, later: 12 } as const
+
+/**
+ * The first meeting's question, where it is a real one: on medium and hard,
+ * when the published inflation rate is at least `PLEDGE_BAND` off target, the
+ * reporter asks for a date to be halfway back (docs/DIRECTION.md, "a dated objective"). It takes
+ * the place of the surprise question at that meeting — one card, never two.
+ * The answer is judged at the end, in the open (`scoring/pledge.ts`).
+ */
+export function pledgeQuestion(session: RunSession): PressQuestion | null {
+  const { state, observation, decisions } = session
+  if (decisions.length > 0) return null
+  if (!COMMUNICATION_AVAILABILITY[state.config.difficulty].channels.includes('press_conference')) return null
+  const printed = observation.indicators.headline_inflation?.value ?? null
+  if (printed === null) return null
+  const target = inflationTargetFor(state.config)
+  if (Math.abs(printed - target) < PLEDGE_BAND) return null
+  const now = state.meetingIndex
+  const within = Math.abs(printed - target) / 2
+  const halfway = printed > target ? target + within : target - within
+  const dated = (id: 'soon' | 'later') => ({
+    id,
+    label: `Within ${PLEDGE_HORIZONS[id]} meetings.`,
+    communication: say('neutral', 'inflation', 'weak_bias'),
+    pledge: { by: now + PLEDGE_HORIZONS[id], within },
+  })
+  return {
+    surprise: 0,
+    question: `Inflation is ${printed.toFixed(1)} %. When will you have it halfway back, to ${halfway.toFixed(1)} %?`,
+    answers: [
+      dated('soon'),
+      dated('later'),
+      { id: 'nodate', label: 'I will not give a date.', communication: say('neutral', 'data_dependence', 'none'), pledge: null },
+    ],
+  }
+}
+
+/**
+ * The meeting the dated objective settles, read on the reaction screen: kept
+ * the first time inflation lands halfway back, missed when the date passes
+ * without it. Null at every other meeting — it is a moment, not a banner.
+ */
+export function pledgeMoment(session: RunSession): { readonly kept: boolean; readonly line: string } | null {
+  const pledge = pledgeOf(session.decisions)
+  if (pledge === null) return null
+  const settled = settlePledge(session.state, pledge)
+  const now = session.state.meetingIndex
+  if (settled.verdict === 'met' && settled.metAt === now) {
+    return { kept: true, line: `Promise kept: inflation is halfway back, ${pledge.by - now === 0 ? 'on the date' : `${pledge.by - now} meeting${pledge.by - now === 1 ? '' : 's'} early`}.` }
+  }
+  if (settled.verdict === 'missed' && now === pledge.by) {
+    return { kept: false, line: 'Promise missed: the date you named has come, and inflation is not halfway back.' }
+  }
+  return null
 }

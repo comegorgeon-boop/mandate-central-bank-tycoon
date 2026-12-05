@@ -1,5 +1,5 @@
 import { useEffect, Fragment, useMemo, useState } from 'react'
-import { pressEcho } from './pressConference.ts'
+import { pledgeMoment, pressEcho } from './pressConference.ts'
 import {
   decisionFrontPages,
   getInstitution,
@@ -395,6 +395,7 @@ export function MeetingScreen({
                 : null
             }
             press={pressEcho(session.decisions.at(-1)?.package)}
+            pledge={pledgeMoment(session)}
             onContinue={() => setShowReaction(false)}
           />
         </div>

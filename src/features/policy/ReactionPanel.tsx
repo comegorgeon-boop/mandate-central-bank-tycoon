@@ -38,6 +38,7 @@ export function ReactionPanel({
   current,
   fork,
   press = null,
+  pledge = null,
   onContinue,
 }: {
   readonly before: ObservationSet
@@ -78,6 +79,8 @@ export function ReactionPanel({
   readonly realised: readonly RealisedEntry[]
   /** What the press answer did, if the decision had a press conference. */
   readonly press?: string | null
+  /** The meeting a dated objective settles, kept or missed. Usually null. */
+  readonly pledge?: { readonly kept: boolean; readonly line: string } | null
   readonly onContinue: () => void
 }) {
   const reaction = useMemo(() => buildReaction(before, onTheDay), [before, onTheDay])
@@ -142,6 +145,16 @@ export function ReactionPanel({
       <p className="mt-1 text-sm text-ink-soft">
         What moved the second you decided. Prices and jobs answer at the next meetings.
       </p>
+      {pledge !== null && (
+        <p
+          data-pledge={pledge.kept ? 'kept' : 'missed'}
+          className={`mt-3 rounded-md border px-3 py-2 text-base font-semibold ${
+            pledge.kept ? 'border-good bg-good-surface text-good' : 'border-bad bg-bad-surface text-bad'
+          }`}
+        >
+          {pledge.line}
+        </p>
+      )}
       {press !== null && (
         <p data-press-echo className="mt-2 border-l-2 border-edge-accent pl-2 text-sm text-ink">
           {press}

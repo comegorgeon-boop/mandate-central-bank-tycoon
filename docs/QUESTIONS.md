@@ -1200,3 +1200,26 @@ whatever is merged by then.
 **Why not on easy, and why 50 bp.** The channel does not exist on easy. At 25 bp, a quarter-point move with nothing priced would have asked the question at almost every meeting.
 
 **To reverse:** make `pressQuestion` return null, or raise `NEWSWORTHY`.
+
+
+## 37. Phase 5: the dated objective (APPLIED — reversible)
+
+**What it is.** DIRECTION.md's second idea that was recorded but never designed. On medium and hard, when published inflation starts at least 1 point off target, the first meeting's press card asks: "When will you have it halfway back, to X %?"
+
+**The answers.** Within 8 meetings, within 12, or "I will not give a date". The chosen answer travels in the package (`PolicyPackage.pledge`).
+
+**How it is judged.** Against true inflation, by `scoring/pledge.ts`:
+- the reaction screen shows a green or red moment the meeting it is kept or falls due;
+- the result report opens its "went well" or "went wrong" column with it.
+
+**Why halfway, and why 8 and 12.** I measured the staff's own rule (`toolkitRule`, 20 seeds):
+- a medium or hard opening is almost never back within half a point inside 16 meetings;
+- halving the gap takes it about 9 to 13 meetings, when it happens at all.
+
+So "all the way back in 4" would have been a trap. Halfway in 8 is a bold bet, and in 12 a reasonable one.
+
+**What is NOT done, and is the next step.** The engine does not price the pledge: keeping it earns nothing and missing it costs nothing beyond the record. The obvious next move is a credibility gain or loss at settlement, which would make it a real gamble. I held back because it changes the balance, and the balance suites would need rerunning.
+
+**Known gap.** The shareable decision-log format does not encode `pledge`. It does not encode `call` or `demandResponse` either, which predates this change. Runs are not persisted mid-mandate, so play is unaffected.
+
+**To reverse:** make `pledgeQuestion` return null.

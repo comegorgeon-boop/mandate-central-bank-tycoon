@@ -263,6 +263,7 @@ export {
 export { calculateScore, scoreBucketKey } from './scoring/calculateScore.ts'
 // The score. There is one — see the file's own argument.
 export { theScore, type TheScore } from './scoring/theScore.ts'
+export { PLEDGE_BAND, pledgeOf, settlePledge, type PledgeVerdict, type SettledPledge } from './scoring/pledge.ts'
 export { bankLedger, type MeetingBank } from './scoring/banked.ts'
 export { type Cheer, type CheerKind } from './explain/cheers.ts'
 // How long a mandate lasts, said once. See the file: two screens were quoting

@@ -22,7 +22,7 @@ import {
 } from '../../simulation/index.ts'
 import { RateSlider, type GhostMarker } from '../policy/RateSlider.tsx'
 import { pricedMoveBp, surpriseStake } from './surprise.ts'
-import { pressQuestion, type PressQuestion } from './pressConference.ts'
+import { pledgeQuestion, pressQuestion, type PressQuestion } from './pressConference.ts'
 import { CallPanel } from './CallPanel.tsx'
 import { FoldedPanel } from '../../components/terminal/FoldedPanel.tsx'
 import { Chip, Seal } from '../../components/engraving/Chip.tsx'
@@ -266,7 +266,7 @@ export function QuickMeeting({
       communication: null,
       call: callCentre === null ? null : { centre: callCentre, band: callBand },
     }
-    const question = pressQuestion(session, move)
+    const question = pledgeQuestion(session) ?? pressQuestion(session, move)
     if (question === null) submit(pkg)
     else setPress({ question, pkg })
   }
@@ -662,7 +662,9 @@ export function QuickMeeting({
                 key={answer.id}
                 type="button"
                 data-press-answer={answer.id}
-                onClick={() => submit({ ...press.pkg, communication: answer.communication })}
+                onClick={() =>
+                  submit({ ...press.pkg, communication: answer.communication, pledge: answer.pledge ?? null })
+                }
                 className="rounded-md border border-edge-room px-3 py-2 text-left text-sm text-onwood hover:border-edge-accent hover:bg-inset"
               >
                 {answer.label}
