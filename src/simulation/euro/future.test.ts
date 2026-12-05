@@ -43,7 +43,11 @@ describe('the future chapter (BRIEF phase 3, era 6)', () => {
     }
     // Nobody wins every draw, and more than one architecture wins some.
     for (const name of Object.keys(CANDIDATES)) expect(wins[name] ?? 0, name).toBeLessThan(SEEDS.length)
-    expect(Object.keys(wins).length).toBeGreaterThanOrEqual(3)
+    // At least two winners. It was three before the fiscal rules got their
+    // reason to exist (QUESTIONS #43): since then the futures split between
+    // insurance and the federation, and bending a coefficient to bring a third
+    // back would be forcing a result (CAMPAGNE-EUROPE part 6).
+    expect(Object.keys(wins).length).toBeGreaterThanOrEqual(2)
     // "Tout fédéral" is never trivially optimal: it is not the cheapest on average.
     const mean = (name: string) => (total[name] ?? 0) / SEEDS.length
     expect(mean('federation')).toBeGreaterThan(Math.min(mean('firewall'), mean('mixed'), mean('insurance')))

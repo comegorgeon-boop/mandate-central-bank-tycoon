@@ -130,3 +130,37 @@ describe('admissions are decisions (BRIEF phase 3, "qui entre dans l’euro")', 
     expect(peak(inside)).toBeGreaterThan(peak(outside))
   })
 })
+
+describe('fiscal rules have their reason to exist (QUESTIONS #42.1, CAMPAGNE-EUROPE part 5)', () => {
+  const withRules = (rules: number) => ({
+    refused: [],
+    timeline: [{ from: 1999, architecture: { ...REFERENCE_STRATEGIES.naive.timeline[0]!.architecture, fiscalRules: rules } }],
+  })
+  const meanU = (o: ReturnType<typeof runHistory>, from: number, to: number) => {
+    let sum = 0
+    let n = 0
+    for (const y of o.years) {
+      if (y.year < from || y.year > to) continue
+      for (const m of y.members) if (m.inArea) {
+        sum += m.unemployment
+        n += 1
+      }
+    }
+    return sum / n
+  }
+
+  it('no rule shines in the calm: the good years run hotter', () => {
+    expect(meanU(runHistory(withRules(0)), 1999, 2007)).toBeLessThan(meanU(runHistory(withRules(1)), 1999, 2007))
+  })
+
+  it('and costs when the debt crisis comes: more debt in 2008, a worse crisis', () => {
+    const debt = (o: ReturnType<typeof runHistory>) =>
+      o.years.find((y) => y.year === 2008)!.members.find((m) => m.id === 'it')!.debt
+    const none = runHistory(withRules(0))
+    const pact = runHistory(withRules(1))
+    expect(debt(none)).toBeGreaterThan(debt(pact) + 3)
+    const itPeak = (o: ReturnType<typeof runHistory>) =>
+      Math.max(...o.years.map((y) => y.members.find((m) => m.id === 'it')!.spread))
+    expect(itPeak(none)).toBeGreaterThan(itPeak(pact))
+  })
+})
