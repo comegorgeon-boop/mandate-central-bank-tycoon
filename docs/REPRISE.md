@@ -31,9 +31,8 @@
     5. First-five on medium is done (`MANDATE_DIFFICULTY=medium`): no console errors, and screens stay in the easy walk's budget. Two fixes: the press card is never asked at two meetings running, and while it is open the action bar gives way to "Back to the dial". **Merged and DEPLOYED (version 935e9c4c).** Contrast was clean on 812 states; offline is clean against the site.
   - **Where phase 5 stands.** All three ideas DIRECTION.md left unbuilt have been dealt with: the press conference and the dated objective are built; the no-confidence vote is declined.
   - **ECB first-five on medium: DONE.** No console errors. The reaction screen was the heaviest, at 270 words and 32 figures. Dissents now say their fact once and the neutral press answer is no longer echoed, which brings it to about 243. **Merged and DEPLOYED (version 232b48de).** Offline is clean against the site.
-  - **Next:**
-    1. The campaign walk again (`MANDATE_INSTITUTION=campaign`).
-    2. Fix what it shows.
+  - **Campaign walk: DONE.** No console errors. The debate folds on easy, and the first era draws no chart. About −50 words per table and recap. Committed; contrast11 is running. **Merge and deploy as phase 5 batch 4 when it is clean.**
+  - **Next:** the campaign landing page (350 words before the first table: the intro, the difficulty choice, the ladder, the prologue, the chair, the sandbox). See what can fold before the first signature.
   - **Open for the player:** QUESTIONS #39 (the 2021 chapter, where waiting scores best).
 
 ## Earlier (2026-12-05, morning — phase 3 deployed)
