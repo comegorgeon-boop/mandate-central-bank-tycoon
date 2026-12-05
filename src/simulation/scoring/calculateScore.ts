@@ -424,7 +424,11 @@ export function calculateScore(
         `its neutral level. Scored on how far valuations sat from what the ` +
         `economy underneath them could support: ` +
         (dislocation < 0.5
-          ? 'they stayed within the band, so nothing was charged here.'
+          ? equityShortfall >= 10
+            ? // Low and fair is not a contradiction, but it read as one under
+              // "What went well" (REPRISE): say why a low index costs nothing.
+              'the economy underneath was weak too, so prices that low were fair, not a crash you caused — nothing was charged here.'
+            : 'they stayed within the band, so nothing was charged here.'
           : `${dislocation.toFixed(1)} points outside that band on average.`),
     },
     {
