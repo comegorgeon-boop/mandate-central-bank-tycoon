@@ -291,7 +291,9 @@ function describeWhyThisScore(
         `${(prosperity.raw * 100).toFixed(0)} % on market prosperity, carrying ` +
         `${share} % of the scorecard — below both halves of the mandate, on ` +
         `purpose, because a central bank that maximised asset prices would be ` +
-        `doing the wrong job. ${prosperity.explanation}`,
+        // The component's own sentence is in the table below and, when it
+        // ranks, under "What went well": said a third time here, it was.
+        `doing the wrong job.`,
     )
   }
 

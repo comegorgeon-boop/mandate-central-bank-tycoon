@@ -66,6 +66,10 @@ export default function ResultPage() {
   const report = buildMandateReport(session.state, outcome, score)
   const banked = bankedTotal(session.state)
   const verdict = scenarioVerdict(session.state, outcome)
+  // The objective that cost the most points: weight times what was missed.
+  const weakest =
+    [...score.components].sort((a, b) => b.weight * (1 - b.raw) - a.weight * (1 - a.raw))[0]?.label ??
+    'nothing in particular'
 
   const line = (
     label: string,
@@ -216,16 +220,19 @@ export default function ResultPage() {
           ))}
         </div>
 
-        <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
-            Why this score
-          </h3>
+        <details data-fold="why">
+          <summary className="cursor-pointer">
+            <h3 className="inline text-sm font-semibold uppercase tracking-wide text-ink-soft">
+              Why this score
+            </h3>
+            <span className="ml-2 text-sm text-ink">most was lost on {weakest.toLowerCase()}</span>
+          </summary>
           {report.whyThisScore.map((paragraph) => (
             <p key={paragraph} className="mt-2 text-sm leading-relaxed text-ink">
               {paragraph}
             </p>
           ))}
-        </div>
+        </details>
       </section>
 
       {/*
@@ -244,10 +251,13 @@ export default function ResultPage() {
           lost and by how much, which is what a report is for. The heading says
           what it is now. See `simulation/scoring/theScore.ts`.
       */}
-      <section className="mt-10" aria-labelledby="score-heading">
-        <h2 id="score-heading" className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
-          Where the points went
-        </h2>
+      <details data-fold="points" className="mt-10" aria-labelledby="score-heading">
+        <summary className="cursor-pointer">
+          <h2 id="score-heading" className="inline text-sm font-semibold uppercase tracking-wide text-ink-soft">
+            Where the points went
+          </h2>
+          <span className="ml-2 text-sm text-ink">{Math.round(score.weightedTotal * 100)} % of the objectives met</span>
+        </summary>
         <p className="mt-1 text-sm text-ink-soft">
           Each objective, how it went, and how much of the mandate it carries.
           The score is the banked figure at the top of this page; this is what
@@ -292,7 +302,7 @@ export default function ResultPage() {
             `, with a steadiness gate of ×${score.conductGate.toFixed(2)}`}
           . Engine v{score.simulationVersion}.
         </p>
-      </section>
+      </details>
 
       {outcome.causalChain.length > 0 && (
         <section className="mt-8" aria-labelledby="cause-heading">
@@ -318,10 +328,15 @@ export default function ResultPage() {
         </section>
       )}
 
-      <section className="mt-8" aria-labelledby="charts-heading">
-        <h2 id="charts-heading" className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
-          The mandate in four charts
-        </h2>
+      <details data-fold="charts" className="mt-8" aria-labelledby="charts-heading">
+        <summary className="cursor-pointer">
+          <h2 id="charts-heading" className="inline text-sm font-semibold uppercase tracking-wide text-ink-soft">
+            The mandate in four charts
+          </h2>
+          <span className="ml-2 text-sm text-ink">
+            inflation ended at {(history[history.length - 1]?.latent.inflationHeadline ?? 0).toFixed(1)} %
+          </span>
+        </summary>
         <p className="mt-1 text-sm text-ink-soft">
           The true path of the economy, one point per meeting. During the run you saw
           only the published version of this: later, noisier and revised.
@@ -367,7 +382,7 @@ export default function ResultPage() {
             line('Output gap', (i) => history[i].latent.outputGap, 'stroke-ink'),
           ]}
         />
-      </section>
+      </details>
 
       <TheStandardPanel session={session} score={score} />
 
