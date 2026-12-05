@@ -28,7 +28,7 @@
     2. **DONE.** Price the pledge in credibility at settlement (state field + engine, the same pattern as `forecastCall.ts`), then rerun the balance suites.
     3. ~~The committee's no-confidence vote~~: declined, QUESTIONS #38 (no real chair was ever removed by their committee).
     4. Euro chapters in the chair measured (probe extended): 2010 is sound; in 2021 waiting scores best, see QUESTIONS #39 (open, nothing changed).
-    5. First-five on medium is done (`MANDATE_DIFFICULTY=medium`): no console errors, and screens stay in the easy walk's budget. Two fixes: the press card is never asked at two meetings running, and while it is open the action bar gives way to "Back to the dial". Committed; contrast10 is running. **Merge and deploy as phase 5 batch 2 when it is clean.**
+    5. First-five on medium is done (`MANDATE_DIFFICULTY=medium`): no console errors, and screens stay in the easy walk's budget. Two fixes: the press card is never asked at two meetings running, and while it is open the action bar gives way to "Back to the dial". **Merged and DEPLOYED (version 935e9c4c).** Contrast was clean on 812 states; offline is clean against the site.
     6. Next: Run the first-five walk on medium (the press card at meeting 1). Then the euro chapters in the chair, played to the end.
   - Next candidates (DIRECTION.md):
     - a dated public objective judged at the end;
