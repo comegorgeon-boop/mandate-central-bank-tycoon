@@ -52,7 +52,7 @@ async function main() {
   await mkdir(OUT, { recursive: true })
   const { browser, page } = await open({
     direction: 'papers-on-the-table',
-    viewport: VIEWPORTS.desktop,
+    viewport: process.env.MANDATE_VIEWPORT === "phone" ? VIEWPORTS.phone : VIEWPORTS.desktop,
   })
   const shots = []
   const shoot = async (name) => {

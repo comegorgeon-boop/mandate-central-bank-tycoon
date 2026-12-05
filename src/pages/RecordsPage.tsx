@@ -43,10 +43,41 @@ function when(iso: string): string {
   return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10)
 }
 
+function AchievementList({
+  items,
+  earned,
+}: {
+  readonly items: typeof ACHIEVEMENTS
+  readonly earned: Readonly<Record<string, string>>
+}) {
+  return (
+    <ul className="mt-3 space-y-2">
+      {items.map((achievement) => {
+        const got = earned[achievement.id] !== undefined
+        return (
+          <li key={achievement.id} className="border-t border-edge-room pt-2 text-sm">
+            <span className={got ? 'font-medium text-onwood' : 'text-onwood-faint'}>{achievement.name}</span>
+            {got && (
+              <span className="ml-2 text-2xs uppercase tracking-wide text-accent-onwood">
+                {when(earned[achievement.id] ?? '')}
+              </span>
+            )}
+            <span className={`mt-0.5 block text-xs ${got ? 'text-onwood-soft' : 'text-onwood-faint'}`}>
+              {achievement.note}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 export default function RecordsPage() {
   const [records, setRecords] = useState(() => readRecords())
   const [earned, setEarned] = useState(() => readAchievements())
 
+  const gotten = ACHIEVEMENTS.filter((achievement) => earned[achievement.id] !== undefined)
+  const waiting = ACHIEVEMENTS.filter((achievement) => earned[achievement.id] === undefined)
   const groups = new Map<string, RecordEntry[]>()
   for (const entry of records) {
     const list = groups.get(entry.bucket) ?? []
@@ -119,35 +150,16 @@ export default function RecordsPage() {
           these is scored —
           the score is the score — and one of them is not a virtue.
         </p>
-        <ul className="mt-3 space-y-2">
-          {ACHIEVEMENTS.map((achievement) => {
-            const got = earned[achievement.id] !== undefined
-            return (
-              <li
-                key={achievement.id}
-                className="border-t border-edge-room pt-2 text-sm"
-              >
-                <span
-                  className={got ? 'font-medium text-onwood' : 'text-onwood-faint'}
-                >
-                  {achievement.name}
-                </span>
-                {got && (
-                  <span className="ml-2 text-2xs uppercase tracking-wide text-accent-onwood">
-                    {when(earned[achievement.id])}
-                  </span>
-                )}
-                <span
-                  className={`mt-0.5 block text-xs ${
-                    got ? 'text-onwood-soft' : 'text-onwood-faint'
-                  }`}
-                >
-                  {achievement.note}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+        {/* Earned ones stand; the rest fold behind their count (phase 2:
+            a folded panel says its state). Fourteen descriptions laid out at
+            "0 of 14" were the whole of an empty records page on a phone. */}
+        {gotten.length > 0 && <AchievementList items={gotten} earned={earned} />}
+        {waiting.length > 0 && (
+          <details data-achievements-waiting className="mt-3 text-sm">
+            <summary className="cursor-pointer text-onwood-soft">{waiting.length} still to earn</summary>
+            <AchievementList items={waiting} earned={earned} />
+          </details>
+        )}
       </section>
 
       <p className="mt-10 text-xs text-onwood-faint">
