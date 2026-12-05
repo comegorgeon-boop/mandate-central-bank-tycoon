@@ -60,6 +60,7 @@ export interface FoundingMove {
   readonly independent?: boolean
   readonly capitalFree?: boolean
   readonly cohesion?: 0 | 1 | 2
+  readonly competition?: boolean
   /** A government above the nations (the defence and political communities, 1952-54). */
   readonly political?: boolean
   readonly adoptsMajority?: boolean
@@ -103,6 +104,8 @@ export const FOUNDING_TENTHS = {
   money: { float: 0, band: 1, anchored: 2, single: SUPPORT.euroTenths } as Readonly<Record<MoneyRegime, number>>,
   independent: 2,
   capitalFree: 2,
+  /** The Commission may block a merger or a state aid a government wants (1989). */
+  competition: 1,
   /** Points of support a payer gives up per level of cohesion funds, per unit of `payer`. */
   cohesionMoney: 2,
   /** Points per level of the CAP, per point of the country's net farm position (receivers gain). */
@@ -181,7 +184,8 @@ export function foundingCost(state: PolityState, id: PolityId, from: FoundingSta
   tenths += climb(T.trade, from.policy.trade, to.trade)
   const economy = FOUNDING_MEMBERS.find((m) => m.id === foundingEconomyOf(id))
   for (let rung = from.policy.trade + 1; rung <= to.trade; rung += 1) {
-    const gain = FOUNDING_PARAMS.rungGain[rung as 1 | 2 | 3 | 4] * Math.min(1, (economy?.openness ?? 0.3) / 0.4)
+    const policed = rung !== 4 || to.competition === true ? 1 : 1 - FOUNDING_PARAMS.competitionShare
+    const gain = FOUNDING_PARAMS.rungGain[rung as 1 | 2 | 3 | 4] * policed * Math.min(1, (economy?.openness ?? 0.3) / 0.4)
     money -= T.gainFeel * gain
   }
   tenths += climb(T.cap, from.policy.cap, to.cap)
@@ -191,6 +195,11 @@ export function foundingCost(state: PolityState, id: PolityId, from: FoundingSta
     if (to.independent === true && from.policy.independent !== true && to.money === 'single') tenths += T.independent
   }
   if (to.capitalFree && !from.policy.capitalFree && !CAPITAL_ALREADY_FREE.includes(id)) tenths += T.capitalFree
+  if (to.competition === true && from.policy.competition !== true) {
+    tenths += T.competition
+    // What the people expects from it, once the single market is there (Gabel).
+    if (to.trade >= 4) money -= T.gainFeel * FOUNDING_PARAMS.rungGain[4] * FOUNDING_PARAMS.competitionShare * Math.min(1, (economy?.openness ?? 0.3) / 0.4)
+  }
   money += (to.cap - from.policy.cap) * -T.capMoney * farmOf(id)
   money += (to.cohesion - from.policy.cohesion) * T.cohesionMoney * p.payer
   let total = SUPPORT.pointsPerTenth * tenths * feel * size + money
@@ -462,7 +471,7 @@ export const HISTORY_FOUNDING_PROPOSALS: readonly FoundingProposal[] = [
 
 /** The union history had built by 1990: what a run starting at Maastricht inherits. */
 export const HISTORY_1990: FoundingStanding = {
-  policy: { trade: 3, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2 },
+  policy: { trade: 3, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2, competition: true },
   political: false,
 }
 
@@ -478,12 +487,13 @@ export function foundingTenths(standing: FoundingStanding): number {
   if (policy.money !== 'single') tenths += T.money[policy.money]
   else if (policy.independent === true) tenths += T.independent
   if (policy.capitalFree) tenths += T.capitalFree
+  if (policy.competition === true) tenths += T.competition
   return tenths
 }
 
 /** The most the founding levers can ask, in tenths (without the currency). */
 export const FOUNDING_MAX_TENTHS = foundingTenths({
-  policy: { trade: 4, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2 },
+  policy: { trade: 4, cap: 2, money: 'anchored', capitalFree: true, cohesion: 2, competition: true },
   political: false,
 }) + FOUNDING_TENTHS.independent
 

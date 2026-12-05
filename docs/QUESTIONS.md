@@ -1600,3 +1600,19 @@ From 1991, nothing changed.
 - **Italy's inflation in 1990 is 2 % in the model against 6.5 %**, so the Giavazzi–Pagano line overstates the disinflation.
 - **"Everyone at once" still comes out best.** Britain's trade outweighs the deepening its vetoes cost, because the score weighs trade levels more than the deepening. There is no de Gaulle veto: a player who admits Britain early is not refused by France.
 - **Werner in 1970 never passes**, so it scores like the adviser.
+
+## 49. Build Europe, step 3b: competition policy as a card, Airbus as context (APPLIED — reversible)
+
+**Competition policy is a card at the 1986 stop**: "Police competition from Brussels" (mergers and state aid answer to the Commission; in force from 1990, as the 1989 regulation was).
+- **Its effect comes from the Cecchini report's own split.** Of the single market's 4.3–6.4 % gain, 1.6 points come from intensified competition. The model gives that share (30 % of the single market's gain) only once a common competition policy is in force; frontiers, production barriers and scale do not need it.
+- **Its price:** one tenth of sovereignty (a government can no longer save its own firms), weighed against the gain a people expects from it (Gabel). It is a Council law, not a treaty.
+- **History signed it**, so history's road is unchanged in substance. The founding record now carries it from 1990.
+- **Easy's adviser signs it:** 1.5 points better over 40 seeds from 1950, and the Single Act still passes on 40 of 40.
+
+**Airbus is not a card.** Its measured effect on Europe's own welfare is close to nil. Baldwin and Krugman (1988) find a small loss once the subsidies are counted; Neven and Seabright (1995) find a small gain, most of it to airlines and travellers worldwide. A card would be either decoration or an invented gain. The BRIEF keeps the first part of the course (market, Airbus, competition) as context unless a link imposes itself; competition policy has that link through Cecchini, Airbus does not. It is in docs/PROGRAMME.md as context.
+
+**Social Europe** already has its cards: portable rights (1997, 2001, 2003), the minimum wage (2022), unemployment reinsurance (2010, 2012, 2022).
+
+**Measured** (40 seeds from 1950): history −74.5, easy's adviser −107.1, the federation forced in 1954 −101.3. From 1991, nothing changed.
+
+**#49 addendum: Triffin.** He is named among the founding lessons, read off the mechanism that fired: Germany's inflation rising from 1965 to 1971, imported with the dollars it had to buy at the parity. The 1972 chair has no slot for a lesson after the game, and its briefing comes before play (theory after the experience), so it stays as it is.

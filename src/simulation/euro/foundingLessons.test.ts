@@ -8,6 +8,8 @@ describe('the founding era’s theories, named after they are lived', () => {
     expect(ids).toContain('credibility')
     expect(ids).toContain('realignments')
     expect(ids).not.toContain('barro_gordon')
+    // Bretton Woods exported the dollar's inflation until 1971.
+    expect(ids).toContain('triffin')
   })
 
   it('floating through the 1970s and 1980s names Barro and Gordon, with the run’s own inflation', () => {

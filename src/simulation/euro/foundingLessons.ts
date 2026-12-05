@@ -12,7 +12,7 @@
 
 import { FOUNDING_MEMBERS, type FoundingId, type FoundingOutcome, type FoundingPolicy } from './founding.ts'
 
-export type FoundingLessonId = 'quartet' | 'realignments' | 'barro_gordon' | 'credibility' | 'bruno_sachs' | 'pooled_bank'
+export type FoundingLessonId = 'quartet' | 'realignments' | 'barro_gordon' | 'credibility' | 'bruno_sachs' | 'pooled_bank' | 'triffin'
 
 export interface FoundingLesson {
   readonly id: FoundingLessonId
@@ -129,6 +129,19 @@ export function foundingLessons(outcome: FoundingOutcome, lastYear = 1990): read
         weight: 1.5 + (rise.to - rise.from) / 5,
       })
     }
+  }
+
+  // Triffin: Bretton Woods exported the dollar's inflation, until 1971. Read
+  // on Germany, the anchor, which imported it while it kept the parity.
+  const de65 = at(1965)?.members.find((m) => m.id === 'de')?.inflation
+  const de71 = at(1971)?.members.find((m) => m.id === 'de')?.inflation
+  if (de65 !== undefined && de71 !== undefined && de71 - de65 > 1) {
+    found.push({
+      id: 'triffin',
+      name: 'The end of Bretton Woods (Triffin)',
+      line: `Germany's inflation rose from ${de65.toFixed(0)} % in 1965 to ${de71.toFixed(0)} % in 1971, imported with the dollars it had to buy. The world needed ever more dollars, and the more there were, the less their gold could be believed; in 1971 it ended.`,
+      weight: 1.5 + (de71 - de65) / 2,
+    })
   }
 
   return found.sort((a, b) => b.weight - a.weight).map(({ id, name, line }) => ({ id, name, line }))

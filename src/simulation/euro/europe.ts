@@ -282,10 +282,11 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     cards: [
       { id: 'market', label: 'The single market by 1993', brings: 'No more frontiers inside: Cecchini’s gains.', costs: 'Majority voting on the market’s laws.', history: true, found: { trade: 4, marketMajority: true }, parliamentary: true },
       { id: 'capital', label: 'Free capital from 1990', brings: 'Savings go where they earn most.', costs: 'Fixed rates and free capital: the band can be attacked.', history: true, found: { capitalFree: true }, effective: 1990 },
+      { id: 'competition', label: 'Police competition from Brussels', brings: 'Mergers and state aid answer to the Commission: no national champion is shielded from the market.', costs: 'A government can no longer save its own firms.', history: true, found: { competition: true }, effective: 1990 },
       { id: 'delors-funds', label: 'Double the cohesion funds', brings: 'The poorer members can face the market.', costs: 'The payers pay twice as much.', history: true, found: { cohesion: 2 }, effective: 1990 },
       { id: 'south-later', label: 'Keep Spain and Portugal waiting', brings: 'No new receivers of funds.', costs: 'Two young democracies left outside.', refuseEntry: ['es', 'pt'] },
     ],
-    adviser: ['market', 'delors-funds'],
+    adviser: ['market', 'competition', 'delors-funds'],
   },
 ]
 
