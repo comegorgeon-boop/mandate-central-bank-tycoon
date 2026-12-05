@@ -305,8 +305,17 @@ export function playFounding(
   let standing: FoundingStanding = { policy: NO_UNION, political: false }
   /** Every stage signed, in signature order: in force from its own date. */
   const signed: Array<{ readonly effective: number; readonly move: FoundingMove }> = []
-  const policyOn = (date: number): FoundingPolicy =>
-    signed.filter((st) => st.effective <= date).reduce((acc, st) => applyMove(acc, st.move), { policy: NO_UNION, political: false }).policy
+  const standingOn = (date: number): FoundingStanding =>
+    signed.filter((st) => st.effective <= date).reduce<FoundingStanding>((acc, st) => applyMove(acc, st.move), { policy: NO_UNION, political: false })
+  const policyOn = (date: number): FoundingPolicy => standingOn(date).policy
+  /**
+   * What keeps weighing on support once in force: a single currency and a
+   * government above the nations (QUESTIONS #47, choice 2), as after 1991.
+   */
+  const weighing = (date: number): Architecture => {
+    const now = standingOn(date)
+    return { ...BEFORE_MAASTRICHT, nationalCurrency: now.policy.money === 'single' ? 0 : 1, politicalUnion: now.political ? 1 : 0 }
+  }
   const outOfBand: Partial<Record<FoundingId, Array<[number, number]>>> = {}
   const steps: FoundingStep[] = []
   const support: Array<{ year: number; support: Partial<Record<PolityId, number>> }> = []
@@ -410,7 +419,7 @@ export function playFounding(
     const outcome = runFounding(choices(year), year)
     const lived = asAreaYear(outcome, year)
     const previous = asAreaYear(outcome, year - 1)
-    state = liveYear(state, BEFORE_MAASTRICHT, lived === undefined ? null : { year: lived, previous }, [])
+    state = liveYear(state, weighing(year), lived === undefined ? null : { year: lived, previous }, [])
     const votes = exitVotes(state, `${seed}:founding`)
     state = applyExits(state, votes)
     support.push({ year: year + 1, support: { ...state.support } })

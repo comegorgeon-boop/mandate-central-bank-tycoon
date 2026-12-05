@@ -1928,3 +1928,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Measured.** From 1950 easy's adviser beats history on 40 seeds of 40. The walk from 1950 to the first recap: 40 screens, all passing the four rules.
 
 **Still bothers.** Three of part 6's predictions fail from 1950: the 1954 federation does not break, Britain from 1958 comes out best, Werner never passes. Each lacks a mechanism, written in #47.
+
+## 44 — Build Europe, step 3a: why it failed
+
+**Done.** A failed era says why, in a chain of three causes at most, each with its theory (`euro/causes.ts`). A treaty finally refused says why too. The founding era names its money theories only when lived (`euro/foundingLessons.ts`). docs/PROGRAMME.md is rewritten for Build Europe, with the 1st/2nd-year split. Two missing mechanisms from 1950: a signed government above the nations now weighs on support before 1991, and the 1986 oil counter-shock. QUESTIONS #48.
+
+**Still bothers.** History's own road from 1950 misses the euro in 1 seed in 5: France reaches 1992 seven points below the 1991 calibration, because the founding economy has no late-1980s boom.

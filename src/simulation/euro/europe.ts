@@ -15,6 +15,7 @@ import type { Architecture, Lever } from './architecture.ts'
 import {
   applyMove,
   foundingCost,
+  foundingDepth,
   foundingKind,
   playFounding,
   type FoundingMove,
@@ -807,7 +808,7 @@ export function previewOf(view: StopView, ids: readonly string[]): Preview {
 }
 
 /** The vote at a stop just decided, if anything was put to it. */
-export function voteAt(run: EuropeRun, stopId: string): { readonly step: RoadStep; readonly road: RoadResult } | null {
+export function voteAt(run: EuropeRun, stopId: string): { readonly step: RoadStep; readonly road: RoadResult; readonly depth: number } | null {
   const stop = stopById(stopId)
   if (stop === undefined) return null
   const index = run.decisions.findIndex((d) => d.stop === stopId)
@@ -826,13 +827,14 @@ export function voteAt(run: EuropeRun, stopId: string): { readonly step: RoadSte
     return {
       step: { index: step.index, year: step.year, attempt: step.attempt, before: step.before, from: asArchitecture(step.from), to: asArchitecture(step.to), window: NO_CRISIS, result: step.result, granted: step.granted, passed: step.passed, after: step.after },
       road,
+      depth: foundingDepth(step.from.policy),
     }
   }
   const proposal = proposalOf[index] ?? -1
   if (proposal === -1) return null
   const road = playEurope(run, stop.year)
   const step = road.steps.find((s) => s.index === proposal && s.attempt === 0)
-  return step === undefined ? null : { step, road }
+  return step === undefined ? null : { step, road, depth: 1 }
 }
 
 /** The ways out of a no (part 3): an opt-out only where every blocker is small enough. */

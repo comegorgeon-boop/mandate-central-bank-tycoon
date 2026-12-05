@@ -369,6 +369,10 @@ export { eraPreview, tableAdvice, tableHelp } from './euro/tutor.ts'
 export type { EraPreview, EraReading, TableAdvice } from './euro/tutor.ts'
 export { lessonsOf, ownRate } from './euro/lessons.ts'
 export type { Lesson, LessonId } from './euro/lessons.ts'
+export { economicChain, refusalLink } from './euro/causes.ts'
+export { foundingLessons } from './euro/foundingLessons.ts'
+export type { FoundingLesson, FoundingLessonId } from './euro/foundingLessons.ts'
+export type { Link } from './euro/causes.ts'
 export { ADVISERS, treatyDebate } from './euro/advisers.ts'
 export type { DebateContext, DebateLine } from './euro/advisers.ts'
 export { tutorAdvice } from './policy/tutor.ts'
@@ -457,6 +461,7 @@ export {
   FOUNDING_MAX_TENTHS,
   HISTORY_1990,
   foundingRung,
+  foundingDepth,
   foundingTenths,
   playFounding,
 } from './euro/foundingRoad.ts'

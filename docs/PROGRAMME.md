@@ -1,67 +1,98 @@
 # Programme — where each concept lives in the game
 
-The economics syllabus behind the euro-area campaign, mapped to the game.
-Every row is a concept a student meets in the course; the columns say when
-it happened (or was published), where the player meets it, and what the
-game calls it on screen. Built from the course's ideas and references,
-written entirely in our own words — no sentence of any handout is reproduced.
+The economics syllabus behind the game, mapped to where the player meets it.
+It is also a revision map: every row is a concept a student meets in the
+course (**1st** or **2nd year**); the columns say when it happened or was
+published, where it is *lived* in the game, and what the game calls it on
+screen. Built from the course's ideas and references, in our own words — no
+sentence of any handout is reproduced.
 
-Status: **planned** (designed, not built), **built**, **partly** (some of it). Statuses checked against the code on 2026-12-05.
+**Where:** *Build Europe* is the campaign (`/campaign`, from 1950 or from
+Maastricht): a stop is a year where reforms are signed; a *recap* closes an
+era (1950–1990, 1991–1998, 1999–2019, 2020–2024); the *final* screen sets the
+player's Europe against history. *The chair* is the ECB or Fed seat
+(scenarios 1929, 1972, 1979, 2008, 2010, 2021). *The sandbox* frees every
+lever. *The band* is the optional mini-game at the 1972 and 1979 stops.
 
-| concept | year | where in the game | named on screen | status |
+**Status:** **built** — lived in a run *and* named on screen when it fired;
+**model** — in the mechanics, not named on screen; **partly** — some of it;
+**planned**. Checked against the code on 2026-12-05 (step 3 of
+docs/CAMPAGNE-EUROPE.md).
+
+## The euro area and European integration (2nd year)
+
+| concept | date | where it is lived | named on screen | status |
 | --- | --- | --- | --- | --- |
-| Balassa's stages of integration | 1961 | treaty table progress bar, every era | "The ladder" | built (the ladder on /campaign) |
-| Mundell's trilemma (fixed rate, free capital, own policy) | 1963 | prologue: the band you defend; aid on the treaty table | "Pick two" | built (the prologue: corners shown each period, named in the recap) |
-| Rodrik's political trilemma | 2000 | treaty table aid (sovereignty vs integration vs democracy) | "Pick two, again" | built (under the ladder: a common purse moves democracy up; without one, rules, programmes or markets bind the budgets) |
-| Optimum currency area: shock symmetry, labour mobility (Mundell) | 1961 | members panel; mobility lever | "One rate, six economies"; "Labour mobility" | built (members; mobility lever) |
-| Openness criterion (McKinnon) | 1963 | admission card: trade share inside the area | "How open" | built (openness on the admission card; an open member brings more by joining, in the verdict) |
-| Diversification and fiscal transfers (Kenen) | 1969 | federal budget lever | "Federal budget" | built (federal budget lever) |
-| Asymmetric shocks in Europe (Bayoumi–Eichengreen) | 1994 | era 2 opening; member shock correlation on the panel | "Not the same shock" | partly |
-| Core / periphery groups (Bayoumi–Eichengreen OCA index) | 1996 | era 6 sandbox ending: a two-speed area | "Two speeds" | built (sandbox: each member's cycle against Germany's on the architecture built, core above 0.6, and who changed side) |
-| Endogenous OCA (Frankel–Rose) vs specialisation (Krugman) | 1998 / 1993 | era 3: member cycles converge or diverge depending on choices | "Converging?" | built (the specialisation adviser argues it; the two-speeds reading shows an architecture pulling the periphery's cycle in: Spain 0.17 → 0.55 on the expert's road) |
-| Rules vs discretion, time inconsistency (Kydland–Prescott) | 1977 | credibility and guidance (whole game); ECB independence on the launch | "Your word" | built |
-| Rational expectations, policy ineffectiveness (Lucas) | 1972 | expectations anchor (whole game) | "The anchor" | built |
-| Natural rate, expectations-augmented Phillips curve (Friedman) | 1968 | the engine's Phillips curve; the doctrines | "Sustainable rate" | built |
-| Central bank independence and inflation (Alesina–Summers) | 1993 | political pressure mechanics | "Pressure" | built |
-| Fiscal dominance (Sargent–Wallace) | 1981 | public finances panel; dominance episodes | "Fiscal dominance" | built |
-| The policy mix, IS–LM–BP (Mundell–Fleming) | 1962–63 | era 2 on: area fiscal stance beside the rate | "The policy mix" | built (The Area: how much of the rate reaches each member, beside its budget; era lesson) |
-| Low natural rate, savings glut (Aglietta–Valla line) | 2010s | era 5: zero lower bound, the rate alone | "The floor" | partly (floor built) |
-| Werner plan | 1970 | prologue opening card | "The Werner plan" | built (the snake chapter opens on it) |
-| The snake, the tunnel, FECOM | 1972–1978 | prologue era 0 | "The snake" | built (prologue chapter, 1972–1978, half-years) |
-| EMS, ECU, ERM bands, divergence indicator | 1979 | prologue / era 1 | "The EMS" | built (the 1992 chapter opens on the system and plays inside its bands; the snake recap names it) |
-| ERM crisis, bands widened to 15 % | 1992–1993 | era 1 | "Black Wednesday" (as an event, no person named) | built (prologue chapter, 1992–1993; the widening closes it) |
-| Delors report, three stages | 1989 | era 1 ending card | "Three stages" | partly (the 1993 recap: "in three stages, for one currency") |
-| Maastricht criteria (nominal convergence) | 1992 | admission card | "The criteria" | built (admission card at 2001 and 2014: four criteria on published figures, the debt read as falling-or-not) |
-| Real convergence | — | admission card, beside the criteria | "What the criteria miss" | built (beside the criteria: unemployment against the area, price catch-up, openness) |
-| Stability and Growth Pact | 1997 | fiscal rules lever | "Fiscal rules" | built (fiscal rules lever, from 1999) |
-| Euro launch, eleven members | 1999 | era 2 | "The launch" | built (1999 treaty table) |
-| Greek admission | 2001 | era 2 admission | "A twelfth member" | built (admit or refuse at the 2001 table) |
-| Spread convergence, then mispricing | 1999–2007 | era 3 spreads panel | "Spreads" | built (spreads vanish before 2008, tested) |
-| Eastern enlargement and euro admissions | 2004–2015 | era 3 admissions | "The East" | built (the Baltic states ask at the 2014 table; their 2022 inflation shows the one rate too low) |
-| Current-account imbalances, euro too strong / too weak | 2000s | era 3 members panel | "Imbalances" | built (an era lesson when prices drift more than 10 % apart before 2008, with the run's members and figures) |
-| Internal devaluation (Germany's 2000s reforms; periphery after 2010) | 2003–2013 | member adjustment option under fiscal rules | "Internal devaluation" | partly (named in the era lessons) |
-| Greek crisis, Troika programmes, PSI | 2009–2015 | era 4 events | "The programme" | partly (2010 scenario) |
-| EFSF, EFSM, then ESM | 2010–2012 | lender-of-last-resort lever (conditional) | "The firewall" | built (lender of last resort, conditional; on the table from 2010) |
-| Six-Pack, Two-Pack, fiscal compact | 2011–2013 | fiscal rules lever, tiers | "Tighter rules" | built (fiscal rules, automatic sanctions) |
-| Doom loop between banks and sovereigns | 2010–2012 | era 4 mechanics; banking union lever | "The doom loop" | built (mechanics and era lesson; banking union lever) |
-| Banking union: supervision, resolution, bail-in, deposit insurance | 2012–2014 / pending | banking union lever, three steps | "Banking union" | built (three steps; on the table from 2008) |
-| SMP, LTRO | 2010–2012 | era 4 instruments | existing balance-sheet instruments | built |
-| "Whatever it takes" (Draghi) and OMT | 2012 | era 4 decisive meeting; lender-of-last-resort lever | the only real quotation in the game | partly (TPI instrument built) |
-| Frugal four vs federalists | 2020 | treaty table votes (by economic position) | "The Council votes" | built (the Council votes by economic position) |
-| Next Generation EU, common debt, own resources | 2020 | era 5; common debt lever | "Common debt" | built (common debt lever; on the table from 2020) |
-| SURE (EU unemployment reinsurance loans) | 2020 | era 5; unemployment reinsurance lever | "Unemployment reinsurance" | built (unemployment reinsurance; on the table from 2010) |
-| European unemployment insurance proposals, moral hazard | 2013–2015 | same lever, permanent version | "Unemployment reinsurance" | built (the permanent level) |
-| TPI (anti-fragmentation instrument) | 2022 | era 5; transmission protection instrument | "Transmission protection" | built (instrument) |
-| Structural and cohesion funds (ERDF) | 1975– | structural funds lever | "Structural funds" | built (structural funds lever) |
-| Labour mobility, portability of rights | 1957– | mobility lever | "Labour mobility" | built (mobility lever) |
-| Adequate minimum wages directive | 2022 | minimum-wage lever | "Wage floor" | built (wage floor lever) |
-| Exit costs: redenomination, devaluation, risk premium | — | breakup mechanic | "Leaving" | built (exits and breakup in the history model; era lesson) |
-| Calls to leave or split the euro | 2010s | sovereigntist adviser at the treaty table | "The case for leaving" (a position) | built (the sovereigntist speaks at every table, against rules from above as much as transfers) |
-| Draghi report on competitiveness, capital markets union | 2024 | era 6 sandbox options | "Investment gap" | built (beside the future: the report's road, common borrowing from 2025, with its cost and sovereignty price) |
-| Social Europe, welfare models (four types) | 1990– | member profiles (labour sensitivity, replacement) | economic parameters only | partly |
+| Functionalism: concrete achievements first (Monnet, the Schuman Declaration) | 1950 | stop 1950; a political union asked early costs more support (`foundingRoad.ts`) | a refused early federation: "you asked for a great deal of sovereignty from countries that had built little together yet (Monnet's method: concrete achievements first)" | built |
+| Neo-functionalism, spill-over (Haas) | 1958 | the price of a political union falls as the market deepens (`foundingDepth`) | — | model |
+| Intergovernmentalism (Hoffmann, Moravcsik) | 1966 / 1998 | the empty chair (1965); unanimity, vetoes and opt-outs at every stop | a refusal for too much sovereignty asked: "(intergovernmentalism (Moravcsik))" in the recap | built |
+| From permissive consensus to constraining dissensus (Hooghe–Marks) | 2009 | support of the peoples (gauge, by country); referendums from Maastricht on | a refusal by a people already turned against the union | built |
+| Balassa's stages of integration | 1961 | every stop: free trade, customs union, common market, single market, money, budget | "Balassa's ladder" gauge on every stop and recap | built |
+| Trade creation and diversion (Viner) | 1950 | Rome 1957 and the trade rungs; outsiders lose diverted trade (`founding.ts`) | 1950–1990 recap: "Trade creation and diversion (Viner)" | built |
+| Scale and competition in a larger market (Krugman) | 1979 | the common and single market rungs | the Balassa line when the ladder stays low | partly |
+| Gains of the single market (Cecchini report) | 1988 | the Single Act stop (1986), the market from 1993 | — | model |
+| The CAP: guaranteed prices, surpluses, budget cost | 1962 | the CAP stop: prices or income aids; the waste counts in the score | — | model |
+| Catching up and convergence (Solow; Ben-David on trade) | 1956 / 1993 | the founding economy: poorer members grow faster, faster inside the market | "Market +X %" on the final screen | partly |
+| Cohesion and structural funds | 1975 / 1988 | the snake stop's regional fund, the Single Act's doubled funds, Maastricht's cohesion card | the card's lines | built |
+| The Werner plan | 1970 | the 1970 stop: one money now, with an independent bank, or a promise | a single money with a pooled bank: "Credibility cannot be pooled (Barro and Gordon; Werner)" | built |
+| The snake and the first enlargement | 1972–1978 | the 1972 stop, and the band mini-game | "The snake" (band) | built |
+| The EMS, the ECU, the ERM | 1979 | the 1979 stop: anchored on the mark, symmetric, or floating | — | built (as a stop) |
+| Credibility imported from the mark (Giavazzi–Pagano) | 1988 | anchored EMS: a weak currency's inflation falls (`founding.ts`) | "Tying one's hands (Giavazzi and Pagano)" with the run's inflation, final screen | built |
+| Realignments under capital controls | 1979–1987 | anchored EMS with controls: forced devaluations instead of attacks | "The impossible trinity (Mundell)": "Italy had to devalue inside the band N times" | built |
+| Mundell's impossible trinity | 1963 | the band mini-game; the founding model's attacks and realignments | "Pick two" (band); the Maastricht recap | built |
+| Padoa-Schioppa's incompatible quartet | 1987 | free capital in a fixed band: markets attack (`founding.ts`) | "The incompatible quartet (Padoa-Schioppa)" when an attack happens under free capital | built |
+| The Single Act: majority for the market's laws | 1986 | the 1986 stop; the market's majority at half the price of general majority | — | built (as a stop) |
+| Delors report, three stages | 1989 | the Maastricht stop (1992) and the entry stop (1998) | — | partly |
+| ERM crisis, bands widened to 15 % | 1992–1993 | the 1993 stop: widen the bands, sign now, or give up | the band mini-game recap | built |
+| Maastricht criteria (nominal convergence) | 1992 | the entry stop (1998): all eleven or a core; Greece 2001; the East 2003 | the admission card (chair mode) | partly |
+| Optimum currency area: labour mobility (Mundell) | 1961 | the slump that hits one member; the mobility cards (1997, 2001, 2003) | in a failure: "the slump hit Spain far harder than the rest (Mundell)" | built |
+| Openness (McKinnon) | 1963 | an open member gains more from one money (`history.ts`, admission) | the admission card | partly |
+| Diversification and fiscal transfers (Kenen) | 1969 | the federal budget and reinsurance cards; transfers in the model | in a failure: "No federal budget cushioned it (Kenen)" | built |
+| Asymmetric shocks measured (Bayoumi–Eichengreen) | 1993 / 1996 | each member's cycle against Germany's | sandbox: "Two speeds" (core and periphery) | built (sandbox) |
+| Endogenous OCA (Frankel–Rose) vs specialisation (Krugman) | 1998 / 1993 | the architecture pulls cycles together or apart | the specialisation adviser; sandbox | partly |
+| Rodrik's political trilemma | 2000 | the architecture's corner | final screen: "Pick two of three" | built |
+| Stability and Growth Pact | 1997 | the 1997 stop: the Pact or rules with fines; without rules, deficits in the good years | in a failure: "With no rules, it had run deficits of N % in the good years" | built |
+| Euro launch, eleven members | 1999 | the entry stop | — | built (as a stop) |
+| Walters critique: one rate, lowest real rate where inflation is highest | 1990 | the euro years | era lesson: "One rate for all — the Walters critique" | built |
+| Current-account imbalances | 2000s | prices drift apart inside one money | era lesson; in a failure: "prices had risen N % above Germany's" | built |
+| Credit boom and bank stress | 2008 | the crash stop | era lesson: "A boom paid for later" | built |
+| Fragility of a debt in a currency one does not issue (De Grauwe) | 2011 | spreads without a lender of last resort | era lesson; in a failure: "fear pushed its rate N bp above Germany's (De Grauwe)" | built |
+| The doom loop between banks and states | 2010–2012 | bank stress and spreads; banking union cards | era lesson; in a failure | built |
+| The policy mix, IS–LM–BP (Mundell–Fleming) | 1962–63 | austerity at the floor, the rate already at zero | era lesson: "The policy mix" | built |
+| Internal devaluation | 2010–2013 | competitiveness regained through wages | era lesson | built |
+| EFSF, then ESM | 2010–2012 | the debt stop (2010): loans with conditions | — | built (as a stop) |
+| "Whatever it takes" and OMT | 2012 | the 2012 stop: a conditional backstop | the card — the only real quotation in the game | built |
+| Banking union: supervision, resolution, deposit insurance | 2012–2014 / pending | the 2008, 2010 and 2012 stops | the cards | built |
+| The cost of leaving | — | exits and breakup in the history model; the 2015 stop | era lesson; in a failure: "left the euro (the cost of leaving)" | built |
+| Next Generation EU, common debt | 2020 | the pandemic stop | the card | built |
+| SURE, European unemployment reinsurance | 2020 | the pandemic and energy stops | the card | built |
+| TPI | 2022 | the energy stop: a spread shield | the card | built |
+| Adequate minimum wages | 2022 | the energy stop: a European minimum wage | the card | built |
+| Draghi report, investment gap | 2024 | the 2024 stop; the sandbox's future | the card; sandbox "Investment gap" | built |
+| Brexit | 2016 | the 2016 stop; British support from 1973 | — | built (as a stop) |
 
-Discreet complements (in mechanics, not lectures): Walters' critique (one
-rate makes real rates lowest where inflation is highest — visible in the
-members panel), De Grauwe's fragility of debt in a currency a member does
-not issue (spreads self-fulfilling without a lender of last resort), the
-doom loop, internal devaluation.
+## Monetary economics and the international monetary system (1st and 2nd year)
+
+| concept | year | date | where it is lived | named on screen | status |
+| --- | --- | --- | --- | --- | --- |
+| The functions of money; money creation | 1st | — | the chair: the rate and the balance sheet | — | model |
+| Quantity theory, monetarism (Friedman) | 1st | 1956 / 1968 | the chair: the monetarist at the table; money growth and inflation | "The monetarist" | partly |
+| Natural rate, expectations-augmented Phillips curve | 2nd | 1968 | the chair's engine | "Sustainable rate" | built |
+| Rules against discretion, time inconsistency (Kydland–Prescott; Barro–Gordon) | 2nd | 1977 / 1983 | the chair (credibility, guidance); the founding era's floating currencies | "The rule" at the table; "Rules against discretion (Barro and Gordon)" in Build Europe | built |
+| Rational expectations (Lucas) | 2nd | 1972 | the expectations anchor | "The anchor" | model |
+| Central bank independence (Alesina–Summers) | 2nd | 1993 | the chair's political pressure; Werner with an independent bank | "Pressure" | built |
+| Fiscal dominance (Sargent–Wallace) | 2nd | 1981 | the chair's public finances | "Fiscal dominance" | built |
+| The gold standard | 1st | to 1931 | the chair, 1929–33, and the October 1931 rise | the scenario | built |
+| Bretton Woods, the dollar's inflation exported | 1st | 1944–1971 | the founding economy before 1971 (`founding.ts`) | — | model |
+| Triffin's dilemma | 1st | 1960 | the chair, 1972–74, just after the dollar's convertibility ended | — | planned |
+| Floating rates absorb shocks (Friedman; Mundell) | 2nd | 1953 / 1961 | the founding era's floating currencies; "no euro" after 1991 | — | model |
+| Oil shocks and the wage-price spiral (Bruno–Sachs) | 2nd | 1985 | the founding economy: 1974, 1980, and the 1986 counter-shock | "Wages, oil and jobs (Bruno and Sachs)" when unemployment rose | built |
+| Exchange-rate crises | 2nd | 1992–1993 | the band mini-game; the 1993 stop | "Black Wednesday" (event, no person named) | built |
+| The sacrifice ratio | 2nd | 1979–83 | the chair, Volcker | the scenario | built |
+| The zero lower bound and the balance sheet | 2nd | 2008– | the chair, 2008 and 2010 | "The floor" | built |
+
+## Context, not mechanics (1st part of the course)
+
+The European market, Airbus, competition policy: context and vocabulary,
+not mechanics (BRIEF phase 3 C), unless a link imposes itself. The CAP and
+the single market are mechanics because they move trade and budgets.

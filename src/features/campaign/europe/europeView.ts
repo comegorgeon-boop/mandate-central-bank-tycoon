@@ -18,7 +18,12 @@ import {
   historyRun,
   scoreOfRun,
   foundingTenths,
+  foundingDepth,
+  refusalLink,
   sovereigntyCost,
+  type EuropeResult,
+  type Link,
+  type Ratification,
   type FoundingOutcome,
   type FoundingStanding,
   type Architecture,
@@ -212,10 +217,23 @@ export function theoryOfEra(era: EraId, outcome: HistoryOutcome, standing: Archi
   return lessonsOf(outcome, from, Math.min(to, LAST_YEAR), standing, named)[0] ?? null
 }
 
-/** Why a country said no, in one sentence. */
-export function whyNo(id: PolityId, before: PolityState, cost: number): string {
-  const was = before.support[id] ?? 0
-  if (was < 45) return `${PolityName(id)} said no: its people had already turned against the union.`
-  if (cost > 8) return `${PolityName(id)} said no: it was asked to give up more than it would.`
-  return `${PolityName(id)} said no, by a narrow margin.`
+
+/**
+ * The proposal of `from`–`to` that the peoples finally refused (no later
+ * attempt passed), with why, and the theory that predicted it — for the
+ * era's recap, after the experience (rule 4).
+ */
+export function refusalOfEra(road: EuropeResult, from: number, to: number): Link | null {
+  type Tried = { readonly index: number; readonly year: number; readonly passed: boolean; readonly result: Ratification; readonly before: PolityState; readonly depth: number }
+  const tried: Tried[] = [
+    ...(road.founding?.steps ?? []).map((s) => ({ index: s.index, year: s.year, passed: s.passed, result: s.result, before: s.before, depth: foundingDepth(s.from.policy) })),
+    ...road.steps.map((s) => ({ index: 1000 + s.index, year: s.year, passed: s.passed, result: s.result, before: s.before, depth: 1 })),
+  ]
+  const refused = tried.filter((t) => t.year >= from && t.year <= to && !t.passed && !tried.some((o) => o.index === t.index && o.passed))
+  const last = refused.at(-1)
+  if (last === undefined) return null
+  const blocker = last.result.votes.filter((v) => !v.yes).sort((a, b) => b.cost - a.cost)[0]
+  if (blocker === undefined) return null
+  const link = refusalLink(PolityName(blocker.polity), blocker.cost, last.before.support[blocker.polity] ?? 0, last.depth, last.year)
+  return link.theory === '' ? null : { text: link.text.replace(' said no', ` said no in ${last.year}`), theory: link.theory }
 }

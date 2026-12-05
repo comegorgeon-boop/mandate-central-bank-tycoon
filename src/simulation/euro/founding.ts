@@ -181,10 +181,14 @@ export const FOUNDING_PARAMS = {
   phaseIn: 10,
   /** Waste of guaranteed prices, % of GDP everywhere (the surpluses); income aids waste a third. */
   capWaste: 0.3,
-  /** Oil shocks, gap points per unit of energy dependence (1974-75, 1980-82). */
-  oil: { 1974: -2, 1975: -2.5, 1980: -1, 1981: -1.8, 1982: -0.8 } as Readonly<Record<number, number>>,
+  /**
+   * Oil shocks, gap points per unit of energy dependence (1974-75, 1980-82),
+   * and the counter-shock of 1986, when the price halved: a third of the 1979
+   * shock reversed, since a fall helps less than a rise hurts (Hamilton).
+   */
+  oil: { 1974: -2, 1975: -2.5, 1980: -1, 1981: -1.8, 1982: -0.8, 1986: 0.8, 1987: 0.4 } as Readonly<Record<number, number>>,
   /** The same years' push to prices, points before indexation. */
-  oilPrices: { 1974: 9, 1975: 4, 1979: 3, 1980: 6, 1981: 2 } as Readonly<Record<number, number>>,
+  oilPrices: { 1974: 9, 1975: 4, 1979: 3, 1980: 6, 1981: 2, 1986: -4 } as Readonly<Record<number, number>>,
   /** The dollar's inflation exported through Bretton Woods, by year (late 1960s). */
   dollarInflation: 0.12,
   /** Inflation bias of a central bank with no credibility, points (Barro-Gordon). */
