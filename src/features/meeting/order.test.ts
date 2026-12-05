@@ -162,7 +162,7 @@ describe('every meeting opens with an order, never a description', () => {
     for (let meeting = 0; meeting < 40; meeting += 1) {
       // The wording moved into the first sentence, so the quick surface — which
       // shows only that sentence — carries the warning too. See `order.ts`.
-      if (readOrder(session).detail.includes("out of the rate's reach")) sawIt = true
+      if (readOrder(session).detail.includes("not remove them")) sawIt = true
       const result = submitMeeting(session, toolkitPackage(session, 'fed', 'medium'))
       if (!result.ok) break
       session = result.session
@@ -185,7 +185,7 @@ describe('every meeting opens with an order, never a description', () => {
       // The same rule `OrderBanner` applies in compact mode: everything up to
       // the first period that is followed by a space and a capital.
       const first = detail.match(/^.*?\.(?=\s+[A-Z]|\s*$)/)?.[0] ?? detail
-      if (first.includes("out of the rate's reach")) sawIt = true
+      if (first.includes("not remove them")) sawIt = true
       const result = submitMeeting(session, toolkitPackage(session, 'fed', 'medium'))
       if (!result.ok) break
       session = result.session

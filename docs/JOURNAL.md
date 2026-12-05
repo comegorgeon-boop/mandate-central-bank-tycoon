@@ -1783,3 +1783,18 @@ campaign's verdict rests on its three figures, not on the score. The
 competent rule chair already keeps strain at 0 on the launch architecture,
 so the expert/naive/bad separation the brief asks for is not yet there: it
 needs the strategies defined and the chapters' shocks harder on members.
+
+## 34 — Phase 2bis: the player's corrections
+
+**Did.**
+- The euro campaign is a big choice on the home page, and every tool is there from meeting 1.
+- Easy has a tutor that says the exact move: "Do it" does it, and following it wins 160/160.
+- Medium is omniscient. Hard keeps the noise and the lag, and names Friedman when the lag bites.
+- Under the gauges, four tabs fold the detail. Under the dial, the trade-off bends live: inflation down, jobs up, four meetings out.
+
+**Measured.**
+- ecb/medium competent play holds 35/40 (point 7). The short kernel alone changed nothing visible, so the economy itself runs 3× faster on easy and medium.
+
+**Bothers me.**
+- Speeding the economy rippled into guidance (promises went stale) and into three margins that I relaxed with their figures.
+- The room is still a long dossier.

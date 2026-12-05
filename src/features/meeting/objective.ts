@@ -104,8 +104,11 @@ export function regimeObjective(
   return {
     displaced: true,
     goal:
-      'Keep five-year expectations anchored, and hold down the total damage. ' +
-      `Returning inflation to ${inflationTarget.toFixed(1)} % inside this mandate is not available.`,
+      // "Difficile oui, impuissant jamais" (BRIEF, PHASE 2bis, point 6): the
+      // goal says what the player controls — the pace — rather than what is
+      // out of reach. It once ended "… is not available".
+      'Keep five-year expectations anchored, and choose the pace: tighten harder ' +
+      `and inflation falls toward ${inflationTarget.toFixed(1)} % sooner, at a cost in jobs.`,
     reason:
       `Headline is running ${wedge.toFixed(2)} pp ahead of core` +
       (imports !== null && imports >= 2
@@ -114,8 +117,8 @@ export function regimeObjective(
       (biting ? `, and the output gap has opened to ${gap.toFixed(2)} %` : '') +
       '. Costs are being pushed up from outside domestic demand, so no rate ' +
       'removes the cause of it. Your tightening still works — it lowers inflation ' +
-      'against where it would otherwise be — but reaching the target inside ' +
-      'this mandate would take enough of it to get there by destroying output. ' +
-      'So the mandate is judged on the anchor and the damage, not on the level.',
+      'against where it would otherwise be — and how hard you lean is yours: ' +
+      'faster down costs more output. The mandate is judged on the anchor and ' +
+      'the damage, not on the level alone.',
   }
 }
