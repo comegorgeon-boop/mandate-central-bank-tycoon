@@ -32,7 +32,7 @@
   - **Where phase 5 stands.** All three ideas DIRECTION.md left unbuilt have been dealt with: the press conference and the dated objective are built; the no-confidence vote is declined.
   - **ECB first-five on medium: DONE.** No console errors. The reaction screen was the heaviest, at 270 words and 32 figures. Dissents now say their fact once and the neutral press answer is no longer echoed, which brings it to about 243. **Merged and DEPLOYED (version 232b48de).** Offline is clean against the site.
   - **Campaign walk: DONE.** No console errors. The debate folds on easy, and the first era draws no chart. About −50 words per table and recap. Committed; contrast11 is running. **Merge and deploy as phase 5 batch 4 when it is clean.**
-  - **Next:** the campaign landing page (350 words before the first table: the intro, the difficulty choice, the ladder, the prologue, the chair, the sandbox). See what can fold before the first signature.
+  - ~~Next: the campaign landing page~~: superseded by the storyboard (deployed in f699425f).
   - **#39 decided by the player → QUESTIONS #41:**
     - BUILT: the hidden anchor, the anchor reading, the credit drag, `chairDifficulty`.
     - ALSO BUILT, after the deployment of f699425f:
