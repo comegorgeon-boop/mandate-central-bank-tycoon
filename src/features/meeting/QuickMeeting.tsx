@@ -261,7 +261,9 @@ export function QuickMeeting({
       // Still opening: tools measure the steady surface after this is gone.
       data-opening={has('desk') ? undefined : ''}
       style={shake === false ? undefined : shake}
-      className="mt-3 border-y border-edge-strong bg-page"
+      // Flush under the disclosure: a top margin showed as an empty dark band
+      // on every meeting without a tempo line (REPRISE, "an empty strip").
+      className="border-y border-edge-strong bg-page"
     >
       {/* The order is drawn by `MeetingScreen`, above this component and
           above the room alike — one banner at the top of both surfaces,
