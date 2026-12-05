@@ -1952,3 +1952,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 - **The ECB's papers wrote "and The Netherlands has been saying so"**, with a capital article in mid-sentence. The place was capitalised once for every headline; it now is only where it opens a sentence. There is a test over six seeds.
 
 **How it was found.** By rerunning the five-minute walk on the chair modes (BRIEF phase 5: when the ideas run out, rerun it) and scanning every screen's text for template slips. It was the only one.
+
+## 47 — Phase 5: names that fit a phone
+
+**Done.** Long country names were cut on Build Europe's narrow columns: "Belgium and th…", "The United Kin…", "The Netherla…". Every bar row, vote row and the by-country list now uses a short name: Britain, Netherlands, Belgium & co. Sentences keep the full names.
+
+**Why.** A truncated name is the first thing a player cannot read on a vote screen, and it is the screen where the country matters most.
