@@ -16,7 +16,7 @@
  */
 
 import { LAUNCH_ARCHITECTURE as L, sovereigntyCost } from './architecture.ts'
-import type { HistoryChoices, HistoryOutcome } from './history.ts'
+import { HISTORY_MEMBERS, type HistoryChoices, type HistoryOutcome } from './history.ts'
 
 export const HISTORICAL_CHOICES: HistoryChoices = {
   refused: [],
@@ -99,7 +99,24 @@ export function finalSovereignty(choices: HistoryChoices): number {
  * (half weight), plus a heavy charge for
  * each exit and for a breakup, plus sovereignty at a price. Lower is better.
  */
-export const VERDICT_PRICES = { exit: 15, breakup: 40, sovereigntyTenth: 0.25 } as const
+/**
+ * `admission` is what a member brings by joining — trade without exchange
+ * risk, a larger market, the integration that may itself align the cycles
+ * (McKinnon's openness, Frankel and Rose). Without it a refused member was
+ * simply not counted and refusing was always free. At 2.5 the Greek
+ * admission is a good bet on the expert's architecture (it costs 1.5),
+ * about even on history's (3.1), and dear on a bare union (19–25), paid in
+ * 2010 — "admettre un pays mal préparé doit se payer plus tard".
+ */
+export const VERDICT_PRICES = { exit: 15, breakup: 40, sovereigntyTenth: 0.25, admission: 2.5 } as const
+
+/** Members that joined after the launch, by the player's choice. */
+export function admitted(outcome: HistoryOutcome): number {
+  const last = outcome.years[outcome.years.length - 1]
+  if (last === undefined) return 0
+  const late = new Set(HISTORY_MEMBERS.filter((member) => member.joins !== null).map((member) => member.id))
+  return last.members.filter((member) => member.joined && late.has(member.id)).length
+}
 
 export function verdict(outcome: HistoryOutcome, choices: HistoryChoices): number {
   return (
@@ -107,6 +124,7 @@ export function verdict(outcome: HistoryOutcome, choices: HistoryChoices): numbe
     0.5 * outcome.excessUnemployment +
     VERDICT_PRICES.exit * outcome.exits.length +
     (outcome.broken ? VERDICT_PRICES.breakup : 0) +
-    VERDICT_PRICES.sovereigntyTenth * finalSovereignty(choices)
+    VERDICT_PRICES.sovereigntyTenth * finalSovereignty(choices) -
+    VERDICT_PRICES.admission * admitted(outcome)
   )
 }

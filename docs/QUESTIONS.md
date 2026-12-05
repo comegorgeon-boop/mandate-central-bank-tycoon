@@ -1154,3 +1154,20 @@ whatever is merged by then.
 
    The chair takes the same difficulty. **To reverse:** `tableHelp` in `euro/tutor.ts`.
 4. **Saved constructions that built an institution before its crisis are cut** at the first table that could no longer sign them. This means local progress lost for anyone who played the campaign before today. **To reverse:** remove the `signable` check in `loadConstruction`.
+
+
+## 34. Phase 3: admissions priced, the East, the policy mix (APPLIED — each reversible)
+
+1. **A refused member used to cost nothing, because the verdict simply did not count it, so refusing always won.** An admission now credits the verdict with 2.5 (`VERDICT_PRICES.admission`): what joining brings, in trade and integration. Measured on Greece:
+   - expert architecture: admitting wins (25.9 vs 26.9);
+   - history's architecture: about even (42.6 vs 42.0);
+   - a bare union: admitting costs 16–22.
+
+   **To reverse:** set `admission: 0`.
+2. **The Baltic states are one composite member** (weight 1 %, low debt, catch-up inflation, energy-heavy) that asks at the 2014 table. With the credit, admitting them is an informed yes, as it was in history. The cost shows in their 2022 inflation (11.9 % inside vs 11.2 % outside: the Walters critique). This decision is lighter than Greece's, on purpose: not every admission was a gamble. **To reverse:** `joins: null` and remove the 2014 `admission`.
+3. **The policy-mix panel reads only public information**: spreads, the architecture, published unemployment. A member reads as in a downturn when its published unemployment is 0.75 point above the area. On hard this is noisier than the truth, which is the point. **To reverse:** `DOWNTURN_GAP`.
+4. **The prologue is a small model of its own, not the rate engine.** A peg is defended period by period with a premium, controls and reserves; the rate engine has none of those.
+   - Easy's adviser is a rollout, like the rate game's tutor. It says "leave" in 1992, which is the British road and the cheapest.
+   - Leaving in the 1970s costs three times the adviser's road, because the currency overshoots.
+
+   **To reverse:** delete the route; the chapters stay listed.

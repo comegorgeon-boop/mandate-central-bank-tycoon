@@ -38,7 +38,7 @@ export const TREATY_TABLES: readonly TreatyTable[] = [
   { year: 2008, crisis: true, severity: 1, title: 'The crash', moment: 'Banks fail across the Atlantic. The housing booms turn.' },
   { year: 2010, crisis: true, severity: 1, title: 'The sovereign crisis', moment: 'A deficit is revised. Markets ask who is next.' },
   { year: 2012, crisis: true, severity: 1.6, title: 'Whatever it takes?', moment: 'Spreads at records. The currency itself is in question.' },
-  { year: 2014, crisis: false, severity: 0, title: 'After the storm', moment: 'Spreads fall back. Unemployment does not.' },
+  { year: 2014, crisis: false, severity: 0, title: 'After the storm', moment: 'Spreads fall back. Unemployment does not. The Baltic states ask to join.', admission: 'east' },
   { year: 2016, crisis: false, severity: 0, title: 'The long recovery', moment: 'Growth returns slowly. The rate is at the floor.' },
   { year: 2020, crisis: true, severity: 2, title: 'The pandemic', moment: 'Everyone is hit at once, and the hardest-hit owe the most.' },
   { year: 2022, crisis: true, severity: 1, title: 'The energy shock', moment: 'Gas prices multiply. Inflation returns.' },

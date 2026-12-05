@@ -111,3 +111,22 @@ describe('neutrality (BRIEF phase 3 E): all-federal is never trivially optimal',
     expect(runHistory(HISTORICAL_CHOICES, HISTORICAL_SHOCKS)).toEqual(runHistory(HISTORICAL_CHOICES, HISTORICAL_SHOCKS))
   })
 })
+
+describe('admissions are decisions (BRIEF phase 3, "qui entre dans l’euro")', () => {
+  const score = (choices: HistoryChoices) => verdict(runHistory(choices), choices)
+  it('letting Greece in pays on a strong architecture and costs dearly on a bare one', () => {
+    const expert = REFERENCE_STRATEGIES.expert
+    const naive = REFERENCE_STRATEGIES.naive
+    expect(score(expert)).toBeLessThan(score({ ...expert, refused: ['gr'] }))
+    expect(score(naive) - score({ ...naive, refused: ['gr'] })).toBeGreaterThan(10)
+  })
+
+  it('the Baltic states join in 2014, and in 2022 the one rate is too low for them', () => {
+    const inside = runHistory(HISTORICAL_CHOICES)
+    const outside = runHistory({ ...HISTORICAL_CHOICES, refused: ['east'] })
+    const peak = (o: ReturnType<typeof runHistory>) =>
+      Math.max(...o.years.filter((y) => y.year >= 2021).map((y) => y.members.find((m) => m.id === 'east')?.inflation ?? 0))
+    expect(inside.years.find((y) => y.year === 2014)?.members.find((m) => m.id === 'east')?.inArea).toBe(true)
+    expect(peak(inside)).toBeGreaterThan(peak(outside))
+  })
+})

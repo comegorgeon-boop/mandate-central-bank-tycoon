@@ -37,7 +37,7 @@
 
 import type { Architecture } from './architecture.ts'
 
-export type HistoryMemberId = 'de' | 'fr' | 'it' | 'es' | 'nl' | 'gr' | 'rest'
+export type HistoryMemberId = 'de' | 'fr' | 'it' | 'es' | 'nl' | 'gr' | 'east' | 'rest'
 
 export interface HistoryMemberProfile {
   readonly id: HistoryMemberId
@@ -75,6 +75,10 @@ export const HISTORY_MEMBERS: readonly HistoryMemberProfile[] = [
   { id: 'es', name: 'Spain', short: 'ES', weight: 0.11, naturalUnemployment: 11, okun: 1.45, debt: 62, structuralDeficit: -1.8, housing: 1.0, energy: 1.05, inflationDrift: 1.2, joins: null },
   { id: 'nl', name: 'Netherlands', short: 'NL', weight: 0.06, naturalUnemployment: 4, okun: 0.35, debt: 60, structuralDeficit: -1.5, housing: 0.45, energy: 0.9, inflationDrift: 0.3, joins: null },
   { id: 'gr', name: 'Greece', short: 'GR', weight: 0.02, naturalUnemployment: 10, okun: 1.1, debt: 104, structuralDeficit: -1.8, housing: 0.4, energy: 1.1, inflationDrift: 1.4, joins: 2001 },
+  // The eastern members that joined after the crisis, as one: small, lightly
+  // indebted, catching up — prices rising faster than the core's as incomes
+  // converge — and heavily dependent on imported energy.
+  { id: 'east', name: 'the Baltic states', short: 'BAL', weight: 0.01, naturalUnemployment: 8, okun: 1.2, debt: 40, structuralDeficit: -0.8, housing: 0.8, energy: 1.5, inflationDrift: 1.6, joins: 2014 },
   { id: 'rest', name: 'Rest of the area', short: 'Rest', weight: 0.18, naturalUnemployment: 7, okun: 0.6, debt: 60, structuralDeficit: -1, housing: 0.6, energy: 1, inflationDrift: 0.3, joins: null },
 ]
 

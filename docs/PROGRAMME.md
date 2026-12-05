@@ -14,7 +14,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Mundell's trilemma (fixed rate, free capital, own policy) | 1963 | prologue: the band you defend; aid on the treaty table | "Pick two" | built (the prologue: corners shown each period, named in the recap) |
 | Rodrik's political trilemma | 2000 | treaty table aid (sovereignty vs integration vs democracy) | "Pick two, again" | planned |
 | Optimum currency area: shock symmetry, labour mobility (Mundell) | 1961 | members panel; mobility lever | "One rate, six economies"; "Labour mobility" | built (members; mobility lever) |
-| Openness criterion (McKinnon) | 1963 | admission card: trade share inside the area | "How open" | planned |
+| Openness criterion (McKinnon) | 1963 | admission card: trade share inside the area | "How open" | partly (an admission's gain is priced in the verdict; no openness card yet) |
 | Diversification and fiscal transfers (Kenen) | 1969 | federal budget lever | "Federal budget" | built (federal budget lever) |
 | Asymmetric shocks in Europe (Bayoumi–Eichengreen) | 1994 | era 2 opening; member shock correlation on the panel | "Not the same shock" | partly |
 | Core / periphery groups (Bayoumi–Eichengreen OCA index) | 1996 | era 6 sandbox ending: a two-speed area | "Two speeds" | planned |
@@ -37,7 +37,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Euro launch, eleven members | 1999 | era 2 | "The launch" | built (1999 treaty table) |
 | Greek admission | 2001 | era 2 admission | "A twelfth member" | built (admit or refuse at the 2001 table) |
 | Spread convergence, then mispricing | 1999–2007 | era 3 spreads panel | "Spreads" | built (spreads vanish before 2008, tested) |
-| Eastern enlargement and euro admissions | 2004–2015 | era 3 admissions | "The East" | planned |
+| Eastern enlargement and euro admissions | 2004–2015 | era 3 admissions | "The East" | built (the Baltic states ask at the 2014 table; their 2022 inflation shows the one rate too low) |
 | Current-account imbalances, euro too strong / too weak | 2000s | era 3 members panel | "Imbalances" | planned |
 | Internal devaluation (Germany's 2000s reforms; periphery after 2010) | 2003–2013 | member adjustment option under fiscal rules | "Internal devaluation" | partly (named in the era lessons) |
 | Greek crisis, Troika programmes, PSI | 2009–2015 | era 4 events | "The programme" | partly (2010 scenario) |
