@@ -53,13 +53,14 @@ export function loadEurope(seed: string, difficultyChosen: boolean): EuropeState
     const parsed = JSON.parse(raw) as { phase?: unknown; run?: { seed?: unknown; decisions?: unknown }; selected?: unknown; recapped?: unknown }
     const phase = PHASES.find((candidate) => candidate === parsed.phase)
     const runSeed = parsed.run?.seed
+    const start = (parsed.run as { start?: unknown } | undefined)?.start
     const decisions = Array.isArray(parsed.run?.decisions) ? parsed.run.decisions.map(validDecision) : null
     if (phase === undefined || typeof runSeed !== 'string' || decisions === null || decisions.some((d) => d === null)) return fresh
     const selected = Array.isArray(parsed.selected) ? parsed.selected.filter((s): s is string => typeof s === 'string') : []
     const recapped = Array.isArray(parsed.recapped) ? ERA_IDS.filter((era) => (parsed.recapped as unknown[]).includes(era)) : []
     return {
       phase: phase === 'difficulty' ? fresh.phase : phase,
-      run: { seed: runSeed, decisions: decisions as EuropeDecision[] },
+      run: { seed: runSeed, decisions: decisions as EuropeDecision[], ...(start === 1950 ? { start: 1950 as const } : {}) },
       selected,
       recapped,
     }

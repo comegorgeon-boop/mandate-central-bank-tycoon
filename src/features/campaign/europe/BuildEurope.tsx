@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   CHAPTERS,
   ERAS,
+  FOUNDING_MEMBERS,
   EUROPE_STOPS,
   HISTORICAL_SHOCKS,
   HISTORY_MEMBERS,
@@ -21,6 +22,7 @@ import {
   rodrikLine,
   runHistory,
   standingOf,
+  startOf,
   toggleCard,
   treatyDebate,
   voteAt,
@@ -30,11 +32,11 @@ import {
   type EraId,
   type EuropeDecision,
   type EuropeRun,
+  type EuropeResult,
   type EuropeStop,
   type LessonId,
   type OnRefusal,
   type ReformCard,
-  type RoadResult,
   type StopView,
 } from '../../../simulation/index.ts'
 import { BalassaGauge, Primary, SovereigntyGauge, SupportGauge, Top } from './pieces.tsx'
@@ -44,6 +46,8 @@ import {
   memberName,
   peakOf,
   polityName,
+  foundingRecap,
+  integrationGain,
   shockRows,
   strikingLine,
   theoryOfEra,
@@ -97,13 +101,13 @@ const STEPS: readonly { readonly icon: string; readonly line: string }[] = [
   { icon: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', line: 'Time moves on, crises come, and you compare with history.' },
 ]
 
-function ArrivalScreen({ onStart, otherModes }: { readonly onStart: () => void; readonly otherModes: ReactNode | null }) {
+function ArrivalScreen({ onStart, otherModes }: { readonly onStart: (start: 1950 | 1991) => void; readonly otherModes: ReactNode | null }) {
   return (
     <section data-screen="arrival">
-      <Top year="1991" kicker="Build Europe" line={null} />
+      <Top year="1950" kicker="Build Europe" line={null} />
       <div className="space-y-1 text-base text-onwood">
-        <p>Twelve countries share a market. Germany has just been reunited.</p>
-        <p>You propose what Europe becomes.</p>
+        <p>Five years after the war, Europe is ruined and divided.</p>
+        <p>You propose what it becomes.</p>
         <p>Your Europe then lives to 2024 — crises included.</p>
       </div>
       <p data-mission className="mt-6 rounded-lg border-2 border-edge-accent px-4 py-3 text-lg font-semibold text-onwood">
@@ -121,11 +125,11 @@ function ArrivalScreen({ onStart, otherModes }: { readonly onStart: () => void; 
           </li>
         ))}
       </ol>
-      <Primary onClick={onStart}>Start at Maastricht</Primary>
+      <Primary onClick={() => onStart(1950)}>Start in 1950</Primary>
       <p className="mt-4 text-center text-sm">
-        <Link to="/campaign/prologue/ems" data-play-prologue="ems" className="text-onwood-soft underline underline-offset-2">
-          Why a common currency? Live the 1992 crisis first
-        </Link>
+        <button type="button" data-start-maastricht onClick={() => onStart(1991)} className="text-onwood-soft underline underline-offset-2">
+          Or start at Maastricht, in 1991
+        </button>
       </p>
       {otherModes}
     </section>
@@ -151,6 +155,12 @@ function ByCountry({ support }: { readonly support: Readonly<Partial<Record<stri
 }
 
 // ---------------------------------------------------------------- 1. the moment
+
+/** The band mini-game, optional, at the stops where the bands are chosen (CAMPAGNE part 8). */
+const PROLOGUE: Readonly<Record<string, { readonly chapter: 'snake' | 'ems'; readonly line: string }>> = {
+  snake: { chapter: 'snake', line: 'Try holding a currency in the snake first' },
+  'monetary-system': { chapter: 'ems', line: 'Try holding a currency in the EMS first' },
+}
 
 function MomentScreen({ view, seed, onNext }: { readonly view: StopView; readonly seed: string; readonly onNext: () => void }) {
   const { stop } = view
@@ -185,8 +195,15 @@ function MomentScreen({ view, seed, onNext }: { readonly view: StopView; readonl
         </>
       )}
       <SupportGauge value={unionSupport(view.state.support)} />
-      <SovereigntyGauge architecture={view.standing} />
+      <SovereigntyGauge architecture={view.standing} founding={view.founding} />
       <Primary onClick={onNext}>Choose the response</Primary>
+      {PROLOGUE[stop.id] !== undefined && (
+        <p className="mt-3 text-center text-sm">
+          <Link to={`/campaign/prologue/${PROLOGUE[stop.id]!.chapter}`} data-play-prologue={PROLOGUE[stop.id]!.chapter} className="text-onwood-soft underline underline-offset-2">
+            {PROLOGUE[stop.id]!.line}
+          </Link>
+        </p>
+      )}
       <p data-record className="mt-4 text-sm text-onwood-soft">
         {stop.record}
       </p>
@@ -274,7 +291,7 @@ function CardsScreen({
   readonly onPropose: () => void
 }) {
   const { stop } = view
-  const cards = useMemo(() => cardsOf(stop).filter((card) => cardAvailable(card, view.standing)), [stop, view.standing])
+  const cards = useMemo(() => cardsOf(stop).filter((card) => cardAvailable(card, view.standing, view.founding)), [stop, view.standing, view.founding])
   const advised = useMemo(() => (difficulty === 'easy' ? adviserDecision(view).cards : []), [difficulty, view])
   const projections = useMemo(
     () => (difficulty === 'medium' ? Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card)])) : null),
@@ -282,7 +299,8 @@ function CardsScreen({
   )
   const preview = useMemo(() => previewOf(view, selected), [view, selected])
   const debate = useMemo(() => {
-    if (difficulty !== 'hard') return []
+    // The advisers argue about the euro's levers; before 1991, hard has the polls alone.
+    if (difficulty !== 'hard' || view.founding !== null) return []
     const last = view.road.outcome.years.at(-1)
     const worstSpread = [...(last?.members ?? [])].sort((a, b) => b.spread - a.spread)[0]
     const worstJobless = [...(last?.members ?? [])].sort((a, b) => b.unemployment - a.unemployment)[0]
@@ -315,7 +333,7 @@ function CardsScreen({
       <Top year={String(stop.year)} kicker={stop.title} line="Sign one or more. Each reform costs support." />
       <SupportGauge value={supportAfter} />
       <ByCountry support={view.state.support} />
-      <SovereigntyGauge architecture={preview.to} />
+      <SovereigntyGauge architecture={preview.to} founding={preview.foundingTo ?? view.founding} />
       {difficulty === 'easy' && (
         <p data-adviser-line className="mt-4 text-sm text-onwood">
           The adviser: <span className="font-semibold">{advisedNames.length === 0 ? 'propose nothing.' : `sign ${advisedNames.length > 1 ? `${advisedNames.slice(0, -1).join(', ')} and ${advisedNames.at(-1)}` : advisedNames[0]}.`}</span>
@@ -433,10 +451,6 @@ function VoteScreen({
 
 // ---------------------------------------------------------------- 4. the immediate effect
 
-function changedLevers(from: Architecture, to: Architecture): boolean {
-  return (Object.keys(from) as Array<keyof Architecture>).some((lever) => from[lever] !== to[lever])
-}
-
 function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readonly run: EuropeRun; readonly onNext: () => void }) {
   const decision = run.decisions.find((d) => d.stop === stop.id)
   const vote = useMemo(() => voteAt(run, stop.id), [run, stop.id])
@@ -445,12 +459,12 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
   const lines: string[] = []
   const step = vote?.step
   if (step !== undefined) {
-    if (step.passed && changedLevers(step.from, step.to)) {
-      for (const card of signed.filter((c) => c.raise !== undefined || c.cap !== undefined)) lines.push(`${card.label}: in force.`)
-      if (step.result.votes.length > 0 && signed.some((c) => c.adoptsMajority === true)) lines.push('Majority voting: in force.')
+    if (step.passed) {
+      for (const card of signed.filter((c) => c.raise !== undefined || c.cap !== undefined || c.found !== undefined || c.adoptsMajority === true)) {
+        const from = card.effective ?? stop.effective ?? stop.year
+        lines.push(from > stop.year + 1 ? `${card.label}: from ${from}.` : `${card.label}: in force.`)
+      }
       for (const id of step.granted) lines.push(`${PolityName(id)} stays out of it.`)
-    } else if (step.passed) {
-      lines.push('Majority voting: in force.')
     } else if (decision?.onRefusal === 'revote') {
       lines.push(`A second vote in ${stop.year + 1}, with guarantees.`)
     } else {
@@ -461,9 +475,11 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
     if (card.refuseEuro !== undefined || card.refuseEntry !== undefined || card.depart !== undefined) lines.push(`${card.label}.`)
   }
   if (lines.length === 0) lines.push('Nothing new: Europe goes on as it is.')
-  const before = unionSupport(step?.before.support ?? road.final.support)
-  const after = unionSupport(step?.after.support ?? road.final.support)
+  const now = stop.year < 1991 ? (road.founding?.final ?? road.final) : road.final
+  const before = unionSupport(step?.before.support ?? now.support)
+  const after = unionSupport(step?.after.support ?? now.support)
   const standing = standingOf(road)
+  const founding = stop.year < 1991 ? (road.founding?.standing ?? null) : null
   const delta = Math.round(after - before)
   return (
     <section data-screen="effect">
@@ -482,8 +498,8 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
         ))}
       </ul>
       <SupportGauge value={after} />
-      <SovereigntyGauge architecture={standing} />
-      <BalassaGauge architecture={standing} />
+      <SovereigntyGauge architecture={standing} founding={founding} />
+      <BalassaGauge architecture={standing} founding={founding} />
       <Primary onClick={onNext}>Let the years pass</Primary>
     </section>
   )
@@ -493,13 +509,18 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
 
 const YEAR_MS = 650
 
+function foundingName(id: string): string {
+  const name = FOUNDING_MEMBERS.find((m) => m.id === id)?.name ?? id
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
 function RunScreen({
   road,
   from,
   to,
   onDone,
 }: {
-  readonly road: RoadResult
+  readonly road: EuropeResult
   readonly from: number
   readonly to: number
   readonly onDone: () => void
@@ -519,12 +540,38 @@ function RunScreen({
   }, [year, to])
 
   const economy = road.outcome.years.find((y) => y.year === year)
-  const support = road.support.find((s) => s.year === year + 1)?.support ?? {}
+  // Before the euro, the founding economy: unemployment and inflation, member by member.
+  const early = economy === undefined && road.founding !== null ? road.founding.outcome.years.find((y) => y.year === year) : undefined
+  const support = (year < 1991 && road.founding !== null ? road.founding.support : road.support).find((s) => s.year === year + 1)?.support ?? {}
   const event = EUROPE_STOPS.filter((s) => s.year <= year && s.year > from).at(-1)
   return (
     <section data-screen="run" data-run-year={year}>
       <Top year={String(year)} kicker="Time moves on" line={event !== undefined ? `${event.title}. ${event.moment}` : 'Your Europe, as you built it.'} />
-      {economy === undefined ? (
+      {early !== undefined ? (
+        <>
+          <div className="flex justify-end gap-4 text-2xs text-onwood-soft">
+            <span className="flex items-center gap-1">
+              <span className="inline-block h-2 w-3 rounded-sm bg-accent" /> Unemployment
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="inline-block h-1 w-3 rounded-sm bg-bad-onwood" /> Inflation
+            </span>
+          </div>
+          <ul data-run-members className="mt-2 space-y-2">
+            {early.members
+              .filter((m) => m.member)
+              .map((m) => (
+                <li key={m.id} data-run-member={m.id} className="grid grid-cols-[7rem_1fr] items-center gap-2">
+                  <span className="truncate text-sm text-onwood">{foundingName(m.id)}</span>
+                  <span className="block">
+                    <span className="block h-3 rounded-sm bg-accent transition-[width] duration-500" style={{ width: `${Math.min(100, (m.unemployment / 25) * 100)}%` }} />
+                    <span className="mt-0.5 block h-1 rounded-sm bg-bad-onwood transition-[width] duration-500" style={{ width: `${Math.min(100, (Math.max(0, m.inflation) / 25) * 100)}%` }} />
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </>
+      ) : economy === undefined ? (
         <>
           <p className="text-2xs text-onwood-soft">Support of each people</p>
           <ul data-run-members className="mt-2 space-y-2">
@@ -587,9 +634,16 @@ function RecapScreen({
   const road = useMemo(() => playEurope(run, to), [run, to])
   const standing = standingOf(road)
   const support = unionSupport(road.final.support)
-  const record = historyOn(run.seed).outcome
+  const record = historyOn(run.seed, startOf(run)).outcome
+  const founding = era === 'founding' ? road.founding : null
+  const early = useMemo(
+    () => (founding === null ? null : foundingRecap(founding.outcome, historyOn(run.seed, 1950).founding ?? founding.outcome, founding.standing)),
+    [founding, run.seed],
+  )
   const striking =
-    era === 'maastricht'
+    early !== null
+      ? early
+      : era === 'maastricht'
       ? {
           text:
             standing.nationalCurrency === 0
@@ -598,7 +652,9 @@ function RecapScreen({
           good: support >= 55,
         }
       : strikingLine(road.outcome, record, from, to)
-  const theory = useMemo(() => theoryOfEra(era, road.outcome, standing), [era, road.outcome, standing])
+  const later = useMemo(() => theoryOfEra(era, road.outcome, standing), [era, road.outcome, standing])
+  const theory = early?.theory ?? later
+  const foundingStanding = founding?.standing ?? null
   return (
     <section data-screen="recap" data-era={era}>
       <Top
@@ -611,8 +667,8 @@ function RecapScreen({
         }
       />
       <SupportGauge value={support} />
-      <SovereigntyGauge architecture={standing} />
-      <BalassaGauge architecture={standing} />
+      <SovereigntyGauge architecture={standing} founding={foundingStanding} />
+      <BalassaGauge architecture={standing} founding={foundingStanding} />
       {theory !== null && (
         <p data-theory className="mt-5 border-l-2 border-edge-accent pl-3 text-sm text-onwood">
           <span className="font-semibold">{theory.name}.</span> {theory.line}
@@ -638,11 +694,16 @@ function FinalScreen({
 }) {
   const road = useMemo(() => playEurope(run), [run])
   const standing = standingOf(road)
-  const history = historyOn(run.seed)
-  const mine = useMemo(() => roadVerdict(road), [road])
+  const start = startOf(run)
+  const history = historyOn(run.seed, start)
+  const mine = useMemo(() => roadVerdict(road) + (road.founding?.verdict ?? 0), [road])
   const better = mine < history.score
+  const early = useMemo(
+    () => (road.founding === null ? null : foundingRecap(road.founding.outcome, history.founding ?? road.founding.outcome, road.founding.standing)),
+    [road.founding, history.founding],
+  )
   const lessons = useMemo(() => {
-    const out: Array<{ id: string; name: string; line: string }> = []
+    const out: Array<{ id: string; name: string; line: string }> = early === null ? [] : [early.theory]
     const named = new Set<LessonId>()
     for (const era of ['maastricht', 'euro', 'future'] as const) {
       const theory = theoryOfEra(era, road.outcome, standing, named)
@@ -651,13 +712,14 @@ function FinalScreen({
       named.add(theory.id as LessonId)
     }
     return out
-  }, [road, standing])
+  }, [road, standing, early])
   const euro = standing.nationalCurrency === 0
+  const gap = Math.round(history.score - mine)
   const [first, ...rest] = euro ? chapters : []
   return (
     <section data-screen="final" data-final-recap>
       <Top
-        year="1991–2024"
+        year={`${start}–2024`}
         kicker="Your Europe against history"
         line={
           <span data-final-verdict className={`font-semibold ${better ? 'text-good-onwood' : 'text-bad-onwood'}`}>
@@ -666,6 +728,14 @@ function FinalScreen({
         }
       />
       <ul data-eras className="space-y-1 text-sm">
+        {road.founding !== null && history.founding !== null && (
+          <li data-era={1950} className="flex justify-between border-t border-edge-room py-1">
+            <span className="text-onwood-soft">1950–1990</span>
+            <span className="text-onwood">
+              Market +{integrationGain(road.founding.outcome, 1990).toFixed(0)} % <span className="text-onwood-soft">· history +{integrationGain(history.founding, 1990).toFixed(0)} %</span>
+            </span>
+          </li>
+        )}
         {(['euro', 'future'] as const).map((era) => {
           const { from, to } = ERAS[era]
           const worst = worstOf(road.outcome, from, to)
@@ -688,7 +758,7 @@ function FinalScreen({
         )}
       </ul>
       <p data-final-score className="mt-4 text-sm text-onwood">
-        Score <span className="font-semibold">{Math.round(100 - mine)}</span> <span className="text-onwood-soft">· history {Math.round(100 - history.score)}</span>
+        Against history: <span className="font-semibold">{gap > 0 ? `+${gap}` : gap}</span> <span className="text-onwood-soft">points</span>
       </p>
       <SupportGauge value={unionSupport(road.final.support)} />
       <BalassaGauge architecture={standing} />
@@ -726,7 +796,9 @@ function FinalScreen({
 
 /** The eras that end in the years just run and have not been recapped (the last one is the final screen). */
 function eraToRecap(state: EuropeState, to: number): EraId | null {
-  for (const era of ['maastricht', 'euro'] as const) {
+  // The founding era is recapped only on a run that lived it.
+  const eras = startOf(state.run) === 1950 ? (['founding', 'maastricht', 'euro'] as const) : (['maastricht', 'euro'] as const)
+  for (const era of eras) {
     if (!state.recapped.includes(era) && ERAS[era].to <= to) return era
   }
   return null
@@ -801,7 +873,12 @@ export function BuildEurope({
       )
       break
     case 'arrival':
-      screen = <ArrivalScreen onStart={() => go('moment')} otherModes={otherModes} />
+      screen = (
+        <ArrivalScreen
+          onStart={(start) => move({ ...state, run: start === 1950 ? { ...run, start } : { seed: run.seed, decisions: run.decisions }, phase: 'moment' })}
+          otherModes={otherModes}
+        />
+      )
       break
     case 'moment':
       screen =

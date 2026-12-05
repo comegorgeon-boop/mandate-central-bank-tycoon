@@ -50,11 +50,11 @@ function toMaastricht(seed = 'tests'): void {
   seeded(seed, 'arrival')
   globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
   open()
-  click('[data-primary]') // arrival → the moment
+  click('[data-start-maastricht]') // arrival → Maastricht
 }
 
 describe('the arrival', () => {
-  it('a newcomer chooses a difficulty first, easy preselected, then lands on 1991', () => {
+  it('a newcomer chooses a difficulty first, easy preselected, then lands on 1950', () => {
     seeded('tests')
     open()
     expect(phase()).toBe('difficulty')
@@ -62,10 +62,11 @@ describe('the arrival', () => {
     expectRules()
     click('[data-primary]')
     expect(phase()).toBe('arrival')
-    expect(q('[data-story-year]')?.textContent).toBe('1991')
+    expect(q('[data-story-year]')?.textContent).toBe('1950')
     expect(q('[data-mission]')?.textContent).toMatch(/Not necessarily history’s/)
     expect(all('[data-step]')).toHaveLength(3)
-    expect(primary().textContent).toBe('Start at Maastricht')
+    expect(primary().textContent).toBe('Start in 1950')
+    expect(q('[data-start-maastricht]')?.textContent).toMatch(/1991/)
     expectRules()
   })
 
@@ -74,7 +75,7 @@ describe('the arrival', () => {
     click('[data-primary]')
     expect(q('[data-play-chapter]')).toBeNull()
     expect(q('[data-open-sandbox]')).toBeNull()
-    expect(q('[data-play-prologue="ems"]')?.textContent).toMatch(/1992/)
+    expect(q('[data-play-prologue]')).toBeNull()
   })
 
   it('skips the difficulty screen once a difficulty was chosen', () => {
@@ -132,7 +133,7 @@ describe('a stop, screen by screen (part 3)', () => {
     globalThis.localStorage.setItem('mandate.campaign.difficulty', 'medium')
     seeded('tests', 'arrival')
     open()
-    click('[data-primary]')
+    click('[data-start-maastricht]')
     click('[data-primary]')
     expect(all('[data-projection]').length).toBe(all('[data-option]').length)
     click('[data-option="euro"]')
@@ -142,7 +143,7 @@ describe('a stop, screen by screen (part 3)', () => {
     globalThis.localStorage.setItem('mandate.campaign.difficulty', 'hard')
     seeded('tests', 'arrival')
     open()
-    click('[data-primary]')
+    click('[data-start-maastricht]')
     click('[data-primary]')
     click('[data-option="euro"]')
     expect(q('[data-projection]')).toBeNull()
@@ -214,11 +215,11 @@ describe('a stop, screen by screen (part 3)', () => {
   })
 })
 
-function playThrough(seed: string, difficulty: 'easy' | 'hard'): string[] {
+function playThrough(seed: string, difficulty: 'easy' | 'hard', start: 1950 | 1991 = 1991): string[] {
   globalThis.localStorage.setItem('mandate.campaign.difficulty', difficulty)
   seeded(seed, 'arrival')
   open()
-  click('[data-primary]')
+  click(start === 1950 ? '[data-primary]' : '[data-start-maastricht]')
   const seen: string[] = []
   for (let guard = 0; guard < 200 && phase() !== 'final'; guard += 1) {
     const now = phase() ?? ''
@@ -249,6 +250,32 @@ describe('the eras and the grand recap', () => {
     expect(q('[data-open-sandbox]')).not.toBeNull()
     expect(primary().textContent).toMatch(/^Take the ECB chair/)
   }, 30_000)
+
+  it('from 1950: the Schuman Declaration first, a recap of the founding decades, then Maastricht', () => {
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
+    seeded('fifty', 'arrival')
+    open()
+    click('[data-primary]')
+    expect(q('[data-stop]')?.getAttribute('data-stop')).toBe('schuman')
+    expect(q('[data-story-year]')?.textContent).toBe('1950')
+    expectRules()
+    const seen = playThrough('fifty', 'easy', 1950)
+    expect(seen.filter((p) => p === 'recap')).toHaveLength(3)
+    expect(q('[data-story-year]')?.textContent).toBe('1950–2024')
+    expect(q('[data-era="1950"]')?.textContent).toMatch(/Market \+\d+ %/)
+    expect(q('[data-lesson="viner"]')).not.toBeNull()
+  }, 60_000)
+
+  it('the bands come with their optional mini-game, at 1972 and 1979', () => {
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
+    globalThis.localStorage.setItem(
+      KEY,
+      JSON.stringify({ phase: 'moment', run: { seed: 'b', start: 1950, decisions: ['schuman', 'edc', 'rome', 'cap', 'empty-chair', 'werner'].map((stop) => ({ stop, cards: ['nothing'] })) }, selected: [], recapped: [] }),
+    )
+    open()
+    expect(q('[data-stop]')?.getAttribute('data-stop')).toBe('snake')
+    expect(q('[data-play-prologue="snake"]')).not.toBeNull()
+  })
 
   it('takes the chair on the Europe built, at the chosen difficulty', () => {
     playThrough('chair', 'hard')

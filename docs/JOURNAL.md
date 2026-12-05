@@ -1920,3 +1920,11 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Measured.** Easy's adviser beats history on 40 seeds of 40 (17.9 against 30.9). The walk to the first recap: 20 screens, all passing the four rules.
 
 **Still bothers.** The cards screen of Maastricht is long (8 cards, about 200 words). It is a choice screen, not the quick surface, but step 3 should trim it.
+
+## 43 — Build Europe, step 2: from 1950
+
+**Done.** An economy for 1950–1998 (`euro/founding.ts`), a founding road ratified by the same peoples (`euro/foundingRoad.ts`), nine stops from Schuman to the Single Act, the choice of starting point, a recap of 1950–1990. From 1991 nothing changes. QUESTIONS #47.
+
+**Measured.** From 1950 easy's adviser beats history on 40 seeds of 40. The walk from 1950 to the first recap: 40 screens, all passing the four rules.
+
+**Still bothers.** Three of part 6's predictions fail from 1950: the 1954 federation does not break, Britain from 1958 comes out best, Werner never passes. Each lacks a mechanism, written in #47.

@@ -36,8 +36,10 @@ describe('the prologue', () => {
   })
 
   it('is reached from the campaign', () => {
-    // From the arrival, as one discreet link (docs/STORYBOARD-EURO.md, screen 1).
+    // From the 1979 stop, where the EMS is chosen, as one discreet link (CAMPAGNE-EUROPE part 8).
     globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
+    const before = ['schuman', 'edc', 'rome', 'cap', 'empty-chair', 'werner', 'snake'].map((stop) => ({ stop, cards: ['nothing'] }))
+    globalThis.localStorage.setItem('mandate.campaign.europe.v1', JSON.stringify({ phase: 'moment', run: { seed: 'p', start: 1950, decisions: before }, selected: [], recapped: [] }))
     open('/campaign')
     fireEvent.click(document.querySelector('[data-play-prologue="ems"]') as HTMLElement)
     expect(document.querySelector('[data-band-period="1992 Q1"]')).not.toBeNull()
