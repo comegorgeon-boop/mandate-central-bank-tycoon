@@ -17,8 +17,8 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Openness criterion (McKinnon) | 1963 | admission card: trade share inside the area | "How open" | built (openness on the admission card; an open member brings more by joining, in the verdict) |
 | Diversification and fiscal transfers (Kenen) | 1969 | federal budget lever | "Federal budget" | built (federal budget lever) |
 | Asymmetric shocks in Europe (Bayoumi–Eichengreen) | 1994 | era 2 opening; member shock correlation on the panel | "Not the same shock" | partly |
-| Core / periphery groups (Bayoumi–Eichengreen OCA index) | 1996 | era 6 sandbox ending: a two-speed area | "Two speeds" | planned |
-| Endogenous OCA (Frankel–Rose) vs specialisation (Krugman) | 1998 / 1993 | era 3: member cycles converge or diverge depending on choices | "Converging?" | partly (the specialisation adviser argues it; cycles do not yet converge by choice) |
+| Core / periphery groups (Bayoumi–Eichengreen OCA index) | 1996 | era 6 sandbox ending: a two-speed area | "Two speeds" | built (sandbox: each member's cycle against Germany's on the architecture built, core above 0.6, and who changed side) |
+| Endogenous OCA (Frankel–Rose) vs specialisation (Krugman) | 1998 / 1993 | era 3: member cycles converge or diverge depending on choices | "Converging?" | built (the specialisation adviser argues it; the two-speeds reading shows an architecture pulling the periphery's cycle in: Spain 0.17 → 0.55 on the expert's road) |
 | Rules vs discretion, time inconsistency (Kydland–Prescott) | 1977 | credibility and guidance (whole game); ECB independence on the launch | "Your word" | built |
 | Rational expectations, policy ineffectiveness (Lucas) | 1972 | expectations anchor (whole game) | "The anchor" | built |
 | Natural rate, expectations-augmented Phillips curve (Friedman) | 1968 | the engine's Phillips curve; the doctrines | "Sustainable rate" | built |
@@ -57,7 +57,7 @@ Status: **planned** (designed, not built), **built**, **partly** (some of it). S
 | Adequate minimum wages directive | 2022 | minimum-wage lever | "Wage floor" | built (wage floor lever) |
 | Exit costs: redenomination, devaluation, risk premium | — | breakup mechanic | "Leaving" | built (exits and breakup in the history model; era lesson) |
 | Calls to leave or split the euro | 2010s | sovereigntist adviser at the treaty table | "The case for leaving" (a position) | built (the sovereigntist speaks at every table, against rules from above as much as transfers) |
-| Draghi report on competitiveness, capital markets union | 2024 | era 6 sandbox options | "Investment gap" | planned |
+| Draghi report on competitiveness, capital markets union | 2024 | era 6 sandbox options | "Investment gap" | built (beside the future: the report's road, common borrowing from 2025, with its cost and sovereignty price) |
 | Social Europe, welfare models (four types) | 1990– | member profiles (labour sensitivity, replacement) | economic parameters only | partly |
 
 Discreet complements (in mechanics, not lectures): Walters' critique (one

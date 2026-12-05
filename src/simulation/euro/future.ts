@@ -12,7 +12,7 @@
  */
 
 import { createPrng } from '../rng/prng.ts'
-import type { Architecture } from './architecture.ts'
+import { withLever, type Architecture } from './architecture.ts'
 import {
   HISTORICAL_SHOCKS,
   runHistory,
@@ -38,10 +38,13 @@ export interface FutureEvent {
   readonly member?: HistoryMemberId
 }
 
-/** Three to five episodes between 2025 and 2040, drawn from the seed. */
+/**
+ * None to five episodes between 2025 and 2040, drawn from the seed. Calm
+ * futures exist on purpose: in them insurance only costs its price.
+ */
 export function futureEvents(seed: string): readonly FutureEvent[] {
   const rng = createPrng(`future:${seed}`)
-  const count = 3 + rng.nextInt(3)
+  const count = rng.weightedIndex([1, 1, 1.5, 2, 1.5, 1])
   const kinds: readonly FutureEpisode[] = ['recession', 'regional', 'energy', 'bust', 'revision']
   const events: FutureEvent[] = []
   const used = new Set<number>()
@@ -144,4 +147,21 @@ export function readFuture(choices: HistoryChoices, seed: string): FutureReading
     (brokenHere ? VERDICT_PRICES.breakup : 0) +
     VERDICT_PRICES.sovereigntyTenth * finalSovereignty(choices) * ((FUTURE_LAST - FUTURE_FIRST + 1) / 26)
   return { events: futureEvents(seed), outcome, cost, peak, exits: [...exits], broken }
+}
+
+/**
+ * The 2024 report on competitiveness (docs/PROGRAMME.md, "Investment gap"):
+ * common borrowing for joint investment, and capital markets deep enough to
+ * share risk across borders. Played as one more step of common debt from
+ * 2025 — insurance the future may need, sovereignty it will certainly cost.
+ * Where common debt is already at its top, nothing changes. Shown beside the
+ * future, never as a switch: in this model it pays in most futures on an
+ * architecture without common debt, because of the debt 2020 left behind
+ * (QUESTIONS #35).
+ */
+export function withInvestmentPlan(choices: HistoryChoices): HistoryChoices {
+  const last = choices.timeline[choices.timeline.length - 1]
+  if (last === undefined) return choices
+  const plan = withLever(last.architecture, 'commonDebt', 1)
+  return { ...choices, timeline: [...choices.timeline.filter((entry) => entry.from < FUTURE_FIRST), { from: FUTURE_FIRST, architecture: plan }] }
 }

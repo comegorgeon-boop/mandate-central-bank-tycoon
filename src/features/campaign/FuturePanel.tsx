@@ -4,6 +4,8 @@ import {
   FUTURE_LAST,
   HISTORY_MEMBERS,
   readFuture,
+  finalSovereignty,
+  withInvestmentPlan,
   type FutureEvent,
   type HistoryChoices,
 } from '../../simulation/index.ts'
@@ -38,6 +40,9 @@ export function FuturePanel({ choices, label }: { readonly choices: HistoryChoic
   const [draw, setDraw] = useState(1)
   const seed = `future-${draw}`
   const reading = useMemo(() => readFuture(choices, seed), [choices, seed])
+  const planned = useMemo(() => withInvestmentPlan(choices), [choices])
+  const plan = useMemo(() => readFuture(planned, seed), [planned, seed])
+  const planSovereignty = (finalSovereignty(planned) - finalSovereignty(choices)) / 10
   const ending = reading.broken
     ? 'The union breaks.'
     : reading.exits.length > 0
@@ -50,6 +55,9 @@ export function FuturePanel({ choices, label }: { readonly choices: HistoryChoic
         {FUTURE_FIRST}–{FUTURE_LAST}: shocks nobody has seen
       </h2>
       <p className="mt-1 text-xs text-onwood-soft">{label}</p>
+      {reading.events.length === 0 && (
+        <p data-future-calm className="mt-3 text-sm text-onwood">A calm future: no crisis at all. Insurance only costs its price.</p>
+      )}
       <ol data-future-events className="mt-3 space-y-1 text-sm text-onwood">
         {reading.events.map((event) => (
           <li key={`${event.year}-${event.kind}`}>
@@ -62,6 +70,14 @@ export function FuturePanel({ choices, label }: { readonly choices: HistoryChoic
         <span className="tabular-nums">{reading.peak.value.toFixed(1)} %</span> in {memberName(reading.peak.member)} (
         {reading.peak.year}). Cost of the future: <span className="tabular-nums">{reading.cost.toFixed(1)}</span>.
       </p>
+      {planSovereignty > 0 && (
+        <p data-future-plan className="mt-2 text-xs text-onwood-soft">
+          The 2024 report’s road — borrowing together to invest, from {FUTURE_FIRST}: cost of the same future{' '}
+          <span className="tabular-nums">{plan.cost.toFixed(1)}</span>, for{' '}
+          <span className="tabular-nums">{planSovereignty}</span> more sovereignty given up.
+          {plan.broken !== reading.broken ? (plan.broken ? ' The union breaks on it.' : ' The union holds on it.') : ''}
+        </p>
+      )}
       <button
         type="button"
         data-future-again

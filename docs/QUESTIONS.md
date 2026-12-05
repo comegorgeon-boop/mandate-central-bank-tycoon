@@ -1175,3 +1175,13 @@ whatever is merged by then.
 5. **What an admission brings now depends on openness (McKinnon): `1.5 + 5 × openness`.** Greece (0.2) keeps exactly 2.5, so #34.1's measures hold. The Baltic states (0.75) bring 5.25. **To reverse:** `admissionGain` returns `VERDICT_PRICES.admission`.
 6. **The admission card reads the model, it is not written by hand.** The Greek debt in the model rises before 2001, so the card shows "Missed", and the 2001 table no longer says "meets the criteria on paper". The Baltic inflation misses by a few tenths in 2013. That is close to what happened to Lithuania in 2006, and it was left as the model computes it. **To reverse:** restore the old `moment` text.
 7. **The sovereigntist is a fifth adviser.** The debate still picks two or three speakers by greatest disagreement. **To reverse:** remove it from `ADVISERS`.
+
+
+## 35. Phase 3: the future, the 2024 report, two speeds (APPLIED — each reversible)
+
+1. **Futures can be calm (0 to 5 episodes, drawn by weight).** With 3 to 5 every time, insurance could never lose. **To reverse:** go back to `count = 3 + rng.nextInt(3)`.
+2. **The future's cost counts 2025 onward only**, with sovereignty prorated to 16 years out of 26, so the future does not reward whoever was best at the past.
+3. **The 2024 report is a comparison line, not a switch.** It is one more step of common debt from 2025, which is close to dominant in this model. On an architecture without common debt it wins nearly every future, even a calm one (expert: 4.11 → 3.48 in a calm draw), because common debt lightens the debt loading the area carries out of 2020. A switch would be a no-brainer, and the BRIEF forbids a dominant option. So the line shows the price and the sovereignty and leaves the decision to the player.
+
+   **Open:** the model has no cost of the investment itself and no growth gain either. Giving it both, a deficit now against potential later, would make the report a real gamble. **To reverse the choice:** turn the line into a toggle that feeds `withInvestmentPlan`.
+4. **Core vs periphery is a correlation of output gaps with Germany's, over the years the union stood. The threshold is 0.6.** It is computed on the run, so the architecture moves it (Frankel–Rose). **To reverse:** `CORE_THRESHOLD`.

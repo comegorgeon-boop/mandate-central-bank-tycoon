@@ -11,10 +11,9 @@ const CANDIDATES: Readonly<Record<string, Architecture>> = {
 const SEEDS = Array.from({ length: 40 }, (_, k) => `s${k}`)
 
 describe('the future chapter (BRIEF phase 3, era 6)', () => {
-  it('draws three to five episodes between 2025 and 2040, the same for the same seed', () => {
+  it('draws none to five episodes between 2025 and 2040 — calm futures too — the same for the same seed', () => {
     for (const seed of SEEDS.slice(0, 10)) {
       const events = futureEvents(seed)
-      expect(events.length).toBeGreaterThanOrEqual(3)
       expect(events.length).toBeLessThanOrEqual(5)
       for (const event of events) {
         expect(event.year).toBeGreaterThan(FUTURE_FIRST)
@@ -22,6 +21,8 @@ describe('the future chapter (BRIEF phase 3, era 6)', () => {
       }
       expect(futureEvents(seed)).toEqual(events)
     }
+    // Some futures are calm: where insurance only costs its price.
+    expect(SEEDS.some((seed) => futureEvents(seed).length === 0)).toBe(true)
   })
 
   it('no architecture dominates every other on every future (BRIEF E, neutrality)', () => {

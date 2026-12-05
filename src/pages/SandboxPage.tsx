@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   CHAPTERS,
+  coreAndPeriphery,
   HISTORICAL_CHOICES,
   HISTORY_MEMBERS,
   LAUNCH_ARCHITECTURE,
@@ -56,6 +57,34 @@ function Reading({ label, outcome, choices }: { readonly label: string; readonly
         </span>
       </dd>
     </div>
+  )
+}
+
+/**
+ * Two speeds (Bayoumi and Eichengreen): whose cycle moves with Germany's on
+ * this architecture, and who changed side against what was actually built.
+ */
+function TwoSpeeds({ outcome, record }: { readonly outcome: HistoryOutcome; readonly record: HistoryOutcome }) {
+  const yours = coreAndPeriphery(outcome)
+  const real = new Map(coreAndPeriphery(record).map((row) => [row.member, row.core]))
+  const core = yours.filter((row) => row.core)
+  const periphery = yours.filter((row) => !row.core)
+  const moved = yours.filter((row) => real.get(row.member) !== row.core)
+  return (
+    <section data-two-speeds className="mt-6">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">Two speeds</h2>
+      <p className="mt-1 text-sm text-onwood">
+        In step with Germany’s cycle: <span data-core>{core.map((row) => row.name).join(', ') || 'nobody'}</span>. On a
+        cycle of their own: <span data-periphery>{periphery.map((row) => row.name).join(', ') || 'nobody'}</span>.
+      </p>
+      <p className="mt-1 text-xs text-onwood-soft">
+        {moved.length === 0
+          ? 'The same split as on what was actually built.'
+          : moved.map((row) => `${row.name} ${row.core ? 'joins the core' : 'falls out of step'}`).join('; ') +
+            ' against what was actually built.'}{' '}
+        One rate fits the first group; the second needs something else.
+      </p>
+    </section>
   )
 }
 
@@ -137,6 +166,8 @@ export default function SandboxPage() {
           lost, unemployment, exits, a breakup, and the sovereignty you spent.
         </p>
       </dl>
+
+      <TwoSpeeds outcome={outcome} record={record} />
 
       <FuturePanel choices={choices} label="Your sandbox architecture, against a future drawn at random." />
 

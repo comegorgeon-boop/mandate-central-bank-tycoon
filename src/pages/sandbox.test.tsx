@@ -61,3 +61,16 @@ describe('the future chapter in the sandbox', () => {
     expect(events()).not.toEqual(first)
   })
 })
+
+describe('two speeds and the 2024 report, in the sandbox', () => {
+  it('splits core and periphery on the architecture built', () => {
+    open('/campaign/sandbox')
+    expect(document.querySelector('[data-core]')?.textContent).toMatch(/France/)
+    expect(document.querySelector('[data-periphery]')?.textContent).toMatch(/Spain/)
+  })
+
+  it('sets the report’s road beside the future, with its sovereignty price', () => {
+    open('/campaign/sandbox')
+    expect(document.querySelector('[data-future-plan]')?.textContent).toMatch(/2024 report.*more sovereignty/)
+  })
+})
