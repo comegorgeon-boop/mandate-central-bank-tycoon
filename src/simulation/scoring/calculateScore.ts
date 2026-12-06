@@ -388,7 +388,8 @@ export function calculateScore(
       explanation:
         `Inflation sat ${priceRmse.toFixed(2)} points from the ${target.toFixed(1)} % objective on average over the mandate, measured across headline and core.` +
         (supplyRegimeShare > 0.05
-          ? ` Costs were being pushed up from outside domestic demand for much of the mandate, so this counts for less than usual here — ${(supplyRegimeShare * 100).toFixed(0)} % of the way toward the regime's own objective, which is the anchor and the total damage rather than the target itself.`
+          ? // Plain words; the share is how far the weight moved toward anchor and damage.
+            ` Much of it was costs pushed up from outside, which no rate removes, so this line weighs less here: you were judged more on expectations and on the damage done.`
           : '') +
         // Said plainly rather than left to be inferred from a small number.
         // Measured over 150 mandates a bucket, the median hard mandate scores
