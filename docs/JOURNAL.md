@@ -2094,3 +2094,14 @@ The number appears only once, so the phone figure budget stays the same.
 The rest of the ending reads correctly: the debate box, the history comparison (6.3 % against 6.3 %), the achievements.
 
 **Why.** "Trop de texte" (BRIEF phase 5).
+
+## 66 — Phase 5: 1929, the count and the causes
+
+**Done.** Played "The Great Contraction" to its end on a phone (it ends in a banking crisis):
+- **Two counts disagreed.** The header said "19 meetings served" and "The standard" said "Across the 20 meetings you served". The comparison included `history[0]`, the opening at the rate the chair inherited. It now counts only meetings served, and the average gap and the tighter/easier tallies leave the opening out too. `theStandard.served`, tested against `meetingIndex`.
+- **A banking crisis's causes in plain words:**
+  - "Rapid tightening imposed duration losses across bank balance sheets" → "Rates rose fast, and the bonds banks hold lost value";
+  - "The unwinding of an earlier valuation boom crystallised losses" → "An earlier boom in asset prices unwound, and its losses became real";
+  - "Emergency facilities were not escalated far enough, or early enough" → "Emergency lending to banks came too little, or too late".
+
+**Why.** A number that contradicts the header, and "trop technique" (BRIEF phase 5).
