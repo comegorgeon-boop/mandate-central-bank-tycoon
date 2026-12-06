@@ -270,7 +270,9 @@ export const BANKED = {
    * At 3.4 a six-point miss still banks 0.04 of the price term rather than
    * zero, and the gradient between 9 % and 8 % is real.
    */
-  priceScale: 3.4,
+  priceScale: 2.0,
+  // 3.4 when it billed headline; on core (QUESTIONS #52) misses run smaller,
+  // and at 2.0 core at 3 %, 5 % and 7 % bank 0.78, 0.11 and 0.002 of the term.
   /** Unemployment gap, in points, at which the jobs term is ~0.37. */
   jobsScale: 3.4,
   /** Stress index above the floor at which the stability term is ~0.37. */

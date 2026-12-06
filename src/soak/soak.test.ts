@@ -117,7 +117,10 @@ describe('the soak: everything reachable, nothing broken', () => {
     const euro = soak({
       buckets: [{ institution: 'ecb', difficulty: 'hard', scenario: 'euro_crisis_2010' }],
       policies: ['stubborn', 'max_tight'],
-      seeds: 4,
+      // 4 until QUESTIONS #52: with energy reaching core only through the anchor,
+      // a banking crisis now ends most of these chairs first (19 of 24 at 12
+      // seeds), and the spread blows out on 1 of 24 rather than 1 in 8.
+      seeds: 12,
       seedPrefix: 'frag',
       auditEveryMeeting: false,
     })

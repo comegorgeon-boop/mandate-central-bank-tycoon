@@ -10,11 +10,15 @@ const session = (scenario: 'transitory_ecb_2021' | null, difficulty: Difficulty 
   )
 
 describe('the anchor on the quick surface (QUESTIONS #39, point 2)', () => {
-  it('shows one figure and one word in a chapter with a hidden anchor, and nothing elsewhere', () => {
+  it('shows one figure and one word wherever the anchor is hidden, and nothing on easy', () => {
     const { container, unmount } = render(<AnchorLine session={session('transitory_ecb_2021')} />)
     expect(container.querySelector('[data-anchor-line]')?.textContent).toMatch(/^The anchor \d+\/100 (holding|slipping|recovering)$/)
     unmount()
-    expect(render(<AnchorLine session={session(null)} />).container.textContent).toBe('')
+    // Fictional medium hides its anchor too (QUESTIONS #52): reading it is the decision.
+    const fictional = render(<AnchorLine session={session(null)} />)
+    expect(fictional.container.querySelector('[data-anchor-line]')).not.toBeNull()
+    fictional.unmount()
+    expect(render(<AnchorLine session={session(null, 'easy')} />).container.textContent).toBe('')
   })
 
   it('says it is a survey on hard', () => {

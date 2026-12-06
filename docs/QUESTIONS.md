@@ -1674,3 +1674,38 @@ The rate *does* move core inflation (6.65 → 2.00), but:
 - **D. The screen**: energy on one side ("out of your reach", said once), what you control on the other (inflation without energy, wages, expectations), a numbered objective on the second, and after each decision a concrete sentence about what it changed.
 
 **The bar:** on the same seeds, the gap between the best and the worst reasonable policy must jump out, in both directions depending on the anchor, and no fixed policy may dominate.
+
+**A, B and the first half of C — applied (December 2026).** What changed, each from history:
+- **A.** One-year expectations take headline-minus-core in proportion to how loose the anchor is: 15 % at a perfect anchor (`EXPECTATIONS.energyPassAnchored`, Coibion–Gorodnichenko 2015), all of it at none.
+- **B.** Fictional medium and hard draw a hidden anchor per seed (`FICTIONAL_ANCHOR`, 0.05–3.0, the 2021 chapter's range), and publish it as the 2021 chapter does.
+- **Energy no longer sits in core 1:1.** `PHILLIPS.supplyDirect` 0.3, Hooker (2002): oil's pass-through to core was large before 1980 and near zero after, and the difference is the anchor. The rest reaches core through expectations. `HEADLINE.supplyAmplifier` 2.4 → 2.7, the value that keeps 1972–74 inside its sourced band.
+- **Medium opens on fresh energy** (`OPENING_DAMAGE.medium.freshEnergy`): core 1.5 over target, one-year expectations 1.2, long-run 0.5, the rest of the miss is energy. The opening slump goes from −5 to −2.5 (with −5, every policy sat at the same 6.9 % unemployment and no rate could be judged on jobs).
+- **The banked score bills core, not headline**, on a scale of 2.0. Core at 3 %, 5 % and 7 % now bank 0.78, 0.11 and 0.002 of the price term.
+- **Emergency lending**: `BANKING.liquiditySupport` 14 → 30. This is the 2023 separation principle: the BTFP held SVB's run without changing the rate path.
+- **Collateral, all held to their documented procedures:**
+  - 1929's deflation bar goes −10 → −12. One historical seed in twenty ended on it. History survives every seed, and the ending still fires on 2 of 4 wreckers.
+  - The euro soak goes to 12 seeds (fragmentation is now 1 in 24, behind banking crises).
+  - The event-consequence harness goes to 8 seeds (the leak measured 3/48 at 4).
+
+**Measured** (`MEETINGS=24 THIRDS=1 npx tsx src/simulation/dev/energyLever.ts fed 30 backstop`: Fed medium, 30 seeds, 24 meetings; the banked score):
+
+| policy | robust anchor: core / banked / ended | fragile anchor: core / banked / ended | all: banked |
+|---|---|---|---|
+| hold (wait) | 3.8 / 3490 / 3 of 10 | **6.3 / 2648 / 9 of 15** | 3018 |
+| look through (Taylor on core) | 2.4 / 4137 / 0 | 3.4 / 3231 / 3 | 3675 |
+| the staff rule | 2.3 / 4153 / 0 | 4.1 / 3394 / 2 | **3751** |
+| lean on core and expectations | 1.8 / 3998 / 0 | 2.2 / 3007 / 3 | 3450 |
+| Taylor on headline, smoothed | 0.8 / 2477 / 6 | 2.0 / 2714 / 5 | 2602 |
+| hawk, smoothed | 0.5 / 1550 / 8 | 1.4 / 1683 / 12 | **1611** |
+
+**What it shows:**
+- The ordering has turned the right way round: holding no longer wins.
+- Best against worst reasonable is 3751 against 1611, a gap of 2.3×.
+- Waiting depends on the anchor, as the brief asks. A robust anchor lets the shock pass (core 3.8, 3 of 10 ended). A fragile one lets it set in: core 6.3, and 9 of 15 chairs dismissed.
+- Chasing headline breaks jobs: peak unemployment is 8.5 % for the hawk, against 5.6 % for looking through.
+
+On the ECB, holding loses the Council on 26 of 30 seeds and the staff rule on 2 of 30 (banked 1522 against 3081).
+
+**Not yet met:**
+- On a fragile anchor, leaning still banks less than looking through (3007 against 3231), even though it brings core to 2.2 instead of 3.4. Reading a fragile anchor should pay, and here it does not yet. The jobs and stability terms charge leaning more than the price term rewards it.
+- The second half of C (the final score and the conduct gate) and D (the screen) come next.
