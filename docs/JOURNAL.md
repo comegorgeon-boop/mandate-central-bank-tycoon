@@ -1997,3 +1997,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** Under the two big choices, the home page explained "two kinds of mandate" in two paragraphs, and the setup screen asks the same choice a click later. The section now folds under "Two kinds of mandate · invented or real". Its list of the seven scenarios is separated by dots. With commas it read "…One rate, several economies, Transitory, Transitory, from Frankfurt", because titles hold commas of their own. The home page goes from 175 to 114 words.
 
 **Why.** "Trop de texte" (BRIEF phase 5), on the first screen anyone sees.
+
+## 54 — Phase 5: a paper's figures, printed once
+
+**Done.** Each front page printed a line of figures in small type under its text, even when the text had just quoted every one of them ("inflation at 4.49 % against an objective of 2.0 %", then "Area inflation 4.49 %, objective 2.0 %."). That line is now dropped when it adds no figure the text lacks (`features/policy/addsFigures.ts`, tested). A member's paper still keeps its line: unemployment and the spread appear only there.
+
+**Why.** "Trop de texte" (BRIEF phase 5), on the reaction screen seen after every decision.

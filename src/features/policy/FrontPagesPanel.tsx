@@ -1,4 +1,5 @@
 import type { FrontPage, Stance } from '../../simulation/index.ts'
+import { addsFigures } from './addsFigures.ts'
 
 /**
  * The front pages, the morning after.
@@ -66,7 +67,7 @@ export function FrontPagesPanel({ pages }: { readonly pages: readonly FrontPage[
           {lead.headline}
         </h4>
         <p className="mt-1 text-sm leading-relaxed text-ink">{lead.standfirst}</p>
-        <p className="mt-1 text-2xs text-ink-faint">{lead.evidence}</p>
+        {addsFigures(lead.evidence, lead.standfirst) && <p className="mt-1 text-2xs text-ink-faint">{lead.evidence}</p>}
       </article>
 
       {others.length > 0 && (
@@ -88,7 +89,7 @@ export function FrontPagesPanel({ pages }: { readonly pages: readonly FrontPage[
                 {page.headline}
               </h4>
               <p className="mt-1 text-sm leading-relaxed text-ink">{page.standfirst}</p>
-              <p className="mt-1 text-2xs text-ink-faint">{page.evidence}</p>
+              {addsFigures(page.evidence, page.standfirst) && <p className="mt-1 text-2xs text-ink-faint">{page.evidence}</p>}
             </article>
           ))}
         </div>
