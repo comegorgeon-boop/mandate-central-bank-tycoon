@@ -2009,3 +2009,12 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** After a decision that left credibility unchanged, the reaction screen said, in two sentences and 37 words, why. It now says it in one: "Your standing did not move: it moves only when a published promise is kept or broken." I first wrote "and you promised nothing today", but that was false: credibility also stays put while a published path is still running (`reaction.ts`, `standingMoved`).
 
 **Why.** "Trop de texte" (BRIEF phase 5), on the screen seen after every decision.
+
+## 56 — Phase 5: the end-of-mandate report, true and plain
+
+**Done.** Reread the result screen of a full easy Fed mandate (`tools/play.mjs`):
+- **A contradiction.** The header said "The economy was repaired and held in 19 meetings", and "What happened" ended "The full mandate was served to its scheduled end." An easy mandate that meets its objective ends early, so that line is now skipped (`report.ts`, tested).
+- **Jargon in the score lines.** "Average financial stress penalty of 65.7 index points across banking stress, spreads, volatility and transmission" became "Banks, credit spreads and market swings ran above their quiet levels: an average excess of 65.7 points". The figure is an excess with no ceiling, so it is not called a scale. "9.75 points of cumulative rate movement and 8 direction reversal(s), against a 4.75 point free allowance" became "The rate moved 9.75 points in all and changed direction 8 times; up to 4.75 points of movement cost nothing."
+- **A repeat.** "Medium adds the shock…" appeared in the verdict box and again in the mascot's line. The mascot drops it.
+
+**Why.** "Pas clair, trop technique" (BRIEF phase 5), on the screen that closes every mandate.
