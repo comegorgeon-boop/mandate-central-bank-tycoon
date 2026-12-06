@@ -79,7 +79,7 @@ export function closingLine({
     // tightening held inflation 0.29 pp below the frozen-policy path. Telling
     // a player their instrument is inert, while it works, teaches them not to
     // use it — see `meeting/objective.ts`.
-    return 'Costs were pushed up from outside for much of that, and no rate removes the cause of that. What your rate did was hold the number below where it would otherwise have gone — which is the whole of what the instrument can do in that regime, and it is what the anchor and the damage were judged on.'
+    return 'Costs were pushed up from outside, and no rate removes that cause. Your rate held inflation below where it would have gone, which is all a rate can do there.'
   }
 
   const share = perMeeting / fullMarksPerMeeting
