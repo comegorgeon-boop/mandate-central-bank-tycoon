@@ -100,8 +100,11 @@ export function TheStandardPanel({
       />
 
       <p className="mt-2 text-sm text-ink">
-        Across the {standard.served} meetings you served, your rate sat an
-        average of {meanGap.toFixed(2)} points from the one that actually
+        {/* No count: the history's calendar can stop a meeting before the
+            mandate does (2008: 19 served, 18 to compare), and "18 meetings you
+            served" under a header of 19 read as an error. */}
+        Meeting for meeting, your rate sat an average of{' '}
+        {meanGap.toFixed(2)} points from the one that actually
         prevailed — {meetingsWord('tighter', standard.tighter)} and{' '}
         {meetingsWord('easier', standard.easier)}.
       </p>
