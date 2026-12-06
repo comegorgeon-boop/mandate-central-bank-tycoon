@@ -11,6 +11,7 @@ import type { SeriesId } from '../../simulation/index.ts'
 import { Panel, Row } from './Terminal.tsx'
 import { RollingNumber, useReducedMotion } from '../engraving/motion.tsx'
 import { FoldedPanel } from './FoldedPanel.tsx'
+import { cursorWord } from './cursorWord.ts'
 
 /**
  * The explaining furniture: the order, the cause, the live shocks, the card.
@@ -723,15 +724,7 @@ export function MandateGauges({
                   the order line's, two inches up — saying it again here was
                   six words and three figures on the surface with a cap on
                   both. */}
-              {reading.kind === 'guard'
-                ? breached
-                  ? 'shrinking'
-                  : 'growing'
-                : met
-                  ? 'in the zone'
-                  : reading.distance > 0
-                    ? 'above the zone'
-                    : 'below the zone'}
+              {cursorWord({ kind: reading.kind, value: reading.value, distance: reading.distance, met, breached })}
             </p>
           </div>
         )

@@ -2044,3 +2044,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 - **"Anchoring stood at 0.86, against 1.00 for fully pinned expectations"** became "Expectations were 86 % anchored, where 100 % is fully pinned." Anchoring is clamped to [0, 1] in `dynamics.ts`.
 
 **Why.** "Trop de texte, pas clair" (BRIEF phase 5), on the screen of a lost mandate.
+
+## 60 — Phase 5: growth under zero no longer reads "growing"
+
+**Done.** At meeting 24 of an ECB medium mandate (phone), the growth gauge showed **−0.1 %** with the word **"growing"** under it. The guard counts as breached only at its floor, so anything between that floor and zero fell through to "growing". It now reads "stalling" below zero, "shrinking" at the floor, and "growing" from zero up. The word comes from a pure function, `components/terminal/cursorWord.ts`, which has tests.
+
+**Why.** A gauge that contradicts its own figure is the worst kind of "pas clair" (BRIEF phase 5).
