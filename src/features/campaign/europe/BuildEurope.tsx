@@ -469,7 +469,7 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
     if (step.passed) {
       for (const card of signed.filter((c) => c.raise !== undefined || c.cap !== undefined || c.found !== undefined || c.adoptsMajority === true)) {
         const from = card.effective ?? stop.effective ?? stop.year
-        gains.push({ id: card.id, when: from > stop.year + 1 ? `${card.label}, from ${from}` : `${card.label}, in force`, brings: card.brings })
+        gains.push({ id: card.id, when: card.label.includes(String(from)) ? card.label : from > stop.year + 1 ? `${card.label}, from ${from}` : `${card.label}, in force`, brings: card.brings })
       }
       for (const id of step.granted) lines.push(`${PolityName(id)} stays out of it.`)
     } else if (decision?.onRefusal === 'revote') {
