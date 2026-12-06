@@ -11,7 +11,7 @@
  * sibling `.txt`, and `index.json` lists them in order. `tools/firstFivePage.mjs`
  * turns that into the one page to look at.
  */
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, unlink, writeFile } from 'node:fs/promises'
 import { BASE_URL, VIEWPORTS, answerThePress, clearBulletin, open, quiet } from './drive.mjs'
 
 const institution = process.env.MANDATE_INSTITUTION ?? 'fed'
@@ -35,6 +35,11 @@ await page.addInitScript(() => {
 })
 
 await mkdir(OUT, { recursive: true })
+// A shorter walk than the last one would leave the old, higher-numbered
+// captures behind and they read as current (REPRISE, 2026-12-06).
+for (const name of await readdir(OUT)) {
+  if (/^\d\d-.*\.(png|txt)$/.test(name)) await unlink(`${OUT}/${name}`)
+}
 const shots = []
 async function shot(name, note = '') {
   await quiet(page).catch(() => {})
