@@ -102,7 +102,8 @@ export function TheStandardPanel({
       </p>
 
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[24rem] border-collapse text-left text-sm">
+        {/* No minimum width: at 24rem it overflowed a phone and cut the history column. */}
+        <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">
             Your mandate compared with the same seed played on the historical
             policy path.
@@ -114,7 +115,7 @@ export function TheStandardPanel({
                 You
               </th>
               <th scope="col" className="py-2 text-right font-medium">
-                Their path, your seed
+                History
               </th>
             </tr>
           </thead>
@@ -185,17 +186,20 @@ export function TheStandardPanel({
         </table>
       </div>
 
+      {/* Said of every historical mandate, so it must hold for each: it used to
+          name the federal funds rate and October 1979 under the ECB's and
+          1929's results too. And no repository path: a player has no docs/. */}
       <p className="mt-3 text-xs text-ink-faint">
-        The benchmark path is the effective federal funds rate that actually
-        prevailed, month by month — <strong>not</strong> a target the Committee
-        voted. Between October 1979 and October 1982 the FOMC voted paths for
-        bank reserves, and the rate is an outcome of those votes rather than an
-        instruction: that is the whole point of the period. The replay also
-        meets <em>your</em> shocks rather than 1979&rsquo;s, so where it does
-        worse than the history did, the question it answers is whether the
-        policy worked or the weather did. Every figure in the benchmark column
-        is sourced in <code>docs/SCENARIOS.md</code>, and a test fails if the
-        two ever disagree.
+        The benchmark is the policy rate that actually prevailed. The
+        replay meets <em>your</em> shocks rather than history&rsquo;s, so where
+        it does worse than history did, the question is whether the policy
+        worked or the weather did.
+        {session.state.config.scenario === 'volcker_1979' && (
+          <>
+            {' '}Between October 1979 and October 1982 the FOMC voted paths for
+            bank reserves, not a rate: the rate was an outcome of those votes.
+          </>
+        )}
       </p>
     </section>
   )
