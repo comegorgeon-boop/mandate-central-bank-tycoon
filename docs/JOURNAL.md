@@ -1964,3 +1964,12 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** After a vote, "What changes now" listed "Pool coal and steel: from 1952." under "Support falls by 1." It said the cost and the date, never the gain. Each won reform now reads its own "brings" line in green, after its name and its date: "Police competition from Brussels, from 1990. + Mergers and state aid answer to the Commission…". The support line stays at the top. A date already in a card's name is not repeated.
 
 **Why.** "Not enough dopamine" (BRIEF phase 5): the moment a treaty passes is the player's win, and the screen read like an invoice.
+
+## 49 — Phase 5, the Fed: three slips on the reaction screen
+
+**Done.**
+- **The Fed's paper wrote "Area inflation"**, euro-area wording. It now says "Inflation"; the ECB keeps "Area".
+- **Market rows read "755 index → 738 index".** An index's name already says what it is, so the row now reads "755 → 738".
+- **"One story broke in the weeks after the decision, not because of it. They lead the front page at the meeting"** referred to a story the screen does not show. It is now one sentence that says where to find it: "it leads the next meeting's front page".
+
+**Why.** "Pas clair" (BRIEF phase 5), on the screen a Fed player sees after every decision.
