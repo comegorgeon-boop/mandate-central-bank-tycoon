@@ -2027,3 +2027,11 @@ Result: about −50 words on every table and recap (first table 296, first recap
 - "N large shock episode(s): demand shocks called for leaning against, supply shocks for defending the anchor…" → "N big shocks: a demand shock is met by moving the rate against it; a supply shock is mostly looked through…"
 
 **Why.** "Trop technique" (BRIEF phase 5), on the report that closes every mandate.
+
+## 58 — Phase 5: the records page, shorter
+
+**Done.**
+- The intro, 38 words on why scores are grouped, now reads "Finished mandates, grouped by kind: a score only compares with the others in its group."
+- "Served the term" read "Reached the end of a mandate without it ending for you", which is circular. It now reads "Finished a mandate without being removed from it". It is earned on the scheduled end, on the objective met, and on the objective missed; never on a dismissal.
+
+**Why.** "Trop de texte" (BRIEF phase 5).
