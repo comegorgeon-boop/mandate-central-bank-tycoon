@@ -100,7 +100,7 @@ export function TheStandardPanel({
       />
 
       <p className="mt-2 text-sm text-ink">
-        Across the {played.length} meetings you served, your rate sat an
+        Across the {standard.served} meetings you served, your rate sat an
         average of {meanGap.toFixed(2)} points from the one that actually
         prevailed — {meetingsWord('tighter', standard.tighter)} and{' '}
         {meetingsWord('easier', standard.easier)}.

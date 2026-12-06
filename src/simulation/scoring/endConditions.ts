@@ -413,17 +413,17 @@ function contributors(state: SimulationState, id: EndConditionId): RawFactor[] {
         {
           label: 'Speed of tightening',
           weight: Math.max(0, gap) * 1.8,
-          detail: 'Rapid tightening imposed duration losses across bank balance sheets.',
+          detail: 'Rates rose fast, and the bonds banks hold lost value.',
         },
         {
           label: 'Asset price unwind',
           weight: Math.max(0, -latent.assetPricePressure) * 0.05 + 1,
-          detail: 'The unwinding of an earlier valuation boom crystallised losses.',
+          detail: 'An earlier boom in asset prices unwound, and its losses became real.',
         },
         {
           label: 'Liquidity support',
           weight: 2,
-          detail: 'Emergency facilities were not escalated far enough, or early enough.',
+          detail: 'Emergency lending to banks came too little, or too late.',
         },
       ]
     case 'fragmentation_crisis':

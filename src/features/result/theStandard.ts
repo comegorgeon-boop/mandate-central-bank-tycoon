@@ -58,6 +58,8 @@ export interface TheStandard {
   readonly tighter: number
   /** Meetings at which the player was easier. */
   readonly easier: number
+  /** Meetings compared: every one served, the inherited opening excluded. */
+  readonly served: number
   readonly player: ScoreBreakdown
   /** What the player banked on the same seed, for the only comparison shown. */
   readonly playerBanked: number
@@ -154,7 +156,10 @@ export function buildTheStandard(
     yours: session.state.history[index]?.latent.policyRate ?? null,
   }))
 
-  const compared = meetings.filter((meeting) => meeting.yours !== null)
+  // history[0] is the opening, at the rate the chair inherited: not a meeting
+  // served. Counted, it said "Across the 20 meetings you served" under a header
+  // of 19 (1929, phone).
+  const compared = meetings.filter((meeting) => meeting.yours !== null && meeting.meetingIndex > 0)
   const gaps = compared.map((meeting) => (meeting.yours as number) - meeting.actual)
   const meanGap =
     gaps.length === 0
@@ -170,6 +175,7 @@ export function buildTheStandard(
     meanGap,
     tighter: gaps.filter((gap) => gap > SAME_DECISION).length,
     easier: gaps.filter((gap) => gap < -SAME_DECISION).length,
+    served: compared.length,
     player: score,
     playerBanked: theScore(session.state).total,
     playerPerMeeting: theScore(session.state).perMeeting,
