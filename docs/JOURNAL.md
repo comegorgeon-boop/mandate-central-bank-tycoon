@@ -2105,3 +2105,11 @@ The rest of the ending reads correctly: the debate box, the history comparison (
   - "Emergency facilities were not escalated far enough, or early enough" → "Emergency lending to banks came too little, or too late".
 
 **Why.** A number that contradicts the header, and "trop technique" (BRIEF phase 5).
+
+## 67 — Phase 5: 2008, the count again, and an outcome checked
+
+**Done.** Played "After Lehman" to its end on a phone:
+- **"Across the 18 meetings you served" under a header of 19.** The fix in JOURNAL 66 counted the meetings compared, but history's calendar can end a meeting before the mandate does (2008: 19 served, 18 benchmark rates after the opening). The sentence no longer gives a count: "Meeting for meeting, your rate sat an average of X points from the one that actually prevailed — tighter at N meetings and never easier."
+- **Checked, not changed.** The chart shows the player's rate well above history's (2 % or more against 0.25 %), yet inflation and worst unemployment are the same on both sides (−1.1 %, 7.2 %). A script holding at 2 % gives 7.15 % against history's 7.15 %. That is the scenario's design (`docs/SCENARIOS.md`, scenario 4): "the rate stops being the instrument almost immediately, which is the lesson", and the game becomes the balance sheet and the facilities. The screen shows that lesson; no coefficient was touched.
+
+**Why.** A count that contradicts the header (BRIEF phase 5).
