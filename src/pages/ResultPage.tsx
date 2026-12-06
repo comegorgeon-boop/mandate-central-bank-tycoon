@@ -44,7 +44,8 @@ import { Tally } from '../components/engraving/motion.tsx'
 function bucketLabel(session: RunSession): string {
   const { scenario, institution, difficulty } = session.state.config
   if (scenario !== null) {
-    return SCENARIOS.find((entry) => entry.id === scenario)?.title ?? scenario
+    // Quoted: a title is a name, not a noun ("Your first One rate, several economies").
+    return `“${SCENARIOS.find((entry) => entry.id === scenario)?.title ?? scenario}”`
   }
   return `${getInstitution(institution).shortName} at ${difficulty}`
 }

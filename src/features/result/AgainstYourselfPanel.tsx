@@ -40,7 +40,7 @@ export function AgainstYourselfPanel({
   if (previousBest === null) {
     return (
       <p className="mt-6 text-sm text-ink-soft">
-        Your first {bucketLabel}. The seed is on the setup screen — the same one
+        Your first go at {bucketLabel}. The seed is on the setup screen — the same one
         replays the same economy, which is the only way to find out whether a
         different decision was a better one.
       </p>

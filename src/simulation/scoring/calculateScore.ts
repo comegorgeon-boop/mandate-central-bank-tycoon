@@ -442,11 +442,10 @@ export function calculateScore(
       label: 'Cohesion of the currency area',
       raw: cohesionRaw,
       explanation:
-        `Members sat ${cohesionPenalty.toFixed(2)} points apart on average across ` +
-        `inflation, unemployment and sovereign spreads` +
+        `Members' inflation, jobs and spreads sat ${cohesionPenalty.toFixed(2)} points apart on average` +
         (cohesionCharged < 0.05
-          ? ', which is no wider than the area is structurally, so nothing was charged here.'
-          : `, of which ${cohesionCharged.toFixed(2)} was beyond what the area's own structure produces.`) +
+          ? ': no wider than such different economies always are, so nothing was charged.'
+          : `; ${cohesionCharged.toFixed(2)} of that was wider than such different economies always are.`) +
         ' One rate has to serve all of them.',
     },
     {

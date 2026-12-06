@@ -3,6 +3,12 @@ import type { RunSession, ScoreBreakdown } from '../../simulation/index.ts'
 import { LineChart } from '../../components/LineChart.tsx'
 import { buildTheStandard } from './theStandard.ts'
 
+/** "tighter at 12 meetings", "tighter at 1 meeting", "never tighter". */
+function meetingsWord(word: string, count: number): string {
+  if (count === 0) return `never ${word}`
+  return `${word} at ${count} ${count === 1 ? 'meeting' : 'meetings'}`
+}
+
 /**
  * Your mandate against what actually happened.
  *
@@ -96,9 +102,8 @@ export function TheStandardPanel({
       <p className="mt-2 text-sm text-ink">
         Across the {played.length} meetings you served, your rate sat an
         average of {meanGap.toFixed(2)} points from the one that actually
-        prevailed — tighter at {standard.tighter}{' '}
-        {standard.tighter === 1 ? 'meeting' : 'meetings'} and easier at{' '}
-        {standard.easier}.
+        prevailed — {meetingsWord('tighter', standard.tighter)} and{' '}
+        {meetingsWord('easier', standard.easier)}.
       </p>
 
       <div className="mt-4 overflow-x-auto">
