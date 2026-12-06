@@ -122,7 +122,7 @@ describe('the mandate report', () => {
     expect(report.whatWentWrong.join(' ')).not.toMatch(/broken/)
   })
 
-  it('weaves the failure summary and leading cause into what happened, on a failed mandate', () => {
+  it('puts the failure summary in what happened, and leaves the causes to "How it ended"', () => {
     const { state, score } = completedSession('report-failed')
     const failed: EndConditionResult = {
       status: 'failed',
@@ -140,7 +140,7 @@ describe('the mandate report', () => {
     const report = buildMandateReport(state, failed, score)
     const text = report.whatHappened.join(' ')
     expect(text).toContain(failed.summary)
-    expect(text).toContain('Rapid tightening imposed duration losses.')
+    expect(text).not.toContain('Rapid tightening imposed duration losses.')
   })
 
   it('leads "why this score" with conduct when the conduct gate is the dominant story', () => {

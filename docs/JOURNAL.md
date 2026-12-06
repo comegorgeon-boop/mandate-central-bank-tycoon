@@ -2035,3 +2035,12 @@ Result: about −50 words on every table and recap (first table 296, first recap
 - "Served the term" read "Reached the end of a mandate without it ending for you", which is circular. It now reads "Finished a mandate without being removed from it". It is earned on the scheduled end, on the objective met, and on the objective missed; never on a dismissal.
 
 **Why.** "Trop de texte" (BRIEF phase 5).
+
+## 59 — Phase 5: a failed mandate's report says each thing once
+
+**Done.** Played an ECB medium mandate on a phone to its end ("The Council was lost") and read the result:
+- **"Sovereign spreads across the area reached 383 basis points"** was printed under "What happened" and again under "How it ended". "What happened" took the leading cause and appended it to the summary, while "How it ended" lists every cause with its weight. "What happened" now keeps only the summary (`report.ts`, test updated).
+- **"A president… is finished in substance whatever the Treaty says"** was said twice: in the summary, and again in the "Council came apart" cause. The cause now says only what it adds: "Members stopped converging: the kind of split that led Weber and Stark to resign from the ECB in 2011."
+- **"Anchoring stood at 0.86, against 1.00 for fully pinned expectations"** became "Expectations were 86 % anchored, where 100 % is fully pinned." Anchoring is clamped to [0, 1] in `dynamics.ts`.
+
+**Why.** "Trop de texte, pas clair" (BRIEF phase 5), on the screen of a lost mandate.
