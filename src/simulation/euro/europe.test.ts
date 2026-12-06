@@ -7,6 +7,7 @@ import {
   applyCards,
   cardAvailable,
   cardsOf,
+  cardsOn,
   historyDecision,
   historyRun,
   nextStop,
@@ -36,8 +37,16 @@ describe('the stops, 1990 to 2024 (CAMPAGNE-EUROPE parts 2 and 9)', () => {
   })
 
   it('put three to six cards of their own on the table, plus political union and nothing', () => {
+    // A stop may declare variants for roads where a premise changed (Britain already in, no euro):
+    // what is on the table on a road is still six at most.
+    for (const start of [1950, 1991] as const) {
+      playBy('europe-table', (view) => {
+        expect(cardsOn(view).filter((c) => c.kind === undefined).length).toBeLessThanOrEqual(6)
+        return historyDecision(view.stop, view.facts)
+      }, start)
+    }
     for (const s of STOPS) {
-      expect(s.cards.length).toBeLessThanOrEqual(6)
+      expect(s.cards.filter((c) => c.when === undefined).length).toBeLessThanOrEqual(6)
       expect(cardsOf(s).length).toBeGreaterThanOrEqual(3)
       expect(cardsOf(s).some((c) => c.kind === 'union')).toBe(true)
       expect(cardsOf(s).some((c) => c.kind === 'nothing')).toBe(true)
