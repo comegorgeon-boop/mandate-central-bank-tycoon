@@ -46,7 +46,8 @@ export function settlePledge(state: SimulationState, pledge: Pledge): SettledPle
   for (const snapshot of state.history) {
     if (snapshot.meetingIndex > pledge.by) break
     if (snapshot.meetingIndex === 0) continue
-    if (Math.abs(snapshot.latent.inflationHeadline - target) <= pledge.within) {
+    // Inflation without energy, the board's figure (QUESTIONS #52).
+    if (Math.abs(snapshot.latent.inflationCore - target) <= pledge.within) {
       return { by: pledge.by, verdict: 'met', metAt: snapshot.meetingIndex }
     }
   }

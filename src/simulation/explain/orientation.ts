@@ -128,7 +128,7 @@ export function orientation(config: RunConfig): readonly OrientationPoint[] {
       body:
         'You set one interest rate. It reaches borrowing, spending and then ' +
         `prices — but not today: a change made now lands hardest about ${lag} ` +
-        `meetings from now. You are not setting today’s inflation. You are ` +
+        `${lag === 1 ? 'meeting' : 'meetings'} from now. You are not setting today’s inflation. You are ` +
         'setting the inflation of several meetings’ time, and the last few ' +
         'decisions are still arriving while you make this one.',
     },

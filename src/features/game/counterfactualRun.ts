@@ -40,8 +40,11 @@ const ARMS: readonly FrozenSet[] = [
  * short list the package projection uses and for the same reason: an
  * attribution over eight series is not an attribution, it is a table.
  */
+// Core, not headline (QUESTIONS #52): the objective on the board, and the
+// part of inflation a rate moves. Headline's difference is the same plus
+// nothing, since no decision moves energy.
 const ATTRIBUTED: readonly SeriesId[] = [
-  'headline_inflation',
+  'core_inflation',
   'unemployment',
   'market_expected_rate',
 ]

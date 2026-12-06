@@ -9,7 +9,7 @@ function play(meetings: number, pledgeBy: number): RunSession {
     const result = submitMeeting(session, {
       actions: [],
       communication: null,
-      pledge: i === 0 ? { by: pledgeBy, within: 2.5 } : null,
+      pledge: i === 0 ? { by: pledgeBy, within: 0.5 } : null,
     })
     if (!result.ok) throw new Error(result.validation.rejections[0]?.message)
     session = result.session
@@ -19,21 +19,21 @@ function play(meetings: number, pledgeBy: number): RunSession {
 
 describe('the dated objective', () => {
   it('travels in the decisions, so the end of the mandate can find it', () => {
-    expect(pledgeOf(play(2, 6).decisions)).toEqual({ by: 6, within: 2.5 })
+    expect(pledgeOf(play(2, 6).decisions)).toEqual({ by: 6, within: 0.5 })
   })
 
   it('is due until its date has been reached', () => {
     const session = play(2, 40)
-    expect(settlePledge(session.state, { by: 40, within: 2.5 }).verdict).toBe('due')
+    expect(settlePledge(session.state, { by: 40, within: 0.5 }).verdict).toBe('due')
   })
 
   it('is met at the first meeting inside the band, and missed otherwise once due', () => {
     const session = play(8, 6)
     const target = inflationTargetFor(session.state.config)
     const inside = session.state.history.find(
-      (s) => s.meetingIndex > 0 && s.meetingIndex <= 6 && Math.abs(s.latent.inflationHeadline - target) <= 2.5,
+      (s) => s.meetingIndex > 0 && s.meetingIndex <= 6 && Math.abs(s.latent.inflationCore - target) <= 0.5,
     )
-    const settled = settlePledge(session.state, { by: 6, within: 2.5 })
+    const settled = settlePledge(session.state, { by: 6, within: 0.5 })
     if (inside === undefined) {
       expect(settled).toEqual({ by: 6, verdict: 'missed', metAt: null })
     } else {

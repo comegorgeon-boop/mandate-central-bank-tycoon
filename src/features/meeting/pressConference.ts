@@ -135,7 +135,9 @@ export function pledgeQuestion(session: RunSession): PressQuestion | null {
   const { state, observation, decisions } = session
   if (decisions.length > 0) return null
   if (!COMMUNICATION_AVAILABILITY[state.config.difficulty].channels.includes('press_conference')) return null
-  const printed = observation.indicators.headline_inflation?.value ?? null
+  // On the board's figure, inflation without energy (QUESTIONS #52): a date
+  // promised on headline was a date for the oil market to keep.
+  const printed = observation.indicators.core_inflation?.value ?? null
   if (printed === null) return null
   const target = inflationTargetFor(state.config)
   if (Math.abs(printed - target) < PLEDGE_BAND) return null
@@ -153,7 +155,7 @@ export function pledgeQuestion(session: RunSession): PressQuestion | null {
   return {
     surprise: 0,
     note: 'Paid in credibility the meeting it is kept, or charged when the date passes.',
-    question: `Inflation is ${printed.toFixed(1)} %. When will you have it halfway back, to ${halfway.toFixed(1)} %?`,
+    question: `Inflation without energy is ${printed.toFixed(1)} %. When will you have it halfway back, to ${halfway.toFixed(1)} %?`,
     answers: [
       dated('soon'),
       dated('later'),
@@ -179,10 +181,10 @@ export function pledgeMoment(session: RunSession): { readonly kept: boolean; rea
   const sensitivity = getDifficulty(session.state.config.difficulty).credibilitySensitivity
   const points = (n: number) => `${Math.round(n * sensitivity * 10) / 10}`
   if (settled.verdict === 'met' && settled.metAt === paidAt) {
-    return { kept: true, line: `Promise kept: inflation is halfway back. Credibility +${points(stakes.reward)}.` }
+    return { kept: true, line: `Promise kept: inflation without energy is halfway back. Credibility +${points(stakes.reward)}.` }
   }
   if (settled.verdict === 'missed' && paidAt === pledge.by) {
-    return { kept: false, line: `Promise missed: the date has come and inflation is not halfway back. Credibility −${points(stakes.cost)}.` }
+    return { kept: false, line: `Promise missed: the date has come and inflation without energy is not halfway back. Credibility −${points(stakes.cost)}.` }
   }
   return null
 }

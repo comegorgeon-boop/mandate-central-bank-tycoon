@@ -104,7 +104,10 @@ describe('a player who never opens the press still understands', () => {
       const guided: boolean[] = []
 
       for (let meeting = 0; meeting < 8; meeting += 1) {
-        guided.push(readDispatches(session).some((d) => d.kind === 'guide'))
+        // The opening's lessons. `wire-speaking` shares the kind but is a later
+        // lesson that fires on a crossing; on core (QUESTIONS #52) easy reaches
+        // that crossing by meeting 6, which is the lesson doing its job.
+        guided.push(readDispatches(session).some((d) => d.kind === 'guide' && d.id !== 'wire-speaking'))
         const result = submitMeeting(session, toolkitPackage(session, 'fed', difficulty))
         if (!result.ok) break
         session = result.session

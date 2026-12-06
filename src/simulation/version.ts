@@ -8,6 +8,9 @@
  * Local records are bucketed by this value, so runs produced by different
  * engine versions are never compared against each other.
  */
+// Not bumped for QUESTIONS #52 although the model moved: the version enters
+// every seed (`runSeedString`), so a bump reseeds the whole calibration. The
+// records stay apart through SCORING_VERSION 4.0.0, which the bucket carries.
 export const SIMULATION_VERSION = '1.3.0'
 
 /**
@@ -27,5 +30,7 @@ export const SIMULATION_VERSION = '1.3.0'
  * (`opening/opening.ts`) a meeting banks on the readings that have arrived,
  * renormalised — so the first meetings of a 3.0.0 mandate and a 2.0.0 one
  * are scored on different things, and the totals are not comparable.
+ * **4.0.0: a meeting banks on inflation without energy**, not headline
+ * (QUESTIONS #52), on a price scale of 2.0 rather than 3.4.
  */
-export const SCORING_VERSION = '3.0.0'
+export const SCORING_VERSION = '4.0.0'
