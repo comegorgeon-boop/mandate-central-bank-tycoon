@@ -1645,3 +1645,32 @@ Not bent: two of six announced results are missed, each with its reason.
 From 1950, Greece, Spain and Britain floated outside the EMS band when they entered, because their currencies could not hold it (#47, choice 7). The founding road recorded that as an opt-out from the national currency, and the record carried past 1991 as a **Maastricht** opt-out, the right Britain and Denmark won in 1992. Greece then entered the euro in 2001 without the euro's lock on exit votes, and left it in 2014 in 13 of 40 of history's own seeds (none from 1991).
 
 **Fixed at the handoff (`handedOn` in `europe.ts`).** An opt-out from the currency carries on only from a single currency already signed before 1991. Floating outside a band does not. History from 1950: 0 exits in 40 seeds; score −79.3 (it was −74.5 with the exits). The other roads are unchanged. Test: "from 1950 too, history keeps the union together…".
+
+
+## 52. Medium: powerless in front of energy — the diagnosis, measured (DECIDED by the player: fix the model and the screen, not the sentences)
+
+**The player's verdict (December 2026).** On medium, inflation is huge, the game says it is energy and that no rate removes the cause. The text changed; the feeling did not. "Hard, yes; powerless, never." What the chair controls must count enormously, reading the situation well must pay a lot, and misreading must cost a lot.
+
+**Measured** (`npx tsx src/simulation/dev/energyLever.ts fed 20 backstop`: 20 seeds, 16 meetings, Fed medium, emergency lending used as stress rises):
+
+| policy | core at 8 | core at 16 | headline at 16 | long exp. at 16 | anchor | peak unemp. | banked | ended early |
+|---|---|---|---|---|---|---|---|---|
+| hold | 5.51 | 6.65 | 7.81 | 4.29 | 0.41 | 6.86 | **1422** | 4 |
+| look through energy (Taylor on core) | 4.03 | 3.39 | 4.38 | 3.89 | 0.57 | 6.98 | 1059 | 2 |
+| Taylor on headline | 3.27 | 2.97 | 5.26 | 3.64 | 0.77 | 7.67 | 670 | 12 |
+| accommodate (1970s) | 4.71 | 4.83 | 6.29 | 4.02 | 0.47 | 6.86 | 1361 | 0 |
+| hawk | 2.62 | 2.00 | 4.25 | 3.68 | 0.84 | 8.90 | **364** | 19 |
+
+The rate *does* move core inflation (6.65 → 2.00), but:
+1. **The score runs backwards: holding wins.** The banked score bills headline inflation (energy included) through a bell curve that saturates: 4 points off and 7 points off both score about zero. The final score's price stability is 0.00 for every policy, and anchoring 0.00–0.03 even for the hawk that brought core to 2 %.
+2. **The conduct gate bills a consistent response as "churn"**: × 0.13 for looking through, × 0.06 for a Taylor rule.
+3. **Expectations swallow energy whatever the chair does.** One-year expectations are built from headline (energy included) with a weight of about 40 %, and the anchor moves at 0.6 a year. On one seed, a smoothed Taylor rule held the real rate at +5 to +7 for a year while headline went 7.5 → 9.9 % and one-year expectations 5.0 → 5.5 %. History says otherwise (Michigan one-year expectations: 10 % in 1980, 3 % in 1983).
+4. **Leaning ends the mandate in a systemic banking crisis** (12/20 for a Taylor rule), because medium's opening slump, its lender event and the spreads stack on top of the tightening term. The tightening coefficient itself is consistent with 2022 (≈ 75, under the bar) and with Volcker (≈ 66).
+
+**What I am building, in this order (each measured with `energyLever.ts` before the next):**
+- **A. Energy reaches expectations and wages only as far as the anchor lets it.** Anchored households look through energy (2022–23: headline 9 %, long-run expectations ≈ 2.5 %); unanchored ones extrapolate it (1970s). The pass-through of headline-minus-core into one-year expectations becomes a function of the anchor.
+- **B. A medium anchor that differs by seed and can be read**, as the 2021 chapter already does (#41): some seeds robust, some fragile. Waiting then lets inflation pass on a robust anchor, and set in on a fragile one. Over-tightening breaks jobs.
+- **C. The score bills what the chair controls**: inflation without energy and expectations, on a scale that tells 3 % from 7 %, not a saturated bell. The conduct gate bills reversals, not a steady response.
+- **D. The screen**: energy on one side ("out of your reach", said once), what you control on the other (inflation without energy, wages, expectations), a numbered objective on the second, and after each decision a concrete sentence about what it changed.
+
+**The bar:** on the same seeds, the gap between the best and the worst reasonable policy must jump out, in both directions depending on the anchor, and no fixed policy may dominate.
