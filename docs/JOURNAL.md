@@ -2077,3 +2077,12 @@ The number appears only once, so the phone figure budget stays the same.
 - **The mascot's closing line** went from 57 words to 29: "Costs were pushed up from outside, and no rate removes that cause. Your rate held inflation below where it would have gone, which is all a rate can do there."
 
 **Why.** "Trop de texte, trop technique" (BRIEF phase 5), on the endings of 1972, 1979 and 2021.
+
+## 64 — Phase 5: euro crisis 2010, the result's slips
+
+**Done.** Played "One rate, several economies" (euro crisis 2010) to its end on a phone:
+- **"Your first One rate, several economies."** The title was pasted in as if it were a noun. Scenario titles are now quoted wherever the result names the group ("Your first go at “One rate, several economies”", "A personal best for “…”").
+- **"tighter at 22 meetings and easier at 0"** now reads "and never easier"; the same rule applies to "never tighter".
+- **The cohesion line**, "Members sat 4.76 points apart… of which 2.86 was beyond what the area's own structure produces", now reads "Members' inflation, jobs and spreads sat 4.76 points apart on average; 2.86 of that was wider than such different economies always are. One rate has to serve all of them."
+
+**Why.** "Pas clair" (BRIEF phase 5), on the euro area's historical ending (euro area first).
