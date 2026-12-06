@@ -166,6 +166,8 @@ describe('a stop, screen by screen (part 3)', () => {
     click('[data-primary]')
     expect(phase()).toBe('effect')
     expect(q('[data-effect-line]')?.textContent).toMatch(/^Support/)
+    // What was won comes first, in the card's own words.
+    expect(q('[data-effects]')?.textContent).toMatch(/A single currency, from \d{4}\. \+ No more devaluations|second vote|dropped/)
     expect(primary().textContent).toBe('Let the years pass')
     click('[data-primary]')
     expect(phase()).toBe('run')
