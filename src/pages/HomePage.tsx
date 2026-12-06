@@ -135,10 +135,11 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <section aria-labelledby="what-heading" className="mt-10">
-        <h2 id="what-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          Two kinds of mandate
-        </h2>
+      {/* Folded: the setup screen asks the same choice. The fold says what it holds (CLAUDE.md). */}
+      <details data-kinds className="mt-10">
+        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-onwood-soft">
+          Two kinds of mandate · <span className="normal-case">invented or real</span>
+        </summary>
         <dl className="mt-3 space-y-3 text-sm">
           <div>
             <dt className="font-medium text-onwood">An invented economy</dt>
@@ -153,12 +154,13 @@ export default function HomePage() {
               {countWord(SCENARIOS.length)} that happened
             </dt>
             <dd className="text-onwood-soft">
-              {SCENARIOS.map((entry) => entry.title).join(', ')}. Sourced
+              {/* Titles hold commas of their own ("One rate, several economies"): a dot between them. */}
+              {SCENARIOS.map((entry) => entry.title).join(' · ')}. Sourced
               figures, and only what was known at the time.
             </dd>
           </div>
         </dl>
-      </section>
+      </details>
 
       {best.size > 0 && (
         <section aria-labelledby="best-heading" className="mt-10">
