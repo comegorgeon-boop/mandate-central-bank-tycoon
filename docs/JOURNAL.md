@@ -2060,3 +2060,12 @@ Result: about −50 words on every table and recap (first table 296, first recap
 The number appears only once, so the phone figure budget stays the same.
 
 **Why.** "Pas clair" (BRIEF phase 5), on the line every meeting after the first opens with.
+
+## 62 — Phase 5: "The standard" on a historical mandate's result
+
+**Done.** Played Volcker 1979 to its end on a phone:
+- **The comparison table overflowed.** It had a minimum width of 24rem, which cut the history column ("THEIR PATH, Y…", "Systemic bar…"). The minimum is gone, and the header is now "History"; it fits.
+- **The note under the table was about 1979 for every scenario.** It named the effective federal funds rate and the FOMC's reserve votes of 1979–82 under the ECB's and 1929's results too. It now says what holds for all seven, and adds the reserve-targeting sentence only under Volcker.
+- **The note sent players to `docs/SCENARIOS.md`** ("and a test fails if the two ever disagree"). A player has no repository, so that sentence is gone; the About page still describes the sourcing.
+
+**Why.** A false statement on four of the seven historical endings, and a table a phone could not show (BRIEF phase 5).
