@@ -89,9 +89,8 @@ export default function RecordsPage() {
     <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-10 text-onwood">
       <h1 className="font-display text-2xl font-semibold text-onwood">Records</h1>
       <p className="mt-2 text-sm text-onwood-soft">
-        Finished mandates, grouped by what they were. Scores are only
-        comparable inside a group: an easy tutorial and 1929-33 are different
-        problems and putting them on one ladder would say they were not.
+        Finished mandates, grouped by kind: a score only compares with the
+        others in its group.
       </p>
 
       {groups.size === 0 ? (

@@ -107,7 +107,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   {
     id: 'served',
     name: 'Served the term',
-    note: 'Reached the end of a mandate without it ending for you.',
+    note: 'Finished a mandate without being removed from it.',
     earned: served,
   },
   {
