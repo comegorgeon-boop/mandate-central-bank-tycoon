@@ -2069,3 +2069,11 @@ The number appears only once, so the phone figure budget stays the same.
 - **The note sent players to `docs/SCENARIOS.md`** ("and a test fails if the two ever disagree"). A player has no repository, so that sentence is gone; the About page still describes the sourcing.
 
 **Why.** A false statement on four of the seven historical endings, and a table a phone could not show (BRIEF phase 5).
+
+## 63 — Phase 5: supply-shock mandates, said shorter
+
+**Done.** On the Volcker result (phone):
+- **Under "What went wrong"**, the price-stability line ran on: "Costs were being pushed up from outside domestic demand for much of the mandate, so this counts for less than usual here — 57 % of the way toward the regime's own objective, which is the anchor and the total damage rather than the target itself." It now reads: "Much of it was costs pushed up from outside, which no rate removes, so this line weighs less here: you were judged more on expectations and on the damage done." The full account, with the share, is still in the report's own paragraph.
+- **The mascot's closing line** went from 57 words to 29: "Costs were pushed up from outside, and no rate removes that cause. Your rate held inflation below where it would have gone, which is all a rate can do there."
+
+**Why.** "Trop de texte, trop technique" (BRIEF phase 5), on the endings of 1972, 1979 and 2021.
