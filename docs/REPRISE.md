@@ -17,7 +17,7 @@
 
 > **Trap, 2026-12-06.** `tools/firstFive.mjs` overwrites its numbered files but never deletes them, so a shorter walk leaves older, higher-numbered ones behind (`19-bulletin.txt` from 4 December). These have caused two false alarms already, most recently a "neutral rate" contradiction fixed long before. Fixed the same day: the walk now clears its numbered files before writing.
 
-**The state in one line.** CAMPAGNE-EUROPE steps 1–3 are merged and deployed; latest deploy **e96c87ae** (the end-of-mandate report, true and plain, JOURNAL 56), offline clean against the site. Captures artifact version 1796509432-4759. **Now: phase 5's loop** — Build Europe first, then the Fed. Ideas still open: Britain's early entry without a de Gaulle veto (QUESTIONS #50, declined as a person's decision unless a mechanism is found); the founding economy's late-1980s boom (#48).
+**The state in one line.** CAMPAGNE-EUROPE steps 1–3 are merged and deployed; latest deploy **4173993e** (the rest of the score lines, plain, JOURNAL 57), offline clean against the site. Captures artifact version 1796509432-4759. **Now: phase 5's loop** — Build Europe first, then the Fed. Ideas still open: Britain's early entry without a de Gaulle veto (QUESTIONS #50, declined as a person's decision unless a mechanism is found); the founding economy's late-1980s boom (#48).
 
 ### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
 
