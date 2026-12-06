@@ -462,12 +462,14 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
   const road = useMemo(() => playEurope(run, stop.year), [run, stop.year])
   const signed = cardsOf(stop).filter((card) => decision?.cards.includes(card.id) === true)
   const lines: string[] = []
+  /** What each signed reform brings, now that it is won: the reward comes first (BRIEF: an immediate reaction). */
+  const gains: Array<{ readonly id: string; readonly when: string; readonly brings: string }> = []
   const step = vote?.step
   if (step !== undefined) {
     if (step.passed) {
       for (const card of signed.filter((c) => c.raise !== undefined || c.cap !== undefined || c.found !== undefined || c.adoptsMajority === true)) {
         const from = card.effective ?? stop.effective ?? stop.year
-        lines.push(from > stop.year + 1 ? `${card.label}: from ${from}.` : `${card.label}: in force.`)
+        gains.push({ id: card.id, when: from > stop.year + 1 ? `${card.label}, from ${from}` : `${card.label}, in force`, brings: card.brings })
       }
       for (const id of step.granted) lines.push(`${PolityName(id)} stays out of it.`)
     } else if (decision?.onRefusal === 'revote') {
@@ -479,7 +481,7 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
   for (const card of signed) {
     if (card.refuseEuro !== undefined || card.refuseEntry !== undefined || card.depart !== undefined) lines.push(`${card.label}.`)
   }
-  if (lines.length === 0) lines.push('Nothing new: Europe goes on as it is.')
+  if (lines.length === 0 && gains.length === 0) lines.push('Nothing new: Europe goes on as it is.')
   const now = stop.year < 1991 ? (road.founding?.final ?? road.final) : road.final
   const before = unionSupport(step?.before.support ?? now.support)
   const after = unionSupport(step?.after.support ?? now.support)
@@ -497,7 +499,12 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
           </span>
         }
       />
-      <ul data-effects className="space-y-1 text-base text-onwood">
+      <ul data-effects className="space-y-2 text-base text-onwood">
+        {gains.map((gain) => (
+          <li key={gain.id} data-gain={gain.id}>
+            <span className="font-semibold">{gain.when}.</span> <span className="text-good-onwood">+ {gain.brings}</span>
+          </li>
+        ))}
         {lines.map((line) => (
           <li key={line}>{line}</li>
         ))}
