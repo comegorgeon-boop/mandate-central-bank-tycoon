@@ -13,7 +13,22 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-05, evening) — START HERE
+## Now (2026-12-06, late) — INTERFACE SPRINT, START HERE
+
+**Usage limit reached mid-sprint.** `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
+- **Committed on `winter/phase-3-euro`, NOT yet merged to main or deployed** (latest deploy is still a79ab54e):
+  - the energy model (QUESTIONS #52);
+  - the screen on inflation without energy (JOURNAL 68);
+  - Build Europe's story following the player's choices (merged from a worktree, QUESTIONS #53).
+  - Tests 1548 green, lint 0 errors, words, figures 13/13 and classes green.
+  - Still to run before deploying: contrast (`contrast29.log` was started), `check:offline`, the merge to main and `npm run deploy`.
+- **Wave 1 was launched and STOPPED at the limit.** Four cockpit prototypes (A HUD, B Bloomberg, C NASA, D free) and the effect amplification (sprint part 8), each in a worktree under `.claude/worktrees/agent-*`, probably uncommitted. Check each worktree's `git status`; resume or relaunch.
+- Test round 1 is in JOURNAL 68. Still open from it:
+  - the committee's wings are never shown before the vote;
+  - a positive supply event shows prices +0.29;
+  - Build Europe's repeated recap.
+
+## Previously (2026-12-05, evening)
 
 > **Trap, 2026-12-06.** `tools/firstFive.mjs` overwrites its numbered files but never deletes them, so a shorter walk leaves older, higher-numbered ones behind (`19-bulletin.txt` from 4 December). These have caused two false alarms already, most recently a "neutral rate" contradiction fixed long before. Fixed the same day: the walk now clears its numbered files before writing.
 
