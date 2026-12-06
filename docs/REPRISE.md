@@ -15,7 +15,7 @@
 
 ## Now (2026-12-05, evening) — START HERE
 
-**The state in one line.** CAMPAGNE-EUROPE steps 1–3 are merged and deployed; latest deploy **7dd30b8a** (the home page, shorter, JOURNAL 53), offline clean against the site. Captures artifact version 1796509432-4759. **Now: phase 5's loop** — Build Europe first, then the Fed. Ideas still open: Britain's early entry without a de Gaulle veto (QUESTIONS #50, declined as a person's decision unless a mechanism is found); the founding economy's late-1980s boom (#48).
+**The state in one line.** CAMPAGNE-EUROPE steps 1–3 are merged and deployed; latest deploy **ab1d9994** (a paper's figures printed once, JOURNAL 54), offline clean against the site. Captures artifact version 1796509432-4759. **Now: phase 5's loop** — Build Europe first, then the Fed. Ideas still open: Britain's early entry without a de Gaulle veto (QUESTIONS #50, declined as a person's decision unless a mechanism is found); the founding economy's late-1980s boom (#48).
 
 ### The absolute priority: `docs/CAMPAGNE-EUROPE.md` ("Build Europe")
 
