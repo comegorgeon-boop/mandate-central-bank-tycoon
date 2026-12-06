@@ -1979,3 +1979,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** Between meetings, the market cards read "6.06" and "+0.17 over the interval" with no unit, so a yield and an index looked alike. Yields now read "6.06 %" and "+0.17 pt", the credit spread "2.75 pp". An index stays bare: its name says what it is.
 
 **Why.** "Trop technique, pas clair" (BRIEF phase 5): a number without a unit is a number the player has to guess.
+
+## 51 — Phase 5: the seed folds on the setup screen
+
+**Done.** The setup screen gave the seed a heading, a sentence, an input and a button: five lines a newcomer has no use for. It now folds under "Seed · 6Q5P-V4YX". The fold shows the seed itself, and opening it gives the input and the random button back. A blank seed's warning stays outside the fold, so it can't be hidden. `tools/drive.mjs` and `tools/offline.mjs` open the fold before filling the seed.
+
+**Why.** "Trop technique" (BRIEF phase 5), on the second screen every chair player sees.
