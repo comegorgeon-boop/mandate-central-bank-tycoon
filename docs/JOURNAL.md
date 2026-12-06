@@ -2050,3 +2050,13 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** At meeting 24 of an ECB medium mandate (phone), the growth gauge showed **−0.1 %** with the word **"growing"** under it. The guard counts as breached only at its floor, so anything between that floor and zero fell through to "growing". It now reads "stalling" below zero, "shrinking" at the floor, and "growing" from zero up. The word comes from a pure function, `components/terminal/cursorWord.ts`, which has tests.
 
 **Why.** A gauge that contradicts its own figure is the worst kind of "pas clair" (BRIEF phase 5).
+
+## 61 — Phase 5: "Your policy" says which way
+
+**Done.** The recap strip at the top of each meeting read "YOUR POLICY +0.92 %", then "unemployment rate, against doing nothing" beside a green "+90 banked". It did not say that the figure is a difference, nor which way it goes, and "%" made it look like a rate. Now:
+- the unit is "pt" (a difference of percentages);
+- the line reads "unemployment rate higher than if you had done nothing" (or "lower").
+
+The number appears only once, so the phone figure budget stays the same.
+
+**Why.** "Pas clair" (BRIEF phase 5), on the line every meeting after the first opens with.
