@@ -266,10 +266,11 @@ export default function SetupPage() {
       </fieldset>
       )}
 
-      <section className="mt-6" aria-labelledby="seed-heading">
-        <h2 id="seed-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          Scenario seed
-        </h2>
+      {/* Folded: a newcomer does not need it, and the fold shows the seed itself (CLAUDE.md: a folded panel says its state). */}
+      <details data-seed className="mt-6">
+        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-onwood-soft">
+          Seed · <span className="font-mono normal-case">{trimmed.length === 0 ? 'none' : seed}</span>
+        </summary>
         <p className="mt-1 text-sm text-onwood-soft">Same seed, same game.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="seed-input">
@@ -290,12 +291,12 @@ export default function SetupPage() {
             Random seed
           </button>
         </div>
-        {trimmed.length === 0 && (
-          <p className="mt-2 text-xs text-accent-onwood">
-            Enter a seed of at least one letter or digit.
-          </p>
-        )}
-      </section>
+      </details>
+      {trimmed.length === 0 && (
+        <p className="mt-2 text-xs text-accent-onwood">
+          Enter a seed of at least one letter or digit.
+        </p>
+      )}
 
       <SettingsPanel className="mt-8" />
 

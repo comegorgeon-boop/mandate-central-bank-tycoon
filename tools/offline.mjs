@@ -118,6 +118,7 @@ async function withTheWireCut() {
     await page.locator('[data-scenario="fictional"]').click()
     await page.locator('[data-institution="fed"]').click()
     await page.locator('[data-difficulty="easy"]').click()
+    await page.evaluate(() => document.querySelector('[data-seed]')?.setAttribute('open', '')) // the seed is folded
     const seed = page.locator('#seed-input')
     await seed.fill('')
     await seed.fill('OFFLINE')

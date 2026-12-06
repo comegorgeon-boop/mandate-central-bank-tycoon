@@ -199,6 +199,7 @@ export async function startMandate(
     await click(`[data-scenario="${scenario}"]`)
   }
 
+  await page.evaluate(() => document.querySelector('[data-seed]')?.setAttribute('open', '')) // the seed is folded
   const input = page.locator('#seed-input')
   await input.fill('')
   await input.fill(seed)
