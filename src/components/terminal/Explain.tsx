@@ -658,7 +658,7 @@ export function MandateGauges({
                 {reading.rank === 'primary'
                   ? 'primary'
                   : reading.rank === 'subordinate'
-                    ? 'without prejudice'
+                    ? 'after prices'
                     : reading.rank === 'guard'
                       ? 'do not break'
                       : 'equal'}
