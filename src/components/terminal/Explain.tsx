@@ -412,8 +412,8 @@ export function ShockPanel({
               </div>
 
               <div className="mt-1 flex items-center gap-3 font-mono text-2xs tabular-nums">
-                <span className={shock.onInflation >= 0 ? 'text-bad' : 'text-good'}>
-                  prices {shock.onInflation >= 0 ? '+' : '−'}
+                <span className={shock.fading ? 'text-ink-soft' : shock.onInflation >= 0 ? 'text-bad' : 'text-good'}>
+                  {shock.fading ? 'fading, prices ' : 'prices '}{shock.onInflation >= 0 ? '+' : '−'}
                   {Math.abs(shock.onInflation).toFixed(2)}
                 </span>
                 <span className={shock.onJobs >= 0 ? 'text-bad' : 'text-good'}>

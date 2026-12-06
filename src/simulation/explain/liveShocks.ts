@@ -48,6 +48,12 @@ export interface LiveShock {
   readonly remaining: number
   /** Meetings until the last queued effect lands. */
   readonly meetingsLeft: number
+  /**
+   * True when what is still to come on prices runs against the event's own
+   * first impact: a shock wearing off, not a new push. "Import route reopens"
+   * read as "prices +0.29" — the relief fading — to a tester (December 2026).
+   */
+  readonly fading: boolean
   /** Signed effect still to arrive, in points of inflation. */
   readonly onInflation: number
   /** Signed effect still to arrive, in points of unemployment. */
@@ -125,6 +131,11 @@ export function liveShocks(state: SimulationState, limit = 3): readonly LiveShoc
 
     if (lastStep < 0) continue
 
+    const firstImpact = record.immediate
+      .filter((effect) => TO_INFLATION.has(effect.variable))
+      .reduce((sum, effect) => sum + effect.delta, 0)
+    const fading = firstImpact * onInflation < 0
+
     const stepsLeft = lastStep - state.stepIndex
     const stepsTotal = Math.max(1, lastStep - record.meetingIndex * SUBSTEPS_PER_MEETING)
 
@@ -134,6 +145,7 @@ export function liveShocks(state: SimulationState, limit = 3): readonly LiveShoc
       character: definition.shockCharacter,
       remaining: Math.max(0, Math.min(1, stepsLeft / stepsTotal)),
       meetingsLeft: Math.max(1, Math.round(stepsLeft / SUBSTEPS_PER_MEETING)),
+      fading,
       onInflation,
       onJobs,
       treatment: TREATMENT[definition.shockCharacter],
