@@ -274,7 +274,30 @@ describe('the eras and the grand recap', () => {
     // One theory open, the rest folded under a header that says how many.
     expect(q('[data-more-lessons] summary')?.textContent).toMatch(/(One|\d) more theor(y|ies) you lived/)
     expect(q('[data-final-score]')?.getAttribute('data-gap')).toMatch(/^-?\d+$/)
+    // The final names the choices that moved the score, each against history's at its stop.
+    const movers = all('[data-mover]')
+    expect(movers.length).toBeGreaterThan(0)
+    expect(movers.length).toBeLessThanOrEqual(3)
+    for (const li of movers) expect(li.textContent).toMatch(/^\d{4} · .+[+−]\d+$/)
   }, 60_000)
+
+  it('1950: cards that exclude each other wear round marks, and the line says so', () => {
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'medium')
+    seeded('fifty', 'arrival')
+    open()
+    click('[data-primary]') // arrival → the Schuman moment
+    click('[data-primary]') // → the cards
+    expect(phase()).toBe('cards')
+    expect(q('[data-story-line]')?.textContent).toMatch(/only one/)
+    expect(q('[data-option="coal"]')?.hasAttribute('data-exclusive')).toBe(true)
+    expect(q('[data-option="fta"]')?.hasAttribute('data-exclusive')).toBe(true)
+    expect(q('[data-option="union"]')?.hasAttribute('data-exclusive')).toBe(false)
+    click('[data-option="coal"]')
+    click('[data-option="union"]')
+    click('[data-option="fta"]')
+    const pressed = all('[data-option][aria-pressed="true"]').map((b) => b.getAttribute('data-option'))
+    expect(pressed.sort()).toEqual(['fta', 'union'])
+  })
 
   it('a failed era says why: its chain of causes, each with the theory that predicted it', () => {
     // The bare euro (part 6, road 5): Maastricht's money and nothing else.

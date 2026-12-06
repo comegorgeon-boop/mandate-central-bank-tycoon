@@ -12,6 +12,9 @@ import {
   adviserDecision,
   cardAvailable,
   cardsOf,
+  cardsOn,
+  momentOf,
+  weightiestChoices,
   hashGaussian,
   nextStop,
   playEurope,
@@ -51,6 +54,7 @@ import {
   polityName,
   foundingRecap,
   integrationGain,
+  sameGain,
   shockRows,
   strikingLine,
   theoryOfEra,
@@ -177,7 +181,7 @@ function MomentScreen({ view, seed, onNext }: { readonly view: StopView; readonl
   const top = Math.max(1, ...rows.flatMap((row) => [row.yours, row.record]))
   return (
     <section data-screen="moment" data-stop={stop.id}>
-      <Top year={String(stop.year)} kicker={stop.title} line={stop.moment} />
+      <Top year={String(stop.year)} kicker={stop.title} line={momentOf(view)} />
       {rows.length > 0 && (
         <>
           <p className="text-sm text-onwood-soft">The worst unemployment ahead, if you add nothing:</p>
@@ -220,12 +224,15 @@ function MomentScreen({ view, seed, onNext }: { readonly view: StopView; readonl
 function ReformCardButton({
   card,
   chosen,
+  exclusive,
   advised,
   projection,
   onToggle,
 }: {
   readonly card: ReformCard
   readonly chosen: boolean
+  /** One of a group that excludes each other: a round mark (◉/○), not a box. */
+  readonly exclusive: boolean
   readonly advised: boolean
   readonly projection: string | null
   readonly onToggle: () => void
@@ -234,13 +241,14 @@ function ReformCardButton({
     <button
       type="button"
       data-option={card.id}
+      data-exclusive={exclusive || undefined}
       aria-pressed={chosen}
       onClick={onToggle}
       className={`w-full rounded-lg border-2 px-4 py-3 text-left ${chosen ? 'border-edge-accent bg-inset' : 'border-edge-room'}`}
     >
       <span className="flex flex-wrap items-center gap-2">
         <span aria-hidden className="text-lg text-accent-onwood">
-          {chosen ? '☑' : '☐'}
+          {exclusive ? (chosen ? '◉' : '○') : chosen ? '☑' : '☐'}
         </span>
         <span className="text-lg font-semibold text-onwood">{card.label}</span>
         {card.history === true && (
@@ -295,7 +303,12 @@ function CardsScreen({
   readonly onPropose: () => void
 }) {
   const { stop } = view
-  const cards = useMemo(() => cardsOf(stop).filter((card) => cardAvailable(card, view.standing, view.founding)), [stop, view.standing, view.founding])
+  const cards = useMemo(() => cardsOn(view).filter((card) => cardAvailable(card, view.standing, view.founding)), [view])
+  // Cards of one group exclude each other: they wear round marks, and the line says so.
+  const exclusive = useMemo(
+    () => new Set(cards.filter((card) => card.group !== undefined && cards.some((o) => o !== card && o.group === card.group)).map((card) => card.id)),
+    [cards],
+  )
   const advised = useMemo(() => (difficulty === 'easy' ? adviserDecision(view).cards : []), [difficulty, view])
   const projections = useMemo(
     () => (difficulty === 'medium' ? Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card)])) : null),
@@ -334,7 +347,7 @@ function CardsScreen({
   const polls = Math.max(0, Math.min(1, preview.passes + hashGaussian(0, 0.15, run.seed, stop.id, selected.join('+'))))
   return (
     <section data-screen="cards" data-choice={stop.id}>
-      <Top year={String(stop.year)} kicker={stop.title} line="Sign one or more. Each reform costs support." />
+      <Top year={String(stop.year)} kicker={stop.title} line={exclusive.size > 0 ? 'Sign one or more. Round marks: only one of them.' : 'Sign one or more. Each reform costs support.'} />
       <SupportGauge value={supportAfter} />
       <ByCountry support={view.state.support} />
       <SovereigntyGauge architecture={preview.to} founding={preview.foundingTo ?? view.founding} />
@@ -359,6 +372,7 @@ function CardsScreen({
             key={card.id}
             card={card}
             chosen={selected.includes(card.id)}
+            exclusive={exclusive.has(card.id)}
             advised={advised.includes(card.id)}
             projection={projections?.[card.id] ?? null}
             onToggle={() => onSelect(toggleCard(stop, selected, card.id))}
@@ -803,6 +817,8 @@ function FinalScreen({
     const refused = refusalOfEra(road, start, LAST_YEAR)
     return [...(refused === null ? [] : [refused]), ...economicChain(road.outcome, 1999, LAST_YEAR, standing)].slice(0, 3)
   }, [better, road, start, standing])
+  // The choices that moved the score most, each against history's at the same stop (QUESTIONS #53).
+  const movers = useMemo(() => weightiestChoices(run), [run])
   const [first, ...rest] = euro ? chapters : []
   return (
     <section data-screen="final" data-final-recap>
@@ -820,7 +836,15 @@ function FinalScreen({
           <li data-era={1950} className="flex justify-between border-t border-edge-room py-1">
             <span className="text-onwood-soft">1950–1990</span>
             <span className="text-onwood">
-              Market +{integrationGain(road.founding.outcome, 1990).toFixed(0)} % <span className="text-onwood-soft">· history +{integrationGain(history.founding, 1990).toFixed(0)} %</span>
+              {sameGain(integrationGain(road.founding.outcome, 1990), integrationGain(history.founding, 1990)) ? (
+                <>
+                  Market +{integrationGain(road.founding.outcome, 1990).toFixed(0)} % <span className="text-onwood-soft">· same market as history</span>
+                </>
+              ) : (
+                <>
+                  Market +{integrationGain(road.founding.outcome, 1990).toFixed(0)} % <span className="text-onwood-soft">· history +{integrationGain(history.founding, 1990).toFixed(0)} %</span>
+                </>
+              )}
             </span>
           </li>
         )}
@@ -857,6 +881,24 @@ function FinalScreen({
       <p data-final-score data-gap={gap} className="mt-4 text-sm text-onwood">
         Against history: <CountUp to={gap} /> <span className="text-onwood-soft">points</span>
       </p>
+      {movers.length > 0 && (
+        <div data-movers className="mt-2 text-sm">
+          <p className="text-onwood-soft">What moved it most, each against history’s choice:</p>
+          <ul className="mt-1 space-y-1">
+            {movers.map((m) => (
+              <li key={m.stop.id} data-mover={m.stop.id} className="flex justify-between gap-3 border-t border-edge-room py-1">
+                <span className="text-onwood">
+                  {m.stop.year} · {m.cards.map((c) => c.label).join(', ')}
+                </span>
+                <span className={`tabular-nums font-semibold ${m.points > 0 ? 'text-good-onwood' : 'text-bad-onwood'}`}>
+                  {m.points > 0 ? '+' : '−'}
+                  {Math.round(Math.abs(m.points))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <SupportGauge value={unionSupport(road.final.support)} />
       <BalassaGauge architecture={standing} />
       <p data-rodrik={rodrik(standing).corner} className="mt-3 text-sm text-onwood-soft">

@@ -434,6 +434,10 @@ export {
   adviserDecision,
   cardAvailable,
   cardsOf,
+  cardsOn,
+  momentOf,
+  premiseHolds,
+  weightiestChoices,
   historyDecision,
   historyRun,
   nextStop,
@@ -446,7 +450,7 @@ export {
   toggleCard,
   voteAt,
 } from './euro/europe.ts'
-export type { EraId, EuropeDecision, EuropeRun, EuropeStop, Preview, ReformCard, StopView } from './euro/europe.ts'
+export type { EraId, EuropeDecision, EuropeRun, EuropeStop, Preview, ReformCard, StopView, StoryFacts, WeighedChoice } from './euro/europe.ts'
 export {
   FOUNDING_MEMBERS,
   FOUNDING_FIRST_YEAR,

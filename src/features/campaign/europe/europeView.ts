@@ -58,6 +58,9 @@ export function integrationGain(outcome: FoundingOutcome, year: number): number 
   return y.members.reduce((sum, m) => sum + (FOUNDING_MEMBERS.find((f) => f.id === m.id)?.weight ?? 0) * m.tradeGain, 0)
 }
 
+/** Two market gains that read the same once rounded. */
+export const sameGain = (mine: number, past: number): boolean => mine.toFixed(0) === past.toFixed(0)
+
 /** The founding era's line and theory (the recap of 1950–1990). */
 export function foundingRecap(
   yours: FoundingOutcome,
@@ -79,7 +82,11 @@ export function foundingRecap(
           line: 'Without a customs union, Europe stays on the lowest rungs: each market keeps its barriers, and the gains of scale and competition (Krugman) stay small.',
         }
   return {
-    text: `By 1990, the market you built adds ${mine.toFixed(0)} % to Europe’s output. History’s added ${past.toFixed(0)} %.`,
+    // The market counts only the trade and farm rungs: the same rungs as history give the same figure,
+    // and saying it twice ("8 %… history 8 %") made every other choice look decorative.
+    text: sameGain(mine, past)
+      ? `By 1990, the market you built adds ${mine.toFixed(0)} % to Europe’s output, as much as history’s: your other choices weigh elsewhere.`
+      : `By 1990, the market you built adds ${mine.toFixed(0)} % to Europe’s output. History’s added ${past.toFixed(0)} %.`,
     good: mine >= past - 0.5,
     theory,
   }
