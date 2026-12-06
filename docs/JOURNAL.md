@@ -1985,3 +1985,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** The setup screen gave the seed a heading, a sentence, an input and a button: five lines a newcomer has no use for. It now folds under "Seed · 6Q5P-V4YX". The fold shows the seed itself, and opening it gives the input and the random button back. A blank seed's warning stays outside the fold, so it can't be hidden. `tools/drive.mjs` and `tools/offline.mjs` open the fold before filling the seed.
 
 **Why.** "Trop technique" (BRIEF phase 5), on the second screen every chair player sees.
+
+## 52 — Phase 5, the ECB: plain words on the gauges
+
+**Done.** On the ECB's first meeting, unemployment's gauge was tagged "WITHOUT PREJUDICE". That is the treaty's phrase: employment is pursued without prejudice to price stability. A newcomer can't read it. The tag now says "AFTER PRICES"; inflation keeps "PRIMARY". The "What am I trying to do?" panel still quotes the treaty, in context, for the player who opens it.
+
+**Why.** "Trop technique" (BRIEF phase 5): a label on the default screen must be readable in one glance.
