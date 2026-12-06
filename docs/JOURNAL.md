@@ -1958,3 +1958,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** Long country names were cut on Build Europe's narrow columns: "Belgium and th…", "The United Kin…", "The Netherla…". Every bar row, vote row and the by-country list now uses a short name: Britain, Netherlands, Belgium & co. Sentences keep the full names.
 
 **Why.** A truncated name is the first thing a player cannot read on a vote screen, and it is the screen where the country matters most.
+
+## 48 — Phase 5: the effect screen rewards first
+
+**Done.** After a vote, "What changes now" listed "Pool coal and steel: from 1952." under "Support falls by 1." It said the cost and the date, never the gain. Each won reform now reads its own "brings" line in green, after its name and its date: "Police competition from Brussels, from 1990. + Mergers and state aid answer to the Commission…". The support line stays at the top. A date already in a card's name is not repeated.
+
+**Why.** "Not enough dopamine" (BRIEF phase 5): the moment a treaty passes is the player's win, and the screen read like an invoice.
