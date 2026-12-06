@@ -350,7 +350,7 @@ function contributors(state: SimulationState, id: EndConditionId): RawFactor[] {
     {
       label: 'Expectations anchor',
       weight: (1 - latent.anchoring) * 3,
-      detail: `Anchoring stood at ${latent.anchoring.toFixed(2)}, against 1.00 for fully pinned expectations.`,
+      detail: `Expectations were ${Math.round(latent.anchoring * 100)} % anchored, where 100 % is fully pinned.`,
     },
   ]
 
@@ -537,9 +537,9 @@ function contributors(state: SimulationState, id: EndConditionId): RawFactor[] {
           label: 'The Council came apart',
           weight: 3.4,
           detail:
-            'Members stopped converging. A president who cannot carry the ' +
-            'Governing Council is finished in substance whatever the Treaty says — ' +
-            'which is what Weber and Stark demonstrated in 2011.',
+            // The summary above already says a president who loses the Council is finished.
+            'Members stopped converging: the kind of split that led Weber and Stark ' +
+            'to resign from the ECB in 2011.',
         },
         {
           label: 'Fragmentation',

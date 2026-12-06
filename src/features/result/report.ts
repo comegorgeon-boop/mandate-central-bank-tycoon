@@ -107,11 +107,9 @@ function describeWhatHappened(
   }
 
   if (outcome.status === 'failed' && outcome.summary !== null) {
-    const leadingFactor = outcome.causalChain[0]
-    paragraphs.push(
-      `${outcome.summary}` +
-        (leadingFactor !== undefined ? ` ${leadingFactor.detail}` : ''),
-    )
+    // The causes are listed, weighted, under "How it ended" just below: the
+    // leading one repeated here printed "spreads reached 383 basis points" twice.
+    paragraphs.push(outcome.summary)
   } else if (outcome.status === 'completed' && outcome.triggered !== 'objective_met') {
     // An easy mandate that ends on its objective ends early: the header says
     // "repaired and held in 19 meetings", and this line contradicted it.
