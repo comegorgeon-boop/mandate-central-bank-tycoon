@@ -1,10 +1,8 @@
 import {
-  explainInflation,
   inflationTargetFor,
   unemploymentGap,
   type RunSession,
   publishedView,
-  getDifficulty,
   hasArrived,
   type TutorAdvice,
   type PolicyPackage,
@@ -92,10 +90,11 @@ export function readOrder(session: RunSession): MeetingOrder {
   // that reads the truth. `explain/published.ts`.
   const latent = publishedView(state, session.observation)
   const target = inflationTargetFor(config)
-  const inflation = explainInflation(latent, config)
   const jobsGap = unemploymentGap(latent)
 
-  const priceMiss = inflation.gap
+  // On the board's figure, inflation without energy (QUESTIONS #52). Energy
+  // has its own line under the gauge, said once, as out of reach.
+  const priceMiss = latent.inflationCore - target
   const absPrice = Math.abs(priceMiss)
   const absJobs = Math.abs(jobsGap)
 
@@ -121,50 +120,20 @@ export function readOrder(session: RunSession): MeetingOrder {
   /* ── Inflation is the problem ─────────────────────────────────────────── */
   if (priceUrgency >= jobsUrgency && absPrice > MATERIAL) {
     const rising = priceMiss > 0
-    const leg = inflation.leading
-    const outOfReach = Math.abs(priceMiss - inflation.reachable)
-
     const command = rising
       ? 'Bring inflation back down.'
       : 'Get inflation back up to target.'
 
     /*
-     * **The unreachable share goes in the first sentence, not the second.**
-     *
-     * This was the other way round, and `dev/orderOnly.ts` found it: a reader
-     * that sees only the order line kept tightening into a cost-push shock
-     * the rate could not touch, and nine of forty easy mandates ended in a
-     * banking crisis of the reader's own making. The clause that prevents
-     * exactly that — *"1.2 of those points will not answer to you"* — was in
-     * the second sentence, which the quick surface drops to stay inside its
-     * word budget.
-     *
-     * So the one screen that shows a single sentence was showing the single
-     * sentence that does not contain the warning. Distance and reachability
-     * now travel together, because a distance you cannot close is a
-     * different instruction from a distance you can.
+     * The miss is now inflation without energy (QUESTIONS #52), so it no
+     * longer needs the clause that once kept an order-only reader from
+     * tightening into energy (`dev/orderOnly.ts`, nine of forty easy mandates
+     * lost to a banking crisis): the energy is not in the number. It has its
+     * own line under the gauge, said once, as out of reach.
      */
-    // Only where the difficulty shows shock evidence: the split is computed
-    // from the true drivers, and at hard the diagnosis is withheld on purpose
-    // (`showsShockEvidence`, QUESTIONS #30).
-    const diagnosed = getDifficulty(config.difficulty).showsShockEvidence
-    // And only when the unreachable part is *of* the miss: same direction, no
-    // larger. Inflation 0.9 below target with energy still pushing up printed
-    // "0.9 points below … and 2.4 of them energy" — found playing ECB medium.
-    const ofTheMiss =
-      Math.sign(priceMiss - inflation.reachable) === Math.sign(priceMiss) &&
-      outOfReach <= absPrice + 1e-9
-    const unreachable =
-      diagnosed && ofTheMiss && leg !== null && leg.answersToRates === 'no' && leg.share > 0.3
     const parts: string[] = [
-      unreachable
-        ? `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective, and ${outOfReach.toFixed(1)} of them ${leg.label}: the rate can slow those, not remove them.`
-        : `${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective.`,
+      `Without energy, ${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective.`,
     ]
-
-    if (diagnosed && leg !== null && leg.share > 0.3 && !unreachable) {
-      parts.push(`Mostly ${leg.label}.`)
-    }
 
     // The cost of inaction, from the engine's own persistence: an unanchored
     // anchor is what turns a miss into a spiral, so that is what is quoted.

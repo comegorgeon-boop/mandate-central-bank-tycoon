@@ -194,6 +194,16 @@ export interface OpeningDamage {
   readonly potentialGrowth: number
   /** How loose the anchor already is. Subtracted. */
   readonly anchoring: number
+  /**
+   * An energy shock that has just hit, rather than a wreck expectations have
+   * already followed (QUESTIONS #52): core, one-year and long-run
+   * expectations stand this far over target, and the rest of the headline
+   * miss is energy. Whether that energy then reaches expectations and wages
+   * is what the run's hidden anchor decides — and what the chair has to read.
+   * Absent, the old wreck: core just under headline, expectations 60 % and
+   * 30 % of the way up.
+   */
+  readonly freshEnergy?: { readonly core: number; readonly short: number; readonly long: number }
 }
 
 export const OPENING_DAMAGE: Readonly<Record<Difficulty, OpeningDamage>> = {
@@ -234,12 +244,13 @@ export const OPENING_DAMAGE: Readonly<Record<Difficulty, OpeningDamage>> = {
    */
   medium: {
     inflationOverTarget: 5.0,
-    outputGap: -5.0,
+    outputGap: -2.5,
     gapMomentum: 0,
     supplyShock: 1.4,
     // Capacity intact: medium's third reading is the healthy one.
     potentialGrowth: 0,
     anchoring: 0.18,
+    freshEnergy: { core: 1.5, short: 1.2, long: 0.5 },
   },
 
   /*
@@ -459,11 +470,19 @@ function damaged(
   return {
     ...latent,
     inflationHeadline: hurtInflation,
-    inflationCore: hurtInflation - 0.4,
+    inflationCore:
+      damage.freshEnergy === undefined ? hurtInflation - 0.4 : target + damage.freshEnergy.core,
     // Expectations have followed it most of the way up, which is what makes
-    // the repair cost something rather than being a matter of waiting.
-    expectedInflationShort: target + damage.inflationOverTarget * 0.6,
-    expectedInflationLong: target + damage.inflationOverTarget * 0.3,
+    // the repair cost something rather than being a matter of waiting —
+    // unless the shock is fresh energy, which they have barely begun to read.
+    expectedInflationShort:
+      damage.freshEnergy === undefined
+        ? target + damage.inflationOverTarget * 0.6
+        : target + damage.freshEnergy.short,
+    expectedInflationLong:
+      damage.freshEnergy === undefined
+        ? target + damage.inflationOverTarget * 0.3
+        : target + damage.freshEnergy.long,
     anchoring: clamp(latent.anchoring - damage.anchoring, 0.2, 1),
     outputGap: damage.outputGap,
     unemployment: clamp(unemployment, 1.5, 20),

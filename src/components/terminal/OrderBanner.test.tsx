@@ -14,7 +14,7 @@ describe('OrderBanner early remedies (BRIEF, PHASE 2bis, point 6)', () => {
       />,
     )
     expect(screen.getByText(/Risk: systemic banking crisis/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Act' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Do it now, rate held' }))
     expect(onAct).toHaveBeenCalledOnce()
   })
 })

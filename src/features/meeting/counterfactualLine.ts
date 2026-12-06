@@ -91,7 +91,10 @@ export function counterfactualLine(
     (a, b) =>
       Math.abs(b.total) * 10 ** b.decimals - Math.abs(a.total) * 10 ** a.decimals,
   )
-  const lead = ranked[0]
+  // The objective leads once it has moved at all: "what did my decision
+  // change" is answered first on the figure the chair is aiming at.
+  const objective = ranked.find((entry) => entry.seriesId === 'core_inflation' && Math.abs(entry.total) >= ARRIVED)
+  const lead = objective ?? ranked[0]
 
   if (Math.abs(lead.total) < ARRIVED) {
     return {
@@ -109,7 +112,8 @@ export function counterfactualLine(
     }
   }
 
-  const noun = lead.label.toLowerCase()
+  // Named as the board names it, so the line and the gauge are one figure.
+  const noun = lead.seriesId === 'core_inflation' ? 'inflation without energy' : lead.label.toLowerCase()
   const dominant = dominantLever(lead)
   const unit = lead.unit.startsWith('%') ? '%' : lead.unit
   const show = (value: number): string => `${value.toFixed(lead.decimals)} ${unit}`

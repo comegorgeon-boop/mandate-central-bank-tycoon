@@ -613,7 +613,13 @@ export const GREAT_CONTRACTION_1929: Scenario = {
       // mandates, no competent one, and never the historical path
       // (`dev/endingCandidates.ts`, `scenarios/historySurvives.test.ts`): the
       // printed -10.74 was one month, not four meetings.
-      failInflation: -10,
+      //
+      // **Twelve since QUESTIONS #52**, by the same procedure: with energy
+      // reaching core only through the anchor, one historical seed in twenty
+      // (fate-2) ended on this bar at -10 and still at -11. At -12 history
+      // survives every seed and the ending still fires on 2 of 4 wrecker
+      // chairs (`dev/deadEndings.ts`).
+      failInflation: -12,
       watchInflation: -3,
     },
     bankingCrisis: {

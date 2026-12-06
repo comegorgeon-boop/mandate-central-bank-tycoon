@@ -135,7 +135,11 @@ export function MeetingScreen({
   // A quick meeting the player has chosen to open. Reset on every meeting,
   // because the component is remounted at each one.
   const [roomOpen, setRoomOpen] = useState(false)
-  const quick = tempo === 'quick' && !roomOpen
+  // A full meeting the player has chosen to take on the simple surface. The
+  // room opened by itself on a crisis with no way back, and a newcomer lost it
+  // there (naive tester, December 2026).
+  const [simpleChosen, setSimpleChosen] = useState(false)
+  const quick = (tempo === 'quick' || simpleChosen) && !roomOpen
   // Easy's tutor (`policy/tutor.ts`): its instruction is the order, and one
   // tap submits exactly its package. Null on medium and hard.
   const tutor = useMemo(() => tutorAdvice(session), [session])
@@ -265,6 +269,9 @@ export function MeetingScreen({
             committed:
               lastDecision.package.communication?.commitment === 'conditional_path' ||
               lastDecision.package.communication?.commitment === 'strong_commitment',
+            promisedBy: lastDecision.package.pledge?.by ?? null,
+            // A tester published a leaning and read "No path was published".
+            leaning: lastDecision.package.communication?.commitment === 'weak_bias',
           },
         })
 
@@ -373,6 +380,11 @@ export function MeetingScreen({
           <IntervalPlayer
             frames={session.interval}
             onDone={() => setPlayingInterval(false)}
+            move={
+              lastDecision === undefined
+                ? null
+                : (lastDecision.package.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0)
+            }
           />
         </div>
       ) : showReaction && session.previousObservation !== null && session.onTheDay !== null ? (
@@ -509,6 +521,22 @@ export function MeetingScreen({
             </p>
           )}
 
+          {!quick && (
+            <div className="mt-2 px-2">
+              <button
+                type="button"
+                data-simple-view=""
+                onClick={() => {
+                  setRoomOpen(false)
+                  setSimpleChosen(true)
+                }}
+                className="rounded border border-edge-room px-2 py-1 font-mono text-2xs uppercase tracking-[0.14em] text-onwood-soft hover:bg-inset hover:text-onwood"
+              >
+                ← Back to the simple view
+              </button>
+            </div>
+          )}
+
           {quick ? (
             <QuickMeeting
               session={session}
@@ -516,6 +544,7 @@ export function MeetingScreen({
               onConfirm={onConfirm}
               onOpenRoom={() => {
                 setRoomOpen(true)
+                setSimpleChosen(false)
                 /*
                  * **Land on the desk, where the advisers are arguing.**
                  *

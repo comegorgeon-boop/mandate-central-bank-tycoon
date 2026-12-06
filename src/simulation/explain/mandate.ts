@@ -96,13 +96,15 @@ export function readMandate(latent: LatentState, config: RunConfig): MandateBoar
   const jobsGap = unemploymentGap(latent)
   const ecb = config.institution === 'ecb'
 
+  // Inflation without energy: what the rate controls and what the score bills
+  // (QUESTIONS #52). Energy is drawn beside it, once, as out of reach.
   const inflation: MandateReading = {
     id: 'inflation',
-    label: 'Inflation',
+    label: 'Inflation without energy',
     kind: 'target',
-    value: latent.inflationHeadline,
+    value: latent.inflationCore,
     objective: target,
-    distance: latent.inflationHeadline - target,
+    distance: latent.inflationCore - target,
     scale: 6,
     unit: '%',
     decimals: 1,
@@ -112,8 +114,8 @@ export function readMandate(latent: LatentState, config: RunConfig): MandateBoar
     // resolution, narrow enough that the zone is a place and not a hairline.
     track: { min: target - 4, max: target + 4 },
     meaning:
-      'What a week of shopping costs against a year ago. Above the objective ' +
-      'for long enough and people stop believing it will come back.',
+      'Prices against a year ago, leaving out energy, which no interest rate ' +
+      'reaches. This is the part your rate moves, and the part you are judged on.',
   }
 
   const unemployment: MandateReading = {

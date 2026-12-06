@@ -9,7 +9,16 @@ reprends tout seul quand elle revient.
 
 ---
 
-## PRIORITÉ ABSOLUE — LA CAMPAGNE « CONSTRUIRE L'EUROPE » (5 déc. 2026)
+## PRIORITÉ ABSOLUE
+
+### 1. LE SPRINT INTERFACE — avant tout le reste jusqu'au mardi 8 déc. 2026, 9 h (Paris)
+
+Voir `docs/SPRINT-INTERFACE.md`, et le suivre. Il vaut pour les deux modes (le
+mandat et Construire l'Europe). Le plugin frontend-design sert pour toute
+l'interface. Aucune question au joueur, sauf le choix de la direction
+artistique — et même là, ne pas attendre.
+
+### 2. LA CAMPAGNE « CONSTRUIRE L'EUROPE » (5 déc. 2026)
 
 Voir `docs/CAMPAGNE-EUROPE.md`, à implémenter dans l'ordre de sa partie 9.
 Il remplace le parcours de `docs/STORYBOARD-EURO.md` ; les quatre règles

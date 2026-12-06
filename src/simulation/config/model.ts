@@ -30,6 +30,19 @@ export const PHILLIPS = {
   /** Pass-through from unit labour cost pressure. */
   wagePressure: 0.25,
   /**
+   * Share of an energy (supply) shock that reaches core inflation directly,
+   * through firms' costs (QUESTIONS #52). It was 1: the whole shock sat in
+   * "core", so the reading the chair could act on held the very energy the
+   * chair could not. Oil's pass-through to core was large before 1980 and
+   * close to nothing after (Hooker 2002, "Are Oil Shocks Inflationary?"); the
+   * difference is the anchor. So only the cost share passes here, and the rest
+   * reaches core through expectations and wages — as far as the anchor lets
+   * energy into expectations (`EXPECTATIONS.energyPassAnchored`). The
+   * remainder moves to headline (`HEADLINE.supplyAmplifier`, whose note says
+   * why the footprint ends a little smaller).
+   */
+  supplyDirect: 0.3,
+  /**
    * Speed at which core inflation closes on its target level.
    *
    * Raised from 1.3. The persistence that makes core inflation sticky comes
@@ -57,7 +70,12 @@ export const HEADLINE = {
    * noise. Energy and food are a fifth of the basket and move several times
    * core, so a wider wedge is the more realistic figure too.
    */
-  supplyAmplifier: 2.4,
+  supplyAmplifier: 2.7,
+  // Was 2.4 with the whole shock in core as well. With only `PHILLIPS.supplyDirect`
+  // in core, the shock reaches headline through its fast adjustment rather than
+  // core's slow one, so swings sharpen: 3.1 (2.4 + 0.7, the old footprint) took
+  // the 1972 scenario's peak to 19 % and its trough to 1.1 %. 2.7 keeps that
+  // period inside its sourced band (`nixonBurns.test.ts`). QUESTIONS #52.
 } as const
 
 /**
@@ -85,6 +103,14 @@ export const SUPPLY_REGIME_BAND = {
 export const EXPECTATIONS = {
   /** Speed of one-year expectations. */
   shortAdjustment: 2.2,
+  /**
+   * Share of energy (headline above core) a fully anchored public still
+   * carries into its one-year expectations (QUESTIONS #52). The rest of the
+   * energy passes in proportion to how far the anchor has given way: all of it
+   * with no anchor. Household surveys do move with fuel prices even when
+   * long-run expectations hold (Coibion and Gorodnichenko 2015), hence not 0.
+   */
+  energyPassAnchored: 0.15,
   /** Baseline weight on long-run expectations when anchoring is zero. */
   shortAnchorBase: 0.35,
   /**
@@ -361,8 +387,15 @@ export const BANKING = {
   gapSensitivity: 2.2,
   /** Stress from wide credit spreads. */
   spreadSensitivity: 6.0,
-  /** Relief per unit of liquidity support. */
-  liquiditySupport: 14.0,
+  /**
+   * Relief per unit of liquidity support. 14 until QUESTIONS #52, when a chair
+   * leaning on an energy shock lost the mandate to a banking crisis on 12
+   * seeds in 20 *with the window open*. That is not 2023: the BTFP held the
+   * SVB run inside a week without moving the rate path (the separation
+   * principle). At 30 a full window offsets about one stress-limb of a fast
+   * tightening.
+   */
+  liquiditySupport: 30.0,
   adjustment: 1.8,
 } as const
 

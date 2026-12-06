@@ -138,7 +138,9 @@ export function OrderBanner({
                 onClick={entry.onAct}
                 className="shrink-0 border border-edge-accent px-2 font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-accent-strong"
               >
-                Act
+                {/* It submits the meeting: said on the button, since a tester
+                    pressed "Act" and found the meeting gone (December 2026). */}
+                Do it now, rate held
               </button>
             </li>
           ))}

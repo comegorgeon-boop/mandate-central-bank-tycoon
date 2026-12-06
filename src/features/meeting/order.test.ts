@@ -133,24 +133,14 @@ describe('every meeting opens with an order, never a description', () => {
     }
   })
 
-  it('warns in the FIRST sentence when the rate cannot close the gap', () => {
+  it('measures the miss without energy, in the first sentence (QUESTIONS #52)', () => {
     /*
-     * The thing the engine always knew and never said — and it has to be in
-     * the **first** sentence, not the second.
-     *
-     * `dev/orderOnly.ts` found out why. The quick surface shows one sentence
-     * to stay inside its word budget, and the warning was in the second one,
-     * so the screen that shows a single sentence was showing the single
-     * sentence without the warning in it. A reader with only that line
-     * tightened into a cost-push shock the rate could not touch and broke the
-     * banking system in nine of forty easy mandates. Moving the clause took
-     * that to zero and the easy criterion from 78 % to 100 %.
-     *
-     * At medium, not hard: hard withholds the shock diagnosis by design
-     * (`showsShockEvidence`, QUESTIONS #30), and the order now honours that.
-     *
-     * So this asserts the wording *and*, by taking the first sentence the way
-     * `firstSentence` does, that it survives the compaction.
+     * The order once had to warn, in its first sentence, that part of the
+     * miss was energy the rate could not remove: a reader with only that line
+     * tightened into it and broke the banks in nine of forty easy mandates
+     * (`dev/orderOnly.ts`). The miss is now inflation without energy, so the
+     * energy is not in the number the order asks the chair to close — which
+     * is a stronger guarantee than a clause, and it survives the compaction.
      */
     const config = createRunConfig({
       institution: 'fed',
@@ -159,40 +149,20 @@ describe('every meeting opens with an order, never a description', () => {
       simulationVersion: SIMULATION_VERSION,
     })
     let session = startRun(config)
-    let sawIt = false
+    let checked = 0
     for (let meeting = 0; meeting < 40; meeting += 1) {
-      // The wording moved into the first sentence, so the quick surface — which
-      // shows only that sentence — carries the warning too. See `order.ts`.
-      if (readOrder(session).detail.includes("not remove them")) sawIt = true
+      const order = readOrder(session)
+      const first = order.detail.match(/^.*?\.(?=\s+[A-Z]|\s*$)/)?.[0] ?? order.detail
+      if (order.command.includes('inflation')) {
+        expect(first).toMatch(/^Without energy, \d+\.\d points (above|below)/)
+        checked += 1
+      }
       const result = submitMeeting(session, toolkitPackage(session, 'fed', 'medium'))
       if (!result.ok) break
       session = result.session
       if (session.outcome.status !== 'active') break
     }
-    expect(sawIt).toBe(true)
-  })
-
-  it('keeps the unreachable warning inside the compacted first sentence', () => {
-    const config = createRunConfig({
-      institution: 'fed',
-      difficulty: 'medium',
-      seed: 'order-energy',
-      simulationVersion: SIMULATION_VERSION,
-    })
-    let session = startRun(config)
-    let sawIt = false
-    for (let meeting = 0; meeting < 40; meeting += 1) {
-      const { detail } = readOrder(session)
-      // The same rule `OrderBanner` applies in compact mode: everything up to
-      // the first period that is followed by a space and a capital.
-      const first = detail.match(/^.*?\.(?=\s+[A-Z]|\s*$)/)?.[0] ?? detail
-      if (first.includes("not remove them")) sawIt = true
-      const result = submitMeeting(session, toolkitPackage(session, 'fed', 'medium'))
-      if (!result.ok) break
-      session = result.session
-      if (session.outcome.status !== 'active') break
-    }
-    expect(sawIt).toBe(true)
+    expect(checked).toBeGreaterThan(0)
   })
 })
 

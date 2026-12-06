@@ -226,9 +226,17 @@ export function advanceSubstep(
   // ---- 5. Inflation expectations -----------------------------------------
   const anchorWeight =
     EXPECTATIONS.shortAnchorBase + EXPECTATIONS.shortAnchorSlope * latent.anchoring
+  // What households read off prices: core, plus as much of the energy on top
+  // as the anchor lets through (QUESTIONS #52). Anchored, they look through it
+  // — 2022–23, headline 9 % and long-run expectations near 2.5 %; unanchored,
+  // they carry it into their expectations and their wage claims — the 1970s.
+  const energyOnTop = latent.inflationHeadline - latent.inflationCore
+  const energyPass =
+    EXPECTATIONS.energyPassAnchored +
+    (1 - EXPECTATIONS.energyPassAnchored) * (1 - latent.anchoring)
   const shortTarget =
     anchorWeight * latent.expectedInflationLong +
-    (1 - anchorWeight) * latent.inflationHeadline
+    (1 - anchorWeight) * (latent.inflationCore + energyPass * energyOnTop)
   let shortDelta =
     EXPECTATIONS.shortAdjustment * (shortTarget - latent.expectedInflationShort) * dt
 
@@ -321,7 +329,7 @@ export function advanceSubstep(
     latent.expectedInflationShort +
     ctx.phillipsGapSlope * latent.outputGap +
     PHILLIPS.wagePressure * unitLabourCost +
-    latent.supplyShock
+    PHILLIPS.supplyDirect * latent.supplyShock
   next.inflationCore =
     latent.inflationCore +
     PHILLIPS.adjustment * diff.economyTempo * (coreTarget - latent.inflationCore) * dt

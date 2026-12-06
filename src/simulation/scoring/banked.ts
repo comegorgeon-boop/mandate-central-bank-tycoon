@@ -105,7 +105,10 @@ export function meetingQuality(
 ): { readonly quality: number; readonly worst: MeetingBank['worst'] } {
   const { latent } = snapshot
 
-  const priceMiss = Math.abs(latent.inflationHeadline - target)
+  // Inflation without energy: what the chair controls (QUESTIONS #52). Billed
+  // on headline, every meeting of an energy shock charged the chair for the
+  // part no rate removes, and holding scored like leaning.
+  const priceMiss = Math.abs(latent.inflationCore - target)
   const prices = near(priceMiss, BANKED.priceScale)
 
   const jobsMiss = Math.abs(unemploymentGap(latent))

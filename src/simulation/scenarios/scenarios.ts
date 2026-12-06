@@ -187,6 +187,27 @@ export function meetingLabel(config: RunConfig, meetingIndex: number): string | 
 
 
 /**
+ * The fictional medium and hard economies' hidden anchor (QUESTIONS #52).
+ *
+ * Medium opens on an energy shock with inflation five points over target, and
+ * the lesson of every such episode is that the outcome turns on whether
+ * households and wage setters carry the energy into their expectations: they
+ * did in the 1970s, and a Volcker was needed afterwards; they did not in
+ * 2022–23, and the shock passed. So the anchor differs by seed, as the 2021
+ * chapter's does (#41), and the chair has to read it. Same bounds as 2021.
+ */
+export const FICTIONAL_ANCHOR = { robust: 0.05, fragile: 3.0 } as const
+
+/** The anchor range a run draws from, if its anchor is uncertain. */
+export function uncertainAnchorOf(
+  config: RunConfig,
+): { readonly robust: number; readonly fragile: number } | undefined {
+  const scenario = scenarioOf(config)
+  if (scenario !== null) return scenario.uncertainAnchor
+  return config.difficulty === 'easy' ? undefined : FICTIONAL_ANCHOR
+}
+
+/**
  * This run's hidden anchor fragility (QUESTIONS #39): 1 unless the scenario
  * declares an uncertain anchor, and then a draw from the seed between its
  * robust and fragile bounds. A pure function of the configuration, so a
@@ -194,7 +215,7 @@ export function meetingLabel(config: RunConfig, meetingIndex: number): string | 
  * anchor the player did — and the player cannot read it off the seed.
  */
 export function anchorFragilityOf(config: RunConfig): number {
-  const range = scenarioOf(config)?.uncertainAnchor
+  const range = uncertainAnchorOf(config)
   if (range === undefined) return 1
   return range.robust + (range.fragile - range.robust) * hashUnit(config.seed, 'anchor-fragility')
 }

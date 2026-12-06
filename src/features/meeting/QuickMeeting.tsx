@@ -245,7 +245,7 @@ export function QuickMeeting({
     before === null
       ? {}
       : {
-          inflation: before.inflationHeadline,
+          inflation: before.inflationCore,
           unemployment: before.unemployment,
           growth: before.realGrowth,
         }
@@ -295,6 +295,7 @@ export function QuickMeeting({
               reading a number — and the two institutions get different
               boards, because their mandates are different. */}
           <MandateGauges board={board} previous={previousReadings} />
+          <EnergyLine seen={seen} />
           <AnchorLine session={session} />
           {/*
             Attached to the inflation figure, not laid under all three.
@@ -836,6 +837,23 @@ function Recap({
 }
 
 /**
+ * Energy, said once and set apart (QUESTIONS #52): what it adds to the
+ * shopping bill on top of the gauge, and that no rate reaches it. Absent when
+ * energy adds less than half a point, which is when there is nothing to set
+ * apart.
+ */
+export function EnergyLine({ seen }: { readonly seen: { readonly inflationHeadline: number; readonly inflationCore: number } }) {
+  const energy = seen.inflationHeadline - seen.inflationCore
+  if (!Number.isFinite(energy) || Math.abs(energy) < 0.5) return null
+  return (
+    <p data-energy-line="" className="mt-2 text-sm text-onwood-soft">
+      Energy {energy > 0 ? 'adds' : 'takes off'}{' '}
+      <span className="font-semibold tabular-nums text-onwood">{Math.abs(energy).toFixed(1)} pt</span>: out of your reach
+    </p>
+  )
+}
+
+/**
  * The anchor, where it is the question (QUESTIONS #39, point 2): in a chapter
  * whose anchor is hidden, one figure and one word under the gauges. Exact up
  * to medium; on hard, a survey with its noise, and it says so.
@@ -849,7 +867,7 @@ export function AnchorLine({ session }: { readonly session: RunSession }) {
   return (
     <p data-anchor-line={word} className="mt-2 text-sm text-onwood-soft">
       {survey ? 'The anchor, surveyed' : 'The anchor'}{' '}
-      <span className="font-semibold tabular-nums text-onwood">{Math.round(anchor.value)}/100</span>{' '}
+      <span className="font-semibold tabular-nums text-onwood">{Math.round(anchor.value)} %</span>{' '}
       <span className={word === 'slipping' ? 'font-semibold text-bad-onwood' : 'text-onwood'}>{word}</span>
     </p>
   )

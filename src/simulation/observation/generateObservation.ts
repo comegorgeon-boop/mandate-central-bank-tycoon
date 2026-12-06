@@ -12,7 +12,7 @@ import type { LatentState, SimulationState } from '../types/state.ts'
 import type { DifficultyConfig } from '../config/difficulty.ts'
 import { hashGaussian, hashUnit } from '../rng/prng.ts'
 import { MEETINGS_PER_YEAR, YEARS_PER_MEETING } from '../config/time.ts'
-import { inflationTargetFor, measurementRegime, scenarioOf } from '../scenarios/scenarios.ts'
+import { inflationTargetFor, measurementRegime, scenarioOf, uncertainAnchorOf } from '../scenarios/scenarios.ts'
 import { taylorBenchmark } from '../engine/indices.ts'
 import { runSeedString } from '../engine/initialState.ts'
 import { FORECAST_SERIES, getSeries, seriesFor } from './series.ts'
@@ -527,7 +527,7 @@ export function generateObservation(
 const HARD_ANCHOR_NOISE = 12
 
 function anchorObservation(state: SimulationState): IndicatorObservation | null {
-  if (scenarioOf(state.config)?.uncertainAnchor === undefined) return null
+  if (uncertainAnchorOf(state.config) === undefined) return null
   const series = getSeries('expectations_anchor')
   if (series === undefined) return null
   const noisy = (state.config.chairDifficulty ?? state.config.difficulty) === 'hard'

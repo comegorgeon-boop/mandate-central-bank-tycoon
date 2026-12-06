@@ -104,7 +104,8 @@ describe('the dated objective, asked at the first meeting', () => {
     const question = pledgeQuestion(s)
     const soon = question?.answers.find((a) => a.id === 'soon')
     expect(soon?.pledge?.by).toBe(s.state.meetingIndex + PLEDGE_HORIZONS.soon)
-    expect(soon?.pledge?.within).toBeGreaterThan(1)
+    // Half the miss on inflation without energy, which medium opens 1.5 over (QUESTIONS #52).
+    expect(soon?.pledge?.within).toBeGreaterThan(0.5)
     expect(question?.answers.find((a) => a.id === 'nodate')?.pledge).toBeNull()
   })
 

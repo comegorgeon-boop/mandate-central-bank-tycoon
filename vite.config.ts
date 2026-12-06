@@ -9,5 +9,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // Agents' worktrees live under .claude/; their copies are not this tree's tests.
+    exclude: ['**/node_modules/**', '**/dist/**', '.claude/**'],
   },
 })

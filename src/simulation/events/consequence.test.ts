@@ -70,7 +70,9 @@ import { buildEventContext, scaleEffects } from './resolveEvent.ts'
 
 const FIRE_AT = 3
 const HORIZON = 12
-const SEEDS = 4
+// 4 until QUESTIONS #52, when the leak measured 3/48 there and 8/96+ at 8 and
+// 12 seeds: four seeds were too few to tell a bar from its noise.
+const SEEDS = 8
 const SAMPLE = SEEDS * HORIZON
 
 /**

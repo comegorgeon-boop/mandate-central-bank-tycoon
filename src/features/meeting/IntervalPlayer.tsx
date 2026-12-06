@@ -45,12 +45,19 @@ import { Sparkline } from '../../components/Sparkline.tsx'
 const DURATION_MS = 5200
 
 /** Series shown as a moving figure, in the order they matter. */
+// Two, the ones a rate decision moves on the day. Four (with the equity index
+// and the credit spread) read as "four numbers I don't understand" to a
+// naive tester, on a screen that said nothing about the decision (December 2026).
 const WATCHED: readonly SeriesId[] = [
-  'equity_index',
-  'long_rate',
   'market_expected_rate',
-  'credit_spread',
+  'long_rate',
 ]
+
+/** Plain names, for the one screen a newcomer meets between every meeting. */
+const PLAIN: Readonly<Partial<Record<SeriesId, string>>> = {
+  market_expected_rate: 'Where markets expect your rate',
+  long_rate: 'Long-term borrowing rate',
+}
 
 /** Which way is good news, for the colour. Matches the Markets panel. */
 const RISE_IS_GOOD: Readonly<Partial<Record<SeriesId, boolean>>> = {
@@ -92,7 +99,7 @@ function Reading({
   return (
     <div className="rounded-lg border border-edge bg-sunk p-3">
       <p className="text-2xs uppercase tracking-wide text-ink-soft">
-        {series?.label ?? seriesId}
+        {PLAIN[seriesId] ?? series?.label ?? seriesId}
       </p>
       <p className="mt-1 flex items-end justify-between gap-2">
         <span className="font-mono text-xl tabular-nums text-ink">
@@ -133,9 +140,12 @@ function changeUnit(unit: string | undefined): string {
 export function IntervalPlayer({
   frames,
   onDone,
+  move = null,
 }: {
   readonly frames: readonly IntervalFrame[]
   readonly onDone: () => void
+  /** The rate move just decided, in basis points; null when unknown. */
+  readonly move?: number | null
 }) {
   const [index, setIndex] = useState(0)
   // The interval holds on its last frame until the player says otherwise.
@@ -260,6 +270,17 @@ export function IntervalPlayer({
         />
       </div>
 
+      {/* What you did, and when it answers: the aim, the action and the effect
+          a tester could not find on this screen. */}
+      {move !== null && (
+        <p data-interval-decision="" className="mt-3 text-sm text-ink">
+          <span className="font-semibold">
+            {move === 0 ? 'You held the rate.' : `You ${move > 0 ? 'raised' : 'cut'} the rate by ${Math.abs(move)} bp.`}
+          </span>{' '}
+          Markets answer today, below. Inflation answers over the next two years.
+        </p>
+      )}
+
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {WATCHED.map((seriesId) => (
           <Reading key={seriesId} seriesId={seriesId} frames={frames} upto={index} />
@@ -293,10 +314,7 @@ export function IntervalPlayer({
       )}
 
       <p className="mt-4 text-2xs leading-relaxed text-ink-faint">
-        Only prices move while you watch. Inflation, unemployment and the rest
-        describe a period that is still being measured — they will be on the
-        table at the meeting, and they will describe the quarter that has just
-        gone by rather than this one.
+        Inflation and jobs are still being measured: they arrive at the meeting.
       </p>
     </section>
   )

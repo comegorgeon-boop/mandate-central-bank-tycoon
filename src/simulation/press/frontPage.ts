@@ -82,6 +82,10 @@ export interface DecisionSummary {
   readonly rate: number
   /** True when a binding path was published with it. */
   readonly committed: boolean
+  /** The meeting a dated promise falls due, when one was made with it. */
+  readonly promisedBy?: number | null
+  /** True when a leaning (a soft bias, not a path) was published with it. */
+  readonly leaning?: boolean
 }
 
 /**
@@ -198,9 +202,13 @@ function areaPage(
       (inflation === null
         ? 'The committee has ' + move + '.'
         : `The committee has ${move}, with inflation at ${inflation.toFixed(2)} % against an objective of ${target.toFixed(1)} %.`) +
-      (decision.committed
-        ? ' A path was published alongside it, which the bank will be held to.'
-        : ' No path was published alongside it.'),
+      (decision.promisedBy != null
+        ? ` The chair put a date on it: inflation halfway back by meeting ${decision.promisedBy + 1}.`
+        : decision.committed
+          ? ' A path was published alongside it, which the bank will be held to.'
+          : decision.leaning === true
+            ? ' A leaning was published alongside it, not a path.'
+            : ' No path was published alongside it.'),
     stance,
     evidence:
       inflation === null

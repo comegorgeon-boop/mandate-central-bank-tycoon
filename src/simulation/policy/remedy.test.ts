@@ -12,15 +12,19 @@ const HOLD: PolicyPackage = { actions: [], communication: null }
 const rate = (bp: number): PolicyPackage =>
   bp === 0 ? HOLD : { actions: [{ instrument: 'policy_rate', magnitude: bp }], communication: null }
 
-/** The ECB medium game played by hand in December 2026, to the meeting before its alarm. */
+/** The ECB medium game played by hand in December 2026; replayed to its currency alarm. */
 const MY_GAME = [100, 75, 50, 25, 25, 50, 0, 25, -50, -75, -100, -75, -75, 0, 25, 50, 50, 0, 75, 100, 50, 0, 0, 0, -50, -25, -75, -100, 0, -50, -25]
 
 function replay(): RunSession {
   let session = startRun(createRunConfig({ institution: 'ecb', difficulty: 'medium', seed: 'MYGAME', simulationVersion: SIMULATION_VERSION }))
+  // Up to the meeting its currency alarm first sounds. Under the model the game
+  // was played on that was meeting 31; since energy reaches core only through
+  // the anchor (QUESTIONS #52), the same opening moves sound it far earlier.
   for (const bp of MY_GAME) {
     const result = submitMeeting(session, rate(bp))
     if (!result.ok) throw new Error('rejected')
     session = result.session
+    if (session.outcome.warnings.some((warning) => warning.id === 'currency_dysfunction')) return session
   }
   return session
 }

@@ -209,13 +209,13 @@ export function readDispatches(
    */
   if (index >= 3) {
     const target = inflationTargetFor(session.state.config)
-    const gap = Math.abs(publishedView(session.state, session.observation).inflationHeadline - target)
+    const gap = Math.abs(publishedView(session.state, session.observation).inflationCore - target)
     const before =
       session.previousObservation === null
         ? null
         : publishedView(session.state, session.previousObservation)
     const wasOut =
-      before !== null && Math.abs(before.inflationHeadline - target) > SPEAKING_PAYS
+      before !== null && Math.abs(before.inflationCore - target) > SPEAKING_PAYS
     if (gap <= SPEAKING_PAYS && wasOut) {
       out.push({
         id: 'wire-speaking',
@@ -224,7 +224,8 @@ export function readDispatches(
         text:
           'Inflation is back within reach, so the rate has done most of what ' +
           'it can. What is left is whether people believe it will stay there — ' +
-          'and that is what announcing a path buys. Say what you intend to do.',
+          'and that is what announcing a path buys. Say what you intend to do: ' +
+          'open the room, then Policy Desk, The words.',
       })
     }
   }

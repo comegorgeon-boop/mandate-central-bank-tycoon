@@ -541,7 +541,12 @@ describe('demand and supply shocks behave differently', () => {
   })
 
   it('moves output and inflation opposite ways after a supply shock', () => {
-    expect(supplyCore[2]).toBeGreaterThan(invisibleEffect('core_inflation', 'hard'))
+    // On headline, where an energy shock lands (QUESTIONS #52). Core takes only
+    // the cost share at once and the rest later, through expectations, as far as
+    // the anchor lets it — so it rises, but under hard's noise this early.
+    const supplyHeadline = difference(pathOf(supply, 'inflationHeadline'), pathOf(control, 'inflationHeadline'))
+    expect(supplyHeadline[2]).toBeGreaterThan(invisibleEffect('headline_inflation', 'hard'))
+    expect(supplyCore[2]).toBeGreaterThan(0)
     expect(supplyGap[2]).toBeLessThan(0)
     expect(Math.sign(supplyGap[2])).not.toBe(Math.sign(supplyCore[2]))
   })

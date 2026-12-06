@@ -2105,3 +2105,67 @@ The rest of the ending reads correctly: the debate box, the history comparison (
   - "Emergency facilities were not escalated far enough, or early enough" → "Emergency lending to banks came too little, or too late".
 
 **Why.** A number that contradicts the header, and "trop technique" (BRIEF phase 5).
+
+## 67 — Phase 5: 2008, the count again, and an outcome checked
+
+**Done.** Played "After Lehman" to its end on a phone:
+- **"Across the 18 meetings you served" under a header of 19.** The fix in JOURNAL 66 counted the meetings compared, but history's calendar can end a meeting before the mandate does (2008: 19 served, 18 benchmark rates after the opening). The sentence no longer gives a count: "Meeting for meeting, your rate sat an average of X points from the one that actually prevailed — tighter at N meetings and never easier."
+- **Checked, not changed.** The chart shows the player's rate well above history's (2 % or more against 0.25 %), yet inflation and worst unemployment are the same on both sides (−1.1 %, 7.2 %). A script holding at 2 % gives 7.15 % against history's 7.15 %. That is the scenario's design (`docs/SCENARIOS.md`, scenario 4): "the rate stops being the instrument almost immediately, which is the lesson", and the game becomes the balance sheet and the facilities. The screen shows that lesson; no coefficient was touched.
+
+**Why.** A count that contradicts the header (BRIEF phase 5).
+
+## 68 — Powerless in front of energy: the model, the score, the screen (QUESTIONS #52); test round 1
+
+**The player's verdict.** "Ce n'est toujours pas vraiment jouable." On medium, inflation is huge, the game says it is energy, and no decision visibly changes anything.
+
+**The model** (details and table in QUESTIONS #52):
+- Energy reaches expectations only as far as the anchor lets it.
+- Medium hides an anchor per seed.
+- Energy no longer sits in core 1:1.
+- Medium opens on fresh energy, not on a wreck expectations have already followed.
+- The banked score bills inflation without energy.
+
+On 30 seeds over 24 meetings:
+- **Waiting depends on the anchor.** On a robust anchor, core ends at 3.8. On a fragile one, core ends at 6.3 and 9 chairs in 15 are dismissed.
+- **Holding no longer wins.** The staff rule banks 3751 points, holding 3018, the smoothed hawk 1611.
+
+**The screen:**
+- The inflation gauge is now **inflation without energy**: the part the rate moves and the part the score bills.
+- One line under it: "Energy adds X pt: out of your reach". It appears only when energy adds half a point or more.
+- "Your policy" leads with the objective once the policy has moved it: "inflation without energy lower than if you had done nothing".
+- The dated promise is set on the same figure.
+- The morning-after paper names the promise ("halfway back by meeting N") rather than "No path was published".
+- The room can be left: "← Back to the simple view". It used to open itself on a crisis with no way back.
+- The early remedy button says what it does: "Do it now, rate held" (it was "Act").
+- **The order line measures the same figure**: "Without energy, X points above the 2.0 % objective". The clause about the share the rate cannot remove is gone, because energy is no longer in the number. `dev/orderOnly.ts` still serves 40/40 easy mandates on both institutions.
+- **The "If you take it" preview** shows inflation without energy, 8 meetings out instead of 4. +100 bp read −0.1 at 4 meetings and reads −0.3 at 8, because a rate's effect peaks late. The tester saw "+350 bp: −0.3" and concluded the rate did nothing. On headline the preview also jumped with every energy event.
+- **The interval** opens on the decision just taken ("You raised the rate by 50 bp. Markets answer today, below. Inflation answers over the next two years.") and shows two figures with plain names ("Where markets expect your rate", "Long-term borrowing rate"). It used to show four market figures with no link to the decision.
+- **Two wrong signposts:**
+  - the government's demand said "answer it in The Treasury", but its buttons are on the Policy Desk;
+  - "Say what you intend to do" pointed nowhere, and now names the room, Policy Desk, The words.
+
+**Test round 1.** A naive tester with no economics played the live site on a phone: Build Europe to the end, 13 Fed meetings and 12 ECB meetings on medium. Their three worst moments:
+1. **Powerless: Build Europe forgets what you built.** You keep Greece out, and in 2015 the cards still read "Greece keeps the euro". The army passes, and in 1957 a card says "After the army's failure". Britain is in from 1957, yet it "asks to join" in 1972. A separate worktree is fixing this structurally (gated cards, plus the choices that moved the score named at the end).
+2. **Lost: the room opened by itself.** It came with jargon ("Barro and Gordon (1983)"), and there was no way back. The exit is fixed above. The jargon is still open.
+3. **Powerless: the rate barely mattered.** +350 bp moved the preview by −0.3, and the ECB raised 325 bp while inflation went 7.0 → 9.9. That was headline, energy included. The model and the gauge above are the answer, and a new tester has to confirm it.
+
+A second naive tester, who knows economics, played the same three on the old build. Their three worst moments:
+1. **Powerless: the Fed dial.** It read "+50 bp · Inflation 6.7 % same", and +350 bp moved the four-meeting forecast 8.7 → 8.4. They "got the lesson that you can't remove a supply shock, but felt I had no lever". That is exactly the case the core gauge and the 8-meeting preview answer.
+2. **Lost: the vote.** "The centre wanted +200". They gave +200, and the record said "the centre wanted +100", costing 3.2 credibility. The wings are never shown before the vote. A published leaning read as "No path was published".
+3. **Bored: Build Europe.** The same "Market +3 % · history +8 %" summary appeared about 12 times with stale figures, and "Greece leaves the euro" came after they had kept Greece out (the worktree fix covers it).
+
+Where the economics broke, by their account:
+- a positive supply shock ("import route reopens") shown with prices +0.29;
+- forecasts that jump between meetings (the 4-meeting forecast on headline; now 8 meetings on core);
+- Germany's spread at 113 bp;
+- hiking at 7 % cost credibility, through the committee split;
+- "lands hardest about 1 meetings".
+
+They also reported, honestly, that for three steps their scripts drove the other tester's browser (the same debugging port). The novice's Fed run may be partly tainted, between meetings 9 and 11.
+
+Still open from this round:
+- the between-meetings screen gives no aim, no action and no effect;
+- the preview jumps between meetings for the same choice;
+- a second ticked card silently unticks the first in Build Europe (being fixed in the worktree).
+
+**Why.** "Difficile oui, impuissant jamais" (the player's instruction, December 2026).
