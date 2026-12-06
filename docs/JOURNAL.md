@@ -2086,3 +2086,11 @@ The number appears only once, so the phone figure budget stays the same.
 - **The cohesion line**, "Members sat 4.76 points apart… of which 2.86 was beyond what the area's own structure produces", now reads "Members' inflation, jobs and spreads sat 4.76 points apart on average; 2.86 of that was wider than such different economies always are. One rate has to serve all of them."
 
 **Why.** "Pas clair" (BRIEF phase 5), on the euro area's historical ending (euro area first).
+
+## 65 — Phase 5: ECB 2021, one explanation instead of two
+
+**Done.** Played "Transitory, from Frankfurt" to its end on a phone. Under "What went wrong", the price-stability line explained the cost-push weighting twice: the sentence shortened in JOURNAL 63, then "Nobody returns inflation to the objective through this much cost-push pressure, and the weight that can move out of this component has already moved. What separates mandates here is how far from target they sat, not whether they got back." That second part now reads "Nobody brings inflation all the way back through pressure this strong: what counts here is how far from target it sat." It still says plainly why the score is low (BALANCE.md: no silent haircut), in 19 words instead of 41.
+
+The rest of the ending reads correctly: the debate box, the history comparison (6.3 % against 6.3 %), the achievements.
+
+**Why.** "Trop de texte" (BRIEF phase 5).
