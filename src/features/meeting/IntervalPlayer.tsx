@@ -96,7 +96,7 @@ function Reading({
       </p>
       <p className="mt-1 flex items-end justify-between gap-2">
         <span className="font-mono text-xl tabular-nums text-ink">
-          {latest === null ? '—' : latest.toFixed(decimals)}
+          {latest === null ? '—' : `${latest.toFixed(decimals)}${levelUnit(series?.unit)}`}
         </span>
         <Sparkline
           values={values}
@@ -110,11 +110,24 @@ function Reading({
       {change !== null && (
         <p className={`mt-0.5 text-xs tabular-nums ${tone}`}>
           {change > 0 ? '+' : '−'}
-          {Math.abs(change).toFixed(decimals)} over the interval
+          {Math.abs(change).toFixed(decimals)}
+          {changeUnit(series?.unit)} over the interval
         </p>
       )}
     </div>
   )
+}
+
+/** A level's unit, short: "6.06 %", "43 bp"; an index carries none (its name says it). */
+function levelUnit(unit: string | undefined): string {
+  if (unit === undefined || unit === 'index' || unit === '/100') return ''
+  return unit.startsWith('%') ? ' %' : ` ${unit}`
+}
+
+/** A change's unit: a percentage moves in points, a spread in basis points. */
+function changeUnit(unit: string | undefined): string {
+  if (unit === undefined || unit === 'index' || unit === '/100') return ''
+  return unit.startsWith('%') || unit === 'pp' ? ' pt' : ` ${unit}`
 }
 
 export function IntervalPlayer({
