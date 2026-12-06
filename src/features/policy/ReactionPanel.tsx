@@ -266,9 +266,8 @@ export function ReactionPanel({
       {headlines > 0 && (
         <p className="mt-5 border-t border-edge pt-4 text-sm text-ink-soft">
           {headlines === 1
-            ? 'One story broke in the weeks after the decision'
-            : `${headlines} stories broke in the weeks after the decision`}
-          , not because of it. They lead the front page at the meeting.
+            ? 'One story broke since the decision, not because of it: it leads the next meeting’s front page.'
+            : `${headlines} stories broke since the decision, not because of it: they lead the next meeting’s front page.`}
         </p>
       )}
 

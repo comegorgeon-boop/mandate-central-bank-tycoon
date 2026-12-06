@@ -212,3 +212,12 @@ describe('a country named in the middle of a headline', () => {
     }
   })
 })
+
+describe('the Fed’s paper speaks of inflation, not of an area', () => {
+  it('prints "Inflation" under the Fed’s figures and "Area inflation" only for the ECB', () => {
+    const fed = decisionFrontPages({ observation: observationFor('fed', 'front'), institution: 'fed', decision: RAISE })
+    expect(fed[0].evidence).not.toMatch(/^Area/)
+    const ecb = decisionFrontPages({ observation: observationFor('ecb', 'front'), institution: 'ecb', decision: RAISE })
+    expect(ecb[0].evidence).toMatch(/^Area inflation|^No consumer/)
+  })
+})

@@ -229,8 +229,9 @@ export function buildReaction(
     items.push({
       id,
       label: indicator.label,
-      before: `${then.toFixed(decimals)} ${indicator.unit}`,
-      after: `${now.toFixed(decimals)} ${indicator.unit}`,
+      // An index's name already says what it is: "755 → 738", not "755 index → 738 index".
+      before: indicator.unit === 'index' ? then.toFixed(decimals) : `${then.toFixed(decimals)} ${indicator.unit}`,
+      after: indicator.unit === 'index' ? now.toFixed(decimals) : `${now.toFixed(decimals)} ${indicator.unit}`,
       note: noteFor(id, change, pricedPath),
     })
   }

@@ -205,7 +205,7 @@ function areaPage(
     evidence:
       inflation === null
         ? 'No consumer price release this meeting.'
-        : `Area inflation ${inflation.toFixed(2)} %, objective ${target.toFixed(1)} %.`,
+        : `${institution === 'ecb' ? 'Area inflation' : 'Inflation'} ${inflation.toFixed(2)} %, objective ${target.toFixed(1)} %.`,
   }
 }
 
