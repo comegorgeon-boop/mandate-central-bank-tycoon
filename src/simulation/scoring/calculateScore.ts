@@ -400,7 +400,7 @@ export function calculateScore(
         // silent haircut. See docs/BALANCE.md, "price stability at hard is out
         // of reach".
         (supplyRegimeShare >= 0.999 && priceRaw < 0.2
-          ? ' Nobody returns inflation to the objective through this much cost-push pressure, and the weight that can move out of this component has already moved. What separates mandates here is how far from target they sat, not whether they got back.'
+          ? ' Nobody brings inflation all the way back through pressure this strong: what counts here is how far from target it sat.'
           : ''),
     },
     {
