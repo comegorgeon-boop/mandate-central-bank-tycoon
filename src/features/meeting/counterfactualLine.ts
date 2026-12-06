@@ -140,7 +140,8 @@ export function counterfactualLine(
     arrived: true,
     headline,
     detail,
-    figure: { value: lead.total, decimals: lead.decimals, unit, series: noun },
+    // A difference between two percentages is in points: "+0.92 %" read as a rate.
+    figure: { value: lead.total, decimals: lead.decimals, unit: unit === '%' ? 'pt' : unit, series: noun },
   }
 }
 

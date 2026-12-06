@@ -805,7 +805,11 @@ function Recap({
       {/* Its own line: truncated beside the figure it read "market-implied
           rate,…" on a phone, which names nothing (first-five walk). */}
       {figure !== null && (
-        <p className="font-mono text-2xs text-ink-soft">{figure.series}, against doing nothing</p>
+        <p className="font-mono text-2xs text-ink-soft">
+          {/* Which way, in words: "+0.92 %, unemployment rate, against doing
+              nothing" did not say the figure was a difference (ECB medium). */}
+          {figure.series} {figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing
+        </p>
       )}
       {year !== null && (
         <p className="mt-1 font-mono text-xs text-ink" data-year-recap="">
