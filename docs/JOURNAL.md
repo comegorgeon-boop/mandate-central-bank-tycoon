@@ -1991,3 +1991,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** On the ECB's first meeting, unemployment's gauge was tagged "WITHOUT PREJUDICE". That is the treaty's phrase: employment is pursued without prejudice to price stability. A newcomer can't read it. The tag now says "AFTER PRICES"; inflation keeps "PRIMARY". The "What am I trying to do?" panel still quotes the treaty, in context, for the player who opens it.
 
 **Why.** "Trop technique" (BRIEF phase 5): a label on the default screen must be readable in one glance.
+
+## 53 — Phase 5: the home page, shorter
+
+**Done.** Under the two big choices, the home page explained "two kinds of mandate" in two paragraphs, and the setup screen asks the same choice a click later. The section now folds under "Two kinds of mandate · invented or real". Its list of the seven scenarios is separated by dots. With commas it read "…One rate, several economies, Transitory, Transitory, from Frankfurt", because titles hold commas of their own. The home page goes from 175 to 114 words.
+
+**Why.** "Trop de texte" (BRIEF phase 5), on the first screen anyone sees.
