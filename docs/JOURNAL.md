@@ -2169,3 +2169,8 @@ Still open from this round:
 - a second ticked card silently unticks the first in Build Europe (being fixed in the worktree).
 
 **Why.** "Difficile oui, impuissant jamais" (the player's instruction, December 2026).
+
+**Follow-ups after round 1:**
+- A favourable shock wearing off now reads "fading, prices +X" in a neutral colour. It used to show a red "prices +", which made "Import route reopens" look like it raised prices.
+- **Not reproduced:** Build Europe's "1950–1990: Market … · history …" line exists only on the final screen. The code recaps each era once (`recapped`). The tester's "about 12 times" may come from their own script; a later tester has to confirm before anyone changes it.
+
