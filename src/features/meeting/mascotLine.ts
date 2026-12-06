@@ -62,7 +62,7 @@ export function closingLine({
   readonly supplyRegimeShare: number
 }): string {
   if (objectiveMet) {
-    return 'You got there — inflation back under control and people still in work, which is the pair this job exists to hold together. Medium adds the shock that makes them pull against each other.'
+    return 'You got there — inflation back under control and people still in work, which is the pair this job exists to hold together.' // the box above already names what medium adds
   }
   if (objectiveMissed) {
     return 'The clock ran out with the economy still hot. Nothing collapsed, which is worth something; but the objective was reachable and it was not reached. The charts show where the tightening stopped short.'

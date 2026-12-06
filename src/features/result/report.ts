@@ -112,7 +112,9 @@ function describeWhatHappened(
       `${outcome.summary}` +
         (leadingFactor !== undefined ? ` ${leadingFactor.detail}` : ''),
     )
-  } else if (outcome.status === 'completed') {
+  } else if (outcome.status === 'completed' && outcome.triggered !== 'objective_met') {
+    // An easy mandate that ends on its objective ends early: the header says
+    // "repaired and held in 19 meetings", and this line contradicted it.
     paragraphs.push('The full mandate was served to its scheduled end.')
   }
 

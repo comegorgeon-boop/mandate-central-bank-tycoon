@@ -412,7 +412,11 @@ export function calculateScore(
       id: 'financial_stability',
       label: 'Financial stability',
       raw: financialRaw,
-      explanation: `Average financial stress penalty of ${stress.toFixed(1)} index points across banking stress, spreads, volatility and transmission.`,
+      explanation:
+        // Plain words: the penalty is an excess over quiet levels and has no ceiling.
+        stress < 0.05
+          ? 'Banks, credit spreads and market swings stayed at their quiet levels.'
+          : `Banks, credit spreads and market swings ran above their quiet levels: an average excess of ${stress.toFixed(1)} points.`,
     },
     {
       id: 'market_prosperity',
@@ -468,7 +472,9 @@ export function calculateScore(
       id: 'policy_volatility',
       label: 'Policy steadiness',
       raw: volatilityRaw,
-      explanation: `${churn.toFixed(2)} points of cumulative rate movement and ${reversals} direction reversal(s), against a ${allowance.toFixed(2)} point free allowance.`,
+      explanation:
+        `The rate moved ${churn.toFixed(2)} points in all and changed direction ` +
+        `${reversals === 1 ? 'once' : `${reversals} times`}; up to ${allowance.toFixed(2)} points of movement cost nothing.`,
     },
     {
       id: 'completion',

@@ -214,3 +214,16 @@ describe('the dated objective in the report', () => {
     expect(pledgeLine({ by: 7, verdict: 'due', metAt: null })).toMatch(/did not reach/)
   })
 })
+
+describe('a mandate that ends on its objective', () => {
+  it('does not also claim it ran to its scheduled end', () => {
+    const { state, score } = completedSession('report-objective-met')
+    const met: EndConditionResult = {
+      ...evaluateEndConditions(state),
+      status: 'completed',
+      triggered: 'objective_met',
+    }
+    const report = buildMandateReport(state, met, score)
+    expect(report.whatHappened.join(' ')).not.toContain('scheduled end')
+  })
+})
