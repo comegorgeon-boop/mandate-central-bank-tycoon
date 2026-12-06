@@ -2003,3 +2003,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 **Done.** Each front page printed a line of figures in small type under its text, even when the text had just quoted every one of them ("inflation at 4.49 % against an objective of 2.0 %", then "Area inflation 4.49 %, objective 2.0 %."). That line is now dropped when it adds no figure the text lacks (`features/policy/addsFigures.ts`, tested). A member's paper still keeps its line: unemployment and the spread appear only there.
 
 **Why.** "Trop de texte" (BRIEF phase 5), on the reaction screen seen after every decision.
+
+## 55 — Phase 5: the standing note, one sentence
+
+**Done.** After a decision that left credibility unchanged, the reaction screen said, in two sentences and 37 words, why. It now says it in one: "Your standing did not move: it moves only when a published promise is kept or broken." I first wrote "and you promised nothing today", but that was false: credibility also stays put while a published path is still running (`reaction.ts`, `standingMoved`).
+
+**Why.** "Trop de texte" (BRIEF phase 5), on the screen seen after every decision.

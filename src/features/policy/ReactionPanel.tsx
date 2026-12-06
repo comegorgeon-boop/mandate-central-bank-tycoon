@@ -366,9 +366,8 @@ export function ReactionPanel({
 
       {!reaction.standingMoved && (
         <p className="mt-4 text-xs text-ink-faint">
-          Your standing did not move today. Credibility moves the day a published
-          promise is delivered or broken; a package with nothing on the record
-          leaves it untouched until its consequences arrive.
+          Your standing did not move: it moves only when a published promise is
+          kept or broken.
         </p>
       )}
 
