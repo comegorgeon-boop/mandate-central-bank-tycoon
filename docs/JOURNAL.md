@@ -1973,3 +1973,9 @@ Result: about −50 words on every table and recap (first table 296, first recap
 - **"One story broke in the weeks after the decision, not because of it. They lead the front page at the meeting"** referred to a story the screen does not show. It is now one sentence that says where to find it: "it leads the next meeting's front page".
 
 **Why.** "Pas clair" (BRIEF phase 5), on the screen a Fed player sees after every decision.
+
+## 50 — Phase 5, the Fed: units on the interval cards
+
+**Done.** Between meetings, the market cards read "6.06" and "+0.17 over the interval" with no unit, so a yield and an index looked alike. Yields now read "6.06 %" and "+0.17 pt", the credit spread "2.75 pp". An index stays bare: its name says what it is.
+
+**Why.** "Trop technique, pas clair" (BRIEF phase 5): a number without a unit is a number the player has to guess.
