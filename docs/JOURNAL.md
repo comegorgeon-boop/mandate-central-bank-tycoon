@@ -2018,3 +2018,12 @@ Result: about −50 words on every table and recap (first table 296, first recap
 - **A repeat.** "Medium adds the shock…" appeared in the verdict box and again in the mascot's line. The mascot drops it.
 
 **Why.** "Pas clair, trop technique" (BRIEF phase 5), on the screen that closes every mandate.
+
+## 57 — Phase 5: the rest of the score lines, plain
+
+**Done.** The other score explanations shown under "What went well / wrong", and the dismissal causes, now use plain words:
+- "Unemployment and the output gap averaged 1.19 points away from their sustainable levels" → "Jobs and output sat 1.19 points from what the economy can sustain, in a typical meeting". The measure is a weighted root-mean-square, hence "typical".
+- "N unjustified guidance reversal(s)" → "N promises broken without cause" (singular when one). This applies in the score line and in the three dismissal causes. When none were broken, the credibility line stops at its figure: "no promise broken" would imply promises were made (a test caught it).
+- "N large shock episode(s): demand shocks called for leaning against, supply shocks for defending the anchor…" → "N big shocks: a demand shock is met by moving the rate against it; a supply shock is mostly looked through…"
+
+**Why.** "Trop technique" (BRIEF phase 5), on the report that closes every mandate.
