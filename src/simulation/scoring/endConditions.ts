@@ -497,7 +497,7 @@ function contributors(state: SimulationState, id: EndConditionId): RawFactor[] {
           weight: broken * 1.8,
           detail:
             broken > 0
-              ? `${broken} unjustified guidance reversal(s) eroded the institution's word.`
+              ? `${promisesBroken(broken)} eroded the institution's word.`
               : 'Guidance was kept, but performance alone had already cost the institution its standing.',
         },
       ]
@@ -524,7 +524,7 @@ function contributors(state: SimulationState, id: EndConditionId): RawFactor[] {
           weight: broken * 1.8,
           detail:
             broken > 0
-              ? `${broken} unjustified guidance reversal(s) were read out at the hearing.`
+              ? `${promisesBroken(broken)}: each was read out at the hearing.`
               : 'Guidance was kept. The record was not what lost the hearing.',
         },
       ]
@@ -551,7 +551,7 @@ function contributors(state: SimulationState, id: EndConditionId): RawFactor[] {
           weight: broken * 1.4,
           detail:
             broken > 0
-              ? `${broken} unjustified guidance reversal(s) cost the chair its authority in the room.`
+              ? `${promisesBroken(broken)} cost the chair its authority in the room.`
               : 'Guidance was kept. What was lost was the argument, not the word.',
         },
       ]
@@ -604,6 +604,11 @@ function buildCausalChain(
       detail: factor.detail,
     }))
     .sort((a, b) => b.contribution - a.contribution)
+}
+
+/** "One promise broken without cause", "3 promises broken without cause". */
+function promisesBroken(count: number): string {
+  return count === 1 ? 'One promise broken without cause' : `${count} promises broken without cause`
 }
 
 export function evaluateEndConditions(

@@ -406,7 +406,8 @@ export function calculateScore(
       id: 'employment_output',
       label: 'Employment and output',
       raw: employmentRaw,
-      explanation: `Unemployment and the output gap averaged ${employmentRmse.toFixed(2)} points away from their sustainable levels.`,
+      // A weighted root-mean-square: "a typical meeting" is the plain reading.
+      explanation: `Jobs and output sat ${employmentRmse.toFixed(2)} points from what the economy can sustain, in a typical meeting.`,
     },
     {
       id: 'financial_stability',
@@ -457,7 +458,13 @@ export function calculateScore(
       id: 'credibility',
       label: 'Credibility and consistency',
       raw: credibilityRaw,
-      explanation: `Credibility averaged ${averageCredibility.toFixed(0)} out of 100, with ${state.guidance.brokenPromises} unjustified guidance reversal(s).`,
+      explanation:
+        `Credibility averaged ${averageCredibility.toFixed(0)} out of 100` +
+        (state.guidance.brokenPromises === 0
+          ? '.'
+          : state.guidance.brokenPromises === 1
+            ? ', with one promise broken without cause.'
+            : `, with ${state.guidance.brokenPromises} promises broken without cause.`),
     },
     {
       id: 'shock_response',
@@ -466,7 +473,7 @@ export function calculateScore(
       explanation:
         shock.episodes === 0
           ? 'No shock large enough to test the reaction function arrived during this mandate.'
-          : `${shock.episodes} large shock episode(s): demand shocks called for leaning against, supply shocks for defending the anchor rather than crushing output.`,
+          : `${shock.episodes === 1 ? 'One big shock' : `${shock.episodes} big shocks`}: a demand shock is met by moving the rate against it; a supply shock is mostly looked through, keeping expectations in place without crushing output.`,
     },
     {
       id: 'policy_volatility',
