@@ -104,7 +104,7 @@ export function counterfactualLine(
   const lead = objective ?? mandate[0] ?? ranked[0]
   const marketsMoved = ranked.some((entry) => entry.seriesId === 'market_expected_rate' && Math.abs(entry.total) >= ARRIVED)
 
-  if (Math.abs(lead.total) < ARRIVED || (lead.seriesId === 'market_expected_rate')) {
+  if (Math.abs(lead.total) < ARRIVED || lead.seriesId === 'market_expected_rate') {
     return {
       arrived: false,
       figure: null,
@@ -132,22 +132,13 @@ export function counterfactualLine(
       ? `Without ${FROZEN_LABEL.everything}, ${noun} would be at ${show(lead.counterfactual)}`
       : `${noun[0].toUpperCase()}${noun.slice(1)} is ${signed(lead.total, lead.decimals)} higher than if you had done nothing`
 
-  // The priced path leading means the decision has reached markets and nothing
-  // else yet. That is not a weak result, it is the *shape* of monetary policy
-  // — the one channel that answers on the day — and a player who is told so
-  // at meeting two stops reading the first quiet quarters as failure.
-  const fastChannelOnly = lead.seriesId === 'market_expected_rate'
-
   const detail =
     `It is at ${show(lead.actual)}. The difference of ` +
     `${signed(lead.total, lead.decimals)} is exactly what your decisions have ` +
     'delivered so far — the same shocks, replayed without them.' +
-    (fastChannelOnly
-      ? ' Markets are the only channel that has answered yet; inflation and ' +
-        'unemployment take quarters, and this is what the wait looks like.'
-      : dominant === null
-        ? ' No single lever accounts for most of it; it is the package.'
-        : ` Most of it is ${FROZEN_LABEL[dominant.lever]}: ${Math.round(dominant.share * 100)} % of the total.`)
+    (dominant === null
+      ? ' No single lever accounts for most of it; it is the package.'
+      : ` Most of it is ${FROZEN_LABEL[dominant.lever]}: ${Math.round(dominant.share * 100)} % of the total.`)
 
   return {
     arrived: true,
