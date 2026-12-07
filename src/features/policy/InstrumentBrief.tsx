@@ -49,7 +49,7 @@ export function InstrumentBrief({
       {explains && <p className="text-sm text-ink">{instrument.purpose}</p>}
 
       {beyondPrecedent && (
-        <p className="mt-1.5 text-sm font-medium text-accent-strong">
+        <p className="mt-1.5 text-sm font-medium text-bad">
           Beyond precedent. {formatMagnitude(value, instrument.unit)} is past the{' '}
           {formatMagnitude(plausibleMax, instrument.unit)} that has ever been done
           outside an emergency. Allowed, and it will be read as a statement about
@@ -58,25 +58,25 @@ export function InstrumentBrief({
       )}
 
       <details className="group mt-1.5">
-        <summary className="cursor-pointer list-none text-xs text-accent-strong underline decoration-dotted underline-offset-2 marker:content-none">
+        <summary className="cursor-pointer list-none text-xs font-semibold text-ink-soft underline decoration-dotted underline-offset-2 marker:content-none hover:text-ink">
           <span className="group-open:hidden">
             {explains
-              ? 'How much is a lot, and what can go wrong'
-              : 'What this does, how much is a lot, and what can go wrong'}
+              ? 'How much is a lot, what can go wrong'
+              : 'The full brief'}
           </span>
           <span className="hidden group-open:inline">Close</span>
         </summary>
-        <dl className="mt-2 space-y-2 border-l-2 border-edge-accent pl-3 text-sm">
+        <dl className="mt-2 space-y-2 border-l-2 border-edge-strong pl-3 text-sm">
           {!explains && (
             <div>
-              <dt className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
+              <dt className="in-label text-ink">
                 What it is for
               </dt>
               <dd className="text-ink-soft">{instrument.purpose}</dd>
             </div>
           )}
           <div>
-            <dt className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
+            <dt className="in-label text-ink">
               The dial
             </dt>
             <dd className="text-ink-soft">
@@ -89,13 +89,13 @@ export function InstrumentBrief({
             </dd>
           </div>
           <div>
-            <dt className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
+            <dt className="in-label text-ink">
               If you overdo it
             </dt>
             <dd className="text-ink-soft">{instrument.abuseRisk}</dd>
           </div>
           <div>
-            <dt className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
+            <dt className="in-label text-ink">
               How it works
             </dt>
             <dd className="text-ink-soft">

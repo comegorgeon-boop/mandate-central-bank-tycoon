@@ -418,7 +418,12 @@ export function calculateScore(
         // Plain words: the penalty is an excess over quiet levels and has no ceiling.
         stress < 0.05
           ? 'Banks, credit spreads and market swings stayed at their quiet levels.'
-          : `Banks, credit spreads and market swings ran above their quiet levels: an average excess of ${stress.toFixed(1)} points.`,
+          : // A small excess is good news, and this line can head "What went
+            // well" (test round 3 read "ran above" there as a fault listed
+            // as a success): near, not above, below a point.
+            stress < 1
+            ? `Banks, credit spreads and market swings stayed near their quiet levels: an average excess of ${stress.toFixed(1)} points.`
+            : `Banks, credit spreads and market swings ran above their quiet levels: an average excess of ${stress.toFixed(1)} points.`,
     },
     {
       id: 'market_prosperity',

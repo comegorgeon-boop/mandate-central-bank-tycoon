@@ -160,7 +160,7 @@ export function QuickMeeting({
   readonly counterfactual?: CounterfactualLine | null
   readonly onConfirm: (pkg: PolicyPackage) => MeetingResult
   /** Promotes this meeting to the full apparatus, for this meeting only. */
-  readonly onOpenRoom: () => void
+  readonly onOpenRoom: (move: number) => void
   /** Title of a crisis that landed in the interval, if one did. */
   readonly shock?: string | null
   /**
@@ -499,7 +499,7 @@ export function QuickMeeting({
                     className="ck-toolkey"
                     disabled={!ready}
                     data-toolkey={tool.id}
-                    onClick={onOpenRoom}
+                    onClick={() => onOpenRoom(move)}
                     aria-label={`${tool.name}: ${ready ? 'set it at the desk' : `from meeting ${deskFrom}`}`}
                   >
                     {tool.covered === true && <span className="in-cover" data-off={!ready} aria-hidden="true" />}
@@ -599,7 +599,7 @@ export function QuickMeeting({
                 <small>{voters > 0 && has('tradeoff') ? `Committee: ${committeeWord(vote)}` : move === 0 ? 'The rate stays' : 'Put it to the vote'}</small>
               </motion.button>
               {has('advisers') && (
-                <button type="button" onClick={onOpenRoom} data-open-room="" className="in-key">
+                <button type="button" onClick={() => onOpenRoom(move)} data-open-room="" className="in-key">
                   Open the room
                 </button>
               )}
@@ -711,7 +711,7 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
             </p>
           </>
         ) : (
-          <p className="text-xs text-ink-soft">Nothing arrived yet: the lag.</p>
+          <p className="text-xs text-ink-soft">{counterfactual?.headline.startsWith('Markets') === true ? 'Markets moved; prices and jobs not yet: the lag.' : 'Nothing arrived yet: the lag.'}</p>
         )}
       </div>
       {year !== null && (
@@ -758,7 +758,8 @@ export function AnchorLine({ session }: { readonly session: RunSession }) {
   const survey = anchor.uncertainty > 0
   return (
     <p data-anchor-line={word} className="in-plate px-3 py-1.5 text-sm text-ink">
-      {survey ? 'The anchor, surveyed' : 'The anchor'}{' '}
+      {/* Named for what it measures (test round 3: "the anchor" was never explained). */}
+      {survey ? 'Belief in the target, surveyed' : 'Belief in the target'}{' '}
       <span className="in-num tabular-nums">{Math.round(anchor.value)} %</span>{' '}
       <span className={word === 'slipping' ? 'font-bold text-bad' : 'font-semibold text-ink'}>{word}</span>
     </p>

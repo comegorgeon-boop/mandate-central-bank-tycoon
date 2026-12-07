@@ -97,14 +97,20 @@ export function counterfactualLine(
   // The objective leads once it has moved at all: "what did my decision
   // change" is answered first on the figure the chair is aiming at.
   const objective = ranked.find((entry) => entry.seriesId === 'core_inflation' && Math.abs(entry.total) >= ARRIVED)
-  const lead = objective ?? ranked[0]
+  // Only the mandate's two figures lead (test round 3: "market-implied rate,
+  // 1 year 0.1 pt higher" read as jargon on the cockpit and the effect). The
+  // market path moving alone is the lag, and is said as such below.
+  const mandate = ranked.filter((entry) => entry.seriesId === 'core_inflation' || entry.seriesId === 'unemployment')
+  const lead = objective ?? mandate[0] ?? ranked[0]
+  const marketsMoved = ranked.some((entry) => entry.seriesId === 'market_expected_rate' && Math.abs(entry.total) >= ARRIVED)
 
-  if (Math.abs(lead.total) < ARRIVED) {
+  if (Math.abs(lead.total) < ARRIVED || (lead.seriesId === 'market_expected_rate')) {
     return {
       arrived: false,
       figure: null,
-      headline:
-        meetingIndex < 3
+      headline: marketsMoved
+        ? 'Markets have moved; prices and jobs have not yet'
+        : meetingIndex < 3
           ? 'Nothing you have done has arrived yet'
           : 'Your policy is not moving the economy yet',
       detail:

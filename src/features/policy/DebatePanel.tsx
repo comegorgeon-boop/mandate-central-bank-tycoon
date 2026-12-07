@@ -39,27 +39,25 @@ function Speaker({
   const agrees = Math.abs(view.basisPoints - selectedMove) < 13
 
   return (
-    <li className="border-t border-edge first:border-t-0">
+    <li className="border-t-2 border-edge-strong first:border-t-0" data-seat={doctrine.id}>
       <button
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex w-full flex-wrap items-baseline justify-between gap-x-3 py-2 text-left"
+        className="rm-seat"
       >
-        <span>
-          <span className="font-medium text-ink">{doctrine.name}</span>
-          <span className="ml-2 text-2xs uppercase tracking-[0.1em] text-ink-faint">
-            {doctrine.school}
-          </span>
+        <span className="min-w-0">
+          <span className="rm-seat-name text-ink">{doctrine.name}</span>
+          <span className="rm-seat-school">{doctrine.school}</span>
         </span>
-        <span
-          className={`tabular-nums text-sm font-semibold ${
-            agrees ? 'text-good-strong' : 'text-ink'
-          }`}
-        >
-          {view.basisPoints === 0
-            ? 'hold'
-            : `${view.basisPoints > 0 ? '+' : '−'}${Math.abs(view.basisPoints)} bp`}
+        <span className="flex flex-col items-end gap-0.5">
+          <span className="in-num rm-seat-move text-ink">{moveText(view.basisPoints)}</span>
+          {agrees && (
+            <span className="rm-seat-with">
+              <span className="in-led in-led--good" aria-hidden="true" />
+              with you
+            </span>
+          )}
         </span>
       </button>
 
@@ -67,18 +65,25 @@ function Speaker({
         <div className="animate-rise pb-3">
           <p className="text-sm leading-relaxed text-ink">{view.argument}</p>
           {speaker.rebuttal !== null && (
-            <p className="mt-2 border-l-2 border-edge-accent pl-3 text-sm italic leading-relaxed text-ink-soft">
+            <p className="mt-2 border-l-2 border-edge-strong pl-3 text-sm italic leading-relaxed text-ink-soft">
               {speaker.rebuttal}
             </p>
           )}
-          <p className="mt-2 text-xs text-ink-faint">{view.evidence}</p>
-          <p className="mt-1 text-2xs text-ink-faint">
+          <p className="mt-2 text-xs text-ink-soft">{view.evidence}</p>
+          <p className="mt-1 text-2xs text-ink-soft">
             {doctrine.authorities.join(' · ')}
           </p>
         </div>
       )}
     </li>
   )
+}
+
+/** A move as the committee says it: "hold", or signed basis points. */
+function moveText(basisPoints: number): string {
+  return basisPoints === 0
+    ? 'hold'
+    : `${basisPoints > 0 ? '+' : '−'}${Math.abs(basisPoints)} bp`
 }
 
 export function DebatePanel({
@@ -89,9 +94,9 @@ export function DebatePanel({
   /** What the player currently has on the dial, so agreement can be marked. */
   readonly selectedMove: number
 }) {
-  const [open, setOpen] = useState<string | null>(
-    debate.speakers[0]?.doctrine.id ?? null,
-  )
+  // Every argument starts folded: the seats, the schools and the moves are
+  // the table; each case is one tap away (wave 3, "long prose folds away").
+  const [open, setOpen] = useState<string | null>(null)
   const [showRest, setShowRest] = useState(false)
 
   if (debate.speakers.length === 0) return null
@@ -99,15 +104,16 @@ export function DebatePanel({
   return (
     <section aria-labelledby="debate-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 id="debate-heading" className="text-sm font-semibold text-ink">
+        <h3 id="debate-heading" className="rm-title text-ink">
           The committee
         </h3>
-        <span className="text-xs text-ink-soft">
+        <span className="in-label text-ink-soft">
           {debate.disagreement === 0
             ? 'agreed'
             : `${debate.disagreement} bp apart`}
         </span>
       </div>
+      <p className="rm-cost">Tap a seat to hear its case.</p>
 
       <ul className="mt-1">
         {debate.speakers.map((speaker) => (
@@ -126,33 +132,27 @@ export function DebatePanel({
       </ul>
 
       {debate.silent.length > 0 && (
-        <div className="mt-2 border-t border-edge pt-2">
+        <div className="mt-1 border-t-2 border-edge-strong pt-2">
           <button
             type="button"
             aria-expanded={showRest}
             onClick={() => setShowRest((value) => !value)}
-            className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-faint underline decoration-dotted underline-offset-2 hover:text-ink-soft"
+            className="flex w-full items-baseline justify-between gap-3 text-left"
           >
-            The rest of the room ({debate.silent.length})
+            <span className="in-label text-ink">The rest of the room</span>
+            <span className="text-xs font-semibold text-ink-soft">
+              {showRest ? 'hide ▴' : `${debate.silent.length} more ▾`}
+            </span>
           </button>
           {showRest && (
-            <ul className="mt-2 space-y-1">
+            <ul className="mt-1">
               {debate.silent.map(({ doctrine, view }) => (
-                <li
-                  key={doctrine.id}
-                  className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm"
-                >
-                  <span className="text-ink-soft">
-                    {doctrine.name}
-                    <span className="ml-2 text-2xs uppercase tracking-[0.1em] text-ink-faint">
-                      {doctrine.school}
-                    </span>
+                <li key={doctrine.id} className="rm-seat border-t border-edge">
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-ink">{doctrine.name}</span>
+                    <span className="rm-seat-school">{doctrine.school}</span>
                   </span>
-                  <span className="tabular-nums text-ink-soft">
-                    {view.basisPoints === 0
-                      ? 'hold'
-                      : `${view.basisPoints > 0 ? '+' : '−'}${Math.abs(view.basisPoints)} bp`}
-                  </span>
+                  <span className="in-label tabular-nums text-ink">{moveText(view.basisPoints)}</span>
                 </li>
               ))}
             </ul>

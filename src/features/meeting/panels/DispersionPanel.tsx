@@ -55,7 +55,7 @@ function Cell({
       <span className="text-2xs text-ink-faint">{suffix}</span>
       {gap !== null && Math.abs(gap) >= 0.05 && (
         <span
-          className={`ml-1 text-2xs tabular-nums ${
+          className={`block text-2xs tabular-nums sm:ml-1 sm:inline ${
             gap > 0 ? 'text-accent-strong' : 'text-ink-faint'
           }`}
         >
@@ -76,19 +76,19 @@ function Row({
 }) {
   return (
     <tr className="border-t border-edge">
-      <th scope="row" className="py-1.5 pr-2 text-left font-medium text-ink">
+      <th scope="row" className="py-1.5 pr-1 text-left font-medium text-ink">
         {member.name}
-        <span className="ml-1.5 text-2xs font-normal text-ink-faint">
+        <span className="block text-2xs font-normal text-ink-soft">
           {(member.weight * 100).toFixed(0)} % of the area
         </span>
       </th>
-      <td className="px-2 py-1.5 text-right">
+      <td className="px-1 py-1.5 text-right">
         <Cell value={member.inflation} gap={member.inflationGap} />
       </td>
-      <td className="px-2 py-1.5 text-right">
+      <td className="px-1 py-1.5 text-right">
         <Cell value={member.unemployment} gap={member.unemploymentGap} />
       </td>
-      <td className="py-1.5 pl-2 text-right">
+      <td className="py-1.5 pl-1 text-right">
         <span
           className={`tabular-nums ${
             member.spread >= widest && widest > 0
@@ -124,7 +124,7 @@ export function DispersionPanel({
 
   return (
     <section aria-labelledby="dispersion-heading">
-      <h3 id="dispersion-heading" className="text-lg font-semibold text-ink">
+      <h3 id="dispersion-heading" className="rm-title text-ink">
         One rate, six economies
       </h3>
 
@@ -158,25 +158,28 @@ export function DispersionPanel({
         </p>
       )}
 
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[26rem] text-sm">
+      <div className="mt-3">
+        <table className="w-full table-fixed text-sm" data-area-table="">
           <caption className="sr-only">
             National inflation, unemployment and sovereign spreads across the
             currency area, with each member&rsquo;s distance from the area
             aggregate.
           </caption>
           <thead>
-            <tr className="text-2xs uppercase tracking-[0.12em] text-ink-faint">
-              <th scope="col" className="pb-1 pr-2 text-left font-semibold">
+            <tr className="in-label text-ink">
+              <th scope="col" className="w-[34%] pb-1 pr-1 text-left">
                 Member
               </th>
-              <th scope="col" className="px-2 pb-1 text-right font-semibold">
+              <th scope="col" className="px-1 pb-1 text-right">
+                <span aria-hidden="true" className="rm-chart-swatch rm-chart-swatch--infl" />
                 Inflation
               </th>
-              <th scope="col" className="px-2 pb-1 text-right font-semibold">
-                Unemployment
+              <th scope="col" className="px-1 pb-1 text-right">
+                <span aria-hidden="true" className="rm-chart-swatch rm-chart-swatch--jobs" />
+                <span className="sm:hidden">Jobless</span>
+                <span className="hidden sm:inline">Unemployment</span>
               </th>
-              <th scope="col" className="pb-1 pl-2 text-right font-semibold">
+              <th scope="col" className="w-[18%] pb-1 pl-1 text-right">
                 Spread
               </th>
             </tr>
@@ -190,19 +193,19 @@ export function DispersionPanel({
                 is one no member is actually living, and that only lands if the
                 two are adjacent. */}
             <tr className="border-t-2 border-edge-accent">
-              <th scope="row" className="py-1.5 pr-2 text-left font-semibold text-ink">
+              <th scope="row" className="py-1.5 pr-1 text-left font-semibold text-ink">
                 The area
-                <span className="ml-1.5 text-2xs font-normal text-ink-faint">
+                <span className="block text-2xs font-normal text-ink-soft">
                   what the mandate targets
                 </span>
               </th>
-              <td className="px-2 py-1.5 text-right font-semibold">
+              <td className="px-1 py-1.5 text-right font-semibold">
                 <Cell value={area.aggregate.inflation} gap={null} />
               </td>
-              <td className="px-2 py-1.5 text-right font-semibold">
+              <td className="px-1 py-1.5 text-right font-semibold">
                 <Cell value={area.aggregate.unemployment} gap={null} />
               </td>
-              <td className="py-1.5 pl-2 text-right text-2xs text-ink-faint">
+              <td className="py-1.5 pl-1 text-right text-2xs text-ink-faint">
                 widest {area.widestSpread} bp
               </td>
             </tr>
@@ -213,7 +216,7 @@ export function DispersionPanel({
       {/* The policy mix (BRIEF phase 3): one rate, and how much of it each
           member actually receives, beside what its own budget is doing. */}
       <section data-policy-mix aria-labelledby="policy-mix-heading" className="mt-3 border-t border-edge pt-3">
-        <h4 id="policy-mix-heading" className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-faint">
+        <h4 id="policy-mix-heading" className="in-label text-ink">
           The policy mix
         </h4>
         <p data-policy-mix-line className="mt-1 text-sm text-ink">
@@ -231,7 +234,7 @@ export function DispersionPanel({
 
       <dl className="mt-3 grid gap-3 border-t border-edge pt-3 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-2xs uppercase tracking-[0.12em] text-ink-faint">
+          <dt className="in-label text-ink">
             Inflation dispersion
           </dt>
           <dd className="tabular-nums text-ink">
@@ -242,7 +245,7 @@ export function DispersionPanel({
           </dd>
         </div>
         <div>
-          <dt className="text-2xs uppercase tracking-[0.12em] text-ink-faint">
+          <dt className="in-label text-ink">
             Unemployment dispersion
           </dt>
           <dd className="tabular-nums text-ink">
@@ -251,15 +254,20 @@ export function DispersionPanel({
         </div>
       </dl>
 
-      <p className="mt-3 text-xs text-ink-faint">
+      <details className="mt-3">
+        <summary className="cursor-pointer list-none text-xs font-semibold text-ink-soft underline decoration-dotted underline-offset-2 marker:content-none">
+          About these figures
+        </summary>
+      <p className="mt-1 text-xs text-ink-soft">
         National price and labour statistics arrive with the same delay as the
         area&rsquo;s and carry more measurement error — they are the same survey
         on a smaller sample. Sovereign spreads are prices: exact, and known the
         moment they are quoted. In a fragmentation episode the spreads move
         first and the statistics confirm it a quarter later.
       </p>
+      </details>
 
-      <p className="mt-2 text-xs text-ink-faint">
+      <p className="mt-2 text-xs text-ink-soft">
         A simulation. The countries and their economic structure — size, debt
         burden, industrial share, energy import dependence, how sharply
         employment moves over the cycle — are real; the situations shown here

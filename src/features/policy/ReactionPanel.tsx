@@ -73,7 +73,13 @@ export function ReactionPanel({
   const { moved, still } = splitTape(reaction.items)
   const coreBefore = before.indicators.core_inflation?.value ?? null
   const coreNow = current.indicators.core_inflation?.value ?? null
-  const figure = fork?.figure ?? null
+  // Only the mandate's two figures lead here. When the market path is all
+  // that has moved, saying so in its own name read as jargon to a newcomer
+  // (test round 3: "market-implied rate, 1 year 0.1 pt higher"); say what it
+  // means instead.
+  const leadFigure = fork?.figure ?? null
+  const marketsOnly = leadFigure !== null && leadFigure.series !== 'inflation without energy' && leadFigure.series !== 'unemployment rate'
+  const figure = marketsOnly ? null : leadFigure
 
   return (
     <section aria-labelledby="reaction-heading" className="in-effect" data-effect="">
@@ -103,7 +109,9 @@ export function ReactionPanel({
       <p className="in-effect-line">
         {fork === null
           ? 'Prices and jobs answer over the next meetings.'
-          : figure === null
+          : marketsOnly
+            ? 'Markets have moved. Prices and jobs follow over the next meetings: that is the lag.'
+            : figure === null
             ? `${fork.headline}: that is the lag.`
             : `Your policy: ${figure.series} ${fmt(Math.abs(figure.value))} ${figure.unit} ${figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing.`}
       </p>

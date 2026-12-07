@@ -26,9 +26,11 @@ const LABEL_TEXT: Readonly<Record<StanceLabel, string>> = {
 }
 
 const LABEL_STYLE: Readonly<Record<StanceLabel, string>> = {
-  restrictive: 'text-accent-strong',
+  // Restrictive leans on jobs, accommodative on prices: each word takes the
+  // colour of the variable it presses on (DESIGN-SYSTEM §1).
+  restrictive: 'text-jobs-ink',
   neutral: 'text-ink',
-  accommodative: 'text-accent-strong',
+  accommodative: 'text-infl-ink',
 }
 
 export function StancePreview({
@@ -48,8 +50,8 @@ export function StancePreview({
   const crosses = next.label !== current.label
 
   return (
-    <div className="mt-4 rounded border border-edge bg-sunk p-3">
-      <h3 className="text-sm font-medium text-ink">
+    <div className="rm-module" data-stance-preview="">
+      <h3 className="in-label text-ink">
         Where this leaves the stance
       </h3>
 
@@ -78,7 +80,7 @@ export function StancePreview({
         </div>
       </dl>
 
-      <p className="mt-2 text-sm text-ink-soft">
+      <p className="mt-1.5 text-sm text-ink">
         {crosses
           ? `This move changes the stance: policy would go from ${LABEL_TEXT[current.label]} to ${LABEL_TEXT[next.label]}.`
           : move === 0
@@ -86,7 +88,11 @@ export function StancePreview({
             : `This move is not enough to change the stance: policy stays ${LABEL_TEXT[next.label]}.`}
       </p>
 
-      <p className="mt-2 text-xs text-ink-faint">
+      <details className="mt-1.5">
+        <summary className="cursor-pointer list-none text-xs font-semibold text-ink-soft underline decoration-dotted underline-offset-2 marker:content-none">
+          Why it may not hold
+        </summary>
+        <p className="mt-1 text-xs text-ink-soft">
         Calculated with expected inflation held at{' '}
         {next.expectedInflation === null
           ? 'its current reading'
@@ -95,6 +101,7 @@ export function StancePreview({
         stance goes the other way — which is why the decomposition at the top of the
         next meeting is worth reading.
       </p>
+      </details>
     </div>
   )
 }
