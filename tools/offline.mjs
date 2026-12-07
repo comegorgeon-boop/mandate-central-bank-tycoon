@@ -171,7 +171,15 @@ async function main() {
     console.log('! The mandate could not be played to its end with the network cut.')
     process.exitCode = 1
   }
-  if (foreign.length === 0 && ended) {
+  if (blocked.length > 0) {
+    // A request after load is a request during play, even to this origin: a
+    // font weight first used mid-mandate was one (Instrument Sans 700,
+    // December 2026). The game must not ask for anything once it is loaded.
+    console.log('')
+    console.log('! Requests made during play, after the static files had loaded.')
+    process.exitCode = 1
+  }
+  if (foreign.length === 0 && ended && blocked.length === 0) {
     console.log('')
     console.log('Clean: nothing left this origin, and the whole mandate plays offline.')
   }
