@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { PolicyPackage } from '../types/policy.ts'
 import { SIMULATION_VERSION } from '../version.ts'
 import { createInitialState, createRunConfig } from '../engine/initialState.ts'
-import { PROJECTION_HORIZON, projectPackage } from './projection.ts'
+import { PROJECTION_HORIZON, projectPackage, projectSeries } from './projection.ts'
 
 /**
  * The projection the learning mandate shows before a decision is confirmed.
@@ -83,9 +83,16 @@ describe('the package projection', () => {
     // The lesson the projection exists to teach: the priced path reprices
     // immediately while inflation has barely begun to move. If this ever
     // inverts, the transmission calibration has broken.
-    const projection = projectPackage(fixture(), HIKE)!
-    const priced = projection.series.find((s) => s.seriesId === 'market_expected_rate')!
-    const inflation = projection.series.find((s) => s.seriesId === 'headline_inflation')!
+    //
+    // Read at the next meeting, which is where "immediately" lives. It was
+    // read at the projection's four-meeting horizon until the effects were
+    // amplified (config/amplification.ts, QUESTIONS #54): inflation is now
+    // meant to have moved visibly by then — 0.19 points against the priced
+    // path's 0.09 — and that is the amplification working, not a broken
+    // transmission.
+    const series = projectSeries(fixture(), HIKE, ['market_expected_rate', 'headline_inflation'], 1)!
+    const priced = series.find((s) => s.seriesId === 'market_expected_rate')!
+    const inflation = series.find((s) => s.seriesId === 'headline_inflation')!
     expect(Math.abs(priced.withPackage - priced.holding)).toBeGreaterThan(
       Math.abs(inflation.withPackage - inflation.holding),
     )

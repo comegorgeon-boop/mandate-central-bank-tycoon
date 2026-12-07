@@ -29,6 +29,8 @@ import {
   WAGES,
 } from '../config/model.ts'
 import { INSTRUMENT_EFFECTS } from '../config/instruments.ts'
+import { EFFECT_GAIN } from '../config/amplification.ts'
+import { FINANCIAL_CONDITIONS } from '../config/model.ts'
 import { RESERVE_TARGETING } from '../config/model.ts'
 import { FISCAL_SHOCK, FX_SHOCK_VOLATILITY, SHOCK_PROCESSES } from '../config/shocks.ts'
 import { convolve, pushLag, tighteningSpeed } from './lags.ts'
@@ -37,6 +39,8 @@ import {
   pricedPathFloor,
   purchaseEffectiveness,
   expostRealRateGap,
+  feltRateGap,
+  gripExtra,
   realPolicyRate,
   realRateGap,
   supplyRegimePressure,
@@ -118,6 +122,13 @@ export interface SubstepContext {
    */
   readonly inheritedMiss: number
   readonly mandateElapsed: number
+  /**
+   * The rate the chair's grip is measured from (`gripExtra`): null in an
+   * invented economy, where it is the economy's own neutral rate; history's
+   * rate at this meeting in a historical scenario, so a chair who sets
+   * history's rate gets history's economy and only departures are amplified.
+   */
+  readonly rateReference: number | null
   readonly dt: number
 }
 
@@ -198,11 +209,13 @@ export function advanceSubstep(
     0.5 * (latent.bankingStress / 50) +
     0.4 * (latent.fragmentation / fragmentationScale) +
     0.3 * (latent.geopoliticalRisk / 50) -
-    INSTRUMENT_EFFECTS.swapLines.exchangeRateRelief *
+    EFFECT_GAIN *
+      INSTRUMENT_EFFECTS.swapLines.exchangeRateRelief *
       0.1 *
       (stance.swapLinesLevel / 2)
 
-  const rateDifferential = realPolicyRate(latent) - EXCHANGE.foreignRealRate
+  const rateDifferential =
+    realPolicyRate(latent) + gripExtra(latent, ctx.rateReference) - EXCHANGE.foreignRealRate
   const fxTarget =
     EXCHANGE.baseline +
     EXCHANGE.rateSensitivity * rateDifferential -
@@ -248,6 +261,7 @@ export function advanceSubstep(
       COMMUNICATION.commitmentWeight[ctx.guidance.commitment]
     const credibilityWeight = (latent.credibility / 100) * commitmentWeight
     shortDelta -=
+      EFFECT_GAIN *
       EXPECTATIONS.guidancePull *
       credibilityWeight *
       COMMUNICATION.guidanceInflationSensitivity *
@@ -362,17 +376,19 @@ export function advanceSubstep(
     SPREADS.gapSensitivity * Math.max(0, -latent.outputGap) +
     SPREADS.stressSensitivity * ((latent.bankingStress - BANKING.base) / 50) +
     SPREADS.volatilitySensitivity * ((latent.marketVolatility - VOLATILITY.base) / 30) +
-    0.25 * latent.financialShock -
-    SPREADS.purchaseSupport * purchaseFlow * purchase.multiplier +
-    INSTRUMENT_EFFECTS.runoff.spreadWidening * runoffFlow +
-    INSTRUMENT_EFFECTS.minimumReserves.spreadWidening * stance.minimumReserves
+    0.25 * latent.financialShock +
+    EFFECT_GAIN *
+      (-SPREADS.purchaseSupport * purchaseFlow * purchase.multiplier +
+        INSTRUMENT_EFFECTS.runoff.spreadWidening * runoffFlow +
+        INSTRUMENT_EFFECTS.minimumReserves.spreadWidening * stance.minimumReserves)
   next.creditSpread =
     latent.creditSpread + SPREADS.adjustment * (spreadTarget - latent.creditSpread) * dt
 
   const termTarget =
-    SPREADS.termBase -
-    SPREADS.termPurchaseSupport * purchaseFlow * purchase.multiplier +
-    INSTRUMENT_EFFECTS.runoff.termWidening * runoffFlow +
+    SPREADS.termBase +
+    EFFECT_GAIN *
+      (-SPREADS.termPurchaseSupport * purchaseFlow * purchase.multiplier +
+        INSTRUMENT_EFFECTS.runoff.termWidening * runoffFlow) +
     SPREADS.termVolatility * ((latent.marketVolatility - VOLATILITY.base) / 30)
   next.termPremium =
     latent.termPremium + SPREADS.termAdjustment * (termTarget - latent.termPremium) * dt
@@ -382,17 +398,18 @@ export function advanceSubstep(
     CREDIT.base +
     CREDIT.gapSensitivity * latent.outputGap -
     CREDIT.financialConditions * fciNow -
-    CREDIT.stressSensitivity * ((latent.bankingStress - BANKING.base) / 50) -
-    INSTRUMENT_EFFECTS.minimumReserves.creditTightening * stance.minimumReserves +
-    INSTRUMENT_EFFECTS.targetedRefinancing.creditSupport * stance.targetedRefinancing
+    CREDIT.stressSensitivity * ((latent.bankingStress - BANKING.base) / 50) +
+    EFFECT_GAIN *
+      (-INSTRUMENT_EFFECTS.minimumReserves.creditTightening * stance.minimumReserves +
+        INSTRUMENT_EFFECTS.targetedRefinancing.creditSupport * stance.targetedRefinancing)
   next.creditGrowth =
     latent.creditGrowth + CREDIT.adjustment * (creditTarget - latent.creditGrowth) * dt
 
   // Valuation pressure. Purchases into an already rich market add more of it.
   const assetDelta =
-    (ASSETS.easyPolicy * -realRateGap(latent) +
+    (ASSETS.easyPolicy * -feltRateGap(latent, ctx.rateReference) +
       ASSETS.credit * (latent.creditGrowth - CREDIT.base) +
-      ASSETS.purchases * purchaseFlow * (1 + purchase.bubbleShare) -
+      EFFECT_GAIN * ASSETS.purchases * purchaseFlow * (1 + purchase.bubbleShare) -
       ASSETS.meanReversion * latent.assetPricePressure -
       ASSETS.stressCorrection * latent.assetPricePressure * (latent.bankingStress / 50)) *
     dt
@@ -411,9 +428,10 @@ export function advanceSubstep(
     BANKING.gapSensitivity * Math.max(0, -latent.outputGap) +
     BANKING.spreadSensitivity * Math.max(0, latent.creditSpread - SPREADS.base) +
     4 * latent.financialShock +
-    INSTRUMENT_EFFECTS.runoff.stressAdded * runoffFlow * (1 + latent.bankingStress / 50) -
-    BANKING.liquiditySupport * support -
-    INSTRUMENT_EFFECTS.assetPurchases.stressRelief * purchaseFlow * purchase.multiplier
+    EFFECT_GAIN *
+      (INSTRUMENT_EFFECTS.runoff.stressAdded * runoffFlow * (1 + latent.bankingStress / 50) -
+        BANKING.liquiditySupport * support -
+        INSTRUMENT_EFFECTS.assetPurchases.stressRelief * purchaseFlow * purchase.multiplier)
   next.bankingStress =
     latent.bankingStress +
     BANKING.adjustment *
@@ -425,12 +443,13 @@ export function advanceSubstep(
     VOLATILITY.stressSensitivity * (latent.bankingStress - BANKING.base) +
     VOLATILITY.spreadSensitivity * Math.max(0, latent.creditSpread - SPREADS.base) +
     VOLATILITY.geopolitical * latent.geopoliticalRisk +
-    3 * latent.financialShock -
-    INSTRUMENT_EFFECTS.swapLines.volatilityRelief * (stance.swapLinesLevel / 2) +
-    (latent.bankingStress < BANKING.base * 1.5
-      ? INSTRUMENT_EFFECTS.discountWindow.unjustifiedVolatility *
-        (stance.discountWindowLevel / 3)
-      : 0)
+    3 * latent.financialShock +
+    EFFECT_GAIN *
+      (-INSTRUMENT_EFFECTS.swapLines.volatilityRelief * (stance.swapLinesLevel / 2) +
+        (latent.bankingStress < BANKING.base * 1.5
+          ? INSTRUMENT_EFFECTS.discountWindow.unjustifiedVolatility *
+            (stance.discountWindowLevel / 3)
+          : 0))
   next.marketVolatility =
     latent.marketVolatility +
     VOLATILITY.adjustment *
@@ -442,17 +461,19 @@ export function advanceSubstep(
     const cfg = FRAGMENTATION.ecb
     const fragmentationTarget =
       cfg.base +
-      cfg.rateSensitivity * Math.max(0, latent.policyRate) +
+      cfg.rateSensitivity *
+        Math.max(0, latent.policyRate + gripExtra(latent, ctx.rateReference)) +
       cfg.debtSensitivity * latent.debtPressure +
       cfg.volatilitySensitivity * Math.max(0, latent.marketVolatility - VOLATILITY.base) +
       cfg.gapSensitivity * Math.max(0, -latent.outputGap) -
-      INSTRUMENT_EFFECTS.transmissionProtection.fragmentationRelief *
-        stance.transmissionProtection -
-      INSTRUMENT_EFFECTS.targetedRefinancing.fragmentationRelief *
-        stance.targetedRefinancing -
-      INSTRUMENT_EFFECTS.assetPurchases.fragmentationRelief *
-        purchaseFlow *
-        purchase.multiplier
+      EFFECT_GAIN *
+        (INSTRUMENT_EFFECTS.transmissionProtection.fragmentationRelief *
+          stance.transmissionProtection +
+          INSTRUMENT_EFFECTS.targetedRefinancing.fragmentationRelief *
+            stance.targetedRefinancing +
+          INSTRUMENT_EFFECTS.assetPurchases.fragmentationRelief *
+            purchaseFlow *
+            purchase.multiplier)
     next.fragmentation =
       latent.fragmentation +
       cfg.adjustment *
@@ -465,7 +486,7 @@ export function advanceSubstep(
       cfg.tighteningSpeed * tightening +
       cfg.assetBust * Math.max(0, -assetChangeAnnualised) +
       cfg.stressSensitivity * latent.bankingStress -
-      INSTRUMENT_EFFECTS.discountWindow.regionalRelief * stance.discountWindowLevel
+      EFFECT_GAIN * INSTRUMENT_EFFECTS.discountWindow.regionalRelief * stance.discountWindowLevel
     next.fragmentation =
       latent.fragmentation +
       cfg.adjustment *
@@ -486,10 +507,14 @@ export function advanceSubstep(
   // gap's own return to balance do not. Scaling the whole bracket by the full
   // tempo, the first version, tripled a recovery already under way and
   // printed 13.8 % growth on the ECB's second meeting — found by playing it.
+  //
+  // The rate arrives here already amplified: the two lag buffers it is read
+  // from hold the stance the economy *feels* (`feltRateGap`, see the roll at
+  // the end of this step). The balance sheet is amplified here, once.
   const policyImpulse =
     (-IS_CURVE.rateSensitivity * ctx.rateTransmission * efficiency * rateImpulse -
       IS_CURVE.financialConditions * financialImpulse +
-      IS_CURVE.balanceSheet * balanceSheetImpulse * efficiency) *
+      EFFECT_GAIN * IS_CURVE.balanceSheet * balanceSheetImpulse * efficiency) *
     diff.demandTempo
   const gapDelta =
     (policyImpulse +
@@ -796,12 +821,21 @@ export function advanceSubstep(
       dt
 
   // ---- 17. Roll the lag buffers forward -----------------------------------
+  // What the economy feels of the rate, not the rate alone: the chair's grip
+  // is amplified here, once, by `EFFECT_GAIN` (config/amplification.ts), so
+  // that everything read off these buffers — demand, through the IS curve and
+  // the rate's part of financial conditions, and the duration losses of a
+  // fast tightening on banks — grows by the same factor. The rest of the
+  // conditions index (spreads, stress, the currency) is left as it is: the
+  // world moves it as much as the committee, and the instruments' own parts
+  // of it are amplified where they enter.
+  const extra = gripExtra(next, ctx.rateReference)
   const nextLags: LagBuffers = {
-    realRateGap: pushLag(lags.realRateGap, realRateGap(next)),
+    realRateGap: pushLag(lags.realRateGap, realRateGap(next) + extra),
     balanceSheetImpulse: pushLag(lags.balanceSheetImpulse, next.balanceSheetFlow),
     financialConditions: pushLag(
       lags.financialConditions,
-      financialConditionsIndex(next, inst.id),
+      financialConditionsIndex(next, inst.id) + FINANCIAL_CONDITIONS.rateGap * extra,
     ),
   }
 

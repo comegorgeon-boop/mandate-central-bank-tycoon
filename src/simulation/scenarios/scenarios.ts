@@ -3,6 +3,7 @@ import type { ThresholdSet } from '../config/thresholds.ts'
 import type { RunConfig } from '../types/core.ts'
 import type { Scenario, ScenarioId } from '../types/scenario.ts'
 import { getDifficulty } from '../config/difficulty.ts'
+import { WORLD_SHOCK_GAIN } from '../config/amplification.ts'
 import { getInstitution } from '../config/institutions.ts'
 import { THRESHOLDS } from '../config/thresholds.ts'
 import { hashUnit } from '../rng/prng.ts'
@@ -57,6 +58,26 @@ export function scenarioOf(config: RunConfig): Scenario | null {
 }
 
 /**
+ * How much the world's shocks grow in this mandate: `WORLD_SHOCK_GAIN` in an
+ * invented economy, 1 in a historical one, whose shocks are the record's.
+ * See config/amplification.ts.
+ */
+export function worldGain(config: RunConfig): number {
+  return config.scenario === null ? WORLD_SHOCK_GAIN : 1
+}
+
+/**
+ * The rate the chair's grip is measured from at this meeting (see
+ * `gripExtra` in engine/indices.ts): history's rate in a historical
+ * scenario, null in an invented economy, whose reference is its own neutral.
+ */
+export function rateReferenceFor(config: RunConfig, meetingIndex: number): number | null {
+  const scenario = scenarioOf(config)
+  if (scenario === null || scenario.calendar.length === 0) return null
+  return scenario.calendar[Math.min(meetingIndex, scenario.calendar.length - 1)].benchmarkRate
+}
+
+/**
  * The measurement regime in force: the difficulty's, or the year's.
  *
  * This is the whole of "difficulty is what was known at the time". The
@@ -68,7 +89,16 @@ export function scenarioOf(config: RunConfig): Scenario | null {
 export function measurementRegime(config: RunConfig): DifficultyConfig {
   const difficulty = getDifficulty(config.difficulty)
   const scenario = scenarioOf(config)
-  if (scenario === null) return difficulty
+  if (scenario === null) {
+    // An invented world's shocks — the ambient ones and the events — scaled
+    // by `WORLD_SHOCK_GAIN` (config/amplification.ts). A historical scenario
+    // keeps the record's, below.
+    return {
+      ...difficulty,
+      shockScale: difficulty.shockScale * worldGain(config),
+      eventSeverityScale: difficulty.eventSeverityScale * worldGain(config),
+    }
+  }
   const { measurement } = scenario
   return {
     ...difficulty,

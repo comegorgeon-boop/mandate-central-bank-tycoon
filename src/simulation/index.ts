@@ -318,6 +318,7 @@ export {
 } from './replay/replayRun.ts'
 
 export * from './config/tenure.ts'
+export { EFFECT_GAIN } from './config/amplification.ts'
 export * from './scoring/banked.ts'
 export * from './explain/whyInflation.ts'
 export * from './explain/indicators.ts'
