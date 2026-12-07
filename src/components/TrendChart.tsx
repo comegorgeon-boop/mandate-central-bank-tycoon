@@ -257,7 +257,7 @@ export function TrendChart({
 
       <figcaption className="mt-1 flex flex-wrap justify-between gap-x-3 text-2xs text-ink-faint">
         <span className="tabular-nums">
-          meeting 1–{values.length} · low {min.toFixed(decimals)} · high{' '}
+          last {values.length} {values.length === 1 ? "reading" : "readings"} · low {min.toFixed(decimals)} · high{' '}
           {max.toFixed(decimals)}
         </span>
         {reference !== null && (
