@@ -170,10 +170,10 @@ export function FoldedPanel({
       data-folded={id}
       open={open}
       onToggle={onToggle}
-      className="border-b border-edge bg-raised last:border-b-0"
+      className="ck-fold bg-panel text-ink"
     >
-      <summary className="flex cursor-pointer list-none items-baseline justify-between gap-3 px-2 py-1.5 hover:bg-inset">
-        <span className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-faint">
+      <summary className="hover:bg-inset">
+        <span className="ck-fold-title">
           {title}
         </span>
         {/*
@@ -181,11 +181,11 @@ export function FoldedPanel({
             title says which box this is; the state says whether it is worth
             opening, and that is the question being answered.
         */}
-        <span className="truncate font-mono text-2xs tracking-[0.04em] text-ink-soft">
+        <span className="ck-fold-state truncate">
           {state}
         </span>
       </summary>
-      <div className="border-t border-edge px-2 py-2">{children}</div>
+      <div className="ck-fold-body">{children}</div>
     </details>
   )
 }
