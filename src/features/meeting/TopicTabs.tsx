@@ -98,7 +98,7 @@ export function TopicTabs({
   const shown = TOPICS.find((topic) => topic.id === open) ?? null
 
   return (
-    <div data-topic-tabs="" className="border-t border-edge">
+    <div data-topic-tabs="">
       <div role="tablist" aria-label="Detail by topic" className="grid grid-cols-2 sm:grid-cols-4">
         {TOPICS.map((topic) => {
           const selected = topic.id === open
@@ -111,27 +111,27 @@ export function TopicTabs({
               aria-expanded={selected}
               data-topic={topic.id}
               onClick={() => setOpen(selected ? null : topic.id)}
-              className={`flex items-baseline justify-between gap-2 border-b border-r border-edge px-2 py-1.5 text-left font-mono text-2xs hover:bg-inset ${
+              className={`flex items-baseline justify-between gap-2 border-b border-r border-edge px-3 py-1.5 text-left text-xs hover:bg-inset ${
                 selected ? 'bg-inset' : ''
               }`}
             >
-              <span className="uppercase tracking-[0.16em] text-ink-faint">
+              <span className="font-display font-bold text-ink">
                 {topic.title} {selected ? '▴' : '▾'}
               </span>
-              <span className="truncate tracking-[0.04em] text-ink-soft">{topicState(topic.id, observation)}</span>
+              <span className="truncate font-semibold text-ink-soft">{topicState(topic.id, observation)}</span>
             </button>
           )
         })}
       </div>
       {shown !== null && (
-        <div role="tabpanel" data-topic-detail={shown.id} className="border-b border-edge px-2 py-1.5">
+        <div role="tabpanel" data-topic-detail={shown.id} className="border-b border-edge px-3 py-2">
           {extra?.[shown.id]}
           <ul className="space-y-0.5">
             {shown.series.map((id) => {
               const indicator = observation.indicators[id]
               if (indicator === undefined) return null
               return (
-                <li key={id} className="flex items-baseline justify-between gap-3 font-mono text-2xs">
+                <li key={id} className="flex items-baseline justify-between gap-3 text-xs">
                   <span className="text-ink-soft">{indicator.label}</span>
                   <span className="tabular-nums text-ink">
                     {indicator.value === null ? 'not yet published' : formatted(indicator.value, indicator.unit)}

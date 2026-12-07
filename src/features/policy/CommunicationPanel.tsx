@@ -222,7 +222,7 @@ export function CommunicationPanel({
                   // The footnote sits *inside* the button, so when the button
                   // is selected its ground is brass and the text has to be ink
                   // on brass, not ink on paper.
-                  className={`ml-2 text-xs tabular-nums ${selected ? 'text-on-accent opacity-80' : 'text-ink-faint'}`}
+                  className={`ml-2 text-xs tabular-nums ${selected ? 'text-on-accent' : 'text-ink-faint'}`}
                 >
                   {option.signal === 0
                     ? 'hold near today’s level'

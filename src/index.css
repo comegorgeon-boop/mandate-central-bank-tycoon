@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 @import './styles/tokens.css';
+@import './styles/instrument.css';
 
 /*
- * The design tokens live in `styles/tokens.css` and nothing else in this
- * interface may name a raw colour. See that file for the two visual directions
- * and for why the one that ships is the one that ships.
+ * The design tokens live in `styles/tokens.css`, the instrument's parts in
+ * `styles/instrument.css`, and nothing else in this interface may name a raw
+ * colour. See docs/DESIGN-SYSTEM.md.
  */
