@@ -35,6 +35,9 @@
  * deterministic. No React, no network, no randomness.
  */
 
+import { EFFECT_GAIN } from '../config/amplification.ts'
+import { jobless } from './history.ts'
+
 export type FoundingId = 'de' | 'fr' | 'it' | 'nl' | 'rest' | 'uk' | 'es' | 'gr'
 
 export interface FoundingProfile {
@@ -327,7 +330,55 @@ function anchorInflation(year: number, previous: number): number {
   return base + oil + 0.3 * Math.max(0, previous - base - oil)
 }
 
+/**
+ * Runs 1950 to `lastYear` under the union the player builds, as the game shows
+ * it: like `runHistory`, every country's path is history's plus `EFFECT_GAIN`
+ * times the distance between the player's union and the one actually built,
+ * under the same years (config/amplification.ts). History's union is returned
+ * untouched, so the fit to the record (`founding.test.ts`) is unchanged.
+ * Attacks and realignments are the model's own events, from the player's road.
+ */
 export function runFounding(choices: FoundingChoices = HISTORICAL_FOUNDING, lastYear: number = FOUNDING_LAST_YEAR): FoundingOutcome {
+  const raw = simulateFounding(choices, lastYear)
+  if (EFFECT_GAIN === 1 || choices === HISTORICAL_FOUNDING) return raw
+  let record = FOUNDING_RECORD.get(lastYear)
+  if (record === undefined) {
+    record = simulateFounding(HISTORICAL_FOUNDING, lastYear)
+    FOUNDING_RECORD.set(lastYear, record)
+  }
+  const past = record
+  const away = (r: number, yours: number): number => r + EFFECT_GAIN * (yours - r)
+  return {
+    ...raw,
+    years: raw.years.map((year, index) => ({
+      ...year,
+      members: year.members.map((m): FoundingMemberYear => {
+        const r = past.years[index]?.members.find((candidate) => candidate.id === m.id)
+        if (r === undefined) return m
+        return {
+          ...m,
+          income: Math.max(0.05, away(r.income, m.income)),
+          growth: away(r.growth, m.growth),
+          outputGap: away(r.outputGap, m.outputGap),
+          unemployment: jobless(away(r.unemployment, m.unemployment)),
+          inflation: away(r.inflation, m.inflation),
+          tradeGain: away(r.tradeGain, m.tradeGain),
+          transfer: away(r.transfer, m.transfer),
+        }
+      }),
+    })),
+    outputLost: Math.max(0, away(past.outputLost, raw.outputLost)),
+    excessUnemployment: Math.max(0, away(past.excessUnemployment, raw.excessUnemployment)),
+    inflationCost: Math.max(0, away(past.inflationCost, raw.inflationCost)),
+    tradeGain: away(past.tradeGain, raw.tradeGain),
+  }
+}
+
+/** History's union, computed once per year it is run to. */
+const FOUNDING_RECORD = new Map<number, FoundingOutcome>()
+
+/** The model itself, unamplified. */
+function simulateFounding(choices: FoundingChoices, lastYear: number): FoundingOutcome {
   const P = FOUNDING_PARAMS
   const income = new Map(FOUNDING_MEMBERS.map((m) => [m.id, m.income1950]))
   const natural = new Map(FOUNDING_MEMBERS.map((m) => [m.id, m.natural]))

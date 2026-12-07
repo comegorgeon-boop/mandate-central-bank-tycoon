@@ -18,32 +18,7 @@
 import { LAUNCH_ARCHITECTURE as L, sovereigntyCost } from './architecture.ts'
 import { HISTORY_MEMBERS, type HistoryChoices, type HistoryOutcome } from './history.ts'
 
-export const HISTORICAL_CHOICES: HistoryChoices = {
-  refused: [],
-  timeline: [
-    { from: 1999, architecture: L },
-    { from: 2010, architecture: { ...L, lastResort: 1 } },
-    { from: 2012, architecture: { ...L, fiscalRules: 2, lastResort: 1 } },
-    { from: 2014, architecture: { ...L, fiscalRules: 2, lastResort: 1, bankingUnion: 1 } },
-    { from: 2016, architecture: { ...L, fiscalRules: 2, lastResort: 1, bankingUnion: 2 } },
-    {
-      from: 2020,
-      architecture: { ...L, fiscalRules: 2, lastResort: 1, bankingUnion: 2, commonDebt: 1, unemploymentReinsurance: 1 },
-    },
-    {
-      from: 2022,
-      architecture: {
-        ...L,
-        fiscalRules: 2,
-        lastResort: 2,
-        bankingUnion: 2,
-        commonDebt: 1,
-        unemploymentReinsurance: 1,
-        wageFloor: 1,
-      },
-    },
-  ],
-}
+export { HISTORICAL_CHOICES } from './record.ts'
 
 export const REFERENCE_STRATEGIES: Readonly<Record<'expert' | 'naive' | 'bad', HistoryChoices>> = {
   expert: {

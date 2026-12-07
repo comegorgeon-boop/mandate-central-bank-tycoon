@@ -13,6 +13,7 @@
  *
  * Pure data and pure functions. No React, no network, no randomness.
  */
+import { EFFECT_GAIN } from '../config/amplification.ts'
 
 /** Levels, each an integer from 0 (absent) to `LEVER_MAX[lever]`. */
 export interface Architecture {
@@ -236,12 +237,18 @@ export function effectsOf(architecture: Architecture): ArchitectureEffects {
   const discipline = (1 - 0.1 * rules) * (1 - 0.12 * pooled)
   const laxity = 1 + 0.2 * resort * (1 - rules / LEVER_MAX.fiscalRules)
 
+  // What each lever changes is amplified like every other lever of the game
+  // (config/amplification.ts): the distance from no architecture, by the
+  // same factor. The ceiling is not: what a ceiling removes already grows
+  // with the spreads it caps.
+  const g = EFFECT_GAIN
+  const away = (multiplier: number): number => Math.max(0.05, 1 + g * (multiplier - 1))
   return {
-    transfers: 0.22 * budget + 0.08 * reinsurance + 0.04 * mobility,
-    fragmentationLoading: 1 - 0.2 * banking,
-    localLoop: 1 - 0.22 * banking,
-    debtLoading: discipline * laxity,
-    procyclical: 0.28 * rules,
+    transfers: g * (0.22 * budget + 0.08 * reinsurance + 0.04 * mobility),
+    fragmentationLoading: away(1 - 0.2 * banking),
+    localLoop: away(1 - 0.22 * banking),
+    debtLoading: away(discipline * laxity),
+    procyclical: g * 0.28 * rules,
     spreadCap: resort === 0 ? Number.POSITIVE_INFINITY : resort === 1 ? 300 : 180,
   }
 }

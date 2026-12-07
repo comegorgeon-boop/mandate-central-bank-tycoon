@@ -36,6 +36,8 @@
  */
 
 import type { Architecture } from './architecture.ts'
+import { EFFECT_GAIN } from '../config/amplification.ts'
+import { HISTORICAL_CHOICES } from './record.ts'
 
 export type HistoryMemberId = 'de' | 'fr' | 'it' | 'es' | 'nl' | 'gr' | 'east' | 'rest'
 
@@ -339,11 +341,96 @@ interface Working {
   joined: boolean
 }
 
-/** Runs the area from FIRST_YEAR to `lastYear` (the record ends at LAST_YEAR; the future chapter runs on). */
+/**
+ * Runs the area from FIRST_YEAR to `lastYear` (the record ends at LAST_YEAR;
+ * the future chapter runs on), as the game shows it.
+ *
+ * What the player's architecture changes is amplified (config/amplification.ts):
+ * the same shocks are run on history's road, and every member's path is set
+ * at history's plus `EFFECT_GAIN` times the distance between the two. History's
+ * road itself is returned untouched, so the model's fit to the record
+ * (`history.test.ts`) is the fit it always had; a different Europe looks
+ * `EFFECT_GAIN` times as different. Exits and a breakup are the model's own
+ * events and are not rescaled: they are taken from the player's road.
+ */
 export function runHistory(
   choices: HistoryChoices,
   shocks: ShockHistory = HISTORICAL_SHOCKS,
   lastYear: number = LAST_YEAR,
+): HistoryOutcome {
+  const raw = simulateHistory(choices, shocks, lastYear)
+  if (EFFECT_GAIN === 1 || choices === HISTORICAL_CHOICES) return raw
+  return amplifiedAgainst(raw, recordRoad(shocks, lastYear))
+}
+
+/** History's road under these shocks, computed once per shock history and year. */
+const RECORD_ROADS = new WeakMap<ShockHistory, Map<number, HistoryOutcome>>()
+function recordRoad(shocks: ShockHistory, lastYear: number): HistoryOutcome {
+  let byYear = RECORD_ROADS.get(shocks)
+  if (byYear === undefined) {
+    byYear = new Map()
+    RECORD_ROADS.set(shocks, byYear)
+  }
+  let road = byYear.get(lastYear)
+  if (road === undefined) {
+    road = simulateHistory(HISTORICAL_CHOICES, shocks, lastYear)
+    byYear.set(lastYear, road)
+  }
+  return road
+}
+
+/**
+ * An amplified unemployment rate, kept a rate: never below half a point, and
+ * past 25 % — Greece's 2013 peak was 27.8 % — each further point counts half,
+ * so the worst roads stay ordered without printing a 60 % rate.
+ */
+export function jobless(rate: number): number {
+  return Math.max(0.5, rate <= 25 ? rate : 25 + (rate - 25) / 2)
+}
+
+/** History's value plus `EFFECT_GAIN` times the player's distance from it. */
+function away(record: number, yours: number): number {
+  return record + EFFECT_GAIN * (yours - record)
+}
+
+function amplifiedAgainst(raw: HistoryOutcome, record: HistoryOutcome): HistoryOutcome {
+  const profile = new Map(HISTORY_MEMBERS.map((m) => [m.id, m]))
+  const years = raw.years.map((year, index): AreaYear => {
+    const past = record.years[index]
+    if (past === undefined) return year
+    return {
+      ...year,
+      members: year.members.map((m): MemberYear => {
+        const r = past.members.find((candidate) => candidate.id === m.id)
+        if (r === undefined) return m
+        return {
+          ...m,
+          outputGap: away(r.outputGap, m.outputGap),
+          unemployment: jobless(away(r.unemployment, m.unemployment)),
+          inflation: away(r.inflation, m.inflation),
+          debt: Math.max(0, away(r.debt, m.debt)),
+          deficit: away(r.deficit, m.deficit),
+          reportedDeficit: away(r.reportedDeficit, m.reportedDeficit),
+          spread: Math.max(0, away(r.spread, m.spread)),
+          bankStress: Math.min(1, Math.max(0, away(r.bankStress, m.bankStress))),
+          competitiveness: away(r.competitiveness, m.competitiveness),
+        }
+      }),
+    }
+  })
+  return {
+    ...summarise(years, raw.exits, raw.broken, profile),
+    // What the euro added: nothing without it, never less.
+    tradeGain: Math.max(0, away(record.tradeGain, raw.tradeGain)),
+    inflationCost: Math.max(0, away(record.inflationCost, raw.inflationCost)),
+  }
+}
+
+/** The model itself, unamplified. */
+function simulateHistory(
+  choices: HistoryChoices,
+  shocks: ShockHistory,
+  lastYear: number,
 ): HistoryOutcome {
   const work = new Map<HistoryMemberId, Working>(
     HISTORY_MEMBERS.map((m) => [

@@ -15,6 +15,7 @@ import { applyPolicyPackage } from '../engine/applyPolicyPackage.ts'
 import { createInitialState, createRunConfig } from '../engine/initialState.ts'
 import { dispersion, shockMember } from '../engine/members.ts'
 import { sovereigntyCost, type Architecture } from './architecture.ts'
+import { EFFECT_GAIN } from '../config/amplification.ts'
 
 /**
  * Three worlds, each the one a different lever is built for.
@@ -117,6 +118,7 @@ export function measure(
     cohesionLoss,
     worstSpread: worst,
     sovereignty,
-    total: cohesionLoss + SOVEREIGNTY_PRICE * sovereignty,
+    // The price grows with what the architecture does (config/amplification.ts).
+    total: cohesionLoss + EFFECT_GAIN * SOVEREIGNTY_PRICE * sovereignty,
   }
 }

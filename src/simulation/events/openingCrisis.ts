@@ -6,6 +6,7 @@ import { clampLatentState } from '../config/bounds.ts'
 import { getDifficulty } from '../config/difficulty.ts'
 import { applyEffects } from '../engine/advanceTrueState.ts'
 import { EVENT_CATALOG } from './catalog.ts'
+import { worldGain } from '../scenarios/scenarios.ts'
 import { buildEventContext, eligibleEvents, scaleEffects } from './resolveEvent.ts'
 
 /**
@@ -77,7 +78,9 @@ export function applyOpeningCrisis(
   const event = prng.pick(candidates)
   if (event === undefined) return state
 
-  const severity = getDifficulty(state.config.difficulty).eventSeverityScale
+  // `WORLD_SHOCK_GAIN` in an invented world (config/amplification.ts).
+  const severity =
+    getDifficulty(state.config.difficulty).eventSeverityScale * worldGain(state.config)
   const diagnostics: DiagnosticEvent[] = []
 
   const immediate = scaleEffects(event.immediate(ctx), severity)

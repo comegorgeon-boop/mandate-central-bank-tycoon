@@ -10,6 +10,7 @@ import type {
 } from '../types/policy.ts'
 import type { LatentState, SimulationState } from '../types/state.ts'
 import { clamp, clampLatentState } from '../config/bounds.ts'
+import { EFFECT_GAIN } from '../config/amplification.ts'
 import { getDifficulty, meetsDifficulty } from '../config/difficulty.ts'
 import { promiseHorizon } from '../config/promiseHorizon.ts'
 import { getInstitution } from '../config/institutions.ts'
@@ -650,10 +651,15 @@ export function applyPolicyPackage(
       latent.marketExpectedRate +
         COMMUNICATION.toneMarketImpact * tone * reach * credibilityShare * crisisAmplifier,
     )
+    // What words do to the economy is amplified with every other lever
+    // (config/amplification.ts); what they do to the priced path above is a
+    // market's belief, not an effect, and is not.
     latent.expectedInflationShort -=
+      EFFECT_GAIN *
       COMMUNICATION.toneExpectationImpact * tone * reach * credibilityShare * crisisAmplifier
     latent.anchoring = clamp(
       latent.anchoring +
+        EFFECT_GAIN *
         COMMUNICATION.emphasisAnchoringSupport[communication.emphasis] *
           reach *
           credibilityShare,
