@@ -24,7 +24,9 @@
   - B: `worktree-agent-a8474fd74333c30a1`;
   - C: `worktree-agent-ac13b021d752e07e4`;
   - D: `worktree-agent-a88c61251c07a4635`.
-- **Direction D** goes ahead unless the player answers otherwise by ~04:20 Paris; D won the naive testers' tie-break (JOURNAL 69).
+- **Direction D is final.** The player gave no answer by 04:20 Paris, so the naive testers' tie-break stands (JOURNAL 69).
+- **Wave 3 launched early (03:45)** on wave 2's eb12064, from `docs/WAVE3-BRIEF.md`. One agent each for home and setup, briefing, result and Build Europe (all of it: one file). The mandate's effect screen waits for wave 2, which owns it.
+- **5-hour limit hit at ~04:00.** All five agents resumed at 07:14 via SendMessage.
 - **Wave 2 running.** One pilot agent on worktree `worktree-agent-a4bfa2c20e06d23b3` builds the visual system from D, applies it to the meeting screen and writes `docs/DESIGN-SYSTEM.md`. It also carries the round-2 structural items:
   - the committee's likely vote shown live next to the knob;
   - "Do it now" (banking) no longer submits the meeting;
