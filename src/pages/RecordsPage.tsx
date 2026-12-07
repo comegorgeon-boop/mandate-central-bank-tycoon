@@ -9,6 +9,7 @@ import {
   type RecordEntry,
 } from '../features/records/storage.ts'
 import { ACHIEVEMENTS } from '../features/records/achievements.ts'
+import '../features/result/result.css'
 
 /**
  * Every finished mandate this browser remembers.
@@ -51,20 +52,14 @@ function AchievementList({
   readonly earned: Readonly<Record<string, string>>
 }) {
   return (
-    <ul className="mt-3 space-y-2">
+    <ul className="space-y-2">
       {items.map((achievement) => {
         const got = earned[achievement.id] !== undefined
         return (
-          <li key={achievement.id} className="border-t border-edge-room pt-2 text-sm">
-            <span className={got ? 'font-medium text-onwood' : 'text-onwood-faint'}>{achievement.name}</span>
-            {got && (
-              <span className="ml-2 text-2xs uppercase tracking-wide text-accent-onwood">
-                {when(earned[achievement.id] ?? '')}
-              </span>
-            )}
-            <span className={`mt-0.5 block text-xs ${got ? 'text-onwood-soft' : 'text-onwood-faint'}`}>
-              {achievement.note}
-            </span>
+          <li key={achievement.id} className="border-t border-edge pt-2 text-sm first:border-t-0 first:pt-0">
+            <span className={got ? 'font-semibold text-ink' : 'text-ink-soft'}>{achievement.name}</span>
+            {got && <span className="ml-2 text-xs font-bold text-good">{when(earned[achievement.id] ?? '')}</span>}
+            <span className="mt-0.5 block text-xs text-ink-soft">{achievement.note}</span>
           </li>
         )
       })}
@@ -86,105 +81,103 @@ export default function RecordsPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-10 text-onwood">
-      <h1 className="font-display text-2xl font-semibold text-onwood">Records</h1>
-      <p className="mt-2 text-sm text-onwood-soft">
-        Finished mandates, grouped by kind: a score only compares with the
-        others in its group.
-      </p>
+    <main className="min-h-screen bg-page text-ink">
+      <div className="rs-records">
+        <header className="rs-records-head">
+          <h1 className="rs-title">Records</h1>
+          <p className="text-sm text-ink-soft">
+            Finished mandates, grouped by kind: a score only compares with the others in its group.
+          </p>
+        </header>
 
-      {groups.size === 0 ? (
-        <p className="mt-8 text-sm text-onwood-soft">
-          Nothing finished yet.{' '}
-          <Link to="/play/setup" className="underline hover:text-onwood">
-            Start a mandate
-          </Link>
-          .
-        </p>
-      ) : (
-        <div className="mt-8 space-y-8">
-          {[...groups.entries()].map(([bucket, entries]) => (
-            <section key={bucket} aria-label={label(entries[0])}>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-                {label(entries[0])}
-              </h2>
-              <ol className="mt-2 space-y-2">
-                {[...entries]
-                  .sort((a, b) => b.score - a.score)
-                  .map((entry) => (
-                    <li
-                      key={`${entry.finishedAt}-${entry.seed}`}
-                      className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-edge-room pt-2 text-sm"
-                    >
-                      <span className="text-onwood-soft">
+        {groups.size === 0 ? (
+          <div className="in-plate rs-record">
+            <p className="text-sm text-ink">Nothing finished yet.</p>
+            <Link to="/play/setup" className="in-key in-key--you self-start">
+              Start a mandate
+            </Link>
+          </div>
+        ) : (
+          [...groups.entries()].map(([bucket, entries]) => {
+            const ranked = [...entries].sort((a, b) => b.score - a.score)
+            const best = ranked[0]
+            return (
+              <section key={bucket} aria-label={label(best)} className="in-plate rs-record">
+                <h2 className="rs-plate-title">{label(best)}</h2>
+                {/* The best in the group, as big as the result screen's score:
+                    the number to beat is the reason to come back. */}
+                <div className="rs-record-best">
+                  <span className="rs-record-best-label">Best</span>
+                  <span className="in-num rs-record-best-num">{best.score}</span>
+                </div>
+                <ol className="rs-record-list">
+                  {ranked.map((entry) => (
+                    <li key={`${entry.finishedAt}-${entry.seed}`} className="rs-record-row">
+                      <span className="text-ink-soft">
                         {/* Not "N of M": the stored `meetingCount` is the
                             tenure horizon, so "15 of 64" read as a mandate
                             that had skipped forty-nine appointments. */}
-                        {entry.outcomeLabel} · {entry.meetingsServed} meeting
-                        {entry.meetingsServed === 1 ? '' : 's'} · seed {entry.seed}
-                        <span className="ml-2 text-onwood-faint">
-                          {when(entry.finishedAt)}
-                        </span>
+                        <span className="font-semibold text-ink">{entry.outcomeLabel}</span>, {entry.meetingsServed}{' '}
+                        meeting{entry.meetingsServed === 1 ? '' : 's'}, seed {entry.seed}
+                        <span className="ml-2">{when(entry.finishedAt)}</span>
                       </span>
-                      <span className="tabular-nums font-semibold text-onwood">
-                        {entry.score}
-                      </span>
+                      <span className="in-num rs-record-score">{entry.score}</span>
                     </li>
                   ))}
-              </ol>
-            </section>
-          ))}
-        </div>
-      )}
+                </ol>
+              </section>
+            )
+          })
+        )}
 
-      <section aria-labelledby="achievements-heading" className="mt-12">
-        <h2
-          id="achievements-heading"
-          className="text-sm font-semibold uppercase tracking-wide text-onwood-soft"
-        >
-          Achievements
-        </h2>
-        <p className="mt-1 text-sm text-onwood-soft">
-          {Object.keys(earned).length} of {ACHIEVEMENTS.length}. None of
-          these is scored —
-          the score is the score — and one of them is not a virtue.
+        <section aria-labelledby="achievements-heading" className="in-plate rs-record">
+          <h2 id="achievements-heading" className="rs-plate-title">
+            Achievements
+          </h2>
+          <p className="text-sm text-ink-soft">
+            {Object.keys(earned).length} of {ACHIEVEMENTS.length}. None of these is scored — the score is the
+            score — and one of them is not a virtue.
+          </p>
+          {/* Earned ones stand; the rest fold behind their count (phase 2:
+              a folded panel says its state). Fourteen descriptions laid out at
+              "0 of 14" were the whole of an empty records page on a phone. */}
+          {gotten.length > 0 && <AchievementList items={gotten} earned={earned} />}
+          {waiting.length > 0 && (
+            <details data-achievements-waiting className="ck-fold rs-record-fold">
+              <summary>
+                <span className="ck-fold-state">{waiting.length} still to earn</span>
+              </summary>
+              <div className="ck-fold-body">
+                <AchievementList items={waiting} earned={earned} />
+              </div>
+            </details>
+          )}
+        </section>
+
+        <p className="rs-footnote">
+          Kept in this browser only. Clearing your site data clears them, and they are not sent anywhere — this
+          build makes no network call once it has loaded.
         </p>
-        {/* Earned ones stand; the rest fold behind their count (phase 2:
-            a folded panel says its state). Fourteen descriptions laid out at
-            "0 of 14" were the whole of an empty records page on a phone. */}
-        {gotten.length > 0 && <AchievementList items={gotten} earned={earned} />}
-        {waiting.length > 0 && (
-          <details data-achievements-waiting className="mt-3 text-sm">
-            <summary className="cursor-pointer text-onwood-soft">{waiting.length} still to earn</summary>
-            <AchievementList items={waiting} earned={earned} />
-          </details>
-        )}
-      </section>
 
-      <p className="mt-10 text-xs text-onwood-faint">
-        Kept in this browser only. Clearing your site data clears them, and
-        they are not sent anywhere — this build makes no network call once it
-        has loaded.
-      </p>
-
-      <div className="mt-6 flex flex-wrap gap-4 text-sm">
-        <Link to="/" className="text-onwood-soft underline hover:text-onwood">
-          Back
-        </Link>
-        {(records.length > 0 || Object.keys(earned).length > 0) && (
-          <button
-            type="button"
-            onClick={() => {
-              clearRecords()
-              clearAchievements()
-              setRecords([])
-              setEarned({})
-            }}
-            className="text-onwood-faint underline hover:text-onwood"
-          >
-            Forget all of this
-          </button>
-        )}
+        <div className="rs-records-keys">
+          <Link to="/" className="in-key in-key--paper">
+            Back
+          </Link>
+          {(records.length > 0 || Object.keys(earned).length > 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                clearRecords()
+                clearAchievements()
+                setRecords([])
+                setEarned({})
+              }}
+              className="in-key"
+            >
+              Forget all of this
+            </button>
+          )}
+        </div>
       </div>
     </main>
   )

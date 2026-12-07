@@ -1,7 +1,6 @@
-import { useMemo } from 'react'
-import type { RunSession, ScoreBreakdown } from '../../simulation/index.ts'
+import type { RunSession } from '../../simulation/index.ts'
 import { LineChart } from '../../components/LineChart.tsx'
-import { buildTheStandard } from './theStandard.ts'
+import type { TheStandard } from './theStandard.ts'
 
 /** "tighter at 12 meetings", "tighter at 1 meeting", "never tighter". */
 function meetingsWord(word: string, count: number): string {
@@ -32,48 +31,24 @@ function meetingsWord(word: string, count: number): string {
  */
 export function TheStandardPanel({
   session,
-  score,
+  standard,
 }: {
   readonly session: RunSession
-  readonly score: ScoreBreakdown
-}) {
   /**
-   * The comparison, or nothing.
-   *
-   * Wrapped, and the wrapping is not defensive programming for its own sake.
-   * This computation replays a whole alternative mandate inside a `useMemo` on
-   * the result screen, so anything it throws takes the *entire report* down
-   * with it — and one did: a replay rule that reached for the discount window
-   * in a currency area that has none blanked the result page of every
-   * euro-area scenario, silently, with no console error the harness caught and
-   * 952 tests green.
-   *
-   * A panel that cannot build itself is a missing panel. It is never a missing
-   * screen, and the thing that stops it being one is six lines.
+   * Built once by the page, wrapped there (`ResultPage`, `safeStandard`): it
+   * replays a whole alternative mandate, and a throw from it once blanked
+   * the entire result screen of every euro-area scenario. The page also needs
+   * it for the fold's one-word state and for the achievements.
    */
-  const standard = useMemo(() => {
-    try {
-      return buildTheStandard(session, score)
-    } catch (error) {
-      console.error('The standard could not be built for this mandate', error)
-      return null
-    }
-  }, [session, score])
-  if (standard === null) return null
-
+  readonly standard: TheStandard
+}) {
   const { meetings, replay, yours, meanGap, playerBanked, playerPerMeeting } = standard
   const played = meetings.filter((meeting) => meeting.yours !== null)
   const ahead = playerBanked - replay.banked
 
   return (
-    <section className="mt-10" aria-labelledby="standard-heading">
-      <h2
-        id="standard-heading"
-        className="text-sm font-semibold uppercase tracking-wide text-ink-soft"
-      >
-        The standard
-      </h2>
-      <p className="mt-1 text-sm text-ink-soft">
+    <div data-standard="">
+      <p className="text-sm text-ink-soft">
         What you did, against what was actually done — and then the same seed
         played again with the historical path in the chair.
       </p>
@@ -117,7 +92,7 @@ export function TheStandardPanel({
             policy path.
           </caption>
           <thead>
-            <tr className="border-b border-edge text-xs uppercase tracking-wide text-ink-faint">
+            <tr className="border-b border-edge text-xs text-ink-faint">
               <th scope="col" className="py-2 pr-2 font-medium" />
               <th scope="col" className="py-2 pr-2 text-right font-medium">
                 You
@@ -143,7 +118,7 @@ export function TheStandardPanel({
               </td>
               <td
                 className={`py-2 text-right tabular-nums ${
-                  ahead < 0 ? 'font-semibold text-accent-strong' : 'text-ink'
+                  ahead < 0 ? 'font-semibold text-bad' : 'text-ink'
                 }`}
               >
                 {replay.banked.toLocaleString('en-US')}
@@ -209,6 +184,6 @@ export function TheStandardPanel({
           </>
         )}
       </p>
-    </section>
+    </div>
   )
 }
