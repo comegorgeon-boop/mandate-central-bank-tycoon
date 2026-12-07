@@ -140,11 +140,13 @@ describe('the playable loop', () => {
     expect(screen.queryByText('/ 10,000')).not.toBeInTheDocument()
     expect(screen.getByText('Banked')).toBeInTheDocument()
     expect(screen.getByText('Where the points went')).toBeInTheDocument()
+    // What went wrong, unfolded: the single biggest loss is on the first screen.
+    expect(screen.getByText('Biggest loss')).toBeInTheDocument()
     // The detail is folded, each fold saying its result on the lid.
     for (const fold of ['why', 'points', 'charts']) {
       const details = document.querySelector(`[data-fold="${fold}"]`) as HTMLDetailsElement
       expect(details.open, fold).toBe(false)
-      expect(details.querySelector('summary')?.textContent, fold).toMatch(/lost on|% of the objectives met|inflation ended at/)
+      expect(details.querySelector('summary')?.textContent, fold).toMatch(/penalty|% of the objectives met|inflation ended at/)
     }
     expect(screen.getByRole('row', { name: /Price stability/ })).toBeInTheDocument()
     expect(screen.getByRole('row', { name: /Tenure/ })).toBeInTheDocument()
