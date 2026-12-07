@@ -103,6 +103,7 @@ describe('a stop, screen by screen (part 3)', () => {
     click('[data-primary]')
     expect(phase()).toBe('cards')
     expect(primary()).toBeDisabled()
+    expect(primary().textContent).toBe('Pick a card, or Propose nothing')
     expect(all('[data-history-mark]').length).toBeGreaterThan(0)
     expect(q('[data-option="union"]')).not.toBeNull()
     expect(q('[data-option="nothing"]')).not.toBeNull()
@@ -125,6 +126,8 @@ describe('a stop, screen by screen (part 3)', () => {
     expect(all('[data-advised]').length).toBeGreaterThan(0)
     expect(q('[data-adviser-line]')?.textContent).toMatch(/^The adviser: sign/)
     expect(q('[data-projection]')).toBeNull()
+    // The odds stay on the keys, a figure with its word (judges, wave 3).
+    expect(q('[data-option="euro"] [data-card-odds]')?.textContent).toMatch(/^Passes: [<>]?\d+\u00a0% · [a-z]/)
   })
 
   it('medium: what each card will cause and the real odds; hard: the polls and the debate only', () => {
@@ -135,8 +138,10 @@ describe('a stop, screen by screen (part 3)', () => {
     open()
     click('[data-start-maastricht]')
     click('[data-primary]')
-    expect(all('[data-projection]').length).toBe(all('[data-option]').length)
+    expect(all('[data-card-odds]').length).toBe(all('[data-option]').length)
+    expect(q('[data-option="nothing"] [data-card-odds]')?.textContent).toBe('No vote')
     click('[data-option="euro"]')
+    expect(q('[data-option="euro"] [data-card-odds]')?.textContent).toBe(`${q('[data-odds]')?.textContent?.replace('passes', 'Passes')} · ${q('[data-option="euro"] [data-card-odds]')?.textContent?.split(' · ')[1]}`)
     expect(q('[data-odds]')?.textContent).toMatch(/passes: [<>]?\d+\u00a0%/)
     expect(q('[data-advised]')).toBeNull()
     cleanup()
@@ -149,6 +154,8 @@ describe('a stop, screen by screen (part 3)', () => {
     expect(q('[data-projection]')).toBeNull()
     expect(q('[data-advised]')).toBeNull()
     expect(q('[data-polls]')?.textContent).toMatch(/about [<>]?\d+\u00a0%/)
+    // The key reads the same polls as the meter.
+    expect(q('[data-option="euro"] [data-card-odds]')?.textContent).toMatch(new RegExp(`^Polls: ${q('[data-polls]')?.textContent?.replace('polls: ', '').replace(/[<>]/g, '\\$&')} · `))
   })
 
   it('a treaty goes to the vote country by country, then shows its effect, then the years run to the next stop', () => {
@@ -423,7 +430,7 @@ describe('round 4: what a naive tester tripped on', () => {
     expect(all('[data-draw-note]')).toHaveLength(1)
     for (const id of all('[data-option]').map((b) => b.getAttribute('data-option'))) {
       click(`[data-option="${id}"]`)
-      const text = `${q('[data-odds]')?.textContent ?? ''} ${all('[data-projection]').map((p) => p.textContent).join(' ')}`
+      const text = `${q('[data-odds]')?.textContent ?? ''} ${all('[data-card-odds]').map((p) => p.textContent).join(' ')}`
       expect(text).not.toMatch(/(^|[^<>\d])(0|100)\u00a0?%/)
       click(`[data-option="${id}"]`)
     }

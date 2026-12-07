@@ -111,14 +111,17 @@ function oddsFigure(share: number): string {
   return pct(share * 100)
 }
 
-/** The same chances in words, for a key that has no room for a meter. */
+/** The same chances in a word, said beside the figure, never instead of it (judges, wave 3). */
 function oddsWords(share: number): string {
-  if (share > 0.95) return 'almost sure to pass'
-  if (share >= 0.7) return 'likely to pass'
+  if (share > 0.95) return 'almost sure'
+  if (share >= 0.7) return 'likely'
   if (share >= 0.4) return 'a coin toss'
-  if (share >= 0.05) return 'unlikely to pass'
+  if (share >= 0.05) return 'unlikely'
   return 'almost no chance'
 }
+
+/** The lamp beside a card's odds: the same thresholds as the Ratification meter's colour. */
+const oddsLamp = (share: number): 'good' | 'watch' | 'bad' => (share >= 0.7 ? 'good' : share >= 0.4 ? 'watch' : 'bad')
 
 function DifficultyScreen({ initial, onDone }: { readonly initial: Difficulty; readonly onDone: (d: Difficulty) => void }) {
   const [value, setValue] = useState<Difficulty>(initial)
@@ -242,8 +245,9 @@ function NowPlate({ outcome, year, folded = false }: { readonly outcome: History
     return (
       <details className="in-plate ck-fold eu-fold--plate" aria-label={`Your Europe in ${year}`} data-now="">
         <summary>
-          <span className="ck-fold-title">Your Europe now</span>
-          <span className="ck-fold-state">hardest hit: {worst === undefined ? 'none' : barName(worst.id)}</span>
+          {/* "now", against the projection's "by 2007": side by side, two names read as a contradiction (judges, wave 3). */}
+          <span className="ck-fold-title">Hardest hit now</span>
+          <span className="ck-fold-state">{worst === undefined ? 'none' : barName(worst.id)}</span>
         </summary>
         <div className="ck-fold-body grid gap-2">
           <CountryRows rows={rows} />
@@ -349,29 +353,34 @@ function ProjectionPlate({ rows, horizon, ticked }: { readonly rows: readonly Pe
   const gap = Math.round(worst.yours - worst.other)
   const moved = [...rows].sort((a, b) => Math.abs(b.yours - b.other) - Math.abs(a.yours - a.other))[0]
   const line = !ticked
-    ? `If you sign nothing, ${memberName(worst.id)} is the hardest hit.`
+    ? null
     : moved === undefined || Math.round(Math.abs(moved.yours - moved.other)) === 0
       ? 'Your reforms do not change the worst slump.'
       : moved.yours < moved.other
         ? `Your reforms spare ${memberName(moved.id)} the most.`
         : `Your reforms hurt ${memberName(moved.id)} the most.`
   return (
-    <section className="in-plate in-plate--screws ck-proj eu-plate" aria-label={`Worst jobless rate to ${horizon}, with your reforms and with none`} data-live-projection="">
-      <h2 className="eu-plate-title">Worst jobless rate to {horizon}</h2>
+    <section className="in-plate ck-proj eu-plate eu-proj" aria-label={`Worst jobless rate to ${horizon}, with your reforms and with none`} data-live-projection="">
+      <h2 className="eu-plate-title eu-proj-title">
+        Hardest hit by {horizon}
+        <span className={ticked ? 'eu-proj-road eu-proj-road--you' : 'eu-proj-road'}>{ticked ? 'with your reforms' : 'if you sign nothing'}</span>
+      </h2>
       <div className="eu-big eu-big--proj">
         <span className="in-num">
           <Roll text={pct(worst.yours)} />
         </span>
-        <span className="eu-big-who">{barName(worst.id)}</span>
+        <span className="eu-big-who">{barName(worst.id)} jobless</span>
         {ticked && <span className={gap === 0 ? 'eu-delta eu-delta--same' : 'eu-delta'}>{gap === 0 ? 'same as nothing' : `${gap > 0 ? '+' : '−'}${Math.abs(gap)} by you`}</span>}
       </div>
-      <p className="eu-proj-line" aria-live="polite" data-peak-line="">
-        {line}
-      </p>
+      {line !== null && (
+        <p className="eu-proj-line" aria-live="polite" data-peak-line="">
+          {line}
+        </p>
+      )}
       <details className="ck-fold eu-fold--inner">
         <summary>
           <span className="ck-fold-title">Country by country</span>
-          <span className="ck-fold-state">{ticked ? state : 'if you sign nothing'}</span>
+          <span className="ck-fold-state">{ticked ? state : 'unchanged'}</span>
         </summary>
         <div className="ck-fold-body grid gap-2">
           <PeakChart rows={rows} line={null} bar="with your reforms" tick="if you sign nothing" chip />
@@ -457,6 +466,7 @@ function ReformKey({
   chosen,
   exclusive,
   advised,
+  odds,
   projection,
   onToggle,
 }: {
@@ -465,6 +475,8 @@ function ReformKey({
   /** One of a group that excludes each other: a round lamp, not a square one. */
   readonly exclusive: boolean
   readonly advised: boolean
+  /** The package's chances with this key pressed, as a figure and a word; null when it goes to no vote. */
+  readonly odds: CardOdds | null
   readonly projection: string | null
   readonly onToggle: () => void
 }) {
@@ -488,6 +500,13 @@ function ReformKey({
       )}
       <span className="eu-keycap-gain">+ {card.brings}</span>
       <span className="eu-keycap-cost">− {card.costs}</span>
+      {odds !== null && (
+        <span data-card-odds className="eu-keycap-odds">
+          {odds.share !== null && <Led state={oddsLamp(odds.share)} />}
+          <span className="eu-keycap-odds-fig">{odds.figure}</span>
+          {odds.word !== '' && ` · ${odds.word}`}
+        </span>
+      )}
       {projection !== null && (
         <span data-projection className="eu-keycap-proj">
           {projection}
@@ -501,52 +520,59 @@ function decisionWith(run: EuropeRun, decision: EuropeDecision): EuropeRun {
   return { ...run, decisions: [...run.decisions, decision] }
 }
 
+interface CardOdds {
+  /** The chances read (the polls on hard), or null for a key that goes to no vote. */
+  readonly share: number | null
+  /** "Passes: 13 %", kept on one line. */
+  readonly figure: string
+  /** "unlikely"; empty for no vote. */
+  readonly word: string
+}
+
+/** The selection a key would make if pressed now: a card alone may go to another vote (QUESTIONS #55). */
+const idsWith = (selected: readonly string[], id: string): readonly string[] =>
+  selected.includes(id) ? selected : [...selected.filter((s) => s !== 'nothing'), id]
+
+/** The polls on hard: the true chances with a seeded error, to the nearest 5 %. The meter reads the same. */
+function pollsOf(view: StopView, seed: string, ids: readonly string[]): number {
+  const polls = Math.max(0, Math.min(1, previewOf(view, ids).passes + hashGaussian(0, 0.15, seed, view.stop.id, ids.join('+'))))
+  return Math.round(polls * 20) / 20
+}
+
 /**
- * Medium's line under a key: the chances in words, and what the card does to
- * the worst slump against signing nothing, a figure only where it differs
- * (the exact odds are on the Ratification meter once the key is pressed).
+ * The chances on a key, the figure with its word ("13 % · unlikely"): the
+ * player is told each vote is a draw on these odds, so the odds are shown
+ * (judges, wave 3). Never 0 % or 100 %. Hard reads the polls.
  */
-function projectionLine(view: StopView, run: EuropeRun, card: ReformCard, selected: readonly string[], nothing: number | null): string {
-  // The package's chances with this card pressed (QUESTIONS #55): a card alone may go to another vote.
-  const ids = selected.includes(card.id) ? selected : [...selected.filter((s) => s !== 'nothing'), card.id]
-  const preview = previewOf(view, ids)
-  const odds = card.kind === 'nothing' || preview.odds.length === 0 ? 'No vote' : capital(oddsWords(oddsWith(view, selected, card.id)))
+function cardOdds(view: StopView, seed: string, card: ReformCard, selected: readonly string[], difficulty: Difficulty): CardOdds {
+  const ids = idsWith(selected, card.id)
+  if (card.kind === 'nothing' || previewOf(view, ids).odds.length === 0) return { share: null, figure: 'No vote', word: '' }
+  if (difficulty === 'hard') {
+    const polls = pollsOf(view, seed, ids)
+    return { share: polls, figure: `Polls: about ${oddsFigure(polls)}`, word: oddsWords(polls) }
+  }
+  const share = oddsWith(view, selected, card.id)
+  return { share, figure: `Passes: ${oddsFigure(share)}`, word: oddsWords(share) }
+}
+
+/**
+ * Medium's line under a key: what the card does to the worst slump against
+ * signing nothing, in words, so five keys do not add five figures to the
+ * phone (the odds above it carry the figure).
+ */
+function projectionLine(view: StopView, run: EuropeRun, card: ReformCard, nothing: number | null): string | null {
   const to = Math.min(view.stop.year + 4, LAST_YEAR)
-  if (to < 1999 || card.kind === 'nothing' || nothing === null) return odds
+  if (to < 1999 || card.kind === 'nothing' || nothing === null) return null
   const outcome = playEurope(decisionWith(run, { stop: view.stop.id, cards: [card.id] }), to).outcome
   const worst = worstOf(outcome, Math.max(1999, view.stop.year), to).value
   const diff = Math.round(worst - nothing)
-  const slump = diff === 0 ? 'worst slump: as if you signed nothing' : `worst slump ${Math.abs(diff)}\u00a0${Math.abs(diff) === 1 ? 'point' : 'points'} ${diff < 0 ? 'lower' : 'higher'}`
-  return `${odds} · ${slump}`
+  if (diff === 0) return 'Worst slump: as if you signed nothing'
+  const much = Math.abs(diff) >= 3 ? 'much ' : ''
+  return `Worst slump: ${much}${diff < 0 ? 'lower' : 'higher'} than signing nothing`
 }
 
 function oddsState(share: number): string {
   return share >= 0.7 ? 'var(--color-led-good)' : share >= 0.4 ? 'var(--color-led-watch)' : 'var(--color-led-bad)'
-}
-
-/**
- * Keeps the commit row from ever sitting over a card: it is sticky (under the
- * thumb) only while the deck is taller than the screen can show; a short
- * deck keeps it in the flow, right under its last card (test round 4: 2020's
- * only card was hidden under the bar).
- */
-function useTallDeck(): [React.RefObject<HTMLElement | null>, boolean] {
-  const ref = useRef<HTMLElement>(null)
-  const [tall, setTall] = useState(false)
-  useEffect(() => {
-    const deck = ref.current
-    if (deck === null) return
-    const measure = (): void => setTall(deck.scrollHeight > globalThis.innerHeight * 0.85)
-    measure()
-    globalThis.addEventListener('resize', measure)
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
-    observer?.observe(deck)
-    return () => {
-      globalThis.removeEventListener('resize', measure)
-      observer?.disconnect()
-    }
-  }, [])
-  return [ref, tall]
 }
 
 function CardsScreen({
@@ -595,8 +621,12 @@ function CardsScreen({
   const projections = useMemo(() => {
     if (difficulty !== 'medium') return null
     const nothing = nothingRoad === null ? null : worstOf(nothingRoad, Math.max(1999, stop.year), horizon).value
-    return Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card, selected, nothing)]))
-  }, [difficulty, cards, view, run, selected, nothingRoad, stop.year, horizon])
+    return Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card, nothing)]))
+  }, [difficulty, cards, view, run, nothingRoad, stop.year, horizon])
+  const odds = useMemo(
+    () => Object.fromEntries(cards.map((card) => [card.id, cardOdds(view, run.seed, card, selected, difficulty)])),
+    [cards, view, run.seed, selected, difficulty],
+  )
   const preview = useMemo(() => previewOf(view, selected), [view, selected])
   const debate = useMemo(() => {
     // The advisers argue about the euro's levers; before 1991, hard has the polls alone.
@@ -634,14 +664,13 @@ function CardsScreen({
     () => (yoursRoad === null || nothingRoad === null ? [] : peakRows(yoursRoad, nothingRoad, Math.max(1999, stop.year), horizon, 4)),
     [yoursRoad, nothingRoad, stop.year, horizon],
   )
-  const [deck, tallDeck] = useTallDeck()
-
   const moves = preview.odds.length > 0
-  const label = selected.length === 0 ? 'Choose at least one card' : proposesNothing ? 'Propose nothing' : !moves ? 'Confirm' : preview.treaty ? 'Propose the treaty' : 'Propose the law'
+  // "Propose nothing" is itself a card, so the empty key says so (judges, wave 3).
+  const label = selected.length === 0 ? 'Pick a card, or Propose nothing' : proposesNothing ? 'Propose nothing' : !moves ? 'Confirm' : preview.treaty ? 'Propose the treaty' : 'Propose the law'
   const caption = onlyNothing
     ? `Nothing else is on the table in ${stop.year}.`
     : selected.length === 0
-      ? 'Press the reforms you want to sign.'
+      ? null
       : proposesNothing
         ? 'No vote to lose.'
         : !moves
@@ -652,13 +681,13 @@ function CardsScreen({
   const advisedNames = cardsOf(stop)
     .filter((card) => advised.includes(card.id))
     .map((card) => (POLITIES.some((p) => card.label.startsWith(p.name)) ? card.label : card.label.charAt(0).toLowerCase() + card.label.slice(1)))
-  const polls = Math.max(0, Math.min(1, preview.passes + hashGaussian(0, 0.15, run.seed, stop.id, selected.join('+'))))
-  const shown = difficulty === 'hard' ? Math.round(polls * 20) / 20 : preview.passes
+  const shown = difficulty === 'hard' ? pollsOf(view, run.seed, selected) : preview.passes
+  // Short: on a phone the reforms are the first thing to act on (judges, wave 3); "Pick one" says the rest.
   const topLine = onlyNothing
     ? 'Nothing is left to sign: every reform on offer is already in force. Propose nothing, and the years go on.'
     : exclusive.size > 0
-      ? 'Sign one or more. Some reforms are either-or: pick only one of those.'
-      : 'Sign one or more. Each reform costs support.'
+      ? 'Sign one or more reforms; under “Pick one”, only one.'
+      : 'Sign one or more reforms. Each costs support.'
   return (
     <section data-screen="cards" data-choice={stop.id} data-only-nothing={onlyNothing || undefined} className="eu-wide eu-ck">
       <div className="ck-sit grid gap-2">
@@ -687,19 +716,20 @@ function CardsScreen({
             )
           }
         />
-        {/* Said once: a vote is a draw on these chances, so a long shot can pass and a safe bet fail. */}
-        {!onlyNothing && (
-          <p data-draw-note className="eu-res-note">
-            Each vote is a draw on these odds. A law alone goes to the Council, where a government can say no; a treaty goes to every parliament.
-          </p>
-        )}
+        {!onlyNothing && <p className="eu-res-note">A law alone goes to the Council, where a government can say no; a treaty goes to every parliament.</p>}
         <ByCountry support={view.state.support} />
       </section>
 
-      <section ref={deck} className="in-plate in-plate--deck eu-deck" aria-label="The reforms on the table">
+      <section className="in-plate in-plate--deck eu-deck" aria-label="The reforms on the table">
         {difficulty === 'easy' && !onlyNothing && (
           <p data-adviser-line className="eu-adviser">
             The adviser: <b>{advisedNames.length === 0 ? 'propose nothing.' : `sign ${advisedNames.length > 1 ? `${advisedNames.slice(0, -1).join(', ')} and ${advisedNames.at(-1)}` : advisedNames[0]}.`}</b>
+          </p>
+        )}
+        {/* Said once, where the odds are: a vote is a draw on them, so a long shot can pass and a safe bet fail. */}
+        {!onlyNothing && (
+          <p data-draw-note className="eu-draw-note">
+            Each vote is a draw on the odds shown on its card.
           </p>
         )}
         {groups.map((group) => (
@@ -727,6 +757,7 @@ function CardsScreen({
                   chosen={selected.includes(card.id)}
                   exclusive={exclusive.has(card.id)}
                   advised={advised.includes(card.id)}
+                  odds={odds[card.id] ?? null}
                   projection={projections?.[card.id] ?? null}
                   onToggle={() => onSelect(toggleCard(stop, selected, card.id))}
                 />
@@ -743,11 +774,12 @@ function CardsScreen({
             ))}
           </ul>
         )}
-        <div className={tallDeck ? 'eu-commit eu-commit--sticky' : 'eu-commit'}>
+        {/* In the flow, under the last card: a bar stuck to the screen's foot always sat over one (judges, wave 3). */}
+        <div className="eu-commit">
           <Primary onClick={() => onPropose(selected)} disabled={selected.length === 0}>
             {label}
           </Primary>
-          <p className="eu-commit-read">{caption}</p>
+          {caption !== null && <p className="eu-commit-read">{caption}</p>}
         </div>
       </section>
     </section>
@@ -1180,11 +1212,14 @@ function RecapScreen({
   era,
   run,
   next,
+  ranTo,
   onContinue,
 }: {
   readonly era: EraId
   readonly run: EuropeRun
-  readonly next: number | null
+  /** The next stop, and the last year the years just run reached (the recap of an era can come later than its end). */
+  readonly next: { readonly year: number; readonly title: string } | null
+  readonly ranTo: number
   readonly onContinue: () => void
 }) {
   const { from, to } = ERAS[era]
@@ -1261,7 +1296,13 @@ function RecapScreen({
           </p>
         )
       )}
-      <Primary onClick={onContinue}>{next === null ? 'See your Europe against history' : `Continue — ${next}`}</Primary>
+      {/* Where the key goes, and why there (judges, wave 3: "Continue — 2012" after a 1950–1990 recap). */}
+      {next !== null && next.year > to + 2 && (
+        <p data-recap-gap className="eu-note text-center">
+          The years to {ranTo} have run. Your next decision is in {next.year}.
+        </p>
+      )}
+      <Primary onClick={onContinue}>{next === null ? 'See your Europe against history' : `Next stop: ${next.year}, ${next.title}`}</Primary>
     </section>
   )
 }
@@ -1649,7 +1690,8 @@ export function BuildEurope({
           <RecapScreen
             era={era}
             run={run}
-            next={segment.next?.stop.year ?? null}
+            next={segment.next === null ? null : { year: segment.next.stop.year, title: segment.next.stop.title }}
+            ranTo={segment.to}
             onContinue={() => move({ ...state, recapped: [...state.recapped, era], phase: segment.next === null ? 'final' : 'moment' })}
           />
         )
