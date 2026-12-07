@@ -17,7 +17,18 @@
 
 **Usage limit reached mid-sprint.** `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
 - **Deployed 59722f70** (merge d499bb4), offline clean against the site. It contains the energy model (QUESTIONS #52), the screen on inflation without energy (JOURNAL 68) and Build Europe following the player's choices (QUESTIONS #53). Contrast clean (`contrast29.log`).
-- **Wave 1 was launched and STOPPED at the limit.** Four cockpit prototypes (A HUD, B Bloomberg, C NASA, D free) and the effect amplification (sprint part 8). No worktree survived: **relaunch all five**.
+- **Wave 1 done (7 Dec, ~01:20 Paris).** Four cockpit prototypes are built and committed on worktree branches:
+  - A, head-up display: `worktree-agent-ab8055ad317ba360f` (7e7af51);
+  - B, market terminal: `worktree-agent-a8474fd74333c30a1` (4a40576);
+  - C, mission control: `worktree-agent-ac13b021d752e07e4` (69ff187);
+  - D, "the instrument": `worktree-agent-a88c61251c07a4635` (6c087b8).
+- **The choice:**
+  - Comparison page for the player: https://claude.ai/artifact/Gbp7fziJ33arrLhk864EB9. The player was notified; **deadline ~04:20 Paris**.
+  - If they have not chosen by then, take the naive testers' winner (ranking agent running) and start wave 2: one agent turns the chosen direction into the visual system, meeting screen first.
+- **Still running:**
+  - the effect amplification (sprint part 8) on its own worktree;
+  - the round-2 naive tester on the live site.
+- **The full test suite timed out under load** while six agents ran. Re-run it on a quiet machine before any merge.
 - Test round 1 is in JOURNAL 68. Still open from it:
   - the committee's wings are never shown before the vote;
   - a positive supply event shows prices +0.29;
