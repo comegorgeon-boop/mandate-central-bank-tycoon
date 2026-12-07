@@ -173,14 +173,28 @@ export const COMMON_MARKET = 2
 export function ladderPosition(architecture: Architecture): number {
   if (clampLevel('politicalUnion', architecture.politicalUnion) === 1) return LADDER.length - 1
   // Without the euro the area is a common market, whatever else it pools —
-  // and pooling budgets without a currency still climbs from there.
+  // and pooling budgets without a currency still climbs from there. (This
+  // depth feeds support, Monnet and Haas: `ladderShown` is what is drawn.)
   const base = clampLevel('nationalCurrency', architecture.nationalCurrency) === 1 ? COMMON_MARKET : MONETARY_UNION
   return Math.min(LADDER.length - 2, base + sovereigntyCost(architecture) / 10)
 }
 
+/**
+ * The ladder as drawn and named. Balassa's rungs are steps, and the one above
+ * the common market is the single currency: a Europe that kept its national
+ * currencies fills its rung with what it pools but never reaches the next.
+ * (Before, such a Europe could read "Monetary union" on its final page.)
+ */
+export function ladderShown(architecture: Architecture): number {
+  const position = ladderPosition(architecture)
+  if (clampLevel('politicalUnion', architecture.politicalUnion) === 1) return position
+  if (clampLevel('nationalCurrency', architecture.nationalCurrency) === 1) return Math.min(MONETARY_UNION - 0.01, position)
+  return position
+}
+
 /** The rung the area stands on (the one it has fully reached). */
 export function rungOf(architecture: Architecture): Rung {
-  const index = Math.floor(ladderPosition(architecture) + 1e-9)
+  const index = Math.floor(ladderShown(architecture) + 1e-9)
   return LADDER[Math.min(LADDER.length - 1, index)] ?? LADDER[MONETARY_UNION]
 }
 

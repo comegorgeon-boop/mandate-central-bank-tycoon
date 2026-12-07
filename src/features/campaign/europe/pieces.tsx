@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { LADDER, foundingRung, ladderPosition, rungOf, type Architecture, type FoundingStanding } from '../../../simulation/index.ts'
+import { LADDER, foundingRung, ladderShown, rungOf, type Architecture, type FoundingStanding } from '../../../simulation/index.ts'
 import { Meter, Roll } from '../../../components/instrument/parts.tsx'
 import { sovereigntyShare } from './europeView.ts'
 
@@ -101,7 +101,7 @@ const FOUNDING_RUNG_WORD: Readonly<Record<string, string>> = { '-1': 'National m
 
 export function BalassaGauge({ architecture, founding = null }: { readonly architecture: Architecture; readonly founding?: FoundingStanding | null }) {
   // Before 1991 the ladder is read from the founding union; after, from the euro's levers.
-  const position = founding === null ? ladderPosition(architecture) : foundingRung(founding)
+  const position = founding === null ? ladderShown(architecture) : foundingRung(founding)
   const word = founding === null ? rungOf(architecture) : (FOUNDING_RUNG_WORD[String(position)] ?? LADDER[Math.min(LADDER.length - 1, Math.floor(position))] ?? LADDER[0])
   return <Gauge label="Balassa’s ladder" share={(position + 1.5) / (LADDER.length + 0.5)} word={word} colour="var(--color-growth)" />
 }

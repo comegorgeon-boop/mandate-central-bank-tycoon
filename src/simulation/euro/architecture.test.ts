@@ -10,6 +10,7 @@ import {
   decodeArchitecture,
   encodeArchitecture,
   ladderPosition,
+  ladderShown,
   rungOf,
   sovereigntyCost,
   withLever,
@@ -69,6 +70,13 @@ describe('the architecture', () => {
     expect(rungOf({ ...NO_ARCHITECTURE, politicalUnion: 1 })).toBe('Political union')
     expect(rungOf({ ...NO_ARCHITECTURE, nationalCurrency: 1 })).toBe('Common market')
     expect(rungOf(LAUNCH_ARCHITECTURE)).toBe('Monetary union')
+  })
+
+  it('never names a rung above the common market for a Europe that kept its currencies', () => {
+    const pooledEverything = Object.fromEntries(LEVERS.map((l) => [l, 1])) as unknown as Architecture
+    const national = { ...pooledEverything, politicalUnion: 0, nationalCurrency: 1 }
+    expect(rungOf(national)).toBe('Common market')
+    expect(ladderShown(national)).toBeLessThan(LADDER.indexOf('Monetary union'))
   })
 
   it('leaves the engine bit for bit as it was when nothing is built', () => {
