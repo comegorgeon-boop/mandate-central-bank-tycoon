@@ -13,26 +13,21 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-07, evening) — INTERFACE SPRINT, START HERE
+## Now (2026-12-07, night) — INTERFACE SPRINT, START HERE
 
 `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
-- **Deployed 1136cdb5:** everything merged so far, including Build Europe round 4. Contrast: 0 failures. Offline: clean against the site.
-- **Before/after page published** and the player notified: https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (files in `scratchpad/beforeafter/`). Naive judges: 4 → 7 and 5 → 7 out of 10 (JOURNAL 73).
-- **Running:** the fix round from the judges, one agent per screen, on ports 4331–4333:
-  - Build Europe on a phone;
-  - the effect and the meeting;
-  - the result.
-- **Next:**
-  1. Merge the three one by one.
-  2. Run the full finish line (`npx tsc -b` first; contrast ~25 min, never rebuild `dist` while it runs).
-  3. Deploy.
-  4. Re-capture "after" (`scratchpad/final/final.mjs`), republish the page (slug 81fe6558-a65e-4d25-9222-2c7e60899d48), notify the player.
+- **Deployed ff0b12a0 (merge 8a09c9f):** the judges' fix round (effect, meeting, result, Build Europe on a phone). Full finish line green, contrast 858 states with 0 failures, offline clean against the site (JOURNAL 74).
+- **Before/after page republished** with the new captures: https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (slug 81fe6558-a65e-4d25-9222-2c7e60899d48, version 1796665699-72e0, files in `scratchpad/beforeafter/`). The player was notified.
+- **The sprint's Tuesday deliverables are met.** Next, if time remains before Tue 9:00:
+  1. Update `docs/DESIGN-SYSTEM.md` (effect no longer orange; the ≥1180 meeting grid is now two columns; `SameLegend`, `biggestMoves`, `.ck-expect-tick`).
+  2. Effect: the verdict word can say "closer" beside "held"; give "Market jitters" a readable unit; align the knob's priced tick with the exact readout.
+  3. Build Europe's final screen (28 figures).
+  Then go back to BRIEF's phases.
 - **Open for the player:** QUESTIONS #55. A law alone goes to the Council at 0 %, but can pass inside a treaty.
 - **Still open:**
   - fragile anchor: leaning loses to looking through;
   - the hard staff rule ends early more often under ×2;
   - reload replays the effect;
-  - Build Europe's final screen carries 28 figures;
   - the interval's dates are fictional in history.
 
 ## Previously (2026-12-05, evening)

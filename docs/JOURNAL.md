@@ -2343,3 +2343,11 @@ An agent is running on each. Naive testers are on the live site, one for the man
 - Build Europe on a phone: cards first, odds back as figures, "now" and "forecast" labelled;
 - the effect and the meeting: a ground that doesn't alarm, markets inline, the desktop width used, a reference for "surprise", 44 px −/+;
 - the result: gaps coloured by help or hurt, shocks separated from your moves, the biggest loss on the first screen.
+
+## 74. The judges' fix round, merged and deployed (2026-12-07, evening)
+
+**Deployed ff0b12a0 (merge 8a09c9f).** Three branches: result (c004777), Build Europe on a phone (9f79c2c), effect and meeting (f649736). Finish line: tsc, build, 1590 tests, lint 0 errors, words 40/60/40 of 65, figures 11/8/11 of 13, classes, offline local and live, campaign clean, contrast 858 states with 0 failures.
+
+**Effect:** putty ground, a verdict word ("closer to your goal"), "held" when the figure did not move, "The day after" with the two biggest market moves and the vote. **Meeting:** "markets expect +65 bp" with a tick on the knob, the anchor glossed, 52×48 steppers, two columns at 1180 px and above. **Result:** green and red gaps, your moves apart from the shocks, the biggest loss on the plate, "Replay the same economy". **Europe phone:** cards first, odds as figure and word, "now" against "by 2007 if you sign nothing".
+
+**Before/after page republished** with the new captures (version 1796665699-72e0). **Still weak:** the effect's verdict word can say "closer" beside "held"; "Market jitters +2.9" has no unit; the knob tick rounds to 25 bp while the readout is exact; DESIGN-SYSTEM.md still describes the effect as orange.
