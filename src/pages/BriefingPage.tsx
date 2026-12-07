@@ -2,26 +2,48 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import {
   SCENARIOS,
   getInstitution,
+  getInstrument,
+  orientation,
+  publishedView,
+  rateInstrumentLabel,
+  readMandate,
   rungOf,
   tutorialProgress,
-  type SeriesId,
+  type MandateReading,
+  type ReadingId,
 } from '../simulation/index.ts'
 import { useRun } from '../features/game/runContext.ts'
-import { Mascot } from '../components/Mascot.tsx'
 import { WhatYouAreFor } from '../features/meeting/WhatYouAreFor.tsx'
 import { openingLine } from '../features/meeting/mascotLine.ts'
+import { EnergyLine } from '../features/meeting/QuickMeeting.tsx'
+import { verdictOf } from '../features/meeting/cockpit/readings.ts'
+import { FoldedPanel } from '../components/terminal/FoldedPanel.tsx'
+import { Gauge, Verdict, fmt } from '../components/instrument/parts.tsx'
+import './briefing.css'
 
 /**
- * The opening briefing: the mandate, and the economy as it stands before the
- * first decision. Short and skippable — one button leads into meeting one.
+ * The briefing: a mission card before the first meeting.
+ *
+ * **What it shows, and nothing else** (SPRINT-INTERFACE part 3, wave 3):
+ * the economy you inherit as the same three vital plates the cockpit opens
+ * on, each with its target window on the gauge; the mandate in one line, on
+ * the ink strip the meeting's order uses; and one magenta key. Everything
+ * that used to be prose here — the five points, the tutorial's ending, the
+ * scenario's story, the measurement caveat, the desk's word — is folded, and
+ * each lid says its state in a word.
+ *
+ * The plates read like the cockpit's, so the first meeting opens on a picture the
+ * player has already seen: same colours, same verdicts, same gauges, and the
+ * same published figures (`publishedView`), never the true economy.
  */
 
-const OPENING_SERIES: readonly SeriesId[] = [
-  'headline_inflation',
-  'core_inflation',
-  'unemployment',
-  'policy_rate',
-]
+const PLATE: Record<ReadingId, string> = {
+  inflation: 'in-plate in-plate--screws in-plate--infl bf-vital',
+  unemployment: 'in-plate in-plate--screws in-plate--jobs bf-vital',
+  growth: 'in-plate in-plate--screws in-plate--growth bf-vital bf-vital--guard',
+}
+
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
 
 export default function BriefingPage() {
   const navigate = useNavigate()
@@ -41,181 +63,166 @@ export default function BriefingPage() {
   const institution = getInstitution(config.institution)
   const scenario = config.scenario === null ? undefined : SCENARIOS.find((entry) => entry.id === config.scenario)
 
-  const readings = OPENING_SERIES.map((id) => session.observation.indicators[id]).filter(
-    (indicator) => indicator !== undefined,
-  )
+  // What was published, never the true economy — see `explain/published.ts`.
+  const seen = publishedView(session.state, session.observation)
+  const board = readMandate(seen, config)
+  const rateLabel = rateInstrumentLabel(config) ?? getInstrument('policy_rate')?.label[config.institution] ?? 'Policy rate'
+  const rate = session.state.stance.targetRate
+  const points = orientation(config).length
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-8 text-onwood">
-      <p className="text-xs uppercase tracking-wide text-onwood-faint">
-        Briefing · seed {config.seed}
-      </p>
-      <h1 className="mt-1 text-2xl font-semibold text-onwood">
-        {institution.name}
-      </h1>
-
-      {/*
-          **Three lines and the door** (BRIEF phase 2a/2b).
-
-          The five-minute walk measured this page at 453 words — before a
-          first meeting that, since the opening, shows one figure and one
-          dial. The briefing was explaining two objectives, the lag, the
-          endings and the measurement problem to a player about to be shown
-          one of them, and then re-explaining each as it arrived. Now it says
-          the one thing meeting one asks, and the full brief is folded below
-          for whoever wants it — open by default for a player who chose the
-          full desk, who is being handed all of it at once.
-      */}
-      {/* A historical mandate says what is happening — the scenario's own
-          briefing was shown only on the setup page, which the campaign skips,
-          so a player taking the 2010 chair from the campaign was told nothing
-          of 2010 (phase 4 walk). And every tool is on the desk from meeting
-          one since PHASE 2bis: "the rest arrives meeting by meeting" was
-          stale. */}
-      {scenario !== undefined ? (
-        <div data-briefing-scenario className="mt-4">
-          <p className="text-base font-semibold text-onwood">
-            {scenario.title} — {scenario.subtitle}
+    <main className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2.5 bg-page px-2 pt-2 text-ink md:gap-3.5 md:px-6 md:pt-8">
+      {/* ── The card's head: who you are, and on which record. ── */}
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-0.5 px-1">
+        <div className="min-w-0">
+          <p className="in-label text-ink-soft">Before the first meeting</p>
+          <h1 className="in-num text-[1.75rem] text-ink md:text-[2.75rem]">{institution.name}</h1>
+        </div>
+        {scenario !== undefined && (
+          <p className="in-label pb-0.5 text-ink md:pb-1.5 md:text-base">
+            {scenario.title}
+            <span className="font-sans font-semibold text-ink-soft"> · {scenario.subtitle}</span>
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-onwood-soft">{scenario.briefing}</p>
-          {config.architecture !== undefined && (
-            <p data-briefing-architecture className="mt-2 text-sm text-onwood">
-              On the euro you built at the treaty tables: {rungOf(config.architecture).toLowerCase()}.
-            </p>
-          )}
-        </div>
-      ) : (
-        <p className="mt-4 text-base text-onwood">
-          Every tool is on the desk from the first meeting. The order at the top of each meeting says where to start.
-        </p>
-      )}
-      <button
-        type="button"
-        onClick={() => navigate('/play/meeting/1')}
-        className="mt-6 rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
-      >
-        Enter the first meeting
-      </button>
-
-      <details className="mt-8" open={config.opening === false}>
-        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          The whole brief
-        </summary>
-
-      <section className="mt-6" aria-labelledby="mandate-heading">
-        {/*
-            **The orientation replaces the mandate prose rather than joining
-            it.** This section used to carry `institution.mandateSummary` and a
-            tenure sentence, both of which `explain/orientation.ts` now says
-            properly and in context — and the player's standing rule on this
-            project is that an addition replaces rather than adds. Saying the
-            mandate twice, once vaguely, is how a briefing becomes a thing
-            people skip.
-
-            Why it is here at all, in the player's words: *"il m'a demandé en
-            boucle « c'est quoi le but, qu'est-ce que je dois faire ». Les trois
-            réunions guidées ne règlent pas ça, parce qu'elles guident la
-            DÉCISION et pas la DIRECTION."*
-        */}
-        <h2 id="mandate-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          What you are trying to do
-        </h2>
-        <div className="mt-3">
-          <WhatYouAreFor config={config} />
-        </div>
-        {tutorial === null ? null : (
-          <>
-            {/* The goal itself, as figures. Point 4 of the orientation above
-                already says the tutorial ends on its objective rather than on
-                a clock; this is the objective, which is a different thing and
-                is worth having in numerals. */}
-            <div className="mt-4 rounded-lg border-l-4 border-edge-accent bg-inset p-3">
-              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-accent-onwood">
-                What ends it
-              </p>
-              <ul className="mt-1 space-y-0.5 text-sm text-onwood">
-                <li>
-                  Inflation below{' '}
-                  <span className="font-semibold tabular-nums">
-                    {tutorial.inflationBelow.toFixed(1)} %
-                  </span>
-                </li>
-                <li>
-                  Unemployment below{' '}
-                  <span className="font-semibold tabular-nums">
-                    {tutorial.unemploymentBelow.toFixed(1)} %
-                  </span>
-                </li>
-                <li>
-                  Both at once, for {tutorial.meetingsNeeded} consecutive meetings
-                </li>
-              </ul>
-              <p className="mt-1.5 text-xs text-onwood-soft">
-                Unemployment already sits under its bar; the tightening that brings
-                inflation down is what will push it up. Holding both is the job. If
-                it is still not done by meeting {tutorial.maxMeetings}, the mandate
-                ends anyway.
-              </p>
-            </div>
-          </>
         )}
+      </header>
+
+      {/* ── The mandate, in one line, on the order strip's ink. ── */}
+      <section aria-label="Your mandate" data-briefing-mandate="" className="in-order rounded-md">
+        <p className="in-order-goal">
+          <span className="in-order-goal-tag">Mandate</span>
+        </p>
+        <p className="in-order-command">{board.statement}</p>
       </section>
 
-      <section className="mt-6" aria-labelledby="economy-heading">
-        <h2 id="economy-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
+      {/* ── The economy you inherit: the cockpit's plates. ── */}
+      <section aria-labelledby="economy-heading" className="grid gap-1.5">
+        <h2 id="economy-heading" className="in-label px-1 text-ink">
           The economy you inherit
         </h2>
-        <dl className="mt-2 divide-y divide-edge-room border-y border-edge-room text-sm">
-          {readings.map((reading) => (
-            <div key={reading.seriesId} className="flex justify-between gap-4 py-2">
-              <dt className="text-onwood-soft">{reading.label}</dt>
-              <dd className="tabular-nums text-onwood">
-                {reading.value === null ? '—' : reading.value.toFixed(2)} {reading.unit}
-              </dd>
-            </div>
+        <div className="bf-vitals">
+          {board.readings.map((reading) => (
+            <InheritedPlate key={reading.id} reading={reading} />
           ))}
-        </dl>
-        <p className="mt-2 text-xs text-onwood-faint">
-          These are published figures, not the true state of the economy. Statistics
-          arrive late and are revised; market prices are exact but tell you only what
-          others believe.
-        </p>
+        </div>
+        <EnergyLine seen={seen} />
       </section>
 
-      {/*
-          **"How policy acts" is gone, because point 3 above is it.**
+      {/* ── Everything else, one gesture away. ── */}
+      <div className="overflow-hidden rounded-md border-2 border-edge-strong">
+        {scenario !== undefined && (
+          <FoldedPanel id="briefing-record" title="What is happening" state="on the record">
+            <div data-briefing-scenario="" className="space-y-2">
+              <p className="sr-only">
+                {scenario.title}: {scenario.subtitle}
+              </p>
+              <p className="text-sm leading-relaxed text-ink">{scenario.briefing}</p>
+              {config.architecture !== undefined && (
+                <p data-briefing-architecture="" className="text-sm font-semibold text-ink">
+                  On the euro you built at the treaty tables: {rungOf(config.architecture).toLowerCase()}.
+                </p>
+              )}
+            </div>
+          </FoldedPanel>
+        )}
+        {/* Open by default for a player who chose the full desk, who is
+            being handed all of it at once (BRIEF phase 2a/2b). */}
+        <FoldedPanel
+          id="briefing-brief"
+          title="The whole brief"
+          state={`${COUNT_WORDS[points] ?? 'several'} points`}
+          defaultOpen={config.opening === false}
+        >
+          <div className="space-y-4 pt-1">
+            {scenario === undefined && (
+              <p className="text-sm text-ink">
+                Every tool is on the desk from the first meeting. The order at the top of each meeting says where to start.
+              </p>
+            )}
+            <WhatYouAreFor config={config} compact />
+            {tutorial !== null && (
+              <div data-briefing-ends="" className="rounded-md border-2 border-edge-strong bg-raised p-3">
+                <h3 className="in-label text-ink">What ends it</h3>
+                <ul className="mt-1 space-y-0.5 text-sm text-ink">
+                  <li>
+                    Inflation below <span className="font-semibold tabular-nums">{tutorial.inflationBelow.toFixed(1)} %</span>
+                  </li>
+                  <li>
+                    Unemployment below <span className="font-semibold tabular-nums">{tutorial.unemploymentBelow.toFixed(1)} %</span>
+                  </li>
+                  <li>Both at once, for {tutorial.meetingsNeeded} consecutive meetings</li>
+                </ul>
+                <p className="mt-1.5 text-xs text-ink-soft">
+                  Unemployment already sits under its bar; the tightening that brings inflation down is what will push it
+                  up. Holding both is the job. If it is still not done by meeting {tutorial.maxMeetings}, the mandate ends
+                  anyway.
+                </p>
+              </div>
+            )}
+            <p className="text-xs text-ink-soft">
+              These are published figures, not the true state of the economy. Statistics arrive late and are revised;
+              market prices are exact but tell you only what others believe.
+            </p>
+            <blockquote className="border-l-4 border-edge-strong pl-3 text-sm leading-relaxed text-ink">
+              {openingLine(config.difficulty)}
+            </blockquote>
+            <p className="text-xs text-ink-soft">
+              {scenario !== undefined
+                ? 'The opening figures are from the record; what follows them is a model, run locally from the seed.'
+                : 'The economy, its data and its news are fictional and generated locally from the seed.'}{' '}
+              Seed <span className="font-semibold">{config.seed}</span>.
+            </p>
+          </div>
+        </FoldedPanel>
+      </div>
 
-          Both said the lag, and they said it with *different numbers* — this
-          panel read the built kernel and reported 3.5 meetings, the
-          orientation divided `LAG_KERNEL.peakSubsteps` and reported 4. Two
-          figures for one quantity, three inches apart, in the one text a
-          player takes entirely on trust. The orientation now reads the same
-          kernel, and one of the two statements had to go: this one, because
-          the other is in the list a player actually reads.
+      {/* On a phone the deck sinks to the bottom, under the thumb. */}
+      <div aria-hidden="true" className="flex-1 md:hidden" />
 
-          What this panel had and the point does not is the *span* — "mostly
-          delivered within 7.8 meetings" — and the judged-on-the-whole-path
-          line. The span is on the policy desk under every move, where it is
-          needed for a decision rather than for orientation; the path line is
-          in orientation point 4, which is where "how it ends" belongs.
-      */}
-
-      {/* The one piece of whimsy in the room, and it carries a point: the
-          tortoise exists because the lag does. See `mascotLine.ts`. */}
-      <aside className="mt-8 flex items-start gap-3 rounded-lg border border-edge-room bg-room p-4">
-        <Mascot size={92} className="shrink-0" />
-        <p className="text-sm leading-relaxed text-onwood-soft">
-          {openingLine(config.difficulty)}
-        </p>
-      </aside>
-      </details>
-
-
-      <p className="mt-8 text-xs text-onwood-faint">
-        {scenario !== undefined
-          ? 'The opening figures are from the record; what follows them is a model, run locally from the seed above.'
-          : 'The economy, its data and its news are fictional and generated locally from the seed above.'}
-      </p>
+      {/* ── The deck: where the rate stands, and the one key. ── */}
+      <div className="sticky bottom-0 z-10 -mx-2 bg-page px-2 pb-2 pt-1 md:static md:mx-0 md:px-0 md:pb-8">
+        <div data-briefing-deck="" className="in-plate in-plate--deck flex items-center justify-between gap-3 p-2.5 md:p-3.5">
+          <div className="min-w-0 pl-1">
+            <p className="in-label text-on-deck-soft">{rateLabel}</p>
+            <p className="whitespace-nowrap text-on-deck">
+              <span className="in-num text-[1.75rem] md:text-[2.25rem]">{fmt(rate, { decimals: 2 })}</span>
+              <span className="in-label text-on-deck"> %</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/play/meeting/1')}
+            className="in-key in-key--you min-h-[56px] px-5 md:min-h-[64px] md:px-8"
+          >
+            Enter the first meeting
+          </button>
+        </div>
+      </div>
     </main>
+  )
+}
+
+/**
+ * One vital, as the cockpit draws it, with its target spelled under the gauge
+ * — the one thing a player who has never seen the window needs told once.
+ */
+function InheritedPlate({ reading }: { readonly reading: MandateReading }) {
+  const { state, word } = verdictOf(reading)
+  const target = reading.kind === 'guard' ? `floor ${fmt(reading.objective)} %` : `target ${fmt(reading.objective)} %`
+  return (
+    <section
+      className={PLATE[reading.id]}
+      aria-label={`${reading.label}: ${fmt(reading.value)} %, ${word}, ${target}`}
+      data-gauge={reading.id}
+      data-zone={state === 'good' ? 'in' : 'out'}
+    >
+      <h3 className="bf-vital-name">{reading.label}</h3>
+      <div className="bf-vital-fig">
+        <span className="in-num bf-vital-big">{fmt(reading.value)}</span>
+        <span className="bf-vital-unit">%</span>
+      </div>
+      <Verdict state={state} word={word} />
+      <Gauge value={reading.value} min={reading.track.min} max={reading.track.max} low={reading.zone.low} high={reading.zone.high} />
+      <p className="bf-vital-target">{target}</p>
+    </section>
   )
 }
