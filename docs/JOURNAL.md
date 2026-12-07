@@ -2197,3 +2197,33 @@ They are compared on one page for the player: https://claude.ai/artifact/Gbp7fzi
 - "a bit high" undersells 3.5 % against a 2 % goal;
 - false precision ("3.02");
 - the effect screen's meeting number is off by one.
+
+
+## 70 — Test round 2 on the live site (deploy 59722f70)
+
+**Setup.** A naive tester with no economics played on a phone (390×844): 13 Fed medium meetings and 10 ECB medium meetings, both fictional. They never reached a result screen: the term is 32 meetings and there is no way to end early.
+
+**Three worst moments:**
+- **Lost: the committee vote nobody can predict.** The tester raised +200 at the ECB and lost 1–3, which cost 3.2 credibility; the same happened at the first Fed meeting (+150). The committee's view only shows under "Open the room", and there "the hawk" asks +350 while the voting hawkish wing wanted +75. This is the open "committee wings before the vote" item, now confirmed by a player. It goes to wave 2: the committee meter next to the knob shows the likely vote live.
+- **Powerless: "Do it now" (banking crisis).** Pressing it commits the meeting at once. The next screen says only "You held the rate", and the banner comes back as if nothing had been done. Sent to wave 2, which owns the banner.
+- **Bored: the number that doesn't move.** At the ECB, inflation without energy read 3.2 four meetings running after +75, +25 and a hold. The effect amplification (part 8) is the answer under measurement.
+
+**What worked:**
+- The order line and the two-year preview: "I knew what I was aiming at."
+- "Your policy −0.47 pt than if you had done nothing", growing meeting by meeting.
+- The "now that their lags have run" panel: "the most convincing screen".
+- The national papers.
+
+**Fixed now:**
+- "Carry on" in the middle of a mandate goes back to the current meeting, not the opening briefing.
+- A member paper no longer writes "Borrowing costs fall" after a hold.
+
+**Sent to wave 2:**
+- "Your call: none standing" while a dated promise is still open.
+- The room chart's "meeting 1–65" at meeting 2.
+
+**Noted, not changed:**
+- A mandate isn't saved before the first decision.
+- Growth jumps after a big hike (2.0 → 3.5): the opening's −2.5 output gap is closing. The model is right; the screen doesn't say so.
+- Two fictional mandates on different seeds open with the same numbers, because the opening is deterministic by design.
+- The newspaper's headline inflation (7–9 %) sits beside 3 % without energy on the meeting screen: the energy line exists, but the paper doesn't use the same word.

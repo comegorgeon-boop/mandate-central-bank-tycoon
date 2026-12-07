@@ -167,7 +167,7 @@ function standfirstFor(
     case 'hostile':
       return prices === tighter
         ? `${here}, and the committee has moved against it. The case is the union's; the bill is local.`
-        : `Borrowing costs ${tighter ? 'rise' : 'fall'} while ${here}. The union's average has been served, and this economy is not the average.`
+        : `Borrowing costs ${tighter ? 'rise' : basisPoints < 0 ? 'fall' : 'stay where they were'} while ${here}. The union's average has been served, and this economy is not the average.`
   }
 }
 

@@ -31,6 +31,10 @@ export default function BriefingPage() {
   if (active === null) return <Navigate to="/play/setup" replace />
 
   const { session } = active
+  // Resumed mid-mandate: the briefing is for the opening, so go back to the meeting in hand.
+  if (session.state.meetingIndex > 0) {
+    return <Navigate to={`/play/meeting/${session.state.meetingIndex + 1}`} replace />
+  }
   const { config } = session.state
   // Null at every difficulty but easy. See `scoring/tutorialGoal.ts`.
   const tutorial = tutorialProgress(session.state)
