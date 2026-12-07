@@ -7,11 +7,20 @@ import {
   SCENARIOS,
   getInstitution,
   inflationTargetFor,
+  isMajorEvent,
+  isScheduledMajor,
   type RunSession,
   type SimulationState,
 } from '../simulation/index.ts'
 import { LineChart, type ChartSeries } from '../components/LineChart.tsx'
-import { Lane, Odometer, Verdict, type State } from '../components/instrument/parts.tsx'
+import { Odometer, Verdict, type State } from '../components/instrument/parts.tsx'
+import { GapLane } from '../features/result/GapLane.tsx'
+import {
+  biggestLoss,
+  endingLine,
+  gapTones,
+  shocksLid,
+} from '../features/result/firstScreen.ts'
 import { useRun } from '../features/game/runContext.ts'
 import type { FinishedRun } from '../features/game/runContext.ts'
 import { CampaignResult } from '../features/campaign/CampaignResult.tsx'
@@ -23,7 +32,7 @@ import { TheStandardPanel } from '../features/result/TheStandardPanel.tsx'
 import { AchievementsPanel } from '../features/result/AchievementsPanel.tsx'
 import { AgainstYourselfPanel } from '../features/result/AgainstYourselfPanel.tsx'
 import { buildTheStandard, type TheStandard } from '../features/result/theStandard.ts'
-import { buildAgainstNothing, MOMENT_HORIZON, type AgainstNothing } from '../features/result/againstNothing.ts'
+import { buildAgainstNothing, MOMENT_HORIZON, type AgainstNothing, type Moment } from '../features/result/againstNothing.ts'
 import { bankedTotal } from '../simulation/index.ts'
 import { scenarioVerdict } from '../features/result/scenarioVerdict.ts'
 import '../features/result/result.css'
@@ -118,9 +127,13 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
   const headline = met ? 'Objective met' : (outcome.label ?? 'Mandate ended')
   const word = met ? 'won' : state === 'bad' ? 'lost' : state === 'watch' ? 'missed' : 'served'
   // The objective that cost the most points: weight times what was missed.
-  const weakest =
-    [...score.components].sort((a, b) => b.weight * (1 - b.raw) - a.weight * (1 - a.raw))[0]?.label ??
-    'nothing in particular'
+  // On the first screen, because "what went wrong" folded away was unread.
+  const loss = biggestLoss(score.components)
+  const shocks = session.state.eventLog.filter(
+    (record) => isMajorEvent(record.eventId) || isScheduledMajor(session.state, record.eventId),
+  ).length
+  const penalised = score.priceStabilityGate < 1 || score.conductGate < 1
+  const hasMoments = against !== null && against.moments.length > 0
   const beatTheStandard = standard !== null && banked.total > standard.replay.banked
 
   const line = (
@@ -148,7 +161,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
 
   return (
     <main className="min-h-screen bg-page text-ink">
-      <div className="rs">
+      <div className={hasMoments ? 'rs' : 'rs rs--quiet'}>
         <section
           aria-label="Your score"
           className={
@@ -164,6 +177,12 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
           </p>
           <h1 className="rs-title">{headline}</h1>
           <Verdict state={state} word={word} />
+          {loss !== null && (
+            <p className="rs-loss" data-biggest-loss={loss.id}>
+              <span className="rs-loss-label">Biggest loss</span>
+              {loss.label}, {Math.round(loss.raw * 100)} % met
+            </p>
+          )}
           <div className="rs-score">
             <span className="rs-score-label">Banked</span>
             <span
@@ -184,11 +203,11 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
         </section>
 
         {against !== null && <Versus against={against} session={session} />}
-        {against !== null && against.moments.length > 0 && <Moments against={against} />}
+        {against !== null && hasMoments && <Moments against={against} />}
 
         <nav aria-label="What next" className="rs-actions">
           <button type="button" onClick={replaySameSeed} className="in-key in-key--you" data-replay="">
-            Replay the same seed
+            Replay the same economy
           </button>
           <Link to="/play/setup" className="in-key in-key--paper">
             New economy
@@ -210,7 +229,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
               <details data-fold="story" className="ck-fold">
                 <summary>
                   <h3 className="ck-fold-title">What happened</h3>
-                  <span className="ck-fold-state">{word}</span>
+                  <span className="ck-fold-state">{shocksLid(shocks)}</span>
                 </summary>
                 <div className="ck-fold-body">
                   {met && <p className="font-semibold text-good">{outcome.summary}</p>}
@@ -242,7 +261,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
               <details data-fold="why" className="ck-fold">
                 <summary>
                   <h3 className="ck-fold-title">Why this score</h3>
-                  <span className="ck-fold-state">most lost on {weakest.toLowerCase()}</span>
+                  <span className="ck-fold-state">{penalised ? 'penalty applied' : 'no penalty'}</span>
                 </summary>
                 <div className="ck-fold-body">
                   {report.whyThisScore.map((paragraph) => (
@@ -422,14 +441,14 @@ function StandardFold({ session, standard }: { readonly session: RunSession; rea
 /**
  * You against doing nothing: the effect the player had, in the score's own
  * unit, then how — the two halves of the mandate, meeting by meeting, your
- * path as dots and doing nothing as rings (the cockpit's lanes).
+ * path as dots and doing nothing as rings (the cockpit's lanes). Each gap
+ * between them is coloured by what it meant: green where you sat closer to
+ * target than doing nothing, red where further. A variable that *ended*
+ * further is also said in words, under the lanes.
  */
 function Versus({ against, session }: { readonly against: AgainstNothing; readonly session: RunSession }) {
   const { gain, youBanked, nothingBanked, nothing } = against
   const behind = gain < 0
-  const lo = Math.min(0, youBanked, nothingBanked)
-  const hi = Math.max(youBanked, nothingBanked, lo + 1)
-  const share = (value: number) => Math.max(0.02, (value - lo) / (hi - lo))
 
   const columns = 10
   const path = (state: SimulationState, read: (s: SimulationState['history'][number]) => number) =>
@@ -450,6 +469,10 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
   }
   const iScale = scale([inflation.withYou, inflation.without], target - 0.5, target + 0.5)
   const jScale = scale([jobs.withYou, jobs.without], natural - 0.5, natural + 0.5)
+  const ending = endingLine([
+    { name: 'Inflation', ...inflation, centre: target },
+    { name: 'Unemployment', ...jobs, centre: natural },
+  ])
 
   return (
     <section aria-labelledby="versus-heading" className="rs-versus in-plate" data-against-nothing={gain}>
@@ -465,67 +488,139 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
           {gain > 0 ? 'points more than doing nothing' : gain < 0 ? 'points below doing nothing' : 'the same as doing nothing'}
         </span>
       </div>
-      <div className="rs-bars" aria-hidden="true">
-        <div className="rs-bar rs-bar--you">
-          <span>
-            <span className="in-key-you" />
-            with you
-          </span>
-          <div className="rs-bar-track">
-            <div className="rs-bar-fill" style={{ right: `${(1 - share(youBanked)) * 100}%` }} />
-          </div>
-        </div>
-        <div className="rs-bar rs-bar--nothing">
-          <span>
-            <span className="in-key-nothing" />
-            doing nothing
-          </span>
-          <div className="rs-bar-track">
-            <div className="rs-bar-fill" style={{ right: `${(1 - share(nothingBanked)) * 100}%` }} />
-          </div>
-        </div>
-      </div>
       <p className="sr-only">
         With you, {youBanked} points banked. Doing nothing, on the same shocks, {nothingBanked}.
       </p>
-      {/* The bars above are the legend: the same dot and the same ring. */}
+      {/* The key, once: the dot, the ring, and what a gap's colour means. */}
+      <p className="rs-key" aria-hidden="true">
+        <span>
+          <span className="in-key-you" />
+          with you
+        </span>
+        <span>
+          <span className="in-key-nothing" />
+          doing nothing
+        </span>
+        <span>
+          <span className="rs-key-gap rs-key-gap--closer" />
+          closer
+        </span>
+        <span>
+          <span className="rs-key-gap rs-key-gap--further" />
+          further
+        </span>
+      </p>
       <div className="rs-lanes">
         <div className="rs-lane rs-lane--infl">
           <span className="rs-lane-name">Inflation without energy</span>
-          <Lane withYou={inflation.withYou} without={inflation.without} min={iScale.min} max={iScale.max} low={target - 0.5} high={target + 0.5} peel slow />
+          <GapLane
+            withYou={inflation.withYou}
+            without={inflation.without}
+            tones={gapTones(inflation.withYou, inflation.without, target)}
+            min={iScale.min}
+            max={iScale.max}
+            low={target - 0.5}
+            high={target + 0.5}
+          />
         </div>
         <div className="rs-lane rs-lane--jobs">
           <span className="rs-lane-name">Unemployment</span>
-          <Lane withYou={jobs.withYou} without={jobs.without} min={jScale.min} max={jScale.max} low={natural - 0.5} high={natural + 0.5} peel slow />
+          <GapLane
+            withYou={jobs.withYou}
+            without={jobs.without}
+            tones={gapTones(jobs.withYou, jobs.without, natural)}
+            min={jScale.min}
+            max={jScale.max}
+            low={natural - 0.5}
+            high={natural + 0.5}
+          />
         </div>
         <div className="rs-axis" aria-hidden="true" data-chart-scale="">
           <span>sworn in</span>
           <span>the end</span>
         </div>
       </div>
+      <p
+        className={
+          ending.tone === 'further'
+            ? 'rs-worse rs-worse--bad'
+            : ending.tone === 'closer'
+              ? 'rs-worse rs-worse--good'
+              : 'rs-worse rs-worse--level'
+        }
+        data-ending={ending.tone}
+      >
+        <span
+          className={
+            ending.tone === 'further'
+              ? 'in-led in-led--bad'
+              : ending.tone === 'closer'
+                ? 'in-led in-led--good'
+                : 'in-led in-led--watch'
+          }
+          aria-hidden="true"
+        />
+        {ending.text}
+      </p>
     </section>
   )
 }
 
-/** The two or three moments that decided it, each with what it was worth. */
+/** One moment, its points on the right. */
+function MomentRow({ moment }: { readonly moment: Moment }) {
+  const sign = moment.swing > 0 ? '+' : moment.swing < 0 ? '−' : ''
+  return (
+    <li className="rs-moment" data-moment={moment.kind}>
+      <span className="rs-moment-when">Meeting {moment.meeting}</span>
+      <span className="rs-moment-what">
+        {moment.title}
+        {moment.kind === 'shock' && (
+          <span className="rs-moment-how">
+            {moment.swing > 0 ? 'you held' : moment.swing < 0 ? 'you lost ground' : 'no different from doing nothing'}
+          </span>
+        )}
+      </span>
+      <span className={moment.swing < 0 ? 'rs-moment-swing rs-moment-swing--behind' : 'rs-moment-swing'}>
+        {sign}
+        {Math.abs(moment.swing)}
+      </span>
+    </li>
+  )
+}
+
+/**
+ * The two or three moments that decided it, split by whose they were. A
+ * shock is not the player's action: what they are credited with is how they
+ * handled it, so it is said that way.
+ */
 function Moments({ against }: { readonly against: AgainstNothing }) {
+  const moves = against.moments.filter((moment) => moment.kind !== 'shock')
+  const shocks = against.moments.filter((moment) => moment.kind === 'shock')
   return (
     <section aria-labelledby="moments-heading" className="rs-moments in-plate in-plate--deck">
       <h2 id="moments-heading" className="rs-plate-title">
         The moments that mattered
       </h2>
-      <ol className="rs-moment-list">
-        {against.moments.map((moment) => (
-          <li key={`${moment.kind}-${moment.meeting}`} className="rs-moment" data-moment={moment.kind}>
-            <span className="rs-moment-when">Meeting {moment.meeting}</span>
-            <span className="rs-moment-what">{moment.title}</span>
-            <span className={moment.swing < 0 ? 'rs-moment-swing rs-moment-swing--behind' : 'rs-moment-swing'}>
-              {moment.swing > 0 ? '+' : moment.swing < 0 ? '−' : ''}
-              {Math.abs(moment.swing)}
-            </span>
-          </li>
-        ))}
-      </ol>
+      {moves.length > 0 && (
+        <>
+          <h3 className="rs-moments-group">Your moves</h3>
+          <ol className="rs-moment-list">
+            {moves.map((moment) => (
+              <MomentRow key={`${moment.kind}-${moment.meeting}`} moment={moment} />
+            ))}
+          </ol>
+        </>
+      )}
+      {shocks.length > 0 && (
+        <>
+          <h3 className="rs-moments-group">What hit you, and how you handled it</h3>
+          <ol className="rs-moment-list">
+            {shocks.map((moment) => (
+              <MomentRow key={`${moment.kind}-${moment.meeting}`} moment={moment} />
+            ))}
+          </ol>
+        </>
+      )}
       <p className="rs-moments-note">
         Points against doing nothing over the {MOMENT_HORIZON === 4 ? 'four' : MOMENT_HORIZON} meetings after.
       </p>
