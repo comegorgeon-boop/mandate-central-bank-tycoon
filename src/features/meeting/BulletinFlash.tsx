@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Bulletin } from '../../simulation/index.ts'
+import { Verdict } from '../../components/instrument/parts.tsx'
+import './between.css'
 
 /**
  * The bulletin, taking the screen.
@@ -7,22 +9,11 @@ import type { Bulletin } from '../../simulation/index.ts'
  * > "Une alerte qui prend la main, dans le langage du terminal : un bulletin
  * > d'agence, bandeau rouge ou ambre. […] Elle se referme d'un geste."
  *
- * A wire flash over a dealing screen: a rule of the chassis, a band in the
- * severity's colour, the headline in the terminal's own mono, the three
- * readings as a before-and-after, and one line of what it means. No
- * illustration, no icon, no animation beyond the band arriving — a terminal
- * does not draw pictures, and the one thing this must not look like is a
- * notification.
- *
- * The band is a **surface tint with the danger colour as text**, which is this
- * project's existing vocabulary for exactly this — `border-bad bg-bad-surface
- * text-bad` is already on the severe standing line and in `Reveal`, and those
- * pairs are already in the contrast walk. The first version used `bg-bad` with
- * `text-on-bad`, and **`--on-bad` does not exist**: a Tailwind colour with no
- * token emits no rule, so the class was inert and the text silently inherited.
- * That is QUESTIONS #11 verbatim, and the contrast audit caught it at the
- * first state it reached — which it could only reach once the driver learned
- * to dismiss this very component.
+ * Redrawn on the instrument in wave 3 (December 2026): a paper plate with an
+ * ink band, the severity as a lamp and a word on the band's edge (as the
+ * order line carries it), the headline in Archivo, each reading as its new
+ * figure with where it came from and a word ("worse", "better"), and one line
+ * of what it means. The one thing this must not look like is a notification.
  *
  * ## Modal, and the three things that costs
  *
@@ -76,7 +67,7 @@ export function BulletinFlash({
   return (
     <div
       data-bulletin={bulletin.kind}
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim-wash p-4 pt-[10vh]"
+      className="bt fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim-wash p-4 pt-[10vh]"
       onClick={(event) => {
         if (event.target === event.currentTarget) onDismiss()
       }}
@@ -86,62 +77,51 @@ export function BulletinFlash({
         aria-modal="true"
         aria-labelledby="bulletin-headline"
         aria-describedby="bulletin-meaning"
-        className="w-full max-w-xl border border-edge-strong bg-page shadow-panel"
+        className="bt-bulletin in-plate"
       >
-        {/* The band. The one piece of colour, and the only thing that has to
-            be read before the words. */}
-        <div
-          className={`flex items-baseline justify-between gap-3 border-b px-3 py-1.5 font-mono text-2xs uppercase tracking-[0.18em] ${
-            urgent
-              ? 'border-bad bg-bad-surface text-bad-strong'
-              : 'border-edge-accent bg-accent-surface text-on-accent-surface'
-          }`}
-        >
-          <span className="font-semibold">{bulletin.label}</span>
-          <span>{urgent ? 'Urgent' : 'Priority'}</span>
+        {/* The band: an ink strip with the severity lamp on its edge, as the
+            order line carries it, and the severity in a word. */}
+        <div className="bt-bulletin-band" data-severity={urgent ? 'urgent' : 'priority'}>
+          <span className="in-label">{bulletin.label}</span>
+          <Verdict state={urgent ? 'bad' : 'watch'} word={urgent ? 'Urgent' : 'Priority'} />
         </div>
 
-        <div className="px-4 py-3">
-          <h2
-            id="bulletin-headline"
-            className="font-mono text-base font-semibold uppercase tracking-[0.06em] text-ink"
-          >
+        <div className="grid gap-3 px-4 py-3">
+          <h2 id="bulletin-headline" className="bt-bulletin-headline text-ink">
             {bulletin.headline}
           </h2>
 
           {bulletin.readings.length > 0 && (
-            <dl className="mt-3 grid grid-cols-3 gap-x-3 gap-y-1 border-y border-edge py-2">
-              {bulletin.readings.map((reading) => (
-                <div key={reading.label}>
-                  <dt className="font-mono text-2xs uppercase tracking-[0.12em] text-ink-faint">
-                    {reading.label}
-                  </dt>
-                  <dd className="font-mono text-sm tabular-nums">
-                    <span className="text-ink-faint">{reading.before}</span>
-                    <span aria-hidden="true" className="mx-1 text-ink-faint">
-                      →
-                    </span>
-                    <span className={reading.worse ? 'text-bad-strong' : 'text-good-strong'}>
-                      {reading.after}
-                    </span>
-                  </dd>
-                </div>
-              ))}
+            <dl className="bt-bulletin-readings">
+              {bulletin.readings.map((reading) => {
+                // Unchanged is its own word: `worse` is false on a reading
+                // that has not moved, and "better" would be a lie.
+                const tone = reading.before === reading.after ? 'text-ink-soft' : reading.worse ? 'text-bad' : 'text-good'
+                const word = reading.before === reading.after ? 'unchanged' : reading.worse ? 'worse' : 'better'
+                return (
+                  <div key={reading.label} className="bt-bulletin-reading">
+                    <dt className="in-label text-ink-soft">{reading.label}</dt>
+                    <dd className="in-caption text-ink-soft">from {reading.before}</dd>
+                    <dd className={`bt-bulletin-after in-num ${reading.before === reading.after ? 'text-ink' : tone}`}>{reading.after}</dd>
+                    <dd className={`in-caption font-semibold ${tone}`}>{word}</dd>
+                  </div>
+                )
+              })}
             </dl>
           )}
 
-          <p id="bulletin-meaning" className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p id="bulletin-meaning" className="text-sm leading-relaxed text-ink">
             {bulletin.meaning}
           </p>
         </div>
 
-        <div className="border-t border-edge">
+        <div className="px-4 pb-4">
           <button
             ref={dismissRef}
             type="button"
             data-bulletin-dismiss=""
             onClick={onDismiss}
-            className="w-full bg-raised px-3 py-2.5 font-mono text-2xs uppercase tracking-[0.18em] text-ink-soft hover:bg-inset hover:text-ink"
+            className="in-key w-full"
           >
             Acknowledged
           </button>

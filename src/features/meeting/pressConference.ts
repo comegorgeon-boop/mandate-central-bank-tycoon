@@ -39,12 +39,49 @@ export const NEWSWORTHY = 50
 
 const FIGHT = 'Your words move expectations too. Words that fight your decision cost credibility.'
 
+/**
+ * What an answer does, read before it is given: words that back the decision
+ * push expectations further, words that fight it cost credibility, a neutral
+ * answer promises nothing, a date is a pledge with a price either way.
+ * The same reading `pressEcho` gives back on the reaction screen.
+ */
+export type PressStance = 'backs' | 'fights' | 'none' | 'pledge'
+
+export interface PressStake {
+  readonly stance: PressStance
+  /** One short line: the cost or the promise, in the player's terms. */
+  readonly line: string
+}
+
 export interface PressAnswer {
   readonly id: 'more' | 'meeting' | 'enough' | 'soon' | 'later' | 'nodate'
+  /** The whole answer in one string, stakes included where there are any. */
   readonly label: string
+  /** The words alone, for a key that shows its stake on its own line. */
+  readonly say: string
+  readonly stake: PressStake
   readonly communication: CommunicationChoice
   /** A dated objective, for the first meeting's question. */
   readonly pledge?: Pledge | null
+}
+
+/** Whether words back or fight a rate move, as the engine charges them. */
+export function stanceOf(tone: CommunicationChoice['tone'], move: number): Exclude<PressStance, 'pledge'> {
+  if (tone === 'neutral') return 'none'
+  if ((tone === 'dovish' && move > 0) || (tone === 'hawkish' && move < 0)) return 'fights'
+  return 'backs'
+}
+
+const STAKE_LINE: Readonly<Record<Exclude<PressStance, 'pledge'>, string>> = {
+  backs: 'Backs your decision. Expectations move further.',
+  fights: 'Fights your decision. Costs credibility.',
+  none: 'Promises nothing.',
+}
+
+/** A surprise answer: its words, and what they do next to this move. */
+function spoken(id: PressAnswer['id'], say: string, communication: CommunicationChoice, move: number): PressAnswer {
+  const stance = stanceOf(communication.tone, move)
+  return { id, label: say, say, stake: { stance, line: STAKE_LINE[stance] }, communication }
 }
 
 export interface PressQuestion {
@@ -81,9 +118,9 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
       note: FIGHT,
       question: `You went ${gap} further than the market expected. Is this the start of more?`,
       answers: [
-        { id: 'more', label: 'There is more to come.', communication: say('hawkish', 'inflation', 'weak_bias') },
-        { id: 'meeting', label: 'We decide meeting by meeting.', communication: say('neutral', 'data_dependence', 'none') },
-        { id: 'enough', label: 'This should be enough for now.', communication: say('dovish', 'growth', 'weak_bias') },
+        spoken('more', 'There is more to come.', say('hawkish', 'inflation', 'weak_bias'), move),
+        spoken('meeting', 'We decide meeting by meeting.', say('neutral', 'data_dependence', 'none'), move),
+        spoken('enough', 'This should be enough for now.', say('dovish', 'growth', 'weak_bias'), move),
       ],
     }
   }
@@ -92,9 +129,9 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
     note: FIGHT,
     question: `The market expected ${gap} more from you. Have you gone soft on inflation?`,
     answers: [
-      { id: 'more', label: 'We will tighten if inflation does not turn.', communication: say('hawkish', 'inflation', 'weak_bias') },
-      { id: 'meeting', label: 'We decide meeting by meeting.', communication: say('neutral', 'data_dependence', 'none') },
-      { id: 'enough', label: 'Jobs matter as much as prices right now.', communication: say('dovish', 'employment', 'weak_bias') },
+      spoken('more', 'We will tighten if inflation does not turn.', say('hawkish', 'inflation', 'weak_bias'), move),
+      spoken('meeting', 'We decide meeting by meeting.', say('neutral', 'data_dependence', 'none'), move),
+      spoken('enough', 'Jobs matter as much as prices right now.', say('dovish', 'employment', 'weak_bias'), move),
     ],
   }
 }
@@ -112,7 +149,7 @@ export function pressEcho(pkg: PolicyPackage | undefined): string | null {
   if (pkg?.pledge !== null && pkg?.pledge !== undefined) {
     return `At the press conference you named a date: halfway back by meeting ${pkg.pledge.by + 1}. Credibility rides on it.`
   }
-  if ((said.tone === 'dovish' && move > 0) || (said.tone === 'hawkish' && move < 0)) {
+  if (stanceOf(said.tone, move) === 'fights') {
     return 'At the press conference your words fought your decision. Credibility paid for it.'
   }
   // The neutral answer is not read back: "you promised nothing" told the
@@ -146,12 +183,19 @@ export function pledgeQuestion(session: RunSession): PressQuestion | null {
   const halfway = printed > target ? target + within : target - within
   const sensitivity = getDifficulty(state.config.difficulty).credibilitySensitivity
   const points = (n: number) => `${Math.round(n * sensitivity * 10) / 10}`
-  const dated = (id: 'soon' | 'later') => ({
-    id,
-    label: `Within ${PLEDGE_HORIZONS[id]} meetings — kept +${points(pledgeStakes(PLEDGE_HORIZONS[id]).reward)}, missed −${points(pledgeStakes(PLEDGE_HORIZONS[id]).cost)} credibility.`,
-    communication: say('neutral', 'inflation', 'weak_bias'),
-    pledge: { by: now + PLEDGE_HORIZONS[id], within },
-  })
+  const dated = (id: 'soon' | 'later'): PressAnswer => {
+    const stakes = pledgeStakes(PLEDGE_HORIZONS[id])
+    const line = `Kept +${points(stakes.reward)}, missed −${points(stakes.cost)} credibility.`
+    const words = `Within ${PLEDGE_HORIZONS[id]} meetings.`
+    return {
+      id,
+      label: `Within ${PLEDGE_HORIZONS[id]} meetings — kept +${points(stakes.reward)}, missed −${points(stakes.cost)} credibility.`,
+      say: words,
+      stake: { stance: 'pledge', line },
+      communication: say('neutral', 'inflation', 'weak_bias'),
+      pledge: { by: now + PLEDGE_HORIZONS[id], within },
+    }
+  }
   return {
     surprise: 0,
     note: 'Paid in credibility the meeting it is kept, or charged when the date passes.',
@@ -159,7 +203,14 @@ export function pledgeQuestion(session: RunSession): PressQuestion | null {
     answers: [
       dated('soon'),
       dated('later'),
-      { id: 'nodate', label: 'I will not give a date.', communication: say('neutral', 'data_dependence', 'none'), pledge: null },
+      {
+        id: 'nodate',
+        label: 'I will not give a date.',
+        say: 'I will not give a date.',
+        stake: { stance: 'none', line: STAKE_LINE.none },
+        communication: say('neutral', 'data_dependence', 'none'),
+        pledge: null,
+      },
     ],
   }
 }

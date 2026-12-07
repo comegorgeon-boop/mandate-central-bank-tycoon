@@ -4,9 +4,11 @@ import {
   getSeries,
   type IntervalDispatch,
   type IntervalFrame,
+  type ObservationSet,
   type SeriesId,
 } from '../../simulation/index.ts'
-import { Sparkline } from '../../components/Sparkline.tsx'
+import { Roll, TrendArrow, fmt } from '../../components/instrument/parts.tsx'
+import './between.css'
 
 /**
  * The quarter passing.
@@ -20,38 +22,38 @@ import { Sparkline } from '../../components/Sparkline.tsx'
  * through — and carry only the exactly-observed market prices, because those
  * are the only series a player could really watch move in real time. The
  * inflation print is not here, and its absence is the point: markets move
- * while you watch, statistics arrive late. A player who has seen that once
- * understands the lag this whole game is built on better than any panel of
- * text could explain it.
+ * while you watch, statistics arrive late.
+ *
+ * Wave 3 (December 2026) redrew it as a short instrument moment on the deck,
+ * because naive testers said it showed what they did but not what it changed,
+ * and skipped it. Three things now, top to bottom: what you did (one line,
+ * your figure in magenta), the two market readings as coloured plates with an
+ * arrow and what the move means for borrowers, and one key at the foot of the
+ * screen, under the thumb. The deck is dark so the orange effect that follows
+ * reads as a second, different moment.
  *
  * It runs for a few seconds and then *stops*, holding its last frame until the
  * player opens the meeting. It is skippable at any point by Enter, Space,
- * Escape or a click, and can be switched off entirely; a
- * reader who has asked their system for reduced motion never sees it at all.
- * See `features/settings/settings.ts`.
+ * Escape or a click, and can be switched off entirely; a reader who has asked
+ * their system for reduced motion never sees it at all. See
+ * `features/settings/settings.ts`.
  */
 
 /**
  * How long the whole interval takes, in milliseconds.
  *
- * Four frames, so a little over a second each. The first setting ran the four
- * in 3.6 s and then advanced on its own, which read as too fast twice over:
- * the figures changed before they could be taken in, and the screen left
- * before the player had decided they were done with it. The pace here is
- * slower, and — more importantly — the interval now *stops* at the end and
- * waits. Watching a quarter go by is only worth doing if you are allowed to
- * finish looking at it.
+ * Four frames, so a little over a second each. The interval *stops* at the
+ * end and waits: watching a quarter go by is only worth doing if you are
+ * allowed to finish looking at it.
  */
 const DURATION_MS = 5200
 
-/** Series shown as a moving figure, in the order they matter. */
-// Two, the ones a rate decision moves on the day. Four (with the equity index
-// and the credit spread) read as "four numbers I don't understand" to a
-// naive tester, on a screen that said nothing about the decision (December 2026).
-const WATCHED: readonly SeriesId[] = [
-  'market_expected_rate',
-  'long_rate',
-]
+/**
+ * Series shown as a moving figure, in the order they matter. Two, the ones a
+ * rate decision moves on the day. Four read as "four numbers I don't
+ * understand" to a naive tester (December 2026).
+ */
+const WATCHED: readonly SeriesId[] = ['market_expected_rate', 'long_rate']
 
 /** Plain names, for the one screen a newcomer meets between every meeting. */
 const PLAIN: Readonly<Partial<Record<SeriesId, string>>> = {
@@ -59,93 +61,95 @@ const PLAIN: Readonly<Partial<Record<SeriesId, string>>> = {
   long_rate: 'Long-term borrowing rate',
 }
 
-/** Which way is good news, for the colour. Matches the Markets panel. */
-const RISE_IS_GOOD: Readonly<Partial<Record<SeriesId, boolean>>> = {
-  equity_index: true,
-  credit_spread: false,
+/**
+ * What each direction means outside the dealing room. Not "because of your
+ * decision": markets also move on news, and a hold can see rates rise. The
+ * line says what changed for people, which is the thing testers could not find.
+ */
+const MEANS: Readonly<Partial<Record<SeriesId, Record<-1 | 0 | 1, string>>>> = {
+  market_expected_rate: {
+    1: 'Markets now expect a higher rate.',
+    0: 'Markets expect the same rate.',
+    [-1]: 'Markets now expect a lower rate.',
+  },
+  long_rate: {
+    1: 'Loans and mortgages get dearer.',
+    0: 'Loans and mortgages cost the same.',
+    [-1]: 'Loans and mortgages get cheaper.',
+  },
 }
 
 function Reading({
   seriesId,
   frames,
   upto,
+  before,
 }: {
   readonly seriesId: SeriesId
   readonly frames: readonly IntervalFrame[]
   readonly upto: number
+  readonly before: ObservationSet | null
 }) {
   const series = getSeries(seriesId)
   const decimals = series?.decimals ?? 2
-  const shown = frames.slice(0, upto + 1)
-  const values = shown.map((frame) => frame.markets[seriesId] ?? null)
-  const first = frames[0]?.markets[seriesId] ?? null
-  const latest = values[values.length - 1] ?? null
+  // From the reading before the decision, so the day's own jump counts: a
+  // market price is published without lag or noise, so the meeting's reading
+  // is the same series the frames carry. The first frame when there is none.
+  const first = before?.indicators[seriesId]?.value ?? frames[0]?.markets[seriesId] ?? null
+  const latest = frames[upto]?.markets[seriesId] ?? null
   const change = first !== null && latest !== null ? latest - first : null
-  const riseIsGood = RISE_IS_GOOD[seriesId]
-
-  const verdict: 'neutral' | 'good' | 'bad' =
-    change === null || riseIsGood === undefined || Math.abs(change) < 10 ** -decimals / 2
-      ? 'neutral'
-      : change > 0 === riseIsGood
-        ? 'good'
-        : 'bad'
-  const tone =
-    verdict === 'neutral'
-      ? 'text-ink-soft'
-      : verdict === 'good'
-        ? 'text-good'
-        : 'text-bad'
+  const heading: -1 | 0 | 1 =
+    change === null || Math.abs(change) < 10 ** -decimals / 2 ? 0 : change > 0 ? 1 : -1
+  const percent = series?.unit?.startsWith('%') ?? false
 
   return (
-    <div className="rounded-lg border border-edge bg-sunk p-3">
-      <p className="text-2xs uppercase tracking-wide text-ink-soft">
-        {PLAIN[seriesId] ?? series?.label ?? seriesId}
-      </p>
-      <p className="mt-1 flex items-end justify-between gap-2">
-        <span className="font-mono text-xl tabular-nums text-ink">
-          {latest === null ? '—' : `${latest.toFixed(decimals)}${levelUnit(series?.unit)}`}
+    <div
+      data-interval-reading={seriesId}
+      className={seriesId === 'long_rate' ? 'bt-reading bt-reading--long in-plate' : 'bt-reading bt-reading--expect in-plate'}
+    >
+      <span className="bt-reading-name in-label">{PLAIN[seriesId] ?? series?.label ?? seriesId}</span>
+      <span className="bt-reading-fig">
+        <span className="bt-reading-big in-num">
+          <Roll text={latest === null ? '—' : fmt(latest, { decimals })} />
         </span>
-        <Sparkline
-          values={values}
-          label={series?.label}
-          decimals={decimals}
-          tone={verdict}
-          width={64}
-          height={20}
-        />
-      </p>
+        {percent && latest !== null && <span className="bt-reading-unit">%</span>}
+      </span>
       {change !== null && (
-        <p className={`mt-0.5 text-xs tabular-nums ${tone}`}>
-          {change > 0 ? '+' : '−'}
-          {Math.abs(change).toFixed(decimals)}
-          {changeUnit(series?.unit)} over the interval
-        </p>
+        <span className="bt-reading-move">
+          <TrendArrow heading={heading} />
+          <span className="bt-reading-change in-num">
+            <Roll text={fmt(change, { decimals, sign: true })} />
+          </span>
+          {percent && <span className="bt-reading-unit">pt</span>}
+        </span>
       )}
+      <p className="bt-reading-word">{MEANS[seriesId]?.[heading] ?? ''}</p>
     </div>
   )
 }
 
-/** A level's unit, short: "6.06 %", "43 bp"; an index carries none (its name says it). */
-function levelUnit(unit: string | undefined): string {
-  if (unit === undefined || unit === 'index' || unit === '/100') return ''
-  return unit.startsWith('%') ? ' %' : ` ${unit}`
-}
-
-/** A change's unit: a percentage moves in points, a spread in basis points. */
-function changeUnit(unit: string | undefined): string {
-  if (unit === undefined || unit === 'index' || unit === '/100') return ''
-  return unit.startsWith('%') || unit === 'pp' ? ' pt' : ` ${unit}`
+/** The decision, in one line: the figure is the player's own, so it is magenta. */
+function Decision({ move }: { readonly move: number }) {
+  return (
+    <p data-interval-decision="" className="bt-you">
+      <span className="bt-you-fig in-num">{move === 0 ? 'Hold' : `${fmt(move, { decimals: 0, sign: true })} bp`}</span>
+      <span>{move === 0 ? 'You held the rate.' : `You ${move > 0 ? 'raised' : 'cut'} the rate.`}</span>
+    </p>
+  )
 }
 
 export function IntervalPlayer({
   frames,
   onDone,
   move = null,
+  before = null,
 }: {
   readonly frames: readonly IntervalFrame[]
   readonly onDone: () => void
   /** The rate move just decided, in basis points; null when unknown. */
   readonly move?: number | null
+  /** The published set at the meeting the decision was taken, if any. */
+  readonly before?: ObservationSet | null
 }) {
   const [index, setIndex] = useState(0)
   // The interval holds on its last frame until the player says otherwise.
@@ -156,10 +160,9 @@ export function IntervalPlayer({
   const skipRef = useRef<HTMLButtonElement>(null)
 
   // The interval takes over the screen, so it takes the caret with it: a
-  // keyboard user should land on the one control here rather than at the top
-  // of a document whose contents have just been replaced.
+  // keyboard user lands on the one control here.
   useEffect(() => {
-    skipRef.current?.focus()
+    skipRef.current?.focus({ preventScroll: true })
   }, [])
 
   useEffect(() => {
@@ -173,8 +176,7 @@ export function IntervalPlayer({
       setIndex((current) => {
         if (current + 1 >= frames.length) {
           globalThis.clearInterval(timer)
-          // Stop here. The quarter has finished passing; whether the meeting
-          // opens is the player's call, not a timer's.
+          // Stop here. Whether the meeting opens is the player's call.
           setFinished(true)
           return current
         }
@@ -185,13 +187,8 @@ export function IntervalPlayer({
     return () => globalThis.clearInterval(timer)
   }, [frames])
 
-  // A *deliberate* key skips — not any key.
-  //
-  // "Any key" sounds friendlier and is hostile: Tab is a key, so a keyboard
-  // user dismissed the interval the instant they tried to navigate it, and
-  // could never reach the skip button at all. Measured by tabbing through the
-  // whole game, which is how this was caught. Enter, Space and Escape are the
-  // three a player actually means, and everything else is left for reading.
+  // A *deliberate* key skips — not any key. Tab is a key, and "any key" once
+  // dismissed the interval the instant a keyboard user tried to navigate it.
   useEffect(() => {
     const skip = (event: KeyboardEvent): void => {
       if (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') {
@@ -206,116 +203,84 @@ export function IntervalPlayer({
 
   if (frames.length === 0) return null
 
-  const arrived: IntervalDispatch[] = []
-  for (const frame of frames.slice(0, index + 1)) arrived.push(...frame.dispatches)
+  const arrived: { readonly dispatch: IntervalDispatch; readonly when: string }[] = []
+  for (const frame of frames.slice(0, index + 1)) {
+    for (const dispatch of frame.dispatches) arrived.push({ dispatch, when: calendarLabel(frame.timeYears) })
+  }
   const frame = frames[index]
   const progress = frame.progress
 
   return (
     <section
       aria-labelledby="interval-heading"
-      className="rounded-lg border border-edge bg-panel p-4 text-ink shadow-panel sm:p-5"
+      data-interval=""
+      data-interval-finished={finished ? '' : undefined}
+      className="bt bt-interval"
       // Clicking anywhere skips *while it is still running*, which is what an
-      // impatient player tries first. Once it has stopped, the panel is
-      // something to read rather than something to get past, and a stray click
-      // must not take it away.
+      // impatient player tries first. Once it has stopped, a stray click must
+      // not take it away.
       onClick={finished ? undefined : () => doneRef.current()}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <div>
-          <p className="text-2xs uppercase tracking-[0.14em] text-ink-soft">
-            The interval
-          </p>
-          <h2 id="interval-heading" className="mt-1 font-display text-2xl text-ink">
-            {calendarLabel(frame.timeYears)}
-          </h2>
-        </div>
-        <button
-          ref={skipRef}
-          type="button"
-          onClick={() => doneRef.current()}
-          className={
-            finished
-              ? 'rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood'
-              : 'rounded-md border border-edge px-3 py-1.5 text-xs font-medium text-ink hover:bg-sunk'
-          }
-        >
-          {finished ? 'Open the meeting' : 'Skip to the meeting'}
-        </button>
-      </div>
-
-      {/* The clock, as a rule that fills. Announced politely rather than
-          assertively: a screen reader should not be interrupted four times in
-          three seconds. */}
-      <div
-        className="mt-3 h-1 w-full overflow-hidden rounded-full bg-sunk"
-        role="progressbar"
-        aria-label="Interval elapsed"
-        aria-valuenow={Math.round(progress * 100)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        {/* The bar glides where the figures step. Time is continuous and the
-            model's output is not: prices update on the four sub-steps the
-            engine actually computed, and interpolating *those* would be
-            inventing readings. The clock is the one thing that may be smooth,
-            because it really is. The duration reads `--motion-duration`, so a
-            reader who asked for less motion gets a bar that simply arrives. */}
+      <header className="bt-head">
+        <span className="bt-kicker in-label">Between meetings</span>
+        <h2 id="interval-heading" className="bt-date in-num">
+          <Roll text={calendarLabel(frame.timeYears)} />
+        </h2>
+        {/* The clock. It glides where the figures step: prices update on the
+            sub-steps the engine computed, and interpolating those would be
+            inventing readings. Transform only; the duration reads
+            `--motion-duration`, so less motion means a strip that arrives. */}
         <div
-          className="h-full bg-accent"
-          style={{
-            width: `${progress * 100}%`,
-            transition: `width calc(${DURATION_MS / frames.length}ms * var(--motion-duration, 1)) linear`,
-          }}
-        />
-      </div>
+          className="bt-clock"
+          role="progressbar"
+          aria-label="Interval elapsed"
+          aria-valuenow={Math.round(progress * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div
+            className="bt-clock-fill"
+            style={{
+              transform: `scaleX(${progress})`,
+              transitionDuration: `calc(${DURATION_MS / frames.length}ms * var(--motion-duration, 1))`,
+            }}
+          />
+        </div>
+      </header>
 
-      {/* What you did, and when it answers: the aim, the action and the effect
-          a tester could not find on this screen. */}
-      {move !== null && (
-        <p data-interval-decision="" className="mt-3 text-sm text-ink">
-          <span className="font-semibold">
-            {move === 0 ? 'You held the rate.' : `You ${move > 0 ? 'raised' : 'cut'} the rate by ${Math.abs(move)} bp.`}
-          </span>{' '}
-          Markets answer today, below. Inflation answers over the next two years.
-        </p>
-      )}
+      {move !== null && <Decision move={move} />}
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="bt-readings">
         {WATCHED.map((seriesId) => (
-          <Reading key={seriesId} seriesId={seriesId} frames={frames} upto={index} />
+          <Reading key={seriesId} seriesId={seriesId} frames={frames} upto={index} before={before} />
         ))}
       </div>
 
-      <div aria-live="polite" className="mt-4 space-y-2">
+      <div aria-live="polite" className="bt-wire">
         {arrived.length === 0 ? (
-          <p className="text-sm text-ink-soft">
-            Nothing on the wire so far this quarter.
-          </p>
+          <p className="bt-quiet in-caption">Wire quiet this quarter.</p>
         ) : (
-          arrived.map((dispatch, position) => (
-            <div
-              key={`${dispatch.eventId}-${position}`}
-              className="rounded-md border-l-4 border-edge-accent bg-sunk p-3"
-            >
-              <p className="text-2xs uppercase tracking-wide text-accent-strong">
-                Wire · {calendarLabel(frame.timeYears)}
-              </p>
-              <p className="mt-0.5 font-medium text-ink">{dispatch.title}</p>
-            </div>
+          arrived.map(({ dispatch, when }, position) => (
+            <p key={`${dispatch.eventId}-${position}`} className="bt-wire-item">
+              <span className="bt-wire-when">{when}</span>
+              <span>{dispatch.title}</span>
+            </p>
           ))
         )}
       </div>
 
-      {finished && (
-        <p className="mt-4 text-sm font-medium text-ink">
-          The quarter is over. The meeting opens when you are ready.
-        </p>
-      )}
-
-      <p className="mt-4 text-2xs leading-relaxed text-ink-faint">
-        Inflation and jobs are still being measured: they arrive at the meeting.
-      </p>
+      <div className="bt-go">
+        <p className="bt-later in-caption">Inflation and jobs are still being measured: they arrive at the meeting.</p>
+        <button
+          ref={skipRef}
+          type="button"
+          data-interval-go=""
+          onClick={() => doneRef.current()}
+          className={finished ? 'bt-key in-key in-key--paper' : 'bt-key in-key'}
+        >
+          {finished ? 'Open the meeting' : 'Skip to the meeting'}
+        </button>
+      </div>
     </section>
   )
 }
