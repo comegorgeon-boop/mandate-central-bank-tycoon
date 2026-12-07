@@ -74,6 +74,10 @@ Step 1 (part 9, due around 10 Dec) is split into four parts, planned in QUESTION
 - **Step 3a DONE, deployed (2f9103d5), QUESTIONS #48, JOURNAL 44:** why a Europe failed (`euro/causes.ts`, recap and final), refused treaties explained in the recap, the founding theories (`euro/foundingLessons.ts`), PROGRAMME.md rewritten, a signed government weighing on support before 1991, the 1986 oil counter-shock.
 - **Step 3b DONE, deployed (33b5c044 then 4e8be65f):** competition policy card (Cecchini's competition share, #49), Airbus as context, Triffin named, the six roads of part 6 from 1950 (#50), the band opt-out fix (#51).
 - **Step 3 (early Jan), the rest:** calibration from 1950, explanations (a chain of three causes plus the theory), references to the programme in `docs/PROGRAMME.md`, social and industrial options, finish.
+- **Step 3c DONE on a worktree branch (not merged), QUESTIONS #56:** the social and industrial options.
+  - "Build European champions" at 1986. It excludes competition policy and loses Cecchini's share.
+  - "A social chapter" at 1997, marked as history, with a London variant. It moves support only, priced by minimum harmonisation over social spending.
+  - The six roads are unchanged (`dev/sixRoads.ts`).
 
 ### What is live today in the campaign
 

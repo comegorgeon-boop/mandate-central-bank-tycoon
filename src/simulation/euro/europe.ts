@@ -49,6 +49,7 @@ import {
   type Proposal,
   type RoadResult,
   type RoadStep,
+  type SocialMove,
 } from './support.ts'
 
 export interface ReformCard {
@@ -73,6 +74,8 @@ export interface ReformCard {
   readonly refuseEuro?: readonly HistoryMemberId[]
   /** Countries kept out of the union. */
   readonly refuseEntry?: readonly PolityId[]
+  /** A social chapter: common minimum standards at work, and who stays out of it (`support.ts`). */
+  readonly social?: SocialMove
   /** A member pushed out of the currency at this stop. */
   readonly depart?: HistoryMemberId
   /** Cards of one group exclude each other. */
@@ -351,7 +354,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     year: 1986,
     title: 'The Single Act',
     moment: 'Spain and Portugal are at the door. Delors wants one market, without frontiers, by 1993.',
-    record: 'History chose the single market with majority voting for it (1986), then freed capital and doubled the funds (1988).',
+    record: 'History chose the single market with majority voting for it (1986), then freed capital, doubled the funds (1988) and policed competition (1989).',
     era: 'founding',
     crisis: false,
     effective: 1993,
@@ -359,7 +362,9 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     cards: [
       { id: 'market', label: 'The single market by 1993', brings: 'No more frontiers inside: Cecchini’s gains.', costs: 'Majority voting on the market’s laws.', history: true, found: { trade: 4, marketMajority: true }, parliamentary: true },
       { id: 'capital', label: 'Free capital from 1990', brings: 'Savings go where they earn most.', costs: 'Fixed rates and free capital: the band can be attacked.', history: true, found: { capitalFree: true }, effective: 1990 },
-      { id: 'competition', label: 'Police competition from Brussels', brings: 'Mergers and state aid answer to the Commission: no national champion is shielded from the market.', costs: 'A government can no longer save its own firms.', history: true, found: { competition: true }, effective: 1990 },
+      { id: 'competition', label: 'Police competition from Brussels', brings: 'Mergers and state aid answer to the Commission: no national champion is shielded from the market.', costs: 'A government can no longer save its own firms.', history: true, found: { competition: true }, effective: 1990, group: 'industry' },
+      // Airbus's road made the rule: governments keep their aid and build champions together (QUESTIONS #56).
+      { id: 'champions', label: 'Build European champions', brings: 'Governments keep their aid and merge firms into giants, as they did for Airbus.', costs: 'Shielded champions: the market loses the gain that competition brings.', found: { champions: true }, effective: 1990, group: 'industry' },
       { id: 'delors-funds', label: 'Double the cohesion funds', brings: 'The poorer members can face the market.', costs: 'The payers pay twice as much.', history: true, found: { cohesion: 2 }, effective: 1990 },
       { id: 'south-later', label: 'Keep Spain and Portugal waiting', brings: 'No new receivers of funds.', costs: 'Two young democracies left outside.', refuseEntry: ['es', 'pt'] },
     ],
@@ -425,7 +430,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
         : f.euro
           ? 'Germany wants guarantees before giving up the mark.'
           : 'Without one money, the governments weigh common limits on deficits.',
-    record: 'History chose the Pact: deficits under 3 %, debts under 60 %.',
+    record: 'History chose the Pact (deficits under 3 %, debts under 60 %) and wrote the social chapter into the treaty, Britain now in.',
     era: 'maastricht',
     crisis: false,
     effective: 1999,
@@ -433,6 +438,9 @@ const LATER_STOPS: readonly EuropeStop[] = [
       { id: 'pact', label: 'The Pact', brings: 'A ceiling on deficits that everyone signs.', costs: 'A member in a slump must cut when it needs to spend.', history: true, raise: { fiscalRules: 1 }, group: 'rules' },
       { id: 'strict', label: 'Rules with automatic fines', brings: 'Markets believe the rules will bite.', costs: 'Budgets tighten in every recession at once.', raise: { fiscalRules: 2 }, group: 'rules' },
       { id: 'mobility', label: 'Portable social rights', brings: 'Workers can follow the jobs across borders.', costs: 'Pensions and benefits answer to common rules.', raise: { mobility: 1 } },
+      { id: 'social', label: 'A social chapter', brings: 'Minimum standards at work, by majority: no member can undercut the others’ rules.', costs: 'Members below the floor lose part of their cost edge.', history: true, social: { out: [] }, group: 'social' },
+      // Maastricht's protocol of 1992: Britain stays out (QUESTIONS #56).
+      { id: 'social-protocol', label: 'A social chapter without London', brings: 'Minimum standards at work for all but Britain, which keeps its own labour law.', costs: 'One market, two sets of rules on work.', social: { out: ['uk'] }, group: 'social', when: (f) => isIn(f, 'uk') },
     ],
     adviser: ['pact'],
   },
@@ -696,7 +704,9 @@ export function cardsOf(stop: EuropeStop): readonly ReformCard[] {
 }
 
 /** Whether a card would change anything on what stands. */
-export function cardAvailable(card: ReformCard, standing: Architecture, founding: FoundingStanding | null = null): boolean {
+export function cardAvailable(card: ReformCard, standing: Architecture, founding: FoundingStanding | null = null, state: PolityState | null = null): boolean {
+  // A social chapter is signed once.
+  if (card.social !== undefined) return state?.social === undefined
   if (card.found !== undefined && founding !== null) {
     const after = applyMove(founding, card.found)
     return after.political !== founding.political || card.found.adoptsMajority === true || JSON.stringify(after.policy) !== JSON.stringify(founding.policy)
@@ -819,7 +829,8 @@ export function proposalsOf(decisions: readonly EuropeDecision[]): {
       refusedEntry.push(...(card.refuseEntry ?? []))
       if (card.depart !== undefined) departures.push({ member: card.depart, year: stop.year })
     }
-    const moves = cards.some((c) => c.raise !== undefined || c.cap !== undefined || c.adoptsMajority === true)
+    const moves = cards.some((c) => c.raise !== undefined || c.cap !== undefined || c.adoptsMajority === true || c.social !== undefined)
+    const social = cards.find((c) => c.social !== undefined)?.social
     if (!moves) {
       proposalOf.push(-1)
       continue
@@ -833,6 +844,7 @@ export function proposalsOf(decisions: readonly EuropeDecision[]): {
       ...(cards.some((c) => c.adoptsMajority === true) ? { adoptsMajority: true } : {}),
       ...(cards.some((c) => c.parliamentary === true) ? { parliamentary: true } : {}),
       optOuts: cards.flatMap((c) => c.optOuts ?? []),
+      ...(social === undefined ? {} : { social }),
       onRefusal: decision.onRefusal ?? 'abandon',
     })
   }
@@ -1014,9 +1026,10 @@ export function previewOf(view: StopView, ids: readonly string[]): Preview {
       ...advance.flatMap((id) => optOutLevers(view.standing, to).map((lever) => ({ polity: id, lever }))),
     ],
   }
-  const unchanged = LEVERS.every((lever) => to[lever] === view.standing[lever]) && !adoptsMajority
+  const social = cards.find((c) => c.social !== undefined)?.social ?? null
+  const unchanged = LEVERS.every((lever) => to[lever] === view.standing[lever]) && !adoptsMajority && social === null
   if (unchanged) return { to, treaty: false, odds: [], passes: 1 }
-  const odds = ratificationOdds(state, view.standing, to, view.window, adoptsMajority, [], parliamentary)
+  const odds = ratificationOdds(state, view.standing, to, view.window, adoptsMajority, [], parliamentary, social)
   const treaty = isTreaty(view.standing, to, adoptsMajority)
   return { to, treaty, odds, passes: chanceOfPassing(state, odds, treaty) }
 }
@@ -1065,7 +1078,7 @@ export function historyDecision(stop: EuropeStop, facts: StoryFacts | null = nul
 
 /** Easy's adviser at each stop, answering a no with a second vote or an opt-out. */
 export function adviserDecision(view: StopView): EuropeDecision {
-  const available = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding)).map((c) => c.id)
+  const available = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding, view.state)).map((c) => c.id)
   const cards = view.stop.adviser.filter((id) => available.includes(id))
   return { stop: view.stop.id, cards: cards.length === 0 ? ['nothing'] : cards, onRefusal: 'optOut' }
 }

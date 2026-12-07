@@ -591,7 +591,7 @@ function CardsScreen({
   readonly onPropose: (selected: readonly string[]) => void
 }) {
   const { stop } = view
-  const cards = useMemo(() => cardsOn(view).filter((card) => cardAvailable(card, view.standing, view.founding)), [view])
+  const cards = useMemo(() => cardsOn(view).filter((card) => cardAvailable(card, view.standing, view.founding, view.state)), [view])
   // Nothing left to sign (the reforms of this stop are all in force): say so, and press the one key for the player.
   const onlyNothing = cards.length === 1 && cards[0]?.kind === 'nothing'
   const selected = useMemo(() => (onlyNothing && picked.length === 0 ? [cards[0]!.id] : picked), [onlyNothing, picked, cards])
@@ -869,7 +869,7 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
   const step = vote?.step
   if (step !== undefined) {
     if (step.passed) {
-      for (const card of signed.filter((c) => c.raise !== undefined || c.cap !== undefined || c.found !== undefined || c.adoptsMajority === true)) {
+      for (const card of signed.filter((c) => c.raise !== undefined || c.cap !== undefined || c.found !== undefined || c.adoptsMajority === true || c.social !== undefined)) {
         const from = card.effective ?? stop.effective ?? stop.year
         gains.push({ id: card.id, when: card.label.includes(String(from)) ? card.label : from > stop.year + 1 ? `${card.label}, from ${from}` : `${card.label}, in force`, brings: card.brings })
       }

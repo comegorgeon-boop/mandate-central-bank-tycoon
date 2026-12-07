@@ -1832,3 +1832,56 @@ For history and the adviser, luck is small (sd 8 and 5 from 1950). For players w
 - Revert the names and the "from 1975" label.
 - Make `chanceOfPassing` return 1 again under majority voting.
 - Strip the exit prefix from `momentOf`.
+
+## 56. Build Europe, step 3c: the social and industrial options (APPLIED — reversible)
+
+CAMPAGNE-EUROPE part 9, step 3, asks for "the social and industrial options (Airbus, competition policy)". Part 5 lists the social side: mobility, the minimum wage, unemployment reinsurance. Those three were already cards (#49), and so were the regional and cohesion funds. Two options were missing. Harnesses: `npx tsx src/simulation/dev/socialChapter.ts` and `npx tsx src/simulation/dev/sixRoads.ts` (the six roads of part 6, 40 seeds). Tests: `src/simulation/euro/socialIndustrial.test.ts`.
+
+**1. "Build European champions", at the Single Act (1986).** Governments keep their state aid and merge firms into champions, as they did for Airbus. It excludes "Police competition from Brussels" (group `industry`, round marks).
+- **Its effect is Cecchini's competition share.** The single market loses 30 % of its gain, exactly as it does without a competition policy (`FoundingPolicy.champions`).
+- **Strategic trade (Brander and Spencer) adds nothing.** Airbus's measured net gain to Europe is close to nil: a small loss once the subsidies are counted (Baldwin and Krugman 1988), or a small gain that went mostly to travellers (Neven and Seabright 1995). The scale a champion reaches is already in the single market's other shares (frontiers, production barriers, scale). Adding a gain would have been the invented gain #49 refused.
+- **Price:** nothing at the vote. No sovereignty is given up, since governments keep their aid, and no gain is expected (Gabel). What it really costs is the competition share, and it gives back the tenth of sovereignty competition policy asks.
+- **History:** competition policy (1989) stays history's mark. Airbus (1970) was intergovernmental, outside the treaties.
+- **Measured** (40 seeds from 1950): on history's road, champions in place of competition score −69.8 against −73.0. On the adviser's road, −121.1 against −124.0. So the card is a real trade-off: 1 tenth of sovereignty kept, for about 3 points.
+
+**2. "A social chapter", at the Pact stop (1997), with "A social chapter without London".** Minimum standards at work (hours, health and safety, consultation, equal treatment), voted by majority.
+- **Why 1997, and not Maastricht.** Maastricht already puts six cards on the table on most roads, the plan's ceiling (`europe.test.ts`). And 1997 is history's own moment: the Amsterdam treaty wrote the social chapter in for all, Britain included, in the same month the Pact was adopted. The 1992 protocol, with Britain out, is the variant card. Its premise is that Britain is a member.
+- **The mechanism: minimum harmonisation, priced like the other reforms** (`socialCost` in `support.ts`).
+  - The floor is the participants' public social spending, weighted by population.
+  - A people below the floor pays: a cost edge given up, and labour law written in common, felt more by a sovereigntist (the same `feel` and `size` factors as every other price).
+  - A people above the floor gains, because no partner can undercut its standards any more (the race to the bottom, Sinn 2003). It gives nothing up, because a member above a minimum standard keeps its own (non-regression).
+  - The data is public social spending around 1990 (OECD SOCX, rounded, docs/EURO.md): the welfare models of Esping-Andersen, which the course gives.
+  - **The one new parameter, `SOCIAL.feel` = 0.25 support points per point of GDP between a people and the floor, is chosen, not estimated.** It was set before measuring and not moved. It puts the chapter's prices on the same order as the competition card's expected gain (under a point per people).
+- **What it does: support, not output.** The standards are minima that most members already met, and the model has no measured gain or loss in growth or jobs to give them. The euro years are identical with it or without it (a test holds this). This is the model's answer to the course's question, "social Europe, a utopia?": a floor changes who backs the union, not how its economy fares.
+- **The prices it gives** on history's road in 1997 (package cost, Pact included, mean of 40 seeds; negative is a gain): the Netherlands −2.1, Germany −1.5, Belgium −1.2, Denmark −1.1, France −0.9, Italy +0.4, Spain +1.9, Britain +2.1, Ireland +3.0, Greece +4.2, Portugal +4.3. In 1992 history gave Britain its opt-out. The model, unprompted, puts Britain, Ireland, Greece and Portugal on the paying side, and the last three, with Spain, were the receivers of Maastricht's cohesion fund.
+- **History marks "A social chapter"** (Amsterdam, 1997). The package passes on its first vote on 40 of 40 seeds, from 1950 and from 1991. It goes to the Council with the Pact: it moves no lever on the sovereignty price list, so it never turns a package into a treaty.
+- **Easy's adviser does not sign it.** From 1991 it changes nothing (11.15 either way). From 1950 it costs 1.1 points: the support it moves shifts a later vote on one seed. The chapter stays on the table, marked as history.
+
+**The six roads, before and after** (40 seeds from 1950, `dev/sixRoads.ts`, lower is better). The numbers are the same to the decimal:
+
+| road | before | after | broke | worst unemployment 2010–12 |
+|---|---|---|---|---|
+| 1. history | −73.0 | −73.0 | 0/40 | 15.0 % |
+| 2. the mastermind (easy's adviser) | −124.0 | −124.0 | 0/40 | 10.6 % |
+| 3. the federation forced in 1954 | −114.1 | −114.1 | 0/40 | 9.6 % |
+| 4. the customs union forever | −66.5 | −66.5 | 0/40 | 11.7 % |
+| 5. the bare euro | +37.3 | +37.3 | 38/40 | 22.2 % |
+| 6. everyone at once | −179.2 | −179.2 | 0/40 | 10.6 % |
+
+- Easy's adviser beats history on 40 of 40 seeds from 1950 (−124.0 against −73.0) and from 1991 (11.1 against 25.8). `dev/europe.ts` prints the same table as before, byte for byte.
+- **No announced result changed.** History's road now signs the social chapter, but the chapter moves no output. The support it moves changes no vote or exit on these 40 seeds. The adviser signs neither new card.
+- These numbers differ from #50's table. #50 used its own seed list and rules, and #54 and #55 came after it. `dev/sixRoads.ts` writes the rules down so the table can be replayed: the federation is the adviser plus the army, and "everyone" the adviser plus Britain at Rome.
+- On this harness, the customs union (−66.5) scores worse than history (−73.0) as well as worse than the mastermind, as part 6 announces. The two misses of #50 are unchanged: the federation of 1954 does not break, and "everyone at once" comes out best.
+
+**Not built, and why.**
+- A separate working-time directive: it is part of the social chapter (1993, under the 1986 article on health and safety).
+- A second minimum-wage card: the 2022 card exists.
+- The European Social Fund: it would duplicate the regional and cohesion funds.
+- A lesson on the final screen naming the champions' loss: the single market's competition share starts in 1993, after the 1990 recap. The other phase of `BuildEurope.tsx` belongs to another agent.
+
+**Screens.** The cards render from the engine. One line changed in `BuildEurope.tsx`: the effect screen (phase 4, not the final) lists a social chapter among what was won, and the cards screen passes the union's state to `cardAvailable` so that a chapter is offered only once.
+
+**To reverse:**
+- Remove the `champions` card (and `group: 'industry'` from `competition`), and the `social` and `social-protocol` cards, in `europe.ts`.
+- Restore the two `record` lines.
+- `FoundingPolicy.champions`, `SocialMove` and `socialCost` can stay unused, or go with `PolityState.social`.
