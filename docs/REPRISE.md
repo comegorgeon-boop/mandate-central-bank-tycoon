@@ -13,15 +13,15 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-07, night) — INTERFACE SPRINT, START HERE
+## Now (2026-12-07, late night) — INTERFACE SPRINT, START HERE
 
 `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
-- **Deployed ff0b12a0 (merge 8a09c9f):** the judges' fix round (effect, meeting, result, Build Europe on a phone). Full finish line green, contrast 858 states with 0 failures, offline clean against the site (JOURNAL 74).
-- **Before/after page republished** with the new captures: https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (slug 81fe6558-a65e-4d25-9222-2c7e60899d48, version 1796665699-72e0, files in `scratchpad/beforeafter/`). The player was notified.
-- **The sprint's Tuesday deliverables are met.** Next, if time remains before Tue 9:00:
-  1. Update `docs/DESIGN-SYSTEM.md` (effect no longer orange; the ≥1180 meeting grid is now two columns; `SameLegend`, `biggestMoves`, `.ck-expect-tick`).
-  2. Effect: the verdict word can say "closer" beside "held"; give "Market jitters" a readable unit; align the knob's priced tick with the exact readout.
-  3. Build Europe's final screen (28 figures).
+- **Deployed 895992de (main 55ea520 + font fix):** the judges' fix round, the effect's verdict naming what moved, Build Europe's final screen at 8 figures, every font face loaded at start-up. Full finish line green; offline: 0 requests after load on the live site (JOURNAL 74, 75).
+- **Before/after page** (republished after the judges' round, the player notified): https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (slug 81fe6558-a65e-4d25-9222-2c7e60899d48, version 1796665699-72e0, files in `scratchpad/beforeafter/`).
+- **The sprint's Tuesday deliverables are met.** Small items left on the interface:
+  - "+2.9 pts" of market stress means little without knowing what calm is; the euro line ("The euro +0.6") has no unit.
+  - Build Europe's final screen: never seen on a run that beats history; tablets (768-1023) keep one narrow column.
+  - "0 is history's road" spends a figure on a zero (a test pins the wording).
   Then go back to BRIEF's phases.
 - **Open for the player:** QUESTIONS #55. A law alone goes to the Council at 0 %, but can pass inside a treaty.
 - **Still open:**
