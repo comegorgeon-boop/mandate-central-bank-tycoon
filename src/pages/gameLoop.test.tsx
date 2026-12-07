@@ -220,9 +220,13 @@ describe('the playable loop', () => {
     decideThisMeeting(50)
 
     passTheReaction()
+    // The desk opens where this meeting's knob stands (test round 3: it said
+    // hold while the knob said +50), never on last meeting's choice.
+    const knob = document.querySelector<HTMLInputElement>('input[type="range"]')
+    const standing = knob?.value ?? '0'
     openRoom()
     fireEvent.click(screen.getByRole('tab', { name: 'Policy Desk' }))
-    expect(rateSlider().value).toBe('0')
+    expect(rateSlider().value).toBe(standing)
   })
 
   it('moves in the increments the engine accepts, and no others', () => {

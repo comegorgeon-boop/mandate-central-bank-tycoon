@@ -143,6 +143,8 @@ export function MeetingScreen({
   // room opened by itself on a crisis with no way back, and a newcomer lost it
   // there (naive tester, December 2026).
   const [simpleChosen, setSimpleChosen] = useState(false)
+  // The knob's position when the room was opened, for that meeting only.
+  const [knob, setKnob] = useState<{ readonly meeting: number; readonly move: number } | null>(null)
   const quick = (tempo === 'quick' || simpleChosen) && !roomOpen
   // Easy's tutor (`policy/tutor.ts`): its instruction is the order, and one
   // tap submits exactly its package. Null on medium and hard.
@@ -557,7 +559,8 @@ export function MeetingScreen({
               session={session}
               counterfactual={counterfactual}
               onConfirm={onConfirm}
-              onOpenRoom={() => {
+              onOpenRoom={(move) => {
+                setKnob({ meeting: session.state.meetingIndex, move })
                 setRoomOpen(true)
                 setSimpleChosen(false)
                 /*
@@ -708,6 +711,7 @@ export function MeetingScreen({
                   session={session}
                   scoreboard={scoreboard}
                   onConfirm={onConfirm}
+                  initialMove={knob !== null && knob.meeting === session.state.meetingIndex ? knob.move : 0}
                 />
               )}
             </div>
@@ -945,6 +949,7 @@ export function MeetingScreen({
                   session={session}
                   scoreboard={scoreboard}
                   onConfirm={onConfirm}
+                  initialMove={knob !== null && knob.meeting === session.state.meetingIndex ? knob.move : 0}
                 />
               )}
             </div>

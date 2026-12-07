@@ -93,7 +93,10 @@ export function PolicyDeskPanel({
   session,
   scoreboard,
   onConfirm,
+  initialMove = 0,
 }: {
+  /** Where the cockpit's knob stood when the room was opened (test round 3: the desk said hold while the knob said +50). */
+  readonly initialMove?: number
   readonly session: RunSession
   /** Which school has been right so far. See `game/doctrineScoreboard.ts`. */
   readonly scoreboard: Scoreboard
@@ -104,7 +107,7 @@ export function PolicyDeskPanel({
    */
   readonly onConfirm: (pkg: PolicyPackage) => MeetingResult
 }) {
-  const [move, setMove] = useState(0)
+  const [move, setMove] = useState(initialMove)
   const [signal, setSignal] = useState(0)
   const [commitment, setCommitment] = useState<CommunicationCommitment>('none')
   // Standing levels the player has moved this meeting, keyed by instrument.
