@@ -142,7 +142,10 @@ export function MeetingScreen({
   // A full meeting the player has chosen to take on the simple surface. The
   // room opened by itself on a crisis with no way back, and a newcomer lost it
   // there (naive tester, December 2026).
-  const [simpleChosen, setSimpleChosen] = useState(false)
+  // Starts true since test round 3: a newswire or a guard threw the player
+  // into the room without asking, onto a wall of prose. The cockpit carries
+  // the crisis (the order line arms the remedy), and the room is one key away.
+  const [simpleChosen, setSimpleChosen] = useState(true)
   // The knob's position when the room was opened, for that meeting only.
   const [knob, setKnob] = useState<{ readonly meeting: number; readonly move: number } | null>(null)
   const quick = (tempo === 'quick' || simpleChosen) && !roomOpen
