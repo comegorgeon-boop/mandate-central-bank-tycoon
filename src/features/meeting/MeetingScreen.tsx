@@ -17,6 +17,10 @@ import {
   theScore,
   tutorAdvice,
   readStance,
+  readMandate,
+  publishedView,
+  bankLedger,
+  type PolicyAction,
 } from '../../simulation/index.ts'
 import { realiseDue, type LedgerEntry } from '../policy/instrumentLedger.ts'
 import type { SettledPromise } from '../policy/settledPromise.ts'
@@ -34,14 +38,13 @@ import { MarketsPanel } from './panels/MarketsPanel.tsx'
 import { MandateChartPanel } from './panels/MandateChartPanel.tsx'
 import { QuickMeeting } from './QuickMeeting.tsx'
 import { DecisiveBanner } from './DecisiveBanner.tsx'
-import { readTempo, decisiveMeetingOf } from '../../simulation/meeting/tempo.ts'
+import { readTempo } from '../../simulation/meeting/tempo.ts'
 import { useNarrowScreen } from '../../components/useNarrowScreen.ts'
 import { MeetingBriefPanel } from './panels/MeetingBriefPanel.tsx'
 import { PressPanel } from './panels/PressPanel.tsx'
 import { ObjectivePanel } from './panels/ObjectivePanel.tsx'
 import { StandingPanel } from './panels/StandingPanel.tsx'
 import { OrderBanner } from '../../components/terminal/Explain.tsx'
-import { GuillocheBand } from '../../components/engraving/Guilloche.tsx'
 import { leadingOrder } from './order.ts'
 import { AimDisclosure } from './AimDisclosure.tsx'
 import { BulletinFlash } from './BulletinFlash.tsx'
@@ -144,6 +147,13 @@ export function MeetingScreen({
   // tap submits exactly its package. Null on medium and hard.
   const tutor = useMemo(() => tutorAdvice(session), [session])
   const { order, follow, early } = leadingOrder(session, tutor)
+  // The goal line, always at the top: the objective of each target the
+  // board shows, in figures. Published readings only.
+  const goal = readMandate(publishedView(session.state, session.observation), session.state.config)
+    .readings.filter((reading) => reading.kind === 'target')
+    .filter((reading) => reading.id !== 'unemployment' || hasArrived('employment', session.state.config, session.state.meetingIndex))
+    .map((reading) => `${reading.id === 'inflation' ? 'inflation without energy at' : `${reading.label.toLowerCase()} near`} ${reading.objective.toFixed(1)} %`)
+    .join(', ')
 
   /*
    * The bulletin that takes the screen: a major event, or something critical
@@ -176,8 +186,11 @@ export function MeetingScreen({
   const [showReaction, setShowReaction] = useState(
     session.onTheDay !== null &&
       session.previousObservation !== null &&
-      hasArrived('desk', session.state.config, index),
+      index > 0,
   )
+  // A remedy armed from the order line rides on the quick surface's package
+  // rather than committing the meeting (round-2 tester, December 2026).
+  const [armed, setArmed] = useState<{ readonly line: string; readonly actions: readonly PolicyAction[] } | null>(null)
 
   const { config } = session.state
   const institution = getInstitution(config.institution)
@@ -326,19 +339,6 @@ export function MeetingScreen({
    */
   return (
     <main className="min-h-screen w-full bg-page text-onwood">
-      {/*
-        The note's own border, in the printed direction only.
-
-        This is the drawn furniture the project already owns — a hypotrochoid
-        braid, computed rather than drawn — and it is what makes the second
-        direction *a banknote* rather than the terminal with the lights on.
-        It is hidden in the terminal because a dealing screen has no engraved
-        border, and `aria-hidden` in both because it says nothing.
-      */}
-      <div aria-hidden="true" className="hidden text-accent-strong direction-paper:block">
-        <GuillocheBand height={14} lines={3} frequency={21} waist={0.42} opacity={0.5} />
-      </div>
-
       {/* The status strip. On a terminal the identity of the machine is one
           line of small type across the top, not a title block. */}
       {/* `bg-room`, not `bg-raised`. The status strip is the machine's own
@@ -346,15 +346,15 @@ export function MeetingScreen({
           which is dark in both directions and therefore pairs with `onwood`.
           On `bg-raised` it was cream in papers-on-the-table and carrying
           on-wood text at 3.1:1. */}
-      <header className="border-b border-edge-accent bg-room px-2 py-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <p className="font-mono text-2xs uppercase tracking-[0.16em] text-onwood-faint">
+      <header className="relative border-b-2 border-edge-strong bg-room px-3 py-1">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            <p className="text-2xs text-onwood-faint">
               {institution.name} ·{' '}
               {dated === null ? config.difficulty : 'historical'} · seed{' '}
               {config.seed}
             </p>
-            <h1 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent-onwood">
+            <h1 className="font-display text-sm font-extrabold text-onwood">
               {/*
                 "Meeting 3 of 16" is gone, and it had to go: under a survival
                 structure there is no N. You serve until you are revoked, and
@@ -371,12 +371,12 @@ export function MeetingScreen({
               {dated !== null ? dated : tenureLine(session)}
             </h1>
           </div>
-          <SettingsPanel className="w-full sm:w-72" />
+          <SettingsPanel className="shrink-0 open:absolute open:right-2 open:top-1 open:z-10 open:w-72" />
         </div>
       </header>
 
       {playingInterval ? (
-        <div className="mt-5">
+        <div className="mt-3">
           <IntervalPlayer
             frames={session.interval}
             onDone={() => setPlayingInterval(false)}
@@ -388,7 +388,7 @@ export function MeetingScreen({
           />
         </div>
       ) : showReaction && session.previousObservation !== null && session.onTheDay !== null ? (
-        <div className="mt-5">
+        <div>
           <ReactionPanel
             before={session.previousObservation}
             onTheDay={session.onTheDay}
@@ -401,11 +401,9 @@ export function MeetingScreen({
             config={config}
             current={session.observation}
             // Only after the decisive meeting, which promised it.
-            fork={
-              session.state.meetingIndex === decisiveMeetingOf(session) + 1
-                ? counterfactual
-                : null
-            }
+            fork={counterfactual}
+            meeting={session.state.meetingIndex + 1}
+            banked={bankLedger(session.state).at(-1)?.points ?? null}
             press={pressEcho(session.decisions.at(-1)?.package)}
             pledge={pledgeMoment(session)}
             onContinue={() => setShowReaction(false)}
@@ -481,9 +479,24 @@ export function MeetingScreen({
             detail={order.detail}
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
+            goal={goal}
             {...(follow === null ? {} : { onFollow: () => onConfirm(follow) })}
             warnings={severeWarnings.map((warning) => warning.message)}
-            early={early.map((entry) => ({ line: entry.line, onAct: () => onConfirm(entry.pkg) }))}
+            early={early.map((entry) =>
+              quick
+                ? {
+                    line: entry.line,
+                    armed: armed?.line === entry.line,
+                    label: armed?.line === entry.line ? 'Armed: confirm below' : 'Arm it, rate held',
+                    onAct: () =>
+                      setArmed((now) =>
+                        now?.line === entry.line
+                          ? null
+                          : { line: entry.line, actions: entry.pkg.actions.filter((action) => action.instrument !== 'policy_rate') },
+                      ),
+                  }
+                : { line: entry.line, onAct: () => onConfirm(entry.pkg) },
+            )}
           />
 
           {/* "What am I trying to do?", at one gesture, on both surfaces.
@@ -515,7 +528,7 @@ export function MeetingScreen({
           {because !== null && !severeWarnings.some((warning) => warning.message === because) && (
             <p
               data-because=""
-              className="mt-3 px-2 text-sm text-onwood-soft"
+              className="px-3 pt-2 text-sm font-semibold text-onwood"
             >
               {because}
             </p>
@@ -530,7 +543,7 @@ export function MeetingScreen({
                   setRoomOpen(false)
                   setSimpleChosen(true)
                 }}
-                className="rounded border border-edge-room px-2 py-1 font-mono text-2xs uppercase tracking-[0.14em] text-onwood-soft hover:bg-inset hover:text-onwood"
+                className="in-key in-key--paper min-h-0 px-3 py-1 text-xs"
               >
                 ← Back to the simple view
               </button>
@@ -564,6 +577,8 @@ export function MeetingScreen({
                  by 100 bp", and the first-five walk — a newcomer pressing the
                  big button — held. */
               initialMove={tutor?.basisPoints ?? 0}
+              armed={armed?.actions ?? []}
+              armedLabel={armed === null ? null : armed.line.replace(/^Risk:\s*/, '').split('.')[0] ?? null}
             />
           ) : narrow ? (
             <>

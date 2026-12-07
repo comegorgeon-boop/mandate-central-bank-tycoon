@@ -50,17 +50,20 @@ function firstSentence(text: string): string {
 }
 
 /**
- * The order banner: full width, amber, imperative.
+ * The order banner: the instruction, and the goal under it, on an ink strip
+ * across the top of both surfaces (interface sprint, part 3: "a goal line
+ * always visible at the top").
  *
- * The loudest thing on the screen, and deliberately the only amber-filled
- * element above the action bar. "Le bandeau d'alerte en haut du terminal,
- * pleine largeur, en ambre."
+ * On the quick surface the goal replaces the order's explanation: the gap
+ * the sentence spelled out is drawn on the gauges and named by their
+ * verdicts, two centimetres down, and the full sentence is in the room.
  */
 export function OrderBanner({
   command,
   detail,
   severity,
   compact = false,
+  goal = null,
   warnings = [],
   early = [],
   onFollow,
@@ -68,92 +71,67 @@ export function OrderBanner({
   readonly command: string
   readonly detail: string
   readonly severity: 'calm' | 'watch' | 'urgent'
+  /** The goal line: what winning is, in figures. */
+  readonly goal?: string | null
   /**
-   * Severe end-condition warnings, absorbed from the standing line.
-   *
-   * These are the alarms that say a mandate is about to end, and they used
-   * to live in a panel above this banner. An alarm above the instruction is
-   * an alarm that gets read second — and an alarm in its own box is an alarm
-   * the eye learns to skip. They belong inside the one thing the screen
-   * promises is worth reading.
+   * Severe end-condition warnings, absorbed from the standing line: an alarm
+   * belongs inside the one thing the screen promises is worth reading.
    */
   readonly warnings?: readonly string[]
-  /**
-   * On the quick surface, the first sentence only.
-   *
-   * The quick meeting's prose budget is twenty-four words and it is frozen —
-   * *"24 mots, c'est gelé"* — and the order is what that budget is **for**.
-   * It replaced the meeting line, so it inherits the line's allowance and not
-   * a new one. The rest of the detail is not lost: it is on the heavy
-   * surface, which is explicitly allowed to grow and is where explaining
-   * belongs.
-   */
+  /** On the quick surface: the goal instead of the explanation. */
   readonly compact?: boolean
   /**
    * A fast ending still only being watched, with the one tap that answers it.
-   * A warning that names a remedy and gives no way to take it is half an
-   * answer — found when the first "Risk:" line appeared in a played game.
+   * `armed` and `label` let a surface arm the remedy onto the package it is
+   * about to commit instead of committing the meeting on the spot (round-2
+   * tester: "DO IT NOW" ended the meeting and the next screen said only
+   * "You held the rate").
    */
-  readonly early?: readonly { readonly line: string; readonly onAct: () => void }[]
+  readonly early?: readonly {
+    readonly line: string
+    readonly onAct: () => void
+    readonly armed?: boolean
+    readonly label?: string
+  }[]
   /** Easy's tutor: one tap does exactly what the order says. */
   readonly onFollow?: () => void
 }) {
-  const edge =
-    severity === 'urgent'
-      ? 'border-bad'
-      : severity === 'watch'
-        ? 'border-edge-accent'
-        : 'border-edge'
-
   return (
-    <section
-      aria-label="What this meeting is for"
-      data-order=""
-      className={`border-y-2 ${edge} bg-raised px-2 py-1.5`}
-    >
-      <p className="font-mono text-sm font-semibold uppercase tracking-[0.1em] text-accent-strong">
-        {command}
-      </p>
-      <p className="mt-0.5 font-mono text-xs leading-relaxed text-ink-soft">
-        {compact ? firstSentence(detail) : detail}
-      </p>
+    <section aria-label="What this meeting is for" data-order="" data-severity={severity} className="in-order">
+      <p className="in-order-command">{command}</p>
+      {(!compact || goal === null) && <p className="in-order-detail">{compact ? firstSentence(detail) : detail}</p>}
+      {goal !== null && (
+        <p className="in-order-goal" data-goal="">
+          <span className="in-order-goal-tag">Goal</span> {goal}
+        </p>
+      )}
       {onFollow !== undefined && (
-        <button
-          type="button"
-          data-follow-tutor=""
-          onClick={onFollow}
-          className="mt-1.5 border border-edge-accent bg-accent px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-on-accent"
-        >
+        <button type="button" data-follow-tutor="" onClick={onFollow} className="in-key in-key--you mt-1.5 self-start text-sm">
           Do it
         </button>
       )}
       {early.length > 0 && (
-        <ul className="mt-1 border-t border-edge-accent pt-1">
+        <ul className="in-order-list">
           {early.map((entry) => (
-            <li key={entry.line} className="flex items-baseline gap-2 font-mono text-2xs leading-relaxed text-ink-soft">
+            <li key={entry.line} className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>{entry.line}</span>
               <button
                 type="button"
                 data-early-remedy=""
+                aria-pressed={entry.armed ?? undefined}
                 onClick={entry.onAct}
-                className="shrink-0 border border-edge-accent px-2 font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-accent-strong"
+                className={entry.armed === true ? 'in-key in-key--you min-h-0 px-2 py-0.5 text-xs' : 'in-key in-key--paper min-h-0 px-2 py-0.5 text-xs'}
               >
-                {/* It submits the meeting: said on the button, since a tester
-                    pressed "Act" and found the meeting gone (December 2026). */}
-                Do it now, rate held
+                {entry.label ?? 'Do it now, rate held'}
               </button>
             </li>
           ))}
         </ul>
       )}
       {warnings.length > 0 && (
-        <ul className="mt-1 border-t border-bad pt-1">
+        <ul className="in-order-list in-order-list--alarm">
           {warnings.map((warning) => (
-            <li
-              key={warning}
-              role="alert"
-              className="font-mono text-2xs leading-relaxed text-bad"
-            >
+            <li key={warning} role="alert">
               {warning}
             </li>
           ))}

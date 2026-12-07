@@ -4,7 +4,6 @@ import {
   getInstrumentRange,
   instrumentRangesFor,
   rateInstrumentLabel,
-  getInstitution,
   explainInflation,
   liveShocks,
   readMandate,
@@ -12,117 +11,74 @@ import {
   bankLedger,
   MEETINGS_PER_YEAR,
   hasArrived,
+  arrivalOf,
   getDifficulty,
+  POLICY_RATE_FLOOR,
   type OpeningElement,
   type ReadingId,
   type CallBand,
+  type MandateReading,
   type MeetingResult,
+  type PolicyAction,
   type PolicyPackage,
   type RunSession,
 } from '../../simulation/index.ts'
-import { RateSlider, type GhostMarker } from '../policy/RateSlider.tsx'
 import { pricedMoveBp, surpriseStake } from './surprise.ts'
 import { pledgeQuestion, pressQuestion, type PressQuestion } from './pressConference.ts'
 import { CallPanel } from './CallPanel.tsx'
 import { FoldedPanel } from '../../components/terminal/FoldedPanel.tsx'
-import { Chip, Seal } from '../../components/engraving/Chip.tsx'
-import {
-  CauseBar,
-  MandateGauges,
-  ShockPanel,
-} from '../../components/terminal/Explain.tsx'
+import { CauseBar, ShockPanel } from '../../components/terminal/Explain.tsx'
+import { Row } from '../../components/terminal/Terminal.tsx'
 import { readDispatches } from './dispatches.ts'
-
-/**
- * The guided opening's three lessons, by id.
- *
- * Not `kind === 'guide'`: `wire-speaking` shares that kind and fires on a
- * crossing late in the mandate, which had the dispatches panel opening itself
- * at meeting seven.
- */
-const OPENING_LESSONS: ReadonlySet<string> = new Set(['guide-0', 'guide-1', 'guide-2'])
 import { readConsequence } from './consequence.ts'
-import { TradeOff, projectsInFigures } from './TradeOff.tsx'
+import { projectsInFigures } from './TradeOff.tsx'
 import { TopicTabs } from './TopicTabs.tsx'
 import type { CounterfactualLine } from './counterfactualLine.ts'
+import { RollingNumber, motion, useReducedMotion, useShake, SPRING } from '../../components/engraving/motion.tsx'
 import {
-  Arrow,
-  Figure,
-  Notched,
-  Panel,
-  PanelGrid,
-  Row,
-  useNotch,
-} from '../../components/terminal/Terminal.tsx'
+  Gauge,
+  Knob,
+  Lane,
+  LaneLegend,
+  Meter,
+  Roll,
+  TrendArrow,
+  Verdict,
+  fmt,
+} from '../../components/instrument/parts.tsx'
 import {
-  RollingNumber,
-  ThrownChip,
-  motion,
-  useReducedMotion,
-  useShake,
-  SPRING,
-} from '../../components/engraving/motion.tsx'
+  HORIZON,
+  committeeWord,
+  headingOf,
+  likelyVote,
+  projectionOf,
+  ratePackage,
+  reserveWord,
+  scaleOf,
+  verdictOf,
+  type Path,
+  type Scale,
+} from './cockpit/readings.ts'
 
 /**
- * The decision, as a line on a dealing-room terminal.
+ * The quick meeting: the cockpit (interface sprint, part 3).
  *
- * ## What this screen is now
+ * Four parts, one screen. **The situation** — three vital signs, each a
+ * coloured plate with one big figure, a trend arrow, an honest verdict and
+ * the target as a paper window on its gauge; energy once, on hazard tape.
+ * **The projection** — where inflation without energy and unemployment go in
+ * eight meetings, with you and doing nothing, bending live under the knob.
+ * **Your reserves** — credibility, the committee (the engine's own vote on
+ * the move on the table) and public trust, as labelled segment meters.
+ * **Your tools** — the rate knob, the other instruments as keys, the commit
+ * key in magenta. On a phone: situation on top, projection in the middle,
+ * tools under the thumb, the rest in a sheet.
  *
- * Amber on near-black, panels tiled edge to edge with one-pixel rules
- * between them, every figure and every label in IBM Plex Mono, decimals
- * under each other, values flashing green or red for half a second when they
- * move. The reference is the genre of terminal that sat on every dealing desk
- * from the eighties on — not any one maker's machine, and nothing of anyone's
- * is borrowed here.
- *
- * The engraved governor who used to stand on the right is **gone**. Two
- * reasons and the second is the real one: the portrait was not good enough,
- * and a terminal has no pictures on it. An illustration on a dealing screen
- * is the tell that the screen is a drawing of a dealing screen.
- *
- * What survives from the banknote pass is what a *document* has rather than
- * what a *picture* has: the seal, and the serial number derived from the
- * run's own seed so two plays of a seed carry the same one.
- *
- * ## The book
- *
- * The right-hand panel is a bookmaker's slip and it is the hook of the whole
- * game: the surprise, the return and the stake **recompute under the thumb**,
- * continuously, while the dial moves — and flash as they change. Nothing
- * appears or disappears while you drag; the rows are always there and it is
- * the values that go quiet inside the priced band.
- *
- * **The odds are the engine's own constants.** `surpriseStake` reads the same
- * coefficients `applyPolicyPackage` will apply, so the slip is not a
- * dramatisation of the wager — it is the wager, priced. Only the presentation
- * is a bookmaker's.
- *
- * ## Why the columns are nailed down
- *
- * A terminal is dense, and density is only readable when it is *stable in
- * position*: the eye learns where to look and genuinely stops seeing the
- * rest. Every row here uses the shared `Row`, whose label column is a
- * constant, so no figure in this game ever moves between one meeting and the
- * next. A row with nothing to say prints an em dash; it does not collapse.
+ * The order line and the goal are drawn above by `MeetingScreen`, and the
+ * effect of the last decision is the full-screen moment before this one.
  */
-/**
- * Whether this player has ever moved the dial.
- *
- * > "supprime « Moves in 25 bp steps — arrow keys work » après que le joueur
- * > a bougé le curseur une fois."
- *
- * **Once**, not once per meeting — and the first version got that wrong in a
- * way only the word count caught: the flag was component state, so it reset
- * on every mount and the hint came back at meeting four, and twelve, and
- * twenty-four. Nine words of instruction, re-served to a player who has
- * demonstrably obeyed it, forever.
- *
- * Kept in `localStorage` because it is a fact about the person rather than
- * about the run: having learned that a slider has arrow keys is not something
- * to unlearn when a mandate ends. Wrapped, because a private window or a
- * browser set to block site data throws on access rather than returning null,
- * and a thrown read here would take the meeting screen down with it.
- */
+
+/** Whether this player has ever turned the knob: the hint retires for good. */
 const DIAL_KEY = 'mandate.dial.used'
 
 let hasUsedTheDial = (() => {
@@ -139,10 +95,52 @@ function rememberTheDial(): void {
   try {
     globalThis.localStorage?.setItem(DIAL_KEY, '1')
   } catch {
-    // A player who cannot be remembered simply sees the hint again. That is
-    // the correct failure: the alternative is a crash on a meeting screen.
+    // Not remembered: the hint shows again, which is the right failure.
   }
 }
+
+/** The guided opening's three lessons, by id (open the wire for them only). */
+const OPENING_LESSONS: ReadonlySet<string> = new Set(['guide-0', 'guide-1', 'guide-2'])
+
+/** Small counts in words on a lid: the lid says whether to open, not a figure. */
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+/** How far the projection looks, in words, from the engine's own calendar. */
+const YEARS = HORIZON / MEETINGS_PER_YEAR
+const HORIZON_TITLE = `${(WORDS[YEARS] ?? String(YEARS)).replace(/^./, (c) => c.toUpperCase())} ${YEARS === 1 ? 'year' : 'years'} out`
+const counted = (n: number, one: string, many: string) => `${WORDS[n] ?? String(n)} ${n === 1 ? one : many}`
+
+function useWide(): boolean {
+  const query = '(min-width: 768px)'
+  const [wide, setWide] = useState(() => globalThis.matchMedia?.(query).matches === true)
+  useEffect(() => {
+    const mq = globalThis.matchMedia?.(query)
+    if (mq === undefined) return
+    const update = () => setWide(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  return wide
+}
+
+const PLATE: Record<ReadingId, string> = {
+  inflation: 'in-plate in-plate--screws in-plate--infl ck-vital',
+  unemployment: 'in-plate in-plate--screws in-plate--jobs ck-vital',
+  growth: 'in-plate in-plate--screws in-plate--growth ck-vital ck-vital--small',
+}
+
+/** The tools the knob does not carry, as keys to the desk in the room. */
+const TOOLKEYS: readonly {
+  readonly id: string
+  readonly name: string
+  readonly does: string
+  readonly cost: string
+  readonly covered?: boolean
+}[] = [
+  { id: 'words', name: 'Your words', does: 'Steer what markets expect.', cost: 'Broken words cost credibility.' },
+  { id: 'balance', name: 'Balance sheet', does: 'Buy bonds, or let them go.', cost: 'Buying lifts asset prices.' },
+  { id: 'crisis', name: 'Crisis tools', does: 'Lend when markets freeze.', cost: 'Used in calm, they alarm.', covered: true },
+]
 
 export function QuickMeeting({
   session,
@@ -151,8 +149,10 @@ export function QuickMeeting({
   shock = null,
   counterfactual = null,
   initialMove = 0,
+  armed = [],
+  armedLabel = null,
 }: {
-  /** Where the dial starts, in bp: the tutor's move on easy, else a hold. */
+  /** Where the knob starts, in bp: the tutor's move on easy, else a hold. */
   readonly initialMove?: number
   readonly session: RunSession
   /** What the policy has delivered so far, for the recap strip. */
@@ -162,22 +162,27 @@ export function QuickMeeting({
   readonly onOpenRoom: () => void
   /** Title of a crisis that landed in the interval, if one did. */
   readonly shock?: string | null
+  /**
+   * A remedy the player armed from the order line (a liquidity tool, the
+   * rate held): it rides on the package this key commits, rather than
+   * committing the meeting on its own.
+   */
+  readonly armed?: readonly PolicyAction[]
+  readonly armedLabel?: string | null
 }) {
   const [move, setMove] = useState(initialMove)
   const [touched, setTouched] = useState(hasUsedTheDial)
   const [rejected, setRejected] = useState<string | null>(null)
   const [callCentre, setCallCentre] = useState<number | null>(null)
   const [callBand, setCallBand] = useState<CallBand>('even')
-  // A decision that surprised the market is followed by a reporter's
-  // question before it is submitted (`pressConference.ts`).
+  const [sheet, setSheet] = useState(false)
   const [press, setPress] = useState<{ readonly question: PressQuestion; readonly pkg: PolicyPackage } | null>(null)
-  // The question opens above the button just pressed, which may be the
-  // bottom of a long page: bring it into view.
   const pressRef = useRef<HTMLElement>(null)
   useEffect(() => {
     if (press !== null) pressRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
   }, [press])
   const reduced = useReducedMotion()
+  const wide = useWide()
 
   const { config } = session.state
   const instrument = getInstrument('policy_rate')
@@ -190,39 +195,19 @@ export function QuickMeeting({
   )
 
   const currentRate = session.state.stance.targetRate
+  // The deepest cut the floor allows from here: the knob stops there, and so
+  // does the projection's scale (a package below the floor projects nothing).
+  const floorBp = Math.floor(((currentRate - POLICY_RATE_FLOOR[config.institution]) * 100) / range.increment) * range.increment
+  const minBp = Math.min(0, Math.max(range.min, -floorBp))
   const resulting = currentRate + move / 100
   const shake = useShake(shock)
-  // One pulse per detent crossed, so dragging across six notches ticks six
-  // times rather than smearing into one.
-  const notch = useNotch(Math.round(move / range.increment))
 
-  /*
-   * **What has arrived.** The opening introduces the screen an element at a
-   * time (`simulation/opening/opening.ts`); everything here that belongs to
-   * an element not yet introduced is simply not drawn — not folded, not
-   * greyed: a newcomer's first meeting has one figure, one dial, one zone.
-   */
-  const has = (element: OpeningElement): boolean =>
-    hasArrived(element, config, session.state.meetingIndex)
+  /* What has arrived: an element not yet introduced is simply not drawn. */
+  const has = (element: OpeningElement): boolean => hasArrived(element, config, session.state.meetingIndex)
 
   const priced = pricedMoveBp(session)
-  const markers: GhostMarker[] = []
-  if (priced !== null && has('wager')) {
-    markers.push({
-      id: 'market',
-      label: 'priced',
-      basisPoints: Math.round(priced / range.increment) * range.increment,
-      rate: currentRate + priced / 100,
-    })
-  }
-
-  /* ── The explanation. The order itself is drawn above, by the
-        meeting screen; these are the readings it is an order about. ── */
   const stake = surpriseStake(session, move)
-  const label =
-    rateInstrumentLabel(config) ?? instrument?.label[config.institution] ?? 'Policy rate'
-  const chips = stake.beyondPriced ? Math.max(1, Math.round(stake.trust)) : 0
-  const direction = move > 0 ? 'up' : move < 0 ? 'down' : 'flat'
+  const label = rateInstrumentLabel(config) ?? instrument?.label[config.institution] ?? 'Policy rate'
 
   // What was published, never the true economy — see `explain/published.ts`.
   const seen = publishedView(session.state, session.observation)
@@ -230,46 +215,71 @@ export function QuickMeeting({
   const shocks = liveShocks(session.state)
   const dispatches = readDispatches(session, { compact: true })
   const fullBoard = readMandate(seen, config)
-  const board = has('employment')
-    ? fullBoard
-    : { ...fullBoard, readings: fullBoard.readings.filter((reading) => reading.id === 'inflation') }
+  const readings = has('employment') ? fullBoard.readings : fullBoard.readings.filter((reading) => reading.id === 'inflation')
   const consequence = readConsequence(session, move)
 
-  // The previous meeting's readings, for the gauges' direction arrows. Read
-  // from history rather than stored, so it is true after a replay.
-  const before =
-    session.previousObservation === null
-      ? null
-      : publishedView(session.state, session.previousObservation)
-  const previousReadings: Partial<Record<ReadingId, number>> =
-    before === null
-      ? {}
-      : {
-          inflation: before.inflationCore,
-          unemployment: before.unemployment,
-          growth: before.realGrowth,
-        }
+  const before = session.previousObservation === null ? null : publishedView(session.state, session.previousObservation)
+  const previous: Partial<Record<ReadingId, number>> =
+    before === null ? {} : { inflation: before.inflationCore, unemployment: before.unemployment, growth: before.realGrowth }
+
+  /* ── The projection: eight meetings, with you and doing nothing. ── */
+  const figures = projectsInFigures(session) && has('tradeoff')
+  const now = useMemo(() => ({ inflation: seen.inflationCore, jobs: seen.unemployment }), [seen.inflationCore, seen.unemployment])
+  const projection = useMemo(
+    () => (figures ? projectionOf(session, ratePackage(move), now) : null),
+    [figures, session, move, now],
+  )
+  const scales = useMemo(() => {
+    if (!figures) return null
+    const ends = [minBp, 0, range.max].map((bp) => projectionOf(session, ratePackage(bp), now))
+    if (ends.some((p) => p === null)) return null
+    const zoneOf = (id: ReadingId) => fullBoard.readings.find((r) => r.id === id)?.zone ?? { low: 0, high: 0 }
+    const iz = zoneOf('inflation')
+    const uz = zoneOf('unemployment')
+    return {
+      inflation: scaleOf(ends.flatMap((p) => [p!.inflation.withYou, p!.inflation.without]), iz.low, iz.high ?? iz.low),
+      jobs: scaleOf(ends.flatMap((p) => [p!.jobs.withYou, p!.jobs.without]), uz.low, uz.high ?? uz.low),
+    }
+    // The scale is fixed for the meeting so nothing jumps while the knob turns.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [figures, session, minBp, range.max, now])
+
+  /* ── Reserves. ── */
+  const vote = likelyVote(session, move)
+  const credibility = session.observation.indicators.credibility_index?.value ?? null
+  const trust = session.observation.indicators.public_approval?.value ?? null
+  const voters = vote.inFavour + vote.against
 
   const submit = (pkg: PolicyPackage) => {
     setPress(null)
     const result = onConfirm(pkg)
-    if (!result.ok) {
-      setRejected(
-        result.validation.rejections[0]?.message ?? 'The desk refused that package.',
-      )
-    }
+    if (!result.ok) setRejected(result.validation.rejections[0]?.message ?? 'The desk refused that package.')
+  }
+
+  const turn = (basisPoints: number) => {
+    setMove(basisPoints)
+    setPress(null)
+    rememberTheDial()
+    setTouched(true)
+    setRejected(null)
   }
 
   const confirm = () => {
     const pkg: PolicyPackage = {
-      actions: move === 0 ? [] : [{ instrument: 'policy_rate', magnitude: move }],
-      communication: null,
+      ...ratePackage(move, armed.filter((action) => action.instrument !== 'policy_rate')),
       call: callCentre === null ? null : { centre: callCentre, band: callBand },
     }
     const question = pledgeQuestion(session) ?? pressQuestion(session, move)
     if (question === null) submit(pkg)
     else setPress({ question, pkg })
   }
+
+  const moveText = move === 0 ? 'Hold' : fmt(move, { decimals: 0, sign: true })
+  const zoneOf = (id: ReadingId) => {
+    const z = fullBoard.readings.find((r) => r.id === id)?.zone ?? { low: 0, high: 0 }
+    return { low: z.low, high: z.high ?? z.low }
+  }
+  const deskFrom = arrivalOf('desk', config) + 1
 
   return (
     <motion.section
@@ -278,557 +288,454 @@ export function QuickMeeting({
       // Still opening: tools measure the steady surface after this is gone.
       data-opening={has('desk') ? undefined : ''}
       style={shake === false ? undefined : shake}
-      // Flush under the disclosure: a top margin showed as an empty dark band
-      // on every meeting without a tempo line (REPRISE, "an empty strip").
-      className="border-y border-edge-strong bg-page"
+      className="bg-page"
     >
-      {/* The order is drawn by `MeetingScreen`, above this component and
-          above the room alike — one banner at the top of both surfaces,
-          rather than one per surface that could drift apart. */}
-      {session.state.meetingIndex > 0 && (
-        <Recap session={session} counterfactual={counterfactual} />
-      )}
-      <PanelGrid>
-        <Panel title="Where it stands" span={3} weight={1}>
-          {/* Three readings: two to close, one not to break. The gauges make
-              the distance a *length*, so the board is readable without
-              reading a number — and the two institutions get different
-              boards, because their mandates are different. */}
-          <MandateGauges board={board} previous={previousReadings} />
-          <EnergyLine seen={seen} />
-          <AnchorLine session={session} />
-          {/*
-            Attached to the inflation figure, not laid under all three.
+      {session.state.meetingIndex > 0 && <Recap session={session} counterfactual={counterfactual} />}
 
-            > "« WHAT IS CAUSING IT » : je ne sais même pas de quoi ça parle.
-            > La barre est posée sous les deux chiffres, donc c'est ambigu."
-
-            Exactly the defect: a bar spanning the whole row has no subject.
-            It now sits in the first of the three columns, directly beneath
-            the number it decomposes, and says what it is — *what is pushing
-            inflation* — rather than an unattached "what is causing it".
-
-            Arrives with shocks, because before them there is nothing for it
-            to split — and only where the difficulty shows shock evidence: it
-            is computed from the true drivers, and at hard withholding the
-            diagnosis is the point (QUESTIONS #30).
-          */}
-          {/* The detail, folded by topic (BRIEF, PHASE 2bis, point 4). The
-              cause bar went in under Prices: it was the one thing below the
-              gauges on the default screen, and a decomposition is detail. */}
-          <TopicTabs
-            observation={session.observation}
-            extra={
-              getDifficulty(config.difficulty).showsShockEvidence
-                ? {
-                    prices: (
-                      <div className="mb-1.5">
-                        <p className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-faint">
-                          Pushing inflation
-                        </p>
-                        <div className="mt-1">
-                          <CauseBar explanation={inflation} compact legend="folded" />
-                        </div>
-                      </div>
-                    ),
-                  }
-                : undefined
-            }
-          />
-        </Panel>
-
-        {/* ── Rank one and a half: what is still arriving. The most visible
-              thing after the order, because "qu'est-ce qu'il y a, et comment
-              on le traite" is most of the game. ───────────────────────── */}
-        {/* ── Folded, with its count on the lid. ─────────────────────
-              The panel is rank three and was still a block of figures on the
-              default screen. `LIVE SHOCKS — 2` says whether it is worth
-              opening, which is the rule that makes folding a saving rather
-              than a click in front of each piece. */}
-        {/* The folded wire, on a row of its own, so the dial below never
-            changes column when a shock arrives or the lessons retire. */}
-        <div className="grid grid-cols-1 gap-px sm:col-span-3 sm:grid-cols-2">
-        {shocks.length > 0 && has('shocks') && (
-          <div>
-            <FoldedPanel
-              id="live-shocks"
-              title="Live shocks"
-              state={shocks.length === 1 ? '1 running' : `${shocks.length} running`}
-            >
-              <ShockPanel shocks={shocks} compact bare />
-            </FoldedPanel>
-          </div>
-        )}
-
-        {/* The wire. Guidance for the first three meetings of every mandate
-            at every difficulty, then whatever actually landed — through the
-            same slot and in the same voice, so the game stops guiding without
-            a seam. No help box: "tout vit dans le terminal". */}
-        {dispatches.length > 0 && has('shocks') && (
-        <FoldedPanel
-          id="dispatches"
-          title="Dispatches"
-          state={
-            dispatches.some((dispatch) => dispatch.kind === 'guide')
-              ? 'a lesson'
-              : dispatches.length === 1
-                ? '1 item'
-                : `${dispatches.length} items`
-          }
-          /*
-           * **Open for the guided opening, and only that.**
-           *
-           * Those three lessons come through this same slot — deliberately, so
-           * the game stops guiding without a seam — and folding the panel
-           * folded them too, which would have hidden the tutorial from the one
-           * player it exists for, days after a whole pass about a beginner who
-           * could not tell what the game wanted.
-           *
-           * Gated on the three opening ids rather than on `kind === 'guide'`,
-           * which was the first version and was too broad: `wire-speaking`
-           * also carries that kind, fires on a crossing much later in the
-           * mandate, and had the panel opening itself at meeting seven. Found
-           * by printing every panel's open state at every meeting rather than
-           * by looking at one screenshot.
-           *
-           * `FoldedPanel` remembers a player who closes it anyway.
-           */
-          defaultOpen={dispatches.some((dispatch) =>
-            OPENING_LESSONS.has(dispatch.id),
-          )}
-        >
-          {(
-            <ul>
-              {dispatches.map((dispatch) => (
-                <li
-                  key={dispatch.id}
-                  className="border-b border-edge px-2 py-1.5 last:border-b-0"
-                >
-                  <span
-                    className={`font-mono text-2xs uppercase tracking-[0.16em] ${
-                      dispatch.kind === 'guide' ? 'text-accent-strong' : 'text-ink-faint'
-                    }`}
-                  >
-                    {dispatch.tag}
-                  </span>
-                  <p className="mt-0.5 font-mono text-2xs leading-relaxed text-ink-soft">
-                    {dispatch.text}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </FoldedPanel>
-        )}
-        </div>
-
-        {/* The desk's own sentence is **not** on the quick surface any more.
-
-            It said "Inflation is 4.9 points above the objective, and there is
-            slack in the labour market" — fifteen words describing what the
-            order banner two inches above already commands, with a verb and
-            the same figure. A description beside an instruction is the exact
-            thing this whole pass is about removing, and it was the largest
-            single item left in a frozen word budget. It is still the desk's
-            line and it is still in the room. */}
-
-        {/* ── The instrument. Two columns of three, because the dial is the
-              thing being operated and everything else reports on it. ──── */}
-        <Panel
-          title={label}
-          span={2}
-          weight={2}
-          /* No `from 3.25` here. The big figure below is the rate after this
-             decision and the line under it says `no change`, so at a hold the
-             header was printing the same number a second time — two of the
-             fourteen figures the default screen had left. */
-          right={move === 0 ? 'unchanged' : `${move > 0 ? '+' : '−'}${Math.abs(move)} bp`}
-          className="p-0"
-        >
-          <div className="flex items-baseline gap-2 px-2 pt-2">
-            <Notched pulse={notch}>
-              <Figure value={resulting} size="hero" invert />
-            </Notched>
-            <span className="font-mono text-sm text-ink-faint">%</span>
-            <span className="ml-auto flex items-baseline gap-1 font-mono text-sm tabular-nums">
-              <Arrow direction={direction} invert />
-              <span
-                className={
-                  move > 0
-                    ? 'text-bad'
-                    : move < 0
-                      ? 'text-good'
-                      : 'text-ink-faint'
-                }
-              >
-                {move === 0 ? 'hold' : `${move > 0 ? '+' : '−'}${Math.abs(move)} bp`}
-              </span>
-            </span>
-          </div>
-
-          <div className="px-2 pb-1 pt-2" data-guide="rate">
-            <RateSlider
-              label={label}
-              currentRate={currentRate}
-              value={move}
-              min={range.min}
-              max={range.max}
-              step={range.increment}
-              markers={markers}
-              explains={false}
-              showHeader={false}
-              /* No `onDark`. That prop exists for a slider sitting straight
-                 on the room, and this one is inside a `Panel` — whose ground
-                 is the terminal's dark glass in one direction and cream paper
-                 in the other. On-dark tick labels on cream ran 2.35:1. */
-              /* The hint retires the moment the player has used the dial
-                 once. A line of instruction that is still there after it has
-                 been obeyed is not help, it is furniture — and on a screen
-                 whose whole argument is that position is stable, a permanent
-                 hint occupies a row that a real reading could have had. */
-              hint={touched || has('desk') ? null : `Moves in ${range.increment} bp steps — arrow keys work.`}
-              onChange={(basisPoints) => {
-                setMove(basisPoints)
-                // A changed decision is a different question, if any.
-                setPress(null)
-                rememberTheDial()
-                setTouched(true)
-                setRejected(null)
-              }}
-            />
-          </div>
-        </Panel>
-
-        {/* ── What the move would do, live under the thumb. In figures on
-              the omniscient rungs (easy, medium), where the true economy is
-              already on screen; in words on hard, where printing a forecast
-              would read the hidden state out loud. `TradeOff.tsx`,
-              `consequence.ts`. ── */}
-        {has('tradeoff') && (
-        <Panel
-          title="If you take it"
-          weight={2}
-          right={move === 0 ? 'holding' : `${move > 0 ? '+' : '−'}${Math.abs(move)} bp`}
-        >
-          {projectsInFigures(session) ? (
-            <TradeOff session={session} move={move} />
-          ) : (
-          <>
-          <div className="border-b border-edge px-2 py-1.5">
-            <p className="font-mono text-2xs uppercase tracking-[0.16em] text-good">
-              What it buys
-            </p>
-            <p className="mt-0.5 font-mono text-2xs leading-relaxed text-ink">
-              {consequence.gain}
-            </p>
-          </div>
-          <div className="px-2 py-1.5">
-            <p className="font-mono text-2xs uppercase tracking-[0.16em] text-bad">
-              What it costs
-            </p>
-            <p className="mt-0.5 font-mono text-2xs leading-relaxed text-ink">
-              {consequence.risk}
-            </p>
-          </div>
-          </>
-          )}
-        </Panel>
-        )}
-
-        {/* ── The wager, demoted. It is a real mechanic about a second-order
-              thing — surprising the market — and it was occupying the place
-              where "what does this do to the economy" belonged. Rank three:
-              present, quiet, and not what the screen is about. ── */}
-        {/* ── The book, folded. ──────────────────────────────────────
-              Four rows of figures — priced, surprise, returns, stake — on a
-              screen whose whole complaint is figures. The lid says how far the
-              dial is from what the market has priced, which is the one number
-              the four rows exist to produce: `THE BOOK — 60 bp of surprise`. */}
-        {has('wager') && (
-        <div className="sm:col-span-3">
-        <FoldedPanel
-          id="the-book"
-          title="Against the priced path"
-          state={
-            priced === null
-              ? 'nothing priced'
-              : stake.beyondPriced
-                ? `${Math.abs(Math.round(move - priced))} bp of surprise`
-                : 'priced in'
-          }
-        >
-          <Row label="Priced">
-            {priced === null ? (
-              <span className="text-ink-faint">—</span>
-            ) : (
-              <RollingNumber value={priced} decimals={0} suffix=" bp" />
-            )}
-          </Row>
-          <Row label="Surprise">
-            {priced === null ? (
-              <span className="text-ink-faint">—</span>
-            ) : (
-              <Figure value={Math.abs(stake.surprise) * 100} decimals={0} suffix=" bp" />
-            )}
-          </Row>
-          <Row label="Returns">
-            {stake.beyondPriced ? (
-              <span className="font-semibold text-good">
-                <RollingNumber value={stake.reach} prefix="+" suffix=" reach" />
-              </span>
-            ) : (
-              <span className="text-ink-faint">nothing bought</span>
-            )}
-          </Row>
-          <Row label="Stake">
-            {stake.beyondPriced ? (
-              <span className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                <span aria-hidden="true" className="flex shrink-0 items-center gap-[1px]">
-                  {Array.from({ length: Math.min(chips, 4) }, (_, index) => (
-                    <ThrownChip key={index} index={index}>
-                      <Chip size={12} tone="bad" />
-                    </ThrownChip>
-                  ))}
-                </span>
-                <span className="font-semibold text-bad">
-                  <RollingNumber value={stake.trust} decimals={1} suffix=" trust" />
-                </span>
-              </span>
-            ) : (
-              <span className="text-ink-faint">nothing at risk</span>
-            )}
-          </Row>
-        </FoldedPanel>
-        </div>
-        )}
-
-        {/* NOTE: a second copy of the dial, the wire, the desk and the old
-            "The book" panel used to live here. They were left behind when
-            the book was replaced by the consequence panel — an insertion
-            that added the new block without removing the old one, so the
-            screen rendered every one of them twice. Visible instantly in a
-            capture and invisible in the diff, which is the whole argument
-            for looking at the pictures. */}
-
-        {/* ── The standing call. ──────────────────────────────────────── */}
-        {/* ── The wager, folded. ─────────────────────────────────────
-              A real mechanic about a second-order thing, and optional by
-              design — `pressOptional.test.ts` holds that the press is never
-              compulsory and this is the same principle. The lid says whether
-              one is standing, because that is the only thing a player needs
-              to know without opening it. */}
-        {has('wager') && (
-        <div className="sm:col-span-3">
-          <FoldedPanel
-            id="your-call"
-            title="Your call"
-            state={session.state.call === null ? 'none standing' : 'one standing'}
-          >
-            <CallPanel
-              session={session}
-              centre={callCentre}
-              band={callBand}
-              onChange={(centre, band) => {
-                setCallCentre(centre)
-                setCallBand(band)
-              }}
-            />
-          </FoldedPanel>
-        </div>
-        )}
-      </PanelGrid>
-
-      {rejected !== null && (
-        <p
-          role="alert"
-          className="border-y border-bad bg-bad-surface px-2 py-1 font-mono text-xs text-bad"
-        >
-          {rejected}
-        </p>
-      )}
-
-      {press !== null && (
-        <section
-          ref={pressRef}
-          data-press
-          aria-label="The press conference"
-          className="border-t border-edge-strong bg-room px-3 py-3 text-onwood"
-        >
-          <p className="font-mono text-2xs uppercase tracking-[0.16em] text-onwood-faint">The press conference</p>
-          <p data-press-question className="mt-1 font-display text-lg leading-snug text-onwood">
-            “{press.question.question}”
-          </p>
-          <div className="mt-3 grid gap-2">
-            {press.question.answers.map((answer) => (
-              <button
-                key={answer.id}
-                type="button"
-                data-press-answer={answer.id}
-                onClick={() =>
-                  submit({ ...press.pkg, communication: answer.communication, pledge: answer.pledge ?? null })
-                }
-                className="rounded-md border border-edge-room px-3 py-2 text-left text-sm text-onwood hover:border-edge-accent hover:bg-inset"
-              >
-                {answer.label}
-              </button>
+      <div className="ck">
+        {/* ── 1. The situation ── */}
+        <div className="ck-sit" aria-label="The situation" role="group">
+          <div className="ck-vitals" style={{ ['--vitals' as string]: readings.length }}>
+            {readings.map((reading) => (
+              <VitalPlate key={reading.id} reading={reading} before={previous[reading.id]} />
             ))}
           </div>
-          <p className="mt-2 text-xs text-onwood-soft">
-            {press.question.note}
-          </p>
-        </section>
-      )}
+          <EnergyLine seen={seen} />
+        </div>
 
-      {/* ── The committing row. ─────────────────────────────────────── */}
-      {/* The action bar sits on the chassis rather than in a panel — it
-          paints no ground of its own and inherits `bg-page`, which is dark in
-          both directions. So it takes the room's text pair. */}
-      {/* While the press card is open it is the only thing to answer: the
-          bar gives way to a way back, or "Hold" would ask the same question
-          again beside the one already asked (first-five walk, medium). */}
-      {press === null ? (
-        <div className="flex items-stretch border-t border-edge-strong bg-room">
-          <motion.button
-            type="button"
-            onClick={confirm}
-            data-confirm=""
-            whileTap={reduced ? undefined : { scale: 0.99 }}
-            transition={SPRING}
-            className="flex-1 bg-accent px-3 py-2.5 font-mono text-sm font-semibold uppercase tracking-[0.18em] text-on-accent"
-          >
-            {move === 0 ? 'Hold' : 'Take it'}
-          </motion.button>
-          {has('advisers') && (
-          <button
-            type="button"
-            onClick={onOpenRoom}
-            data-open-room=""
-            className="border-l border-edge-strong px-3 py-2.5 font-mono text-2xs uppercase tracking-[0.18em] text-onwood-soft hover:bg-inset hover:text-onwood"
-          >
-            Open the room
-          </button>
+        {/* The detail: what is happening, by topic. Under the tools on a phone. */}
+        <div className="ck-detail">
+          <AnchorLine session={session} />
+          {has('shocks') && (shocks.length > 0 || dispatches.length > 0 || shock !== null) && (
+            <section className="in-plate overflow-hidden" aria-label="What is happening">
+              {shock !== null && (
+                <div className="ck-news">
+                  <h3 className="ck-news-line">{shock}</h3>
+                </div>
+              )}
+              {shocks.length > 0 && (
+                <FoldedPanel id="live-shocks" title="Live shocks" state={`${counted(shocks.length, 'shock', 'shocks')} running`}>
+                  <ShockPanel shocks={shocks} compact bare />
+                </FoldedPanel>
+              )}
+              {dispatches.length > 0 && (
+                <FoldedPanel
+                  id="dispatches"
+                  title="Dispatches"
+                  state={dispatches.some((d) => d.kind === 'guide') ? 'a lesson' : counted(dispatches.length, 'item', 'items')}
+                  defaultOpen={dispatches.some((d) => OPENING_LESSONS.has(d.id))}
+                >
+                  <ul>
+                    {dispatches.map((dispatch) => (
+                      <li key={dispatch.id} className="border-b border-edge py-1.5 last:border-b-0">
+                        <span className="font-display text-xs font-bold text-ink">{dispatch.tag}</span>
+                        <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">{dispatch.text}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </FoldedPanel>
+              )}
+            </section>
           )}
+          <div className="in-plate overflow-hidden">
+            <TopicTabs
+              observation={session.observation}
+              extra={
+                getDifficulty(config.difficulty).showsShockEvidence
+                  ? {
+                      prices: (
+                        <div className="mb-1.5">
+                          <span className="in-label">Pushing inflation</span>
+                          <div className="mt-1">
+                            <CauseBar explanation={inflation} compact legend="folded" />
+                          </div>
+                        </div>
+                      ),
+                    }
+                  : undefined
+              }
+            />
+          </div>
         </div>
-      ) : (
-        <div className="border-t border-edge-strong bg-room px-3 py-2">
+
+        {/* ── 2. The projection ── */}
+        {has('tradeoff') && (
+          <section className="in-plate in-plate--screws ck-proj" aria-label={`${HORIZON_TITLE}, with you and doing nothing`} data-tradeoff="">
+            <div className="ck-proj-head">
+              <h2 className="ck-proj-title">{HORIZON_TITLE}</h2>
+              {projection !== null && <LaneLegend />}
+            </div>
+            {projection !== null && scales !== null ? (
+              <>
+                <div className="ck-lanes">
+                  <LaneRow kind="infl" name="Inflation without energy" path={projection.inflation} scale={scales.inflation} zone={zoneOf('inflation')} />
+                  {has('employment') && (
+                    <LaneRow kind="jobs" name="Unemployment" path={projection.jobs} scale={scales.jobs} zone={zoneOf('unemployment')} />
+                  )}
+                </div>
+                <div className="ck-axis" aria-hidden="true">
+                  <div>
+                    <span>now</span>
+                    {Array.from({ length: YEARS }, (_, i) => (
+                      <span key={i}>{i + 1} {i === 0 ? 'yr' : 'yrs'}</span>
+                    ))}
+                  </div>
+                  <span />
+                </div>
+              </>
+            ) : (
+              <div className="grid gap-2 px-2 pb-1 sm:grid-cols-2">
+                <div>
+                  <span className="in-label text-good">What it buys</span>
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink">{consequence.gain}</p>
+                </div>
+                <div>
+                  <span className="in-label text-bad">What it costs</span>
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink">{consequence.risk}</p>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ── 3. Your reserves ── */}
+        {has('tradeoff') && (
+          <section className="in-plate in-plate--deck in-plate--screws ck-res" aria-label="Your reserves" data-reserves="">
+            <h2 className="ck-res-title">Your reserves</h2>
+            {credibility !== null && (
+              <Meter
+                name="Credibility"
+                value={credibility}
+                risk={vote.credibilityCost}
+                colour="var(--color-led-good)"
+                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : reserveWord(credibility)} />}
+              />
+            )}
+            {voters > 0 && (
+              <details className="ck-committee" open={wide} data-committee="">
+                <summary>
+                  <Meter
+                    name="Committee"
+                    value={vote.inFavour}
+                    of={voters}
+                    segments={voters}
+                    colour={vote.inFavour > vote.against ? 'var(--color-led-good)' : 'var(--color-led-bad)'}
+                    read={<Reading figure={`${vote.inFavour} of ${voters}`} word={committeeWord(vote)} />}
+                  />
+                </summary>
+                <ul className="ck-ballots" aria-label="How each wing would vote on this move">
+                  {vote.ballots.map((ballot) => (
+                    <li key={ballot.voice} className={ballot.dissents ? 'is-against' : ''}>
+                      <span>{ballot.voice}</span>
+                      <span className="tabular-nums">
+                        wants {ballot.preferred === 0 ? 'a hold' : `${fmt(ballot.preferred, { decimals: 0, sign: true })} bp`} · {ballot.dissents ? 'against' : 'with you'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {trust !== null && (
+              <Meter name="Public trust" value={trust} colour="var(--color-led-good)" read={<Reading figure={String(Math.round(trust))} word={reserveWord(trust)} />} />
+            )}
+          </section>
+        )}
+
+        {/* ── 4. Your tools ── */}
+        <section className="in-plate in-plate--deck ck-tools" aria-label="Your tools">
           <button
             type="button"
-            data-press-back=""
-            onClick={() => setPress(null)}
-            className="font-mono text-2xs uppercase tracking-[0.18em] text-onwood-soft underline underline-offset-2 hover:text-onwood"
+            className="in-sheet-handle ck-sheet-only"
+            aria-expanded={sheet}
+            aria-controls="ck-sheet"
+            onClick={() => setSheet((open) => !open)}
           >
-            Back to the dial
+            {sheet ? 'Fewer tools' : 'More tools'} <b>{armedLabel !== null ? 'one armed' : 'rate only'}</b>
           </button>
-        </div>
-      )}
 
-      {/* ── The foot. The seal stays; **the serial does not.**
+          <div className="ck-rate" data-guide="rate">
+            <Knob
+              value={move}
+              min={minBp}
+              max={range.max}
+              step={range.increment}
+              onChange={turn}
+              label={label}
+              valueText={move === 0 ? 'hold' : `${move > 0 ? 'up' : 'down'} ${Math.abs(move)} basis points`}
+              marks={priced !== null && has('wager') ? [{ at: Math.round(priced / range.increment) * range.increment, label: 'priced' }] : []}
+            />
+            <div className="ck-rate-read">
+              <span className="ck-rate-name">{label}</span>
+              <span>
+                <span className="in-num ck-rate-big">
+                  <Roll text={moveText} />
+                </span>
+                {move !== 0 && <span className="ck-rate-unit">bp</span>}
+              </span>
+              <span className="ck-rate-after tabular-nums">
+                {move === 0 ? `stays at ${resulting.toFixed(2)} %` : `${currentRate.toFixed(2)} → ${resulting.toFixed(2)} %`}
+              </span>
+              <span className="ck-steppers">
+                <button type="button" className="in-key" aria-label={`Lower by ${range.increment} basis points`} onClick={() => turn(Math.max(minBp, move - range.increment))}>
+                  −
+                </button>
+                <button type="button" className="in-key" aria-label={`Raise by ${range.increment} basis points`} onClick={() => turn(Math.min(range.max, move + range.increment))}>
+                  +
+                </button>
+              </span>
+            </div>
+          </div>
+          {!touched && !has('desk') && <p className="in-caption text-on-deck-soft">Turn the knob, or press − and +.</p>}
 
-            It is what a document has, and it is also eight digits on the one
-            screen whose complaint is digits — counted by `tools/figures.mjs`
-            as a figure, which is fair, because the eye has to read it as one
-            before deciding it is ornament. A mark is a mark and a number is a
-            number: the seal survives on both counts, the serial survives only
-            where there is room for it, which is the confirmation screen and
-            the report. ──── */}
-      <div className="flex items-center justify-end gap-2 border-t border-edge bg-raised px-2 py-1">
-        <span className="flex items-center gap-2">
-          <span className="font-mono text-2xs uppercase tracking-[0.18em] text-ink-faint">
-            {getInstitution(config.institution).shortName}
-          </span>
-          <Seal
-            size={20}
-            letters={config.institution === 'ecb' ? 'ECB' : 'FRS'}
-            /* No opacity. The die carries three letters, and eight tenths
-               of brass-700 on cream is 4.39:1 — the same defect the lint rule
-               forbids in a className, arriving through a prop where the rule
-               cannot see it. A drawn thing with text in it is a text element.
-               The `opacity` prop stays for the seals that carry none. */
-            className="text-accent-strong"
-          />
-        </span>
+          <div id="ck-sheet" className="ck-sheet grid gap-3" data-open={sheet}>
+            <div className="ck-toolkeys">
+              {TOOLKEYS.map((tool) => {
+                const ready = has('desk') && has('advisers')
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    className="ck-toolkey"
+                    disabled={!ready}
+                    data-toolkey={tool.id}
+                    onClick={onOpenRoom}
+                    aria-label={`${tool.name}: ${ready ? 'set it at the desk' : `from meeting ${deskFrom}`}`}
+                  >
+                    {tool.covered === true && <span className="in-cover" data-off={!ready} aria-hidden="true" />}
+                    <span className="ck-toolkey-name">{tool.name}</span>
+                    <span className="ck-toolkey-does">{tool.does}</span>
+                    <span className="ck-toolkey-cost">{ready ? tool.cost : `From meeting ${deskFrom}.`}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {has('wager') && (
+              <div className="ck-deckfolds">
+                <FoldedPanel
+                  id="the-book"
+                  title="Against the priced path"
+                  state={priced === null ? 'nothing priced' : stake.beyondPriced ? `${Math.abs(Math.round(move - priced))} bp of surprise` : 'priced in'}
+                >
+                  <Row label="Priced">
+                    {priced === null ? <span className="text-ink-faint">—</span> : <RollingNumber value={priced} decimals={0} suffix=" bp" />}
+                  </Row>
+                  <Row label="Surprise">
+                    {priced === null ? <span className="text-ink-faint">—</span> : <RollingNumber value={Math.abs(stake.surprise) * 100} decimals={0} suffix=" bp" />}
+                  </Row>
+                  <Row label="Returns">
+                    {stake.beyondPriced ? (
+                      <span className="font-semibold text-good">
+                        <RollingNumber value={stake.reach} prefix="+" suffix=" reach" />
+                      </span>
+                    ) : (
+                      <span className="text-ink-faint">nothing bought</span>
+                    )}
+                  </Row>
+                  <Row label="Stake">
+                    {stake.beyondPriced ? (
+                      <span className="font-semibold text-bad">
+                        <RollingNumber value={stake.trust} decimals={1} suffix=" trust" />
+                      </span>
+                    ) : (
+                      <span className="text-ink-faint">nothing at risk</span>
+                    )}
+                  </Row>
+                </FoldedPanel>
+                <FoldedPanel
+                  id="your-call"
+                  title="Your call"
+                  // The dated promise from a press conference is a standing
+                  // commitment too (round-2 tester: "none standing" while one
+                  // was open).
+                  state={session.state.call !== null ? 'one standing' : session.state.pledge != null ? 'a promise open' : 'none standing'}
+                >
+                  <CallPanel
+                    session={session}
+                    centre={callCentre}
+                    band={callBand}
+                    onChange={(centre, band) => {
+                      setCallCentre(centre)
+                      setCallBand(band)
+                    }}
+                  />
+                </FoldedPanel>
+              </div>
+            )}
+          </div>
+
+          {armedLabel !== null && (
+            <span className="in-label rounded-sm bg-accent px-2 py-1 text-on-accent" data-armed="">
+              Armed: {armedLabel}
+            </span>
+          )}
+
+          {rejected !== null && (
+            <p role="alert" className="rounded-sm bg-bad-surface px-2 py-1 text-xs text-bad">
+              {rejected}
+            </p>
+          )}
+
+          {press !== null && (
+            <section ref={pressRef} data-press aria-label="The press conference" className="in-plate px-3 py-3">
+              <span className="in-label text-ink-soft">The press conference</span>
+              <p data-press-question className="mt-1 font-display text-lg font-bold leading-snug text-ink">
+                “{press.question.question}”
+              </p>
+              <div className="mt-3 grid gap-2">
+                {press.question.answers.map((answer) => (
+                  <button
+                    key={answer.id}
+                    type="button"
+                    data-press-answer={answer.id}
+                    onClick={() => submit({ ...press.pkg, communication: answer.communication, pledge: answer.pledge ?? null })}
+                    className="in-key in-key--paper justify-start text-left"
+                  >
+                    {answer.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-ink-soft">{press.question.note}</p>
+            </section>
+          )}
+
+          {press === null ? (
+            <div className="ck-commit">
+              <motion.button
+                type="button"
+                onClick={confirm}
+                data-confirm=""
+                whileTap={reduced ? undefined : { y: 4 }}
+                transition={SPRING}
+                className="in-key in-key--you"
+              >
+                {move === 0 ? 'Hold' : 'Take it'}
+                <small>{voters > 0 && has('tradeoff') ? `Committee: ${committeeWord(vote)}` : move === 0 ? 'The rate stays' : 'Put it to the vote'}</small>
+              </motion.button>
+              {has('advisers') && (
+                <button type="button" onClick={onOpenRoom} data-open-room="" className="in-key">
+                  Open the room
+                </button>
+              )}
+            </div>
+          ) : (
+            <button type="button" data-press-back="" onClick={() => setPress(null)} className="in-key justify-self-start">
+              Back to the knob
+            </button>
+          )}
+        </section>
       </div>
     </motion.section>
   )
 }
 
-/**
- * **The recap, at the top of every meeting after the first.** (BRIEF 2d)
- *
- * What your decisions have done so far, as one figure against doing nothing
- * (the exact counterfactual — `counterfactualLine.ts`), what the last meeting
- * banked, and — when something crossed — the cheer (`explain/cheers.ts`).
- * It replaces nothing on the surface: before it, the only place a player was
- * told what their policy had done was the reaction screen, which the opening
- * holds back and which listed ten market readings.
- */
-function Recap({
-  session,
-  counterfactual,
+/** A meter's reading: the figure where there is room, the word always. */
+function Reading({ figure, word }: { readonly figure: string; readonly word: string }) {
+  return (
+    <>
+      <span className="ck-figure tabular-nums">{figure}</span>
+      <span className="ck-word">{word}</span>
+    </>
+  )
+}
+
+function VitalPlate({ reading, before }: { readonly reading: MandateReading; readonly before: number | undefined }) {
+  const { state, word } = verdictOf(reading)
+  const heading = headingOf(reading.value, before)
+  return (
+    <section
+      className={PLATE[reading.id]}
+      aria-label={`${reading.label}: ${fmt(reading.value)} %, ${word}`}
+      data-gauge={reading.id}
+      data-zone={state === 'good' ? 'in' : 'out'}
+    >
+      <h2 className="ck-vital-name">{reading.label}</h2>
+      <div className="ck-vital-fig">
+        <span className="in-num ck-vital-big">
+          <Roll text={fmt(reading.value)} />
+        </span>
+        <span className="ck-vital-unit">%</span>
+        <TrendArrow heading={heading} />
+      </div>
+      <Verdict state={state} word={word} />
+      <Gauge value={reading.value} min={reading.track.min} max={reading.track.max} low={reading.zone.low} high={reading.zone.high} />
+    </section>
+  )
+}
+
+function LaneRow({
+  kind,
+  name,
+  path,
+  scale,
+  zone,
 }: {
-  readonly session: RunSession
-  readonly counterfactual: CounterfactualLine | null
+  readonly kind: 'infl' | 'jobs'
+  readonly name: string
+  readonly path: Path
+  readonly scale: Scale
+  readonly zone: { readonly low: number; readonly high: number }
 }) {
+  const end = path.withYou[HORIZON]!
+  const delta = end - path.without[HORIZON]!
+  const same = Math.abs(delta) < 0.05
+  return (
+    <div className={`ck-lane-row ck-lane-row--${kind}`}>
+      <span className="ck-lane-name">{name}</span>
+      <Lane withYou={path.withYou} without={path.without} min={scale.min} max={scale.max} low={zone.low} high={zone.high} />
+      <div className="ck-lane-read">
+        <span>
+          <span className="in-num ck-lane-big">
+            <Roll text={fmt(end)} />
+          </span>
+          <span className="ck-vital-unit"> %</span>
+        </span>
+        <span className={same ? 'ck-delta ck-delta--none' : 'ck-delta'}>
+          <Roll text={same ? '= doing nothing' : `${fmt(delta, { sign: true })} by you`} />
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The recap strip, at the top of every meeting after the first: what your
+ * decisions have done so far against doing nothing (the exact counterfactual),
+ * and the year's tally on the meeting that closes one. What the last meeting
+ * banked is on the effect screen before this one.
+ */
+function Recap({ session, counterfactual }: { readonly session: RunSession; readonly counterfactual: CounterfactualLine | null }) {
   const ledger = bankLedger(session.state)
-  const last = ledger.at(-1) ?? null
   const figure = counterfactual?.figure ?? null
-  // The year's recap, on the meeting that closes one: what the year banked.
   const index = session.state.meetingIndex
   const year = index > 0 && index % MEETINGS_PER_YEAR === 0 ? index / MEETINGS_PER_YEAR : null
   const yearBanked = ledger.slice(-MEETINGS_PER_YEAR).reduce((sum, entry) => sum + entry.points, 0)
   const cheer = session.cheer
   return (
-    <div className="border-b border-edge bg-raised px-2 py-1.5" data-recap="">
-      <div className="flex items-baseline gap-3">
-        <span className="shrink-0 font-mono text-2xs uppercase tracking-[0.16em] text-ink-faint">
-          Your policy
-        </span>
+    <div className="border-b-2 border-edge-strong bg-panel px-3 py-1.5" data-recap="">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <span className="in-label shrink-0 text-ink">Your policy</span>
         {figure !== null ? (
-          <span className="shrink-0 whitespace-nowrap font-mono text-lg font-semibold tabular-nums text-ink">
-            {figure.value > 0 ? '+' : '−'}
-            {Math.abs(figure.value).toFixed(figure.decimals)}
-            <span className="text-sm text-ink-faint"> {figure.unit}</span>
-          </span>
+          <>
+            <span className="in-num shrink-0 whitespace-nowrap rounded-sm bg-accent px-1.5 py-0.5 text-base text-on-accent">
+              {fmt(figure.value, { sign: true })} {figure.unit}
+            </span>
+            <p className="min-w-0 text-xs text-ink-soft">
+              {figure.series} {figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing
+            </p>
+          </>
         ) : (
-          <p className="font-mono text-2xs text-ink-soft">Nothing arrived yet: the lag.</p>
-        )}
-        {last !== null && (
-          <span
-            className={`ml-auto shrink-0 font-mono text-sm font-semibold tabular-nums ${
-              last.points >= 0 ? 'text-good' : 'text-bad'
-            }`}
-            data-banked=""
-          >
-            <RollingNumber value={last.points} decimals={0} prefix={last.points >= 0 ? '+' : ''} suffix=" banked" />
-          </span>
+          <p className="text-xs text-ink-soft">Nothing arrived yet: the lag.</p>
         )}
       </div>
-      {/* Its own line: truncated beside the figure it read "market-implied
-          rate,…" on a phone, which names nothing (first-five walk). */}
-      {figure !== null && (
-        <p className="font-mono text-2xs text-ink-soft">
-          {/* Which way, in words: "+0.92 %, unemployment rate, against doing
-              nothing" did not say the figure was a difference (ECB medium). */}
-          {figure.series} {figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing
-        </p>
-      )}
       {year !== null && (
-        <p className="mt-1 font-mono text-xs text-ink" data-year-recap="">
+        <p className="mt-1 text-xs text-ink" data-year-recap="">
           Year {year} done:{' '}
-          <span className={`font-semibold ${yearBanked >= 0 ? 'text-good' : 'text-bad'}`}>
-            {Math.round(yearBanked).toLocaleString('en-US')} banked
-          </span>
-          .
+          <span className={`font-semibold ${yearBanked >= 0 ? 'text-good' : 'text-bad'}`}>{Math.round(yearBanked).toLocaleString('en-US')} banked</span>.
         </p>
       )}
       {cheer !== null && (
-        <motion.p
-          data-cheer={cheer.kind}
-          initial={{ y: 4 }}
-          animate={{ y: 0 }}
-          transition={SPRING}
-          className="mt-1 font-mono text-xs font-semibold text-good"
-        >
+        <motion.p data-cheer={cheer.kind} initial={{ y: 4 }} animate={{ y: 0 }} transition={SPRING} className="mt-1 text-xs font-semibold text-good">
           {cheer.line}
         </motion.p>
       )}
@@ -837,26 +744,25 @@ function Recap({
 }
 
 /**
- * Energy, said once and set apart (QUESTIONS #52): what it adds to the
- * shopping bill on top of the gauge, and that no rate reaches it. Absent when
- * energy adds less than half a point, which is when there is nothing to set
- * apart.
+ * Energy, said once and set apart on hazard tape (QUESTIONS #52): what it
+ * adds on top of the gauge, and that no rate reaches it. Absent below half a
+ * point, when there is nothing to set apart.
  */
 export function EnergyLine({ seen }: { readonly seen: { readonly inflationHeadline: number; readonly inflationCore: number } }) {
   const energy = seen.inflationHeadline - seen.inflationCore
   if (!Number.isFinite(energy) || Math.abs(energy) < 0.5) return null
   return (
-    <p data-energy-line="" className="mt-2 text-sm text-onwood-soft">
-      Energy {energy > 0 ? 'adds' : 'takes off'}{' '}
-      <span className="font-semibold tabular-nums text-onwood">{Math.abs(energy).toFixed(1)} pt</span>: out of your reach
-    </p>
+    <div className="in-hazard" role="note">
+      <p data-energy-line="" className="in-hazard-text">
+        Energy {energy > 0 ? 'adds' : 'takes off'} <b className="tabular-nums">{fmt(Math.abs(energy))} pt</b>: out of your reach
+      </p>
+    </div>
   )
 }
 
 /**
- * The anchor, where it is the question (QUESTIONS #39, point 2): in a chapter
- * whose anchor is hidden, one figure and one word under the gauges. Exact up
- * to medium; on hard, a survey with its noise, and it says so.
+ * The anchor, where it is the question (QUESTIONS #39, point 2): one figure
+ * and one word. Exact up to medium; on hard, a survey with its noise.
  */
 export function AnchorLine({ session }: { readonly session: RunSession }) {
   const anchor = session.observation.indicators.expectations_anchor
@@ -865,10 +771,10 @@ export function AnchorLine({ session }: { readonly session: RunSession }) {
   const word = change < -1 ? 'slipping' : change > 1 ? 'recovering' : 'holding'
   const survey = anchor.uncertainty > 0
   return (
-    <p data-anchor-line={word} className="mt-2 text-sm text-onwood-soft">
+    <p data-anchor-line={word} className="in-plate px-3 py-1.5 text-sm text-ink">
       {survey ? 'The anchor, surveyed' : 'The anchor'}{' '}
-      <span className="font-semibold tabular-nums text-onwood">{Math.round(anchor.value)} %</span>{' '}
-      <span className={word === 'slipping' ? 'font-semibold text-bad-onwood' : 'text-onwood'}>{word}</span>
+      <span className="in-num tabular-nums">{Math.round(anchor.value)} %</span>{' '}
+      <span className={word === 'slipping' ? 'font-bold text-bad' : 'font-semibold text-ink'}>{word}</span>
     </p>
   )
 }
