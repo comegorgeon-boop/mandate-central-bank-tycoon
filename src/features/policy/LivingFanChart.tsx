@@ -94,9 +94,12 @@ export function LivingFanChart({ fan }: { readonly fan: LivingFan }) {
 
   const last = fan.bands[fan.bands.length - 1]
   const moved = Math.abs(last.moved - last.held) >= 0.02
+  // One colour per variable (DESIGN-SYSTEM §1): the band and the do-nothing
+  // path take the variable's colour; your path stays magenta, your hand.
+  const inflation = fan.seriesId === 'headline_inflation'
 
   return (
-    <figure className="m-0">
+    <figure className={inflation ? 'rm-chart--infl m-0' : 'rm-chart--jobs m-0'} data-fan={fan.seriesId}>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         className="w-full"
@@ -107,8 +110,8 @@ export function LivingFanChart({ fan }: { readonly fan: LivingFan }) {
 
         {/* The band the staff published. Two shades, so the shape reads as a
             distribution rather than as an error bar. */}
-        <path d={area((b) => b.p10, (b) => b.p90)} className="fill-ink-faint opacity-15" />
-        <path d={area((b) => b.p30, (b) => b.p70)} className="fill-ink-faint opacity-20" />
+        <path d={area((b) => b.p10, (b) => b.p90)} fill="currentColor" fillOpacity={0.12} />
+        <path d={area((b) => b.p30, (b) => b.p70)} fill="currentColor" fillOpacity={0.22} />
 
         {fan.reference !== null && (
           <line
@@ -127,7 +130,7 @@ export function LivingFanChart({ fan }: { readonly fan: LivingFan }) {
         <path
           d={line((b) => b.held, start.held)}
           fill="none"
-          className="stroke-ink-faint"
+          stroke="currentColor"
           strokeWidth={1.5}
           vectorEffect="non-scaling-stroke"
         />
@@ -136,8 +139,8 @@ export function LivingFanChart({ fan }: { readonly fan: LivingFan }) {
         <path
           d={line((b) => b.moved, start.moved)}
           fill="none"
-          className={moved ? 'stroke-accent' : 'stroke-ink-faint'}
-          strokeWidth={moved ? 2.25 : 1.5}
+          style={{ stroke: moved ? 'var(--color-you)' : 'currentColor' }}
+          strokeWidth={moved ? 2.5 : 1.5}
           vectorEffect="non-scaling-stroke"
         />
 
@@ -166,7 +169,8 @@ export function LivingFanChart({ fan }: { readonly fan: LivingFan }) {
           reader who can does not have to estimate off an axis. */}
       <figcaption className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-2xs text-ink-faint">
         <span>
-          {fan.label} ·{' '}
+          <span aria-hidden="true" className={inflation ? 'rm-chart-swatch rm-chart-swatch--infl' : 'rm-chart-swatch rm-chart-swatch--jobs'} />
+          <span className="font-semibold text-ink">{fan.label}</span> ·{' '}
           {fan.now === null ? (
             'no release yet'
           ) : (

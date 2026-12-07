@@ -65,7 +65,7 @@ export interface ForbiddenZone {
 }
 
 /** Track width, in percent, inside which two labels would collide. */
-const LABEL_WIDTH = 22
+const LABEL_WIDTH = 34
 
 function percent(basisPoints: number, min: number, max: number): number {
   if (max <= min) return 50
@@ -276,7 +276,7 @@ export function RateSlider({
             // crossed it, and a shaded band tells them nothing.
             (zone?.inside === true ? `. Below the floor: ${zone.label}` : '')
           }
-          className="w-full accent-[var(--accent)]"
+          className="in-fader"
         />
 
         {/* The costly region, drawn as a strip *under* the dial rather than
@@ -332,7 +332,7 @@ export function RateSlider({
           about the control rather than a lesson about the references. */}
       {hintLine !== null && (
         <p
-          className={`mt-0.5 font-mono text-2xs ${onDark ? 'text-onwood-faint' : 'text-ink-faint'}`}
+          className={`mt-0.5 in-caption ${onDark ? 'text-onwood-faint' : 'text-ink-faint'}`}
         >
           {hintLine}
           {explains && (

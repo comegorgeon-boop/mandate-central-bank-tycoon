@@ -31,6 +31,27 @@ import { TrendChart, readings } from '../../../components/TrendChart.tsx'
  * that will be misread.
  */
 
+/*
+ * One colour per variable (DESIGN-SYSTEM §1), written out literally so
+ * Tailwind and `check:classes` can see every name. The rate is drawn in ink:
+ * it is the lever, not a variable judged against a target.
+ */
+const SWATCH: Readonly<Record<string, string>> = {
+  headline_inflation: 'rm-chart-swatch rm-chart-swatch--infl',
+  unemployment: 'rm-chart-swatch rm-chart-swatch--jobs',
+  policy_rate: 'rm-chart-swatch rm-chart-swatch--rate',
+}
+const INK: Readonly<Record<string, string>> = {
+  headline_inflation: 'text-infl-ink',
+  unemployment: 'text-jobs-ink',
+  policy_rate: 'text-ink',
+}
+const CHART: Readonly<Record<string, string>> = {
+  headline_inflation: 'rm-chart--infl',
+  unemployment: 'rm-chart--jobs',
+  policy_rate: 'rm-chart--rate',
+}
+
 interface Series {
   readonly id: SeriesId
   readonly label: string
@@ -112,11 +133,12 @@ export function MandateChartPanel({
   return (
     <section
       aria-labelledby="mandate-chart-heading"
-      className="animate-rise mt-5 rounded-lg border border-edge bg-panel p-4 text-ink shadow-panel sm:p-5"
+      className="animate-rise in-plate mx-1.5 mt-4 p-4 sm:p-5"
+      data-mandate-charts=""
     >
       <h2
         id="mandate-chart-heading"
-        className="text-2xs font-semibold uppercase tracking-[0.14em] text-ink-faint"
+        className="rm-title"
       >
         The mandate so far
       </h2>
@@ -125,7 +147,7 @@ export function MandateChartPanel({
           a per-series copy of this sentence turned the opening panel into a
           column of identical apologies. */}
       {plotted.every(({ reading }) => readings(reading.trend) < 2) && (
-        <p className="mt-1 text-xs text-ink-faint">
+        <p className="mt-1 text-xs text-ink-soft">
           No trends yet — two published readings are needed before a line means
           anything.
         </p>
@@ -140,13 +162,16 @@ export function MandateChartPanel({
           return (
             <div key={entry.id}>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm font-medium text-ink">{entry.label}</span>
-                <span className="tabular-nums text-lg font-semibold text-ink">
+                <span className="in-label text-ink">
+                  <span aria-hidden="true" className={SWATCH[entry.id]} />
+                  {entry.label}
+                </span>
+                <span className={`in-num text-2xl ${INK[entry.id]}`}>
                   {value === null ? '—' : value.toFixed(2)}
-                  <span className="ml-0.5 text-xs font-normal text-ink-faint">%</span>
+                  <span className="ml-0.5 text-xs font-bold">%</span>
                 </span>
               </div>
-              <p className="text-xs text-ink-faint">
+              <p className="mt-1 text-xs text-ink-soft">
                 {/* Three different nulls, and conflating them misleads. No
                     *reading* means the release did not arrive — routine, and
                     the chart behind it still has history. No *reference* means
@@ -160,7 +185,7 @@ export function MandateChartPanel({
                       ? `On the ${entry.referenceLabel}.`
                       : `${Math.abs(gap!).toFixed(2)} pp ${gap! > 0 ? 'above' : 'below'} the ${entry.referenceLabel}.`}
               </p>
-              <div className="mt-1.5 overflow-x-auto">
+              <div className={`mt-1.5 ${CHART[entry.id]}`}>
                 <TrendChart
                   label={entry.label}
                   values={reading.trend}

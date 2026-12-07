@@ -1,0 +1,322 @@
+/*
+ * The room on the instrument (docs/DESIGN-SYSTEM.md): the back panel behind
+ * "Open the room". Local to this screen, prefixed `rm-`. The parts here (tab
+ * keys, tool modules, the stepper, the seat row, the variable-coloured chart)
+ * are candidates for the shared system. Colours from the tokens only; only
+ * transform and opacity move.
+ */
+
+/* ------------------------------------------------------------ the room's tabs */
+
+/* The panels are keys on a strip of the chassis. The one open is the lit key:
+   ink, with paper text, the same as a pressed deck key. */
+.rm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 8px;
+  background: var(--color-putty-deep);
+  border-top: 2px solid var(--color-ink-black);
+}
+.rm-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 2px solid var(--color-ink-black);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+}
+.rm-tab:hover { background: var(--color-sheet-raised); }
+.rm-tab:active { transform: translateY(2px); }
+.rm-tab[aria-selected='true'] {
+  background: var(--color-deck);
+  color: var(--color-on-deck);
+  border-bottom-width: 2px;
+  transform: translateY(2px);
+}
+
+/* The open panel: a plate screwed onto the chassis under the strip. */
+.rm-panel {
+  margin: 0 6px;
+  padding: 16px 14px;
+}
+@media (min-width: 640px) {
+  .rm-panel { padding: 20px; }
+}
+
+/* ------------------------------------------------------------ the desk */
+
+.rm-desk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.rm-title {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1.1;
+}
+.rm-does {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--color-ink-black);
+}
+.rm-cost {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--color-ink-soft);
+}
+
+/* The rate it lands on: the one huge figure in the room. */
+.rm-big {
+  font-size: 1.875rem;
+  color: var(--color-ink-black);
+}
+@media (min-width: 640px) {
+  .rm-big { font-size: 2.5rem; }
+}
+.rm-unit {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  margin-left: 3px;
+}
+
+/* The rate module: the fader on its own plate. */
+.rm-module {
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid var(--color-ink-black);
+  border-radius: var(--radius-md);
+  background: var(--color-sheet-raised);
+}
+
+/* The forecasts, side by side; each draws in its variable's colour. */
+.rm-fans { display: grid; gap: 14px; margin-top: 12px; }
+@media (min-width: 640px) {
+  .rm-fans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------------ bench keys */
+
+/* The three benches are three tool keys: name, what it does in five words,
+   and its state or cost. One open at a time; the open one is lit. */
+.rm-benches {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+.rm-bench {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 9px;
+  text-align: left;
+  border: 2px solid var(--color-ink-black);
+  border-bottom-width: 5px;
+  border-radius: var(--radius-md);
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+}
+.rm-bench:active { transform: translateY(3px); }
+.rm-bench[aria-selected='true'] {
+  background: var(--color-deck);
+  color: var(--color-on-deck);
+  border-bottom-width: 2px;
+  transform: translateY(3px);
+}
+.rm-bench-name {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 800;
+  font-size: 0.875rem;
+  line-height: 1.1;
+}
+.rm-bench-does { font-size: 0.6875rem; line-height: 1.2; }
+.rm-bench-state {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--color-ink-soft);
+}
+.rm-bench[aria-selected='true'] .rm-bench-state { color: var(--color-on-deck-soft); }
+@media (max-width: 479px) {
+  .rm-bench-does { display: none; }
+}
+
+.rm-bench-body {
+  margin-top: 8px;
+  padding: 12px;
+  border: 2px solid var(--color-ink-black);
+  border-radius: var(--radius-md);
+  background: var(--color-sheet);
+}
+
+/* ------------------------------------------------------------ one tool */
+
+/* A tool on the back panel: what it is, what it does, what it costs, and its
+   one control. On a phone the control drops under the words. */
+.rm-tool {
+  display: grid;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-top: 2px solid var(--color-ink-black);
+}
+.rm-tool:first-child { border-top: 0; padding-top: 2px; }
+@media (min-width: 640px) {
+  .rm-tool { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+}
+.rm-tool-name {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+.rm-tool-changed { color: var(--color-you-ink); font-weight: 700; }
+
+/* Unavailable: sunk into the panel, quieter ink, and a three-word reason on
+   a tag. Never `opacity` (lintGuards): the text stays legible. */
+.rm-tool--off {
+  margin: 0 -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  background: var(--color-sheet-sunk);
+  color: var(--color-ink-faint);
+}
+.rm-tool--off .rm-tool-name,
+.rm-tool--off .rm-does { color: var(--color-ink-faint); }
+.rm-off-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 2px dashed var(--color-ink-faint);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--color-ink-faint);
+  white-space: nowrap;
+}
+
+/* The stepper: two paper keys and a readout well. */
+.rm-stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(8.5rem, 1fr) 44px;
+  align-items: stretch;
+  gap: 6px;
+}
+@media (min-width: 640px) {
+  .rm-stepper { grid-template-columns: 44px 9.5rem 44px; }
+}
+.rm-stepper .in-key { min-height: 40px; padding: 0; font-size: 1.25rem; }
+.rm-stepper .in-key:disabled {
+  background: var(--color-sheet-sunk);
+  color: var(--color-ink-faint);
+  border-color: var(--color-ink-faint);
+}
+.rm-readout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: var(--radius-md);
+  background: var(--color-deck-well);
+  color: var(--color-on-deck);
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 800;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.rm-readout[data-changed='true'] { box-shadow: inset 0 -3px 0 var(--color-you); }
+
+/* ------------------------------------------------------------ the committee */
+
+/* One seat per row: name and school on the left, the move on the right, in a
+   two-column grid that never needs a sideways scroll. */
+.rm-seat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 8px 0;
+  text-align: left;
+}
+.rm-seat-name {
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+.rm-seat-school { display: block; font-size: 0.75rem; line-height: 1.25; color: var(--color-ink-soft); }
+.rm-seat-move { font-size: 1.25rem; text-align: right; }
+.rm-seat-with {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-state-good);
+}
+
+/* ------------------------------------------------------------ charts */
+
+/* A chart takes its variable's colour (DESIGN-SYSTEM §1): the lines are drawn
+   in `currentColor`, so the colour is set on the figure and on its svg. */
+.rm-chart--infl, .rm-chart--infl svg { color: var(--color-infl-ink); }
+.rm-chart--jobs, .rm-chart--jobs svg { color: var(--color-jobs-ink); }
+.rm-chart--rate, .rm-chart--rate svg { color: var(--color-ink-black); }
+.rm-chart-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 2px solid var(--color-ink-black);
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.rm-chart-swatch--infl { background: var(--color-infl); }
+.rm-chart-swatch--jobs { background: var(--color-jobs); }
+.rm-chart-swatch--rate { background: var(--color-deck); }
+
+/* ------------------------------------------------------------ folds in the room */
+
+/* `ck-fold` is the shared fold; inside a plate it gets its own edge. */
+.rm-folds {
+  margin-top: 12px;
+  border: 2px solid var(--color-ink-black);
+  border-radius: var(--radius-md);
+  background: var(--color-sheet);
+  overflow: hidden;
+}
+
+/* A fan stretched across half a desktop panel is a poster, not a chart. */
+.rm-fans svg { max-height: 200px; }
