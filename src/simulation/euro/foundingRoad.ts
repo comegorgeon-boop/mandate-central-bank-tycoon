@@ -403,7 +403,7 @@ export function playFounding(
           if (granted.includes(v.polity)) continue
           next[v.polity] = Math.max(0, Math.min(100, (next[v.polity] ?? 0) - v.cost - (v.yes ? 0 : SUPPORT.outvoted)))
         }
-        state = { ...withAdvance, optOuts, support: next, qualifiedMajority: state.qualifiedMajority || proposal.move.adoptsMajority === true }
+        state = { ...withAdvance, optOuts, support: next, qualifiedMajority: state.qualifiedMajority || proposal.move.adoptsMajority === true || (to.political && !from.political) }
         standing = to
         const main = proposal.effective ?? year + 1
         const staged = new Set((proposal.stages ?? []).flatMap((st) => Object.keys(st.move)))

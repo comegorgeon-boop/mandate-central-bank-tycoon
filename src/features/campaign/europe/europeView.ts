@@ -5,6 +5,7 @@
  */
 import {
   ERAS,
+  tradeTheory,
   FOUNDING_MAX_TENTHS,
   FOUNDING_MEMBERS,
   HISTORY_1990,
@@ -62,6 +63,23 @@ export function integrationGain(outcome: FoundingOutcome, year: number): number 
 export const sameGain = (mine: number, past: number): boolean => mine.toFixed(0) === past.toFixed(0)
 
 /** The founding era's line and theory (the recap of 1950–1990). */
+/**
+ * What the market did to output, as a verb: "adds 8 % to" or "takes 4 % off".
+ * Never "adds −4 %" (test round 4). `past` gives the past tense, with no object.
+ */
+export function marketVerb(gain: number, past = false): string {
+  const n = Math.abs(Number(gain.toFixed(0)))
+  if (n === 0) return past ? 'left it unchanged' : 'leaves unchanged'
+  if (gain > 0) return past ? `added ${n}\u00a0%` : `adds ${n}\u00a0% to`
+  return past ? `took ${n}\u00a0% off` : `takes ${n}\u00a0% off`
+}
+
+/** A signed whole percentage with a true minus and a non-breaking space: "+8 %", "−4 %". */
+export function signedPct(value: number): string {
+  const n = Number(value.toFixed(0))
+  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}\u00a0%`
+}
+
 export function foundingRecap(
   yours: FoundingOutcome,
   record: FoundingOutcome,
@@ -69,24 +87,13 @@ export function foundingRecap(
 ): { readonly text: string; readonly good: boolean; readonly theory: { readonly id: string; readonly name: string; readonly line: string } } {
   const mine = integrationGain(yours, 1990)
   const past = integrationGain(record, 1990)
-  const theory =
-    standing.policy.trade >= 3
-      ? {
-          id: 'viner',
-          name: 'Trade creation and diversion (Viner)',
-          line: 'A customs union pays when the trade it creates among its members outweighs the trade it diverts from cheaper outsiders. In Europe it did, by far.',
-        }
-      : {
-          id: 'balassa',
-          name: 'Balassa’s ladder',
-          line: 'Without a customs union, Europe stays on the lowest rungs: each market keeps its barriers, and the gains of scale and competition (Krugman) stay small.',
-        }
+  const theory = tradeTheory(standing.policy.trade, mine, past)
   return {
     // The market counts only the trade and farm rungs: the same rungs as history give the same figure,
     // and saying it twice ("8 %… history 8 %") made every other choice look decorative.
     text: sameGain(mine, past)
-      ? `By 1990, the market you built adds ${mine.toFixed(0)} % to Europe’s output, as much as history’s: your other choices weigh elsewhere.`
-      : `By 1990, the market you built adds ${mine.toFixed(0)} % to Europe’s output. History’s added ${past.toFixed(0)} %.`,
+      ? `By 1990, the market you built ${marketVerb(mine)} Europe’s output, as much as history’s: your other choices weigh elsewhere.`
+      : `By 1990, the market you built ${marketVerb(mine)} Europe’s output. History’s ${marketVerb(past, true)}.`,
     good: mine >= past - 0.5,
     theory,
   }
@@ -200,7 +207,7 @@ export function strikingLine(outcome: HistoryOutcome, record: HistoryOutcome, fr
   const worst = worstOf(outcome, from, to)
   const past = peakOf(record, worst.member, from, to)
   return {
-    text: `In your Europe, unemployment in ${memberName(worst.member)} peaked at ${worst.value.toFixed(0)} %. In history: ${past.toFixed(0)} %.`,
+    text: `In your Europe, unemployment in ${memberName(worst.member)} peaked at ${worst.value.toFixed(0)}\u00a0%. In history: ${past.toFixed(0)}\u00a0%.`,
     good: worst.value <= past + 0.5,
   }
 }
@@ -294,7 +301,7 @@ export function peakRows(yours: HistoryOutcome, other: HistoryOutcome, from: num
 export function peakLine(rows: readonly PeakRow[], to: number, ticked: boolean): string {
   const worst = rows[0]
   if (worst === undefined) return ''
-  if (!ticked) return `Sign nothing, and ${memberName(worst.id)} reaches ${worst.other.toFixed(0)} % jobless by ${to}.`
+  if (!ticked) return `Sign nothing, and ${memberName(worst.id)} reaches ${worst.other.toFixed(0)}\u00a0% jobless by ${to}.`
   const moved = [...rows].sort((a, b) => Math.abs(b.yours - b.other) - Math.abs(a.yours - a.other))[0]
   if (moved === undefined || Math.abs(moved.yours - moved.other) < 0.5) return `By ${to}, these reforms do not change the worst slump.`
   const diff = Math.round(Math.abs(moved.yours - moved.other))

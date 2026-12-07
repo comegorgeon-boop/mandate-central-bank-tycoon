@@ -112,7 +112,7 @@ export const POLITIES: readonly Polity[] = [
   { id: 'it', name: 'Italy', population: 57, joins: 1957, economy: 'it', temperament: -0.6, referendum: 'never', payer: 0.1 },
   { id: 'nl', name: 'the Netherlands', population: 16, joins: 1957, economy: 'nl', temperament: -0.1, referendum: 'by choice', payer: 0.9 },
   { id: 'be', name: 'Belgium', population: 10, joins: 1957, economy: 'rest', temperament: -0.7, referendum: 'never', payer: 0.3 },
-  { id: 'uk', name: 'the United Kingdom', population: 59, joins: 1973, economy: null, temperament: 1, referendum: 'never', payer: 0.6 },
+  { id: 'uk', name: 'Britain', population: 59, joins: 1973, economy: null, temperament: 1, referendum: 'never', payer: 0.6 },
   { id: 'dk', name: 'Denmark', population: 5, joins: 1973, economy: null, temperament: 0.8, referendum: 'always', payer: 0.5 },
   { id: 'ie', name: 'Ireland', population: 4, joins: 1973, economy: 'rest', temperament: 0, referendum: 'always', payer: -0.6 },
   { id: 'gr', name: 'Greece', population: 11, joins: 1981, economy: 'gr', temperament: 0.1, referendum: 'never', payer: -1 },
@@ -535,6 +535,9 @@ export function ratify(
   return voteOn(state, odds, treaty, seed, options.attempt ?? 0)
 }
 
+/** The share of the votes a law needs under majority voting. */
+export const QUALIFIED_SHARE = 0.65
+
 /** Draws the votes on chances already computed (seeded), and counts them. */
 export function voteOn(state: PolityState, odds: readonly CountryOdds[], treaty: boolean, seed: string, attempt = 0): Ratification {
   const options = { attempt }
@@ -545,7 +548,7 @@ export function voteOn(state: PolityState, odds: readonly CountryOdds[], treaty:
   const noes = votes.filter((v) => !v.yes).map((v) => v.polity)
   if (!treaty && state.qualifiedMajority) {
     const yesWeight = weightOf(votes.filter((v) => v.yes).map((v) => v.polity))
-    const passed = yesWeight >= 0.65 * weightOf(votes.map((v) => v.polity)) - 1e-9
+    const passed = yesWeight >= QUALIFIED_SHARE * weightOf(votes.map((v) => v.polity)) - 1e-9
     return { year: state.year, treaty, votes, blockers: passed ? [] : noes, passed }
   }
   return { year: state.year, treaty, votes, blockers: noes, passed: noes.length === 0 }
@@ -587,7 +590,9 @@ export function signMove(
     const cost = reformCost(withOptOuts, vote.polity, from, to, { window, size: state.members.length }, adoptsMajority)
     support[vote.polity] = clamp((support[vote.polity] ?? 0) - cost - (vote.yes ? 0 : SUPPORT.outvoted))
   }
-  return { ...withOptOuts, support, qualifiedMajority: state.qualifiedMajority || adoptsMajority }
+  // A government above the nations decides by majority: political union brings it (QUESTIONS #55).
+  const federates = to.politicalUnion > from.politicalUnion
+  return { ...withOptOuts, support, qualifiedMajority: state.qualifiedMajority || adoptsMajority || federates }
 }
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value))

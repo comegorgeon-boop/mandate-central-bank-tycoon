@@ -77,7 +77,7 @@ export const FOUNDING_MEMBERS: readonly FoundingProfile[] = [
   { id: 'it', name: 'Italy', weight: 0.15, income1950: 0.37, ceiling: 0.74, openness: 0.25, energy: 1.25, indexation: 1, credibility: 0.35, okun: 0.45, natural: 4, farm: 0.1 },
   { id: 'nl', name: 'the Netherlands', weight: 0.05, income1950: 0.6, ceiling: 0.78, openness: 0.55, energy: 0.8, indexation: 0.4, credibility: 0.9, okun: 0.5, natural: 1.5, farm: 0.3 },
   { id: 'rest', name: 'Belgium and the rest', weight: 0.05, income1950: 0.55, ceiling: 0.78, openness: 0.6, energy: 1, indexation: 0.6, credibility: 0.75, okun: 0.5, natural: 2.5, farm: 0.2 },
-  { id: 'uk', name: 'the United Kingdom', weight: 0.22, income1950: 0.72, ceiling: 0.72, openness: 0.15, energy: 0.6, indexation: 0.7, credibility: 0.45, okun: 0.5, natural: 2, farm: -0.3 },
+  { id: 'uk', name: 'Britain', weight: 0.22, income1950: 0.72, ceiling: 0.72, openness: 0.15, energy: 0.6, indexation: 0.7, credibility: 0.45, okun: 0.5, natural: 2, farm: -0.3 },
   { id: 'es', name: 'Spain', weight: 0.06, income1950: 0.25, ceiling: 0.6, openness: 0.15, energy: 1.2, indexation: 0.8, credibility: 0.35, okun: 1.2, natural: 3, farm: 0.3 },
   { id: 'gr', name: 'Greece', weight: 0.02, income1950: 0.2, ceiling: 0.5, openness: 0.12, energy: 1.2, indexation: 0.8, credibility: 0.2, okun: 0.8, natural: 4, farm: 1.5 },
 ]
