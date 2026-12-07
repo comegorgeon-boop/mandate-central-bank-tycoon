@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   BAND_CHAPTERS,
   bandAdvice,
@@ -16,25 +16,33 @@ import {
   type Corners,
 } from '../simulation/index.ts'
 import { loadCampaignDifficulty } from '../features/campaign/storage.ts'
+import { Led, Verdict, fmt, type State } from '../components/instrument/parts.tsx'
+import { Primary, Top } from '../features/campaign/europe/pieces.tsx'
+import '../features/campaign/europe/europe.css'
 
 /**
  * The prologue (BRIEF phase 3): a currency inside a band against the anchor,
  * before there is a euro. The player loses to Mundell's trilemma first and is
  * told its name after — "chaque idée doit se vivre dans une partie, puis être
  * nommée".
+ *
+ * Drawn on the instrument, like Build Europe that it opens from (test round
+ * 4: it was still in the old design): the period on a plate, the three
+ * readings as coloured plates, the controls on the deck, one magenta key.
+ * A way back to the campaign is always on screen.
  */
 
 const ACTION_LABEL: Readonly<Record<BandAction, string>> = {
   hold: 'Hold the band',
-  realign: 'Realign, 6 % lower',
+  realign: 'Realign, 6\u00a0% lower',
   leave: 'Leave the band',
 }
 
-function pressureWord(state: BandState): string {
-  if (!state.inBand) return 'floating'
-  if (state.pressure > 3) return 'under attack'
-  if (state.pressure > 0.5) return 'selling'
-  return 'calm'
+function pressure(state: BandState): { readonly word: string; readonly state: State } {
+  if (!state.inBand) return { word: 'floating', state: 'watch' }
+  if (state.pressure > 3) return { word: 'under attack', state: 'bad' }
+  if (state.pressure > 0.5) return { word: 'selling', state: 'watch' }
+  return { word: 'calm', state: 'good' }
 }
 
 function Triangle({ corners }: { readonly corners: Corners }) {
@@ -44,41 +52,47 @@ function Triangle({ corners }: { readonly corners: Corners }) {
     ['ownPolicy', 'A rate of your own'],
   ]
   return (
-    <ul data-triangle aria-label="Which of the three you hold" className="mt-2 flex flex-wrap gap-1 text-xs">
-      {items.map(([key, label]) => (
-        <li
-          key={key}
-          data-corner={key}
-          data-held={corners[key] ? 'yes' : 'no'}
-          className={`rounded px-2 py-0.5 ${corners[key] ? 'bg-good-surface text-good-onwood' : 'bg-inset text-onwood-faint'}`}
-        >
-          {label}
-        </li>
-      ))}
-    </ul>
+    <div className="in-plate eu-plate">
+      <p className="eu-plate-title">Two of three, never all three</p>
+      <ul data-triangle aria-label="Which of the three you hold" className="eu-band-corners">
+        {items.map(([key, label]) => (
+          <li key={key} data-corner={key} data-held={corners[key] ? 'yes' : 'no'}>
+            <Led state={corners[key] ? 'good' : 'bad'} />
+            <span className="font-semibold">{label}</span>
+            <span className={corners[key] ? 'text-good' : 'text-bad'}>{corners[key] ? 'held' : 'given up'}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
 function Figures({ state }: { readonly state: BandState }) {
+  const p = pressure(state)
   return (
-    <dl className="mt-4 grid grid-cols-3 gap-3">
-      <div>
-        <dt className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">Inflation</dt>
-        <dd data-band-inflation className="font-display text-2xl text-onwood tabular-nums">
-          {state.inflation.toFixed(1)} %
+    <dl className="eu-band-figures">
+      <div className="in-plate in-plate--infl eu-band-figure">
+        <dt className="in-label">Inflation</dt>
+        <dd data-band-inflation className="in-num eu-band-num">
+          {fmt(state.inflation)}
+          <span className="eu-band-unit">%</span>
         </dd>
       </div>
-      <div>
-        <dt className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">Unemployment</dt>
-        <dd data-band-unemployment className="font-display text-2xl text-onwood tabular-nums">
-          {state.unemployment.toFixed(1)} %
+      <div className="in-plate in-plate--jobs eu-band-figure">
+        <dt className="in-label">Unemployment</dt>
+        <dd data-band-unemployment className="in-num eu-band-num">
+          {fmt(state.unemployment)}
+          <span className="eu-band-unit">%</span>
         </dd>
       </div>
-      <div>
-        <dt className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">Reserves</dt>
-        <dd data-band-reserves className="font-display text-2xl text-onwood tabular-nums">
-          {state.reserves.toFixed(1)}
-          <span className="ml-1 text-xs text-onwood-soft">months · {pressureWord(state)}</span>
+      <div className="in-plate eu-band-figure">
+        <dt className="in-label">Reserves</dt>
+        <dd data-band-reserves className="in-num eu-band-num">
+          {fmt(state.reserves)}
+          <span className="eu-band-unit">months</span>
+        </dd>
+        <dd className="eu-band-verdict">
+          <Verdict state={p.state} word={p.word} />
         </dd>
       </div>
     </dl>
@@ -119,32 +133,62 @@ const NEXT: Readonly<Record<BandChapterId, { readonly title: string; readonly li
   },
 }
 
+/**
+ * The cost in words (test round 4: "Cost 81.7 (adviser's 4.9)" had no
+ * context): what it counts, that lower is better, and how yours compares
+ * with the adviser's road through the same years.
+ */
+function costVerdict(mine: number, adviser: number): { readonly word: string; readonly state: State; readonly line: string } {
+  const ratio = adviser > 0 ? mine / adviser : 1
+  const against =
+    mine <= adviser + 0.05
+      ? 'as cheap as your adviser’s road through the same years, or cheaper'
+      : ratio >= 1.95
+        ? `${Math.round(ratio)} times what your adviser’s road cost (${fmt(adviser)})`
+        : `${Math.round((ratio - 1) * 100)}\u00a0% more than your adviser’s road (${fmt(adviser)})`
+  const line = `The cost adds up the jobless above the sustainable rate and inflation above the anchor’s, year by year, plus a heavy price if the market breaks the band. Lower is better: yours is ${against}.`
+  if (mine <= adviser * 1.1 + 0.5) return { word: 'As good as the adviser', state: 'good', line }
+  if (mine <= adviser * 2 + 1) return { word: 'Close to the adviser', state: 'watch', line }
+  return { word: 'Far costlier', state: 'bad', line }
+}
+
 function Recap({ chapter, states }: { readonly chapter: BandChapter; readonly states: readonly BandState[] }) {
+  const navigate = useNavigate()
   const adviser = useMemoAdviser(chapter)
   const final = states[states.length - 1]
   if (final === undefined) return null
   const run = { states, final }
+  const score = bandScore(run, chapter)
+  const verdict = costVerdict(score, adviser)
   return (
-    <section data-band-recap className="mt-6 rounded-lg bg-inset p-4">
-      <h2 className="font-display text-xl font-semibold text-onwood">{ending(final)}</h2>
-      <p className="mt-2 text-sm text-onwood">
-        Cost of the years: <strong data-band-score className="tabular-nums">{bandScore(run, chapter).toFixed(1)}</strong>{' '}
-        (the adviser’s road: {adviser.toFixed(1)}; lower is better).
-      </p>
-      <div className="mt-4 border-t border-edge-room pt-3">
-        <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">What you just lived</p>
-        <p data-band-lesson className="mt-1 text-sm text-onwood">
+    <section data-band-recap className="eu-screen">
+      <div className="in-plate in-plate--screws eu-plate">
+        <h2 className="eu-line">{ending(final)}</h2>
+        <div className="eu-big">
+          <span data-band-score className="in-num">
+            {fmt(score)}
+          </span>
+          <span className="eu-big-who">cost of the years</span>
+          <Verdict state={verdict.state} word={verdict.word} />
+        </div>
+        <p data-band-cost className="eu-note">
+          {verdict.line}
+        </p>
+      </div>
+      <div className="in-plate eu-plate">
+        <p className="eu-plate-title">What you just lived</p>
+        <p data-band-lesson className="text-sm text-ink">
           <strong>Mundell’s trilemma.</strong> A fixed exchange rate, free movement of capital, a rate set for your own
           economy: you can have two, never three. In every period you played, one of them was missing.
         </p>
       </div>
-      <div className="mt-4 border-t border-edge-room pt-3">
-        <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">{NEXT[chapter.id].title}</p>
-        <p className="mt-1 text-sm text-onwood-soft">{NEXT[chapter.id].line}</p>
+      <div className="in-plate eu-plate">
+        <p className="eu-plate-title">{NEXT[chapter.id].title}</p>
+        <p className="text-sm text-ink-soft">{NEXT[chapter.id].line}</p>
       </div>
-      <Link to="/campaign" className="mt-4 inline-block text-sm font-semibold text-accent-onwood underline underline-offset-2">
-        Back to the campaign
-      </Link>
+      <Primary onClick={() => navigate('/campaign')} hooks={{ 'data-band-done': '' }}>
+        Back to Build Europe
+      </Primary>
     </section>
   )
 }
@@ -163,9 +207,9 @@ function useMemoAdviser(chapter: BandChapter): number {
 
 function describeMove(decision: BandDecision, state: BandState, chapter: BandChapter): string {
   const anchor = chapter.anchorRate[state.period] ?? 0
-  if (!state.inBand) return `Set your rate at ${(anchor + decision.premium).toFixed(1)} %.`
+  if (!state.inBand) return `Set your rate at ${fmt(anchor + decision.premium)}\u00a0%.`
   const controls = chapter.controlsAllowed ? (decision.controls ? ', keep the controls' : ', lift the controls') : ''
-  return `${ACTION_LABEL[decision.action]}, at ${decision.premium.toFixed(1)} points over the anchor${controls}.`
+  return `${ACTION_LABEL[decision.action]}, at ${fmt(decision.premium)} points over the anchor${controls}.`
 }
 
 function Play({ chapter }: { readonly chapter: BandChapter }) {
@@ -189,88 +233,90 @@ function Play({ chapter }: { readonly chapter: BandChapter }) {
   const event = chapter.events[state.period]
   const rate = anchor + premium
   return (
-    <section data-band-period={chapter.periods[state.period]} className="mt-6">
-      <p className="text-2xs uppercase tracking-[0.14em] text-onwood-faint">
-        {chapter.periods[state.period]} · anchor rate {anchor.toFixed(2)} %
-      </p>
-      {event !== undefined && <p data-band-event className="mt-1 text-sm text-onwood">{event}</p>}
-      {state.ended !== null && (
-        <p data-band-broke className="mt-1 text-sm font-semibold text-bad-onwood">
-          {state.ended === 'forced'
-            ? 'The band broke: your reserves ran out and the currency fell. The rate is yours now — so is the inflation.'
-            : 'Out of the band: the rate is yours now, and so is the currency’s fall.'}
+    <section data-band-period={chapter.periods[state.period]} className="eu-screen">
+      <div className="in-plate eu-plate">
+        <p className="eu-band-period">
+          <span className="eu-kicker">{chapter.periods[state.period]}</span>
+          <span className="eu-note">Anchor rate {fmt(anchor, { decimals: 2 })}&nbsp;%</span>
         </p>
-      )}
+        {event !== undefined && (
+          <p data-band-event className="text-sm text-ink">
+            {event}
+          </p>
+        )}
+        {state.ended !== null && (
+          <p data-band-broke className="text-sm font-semibold text-bad">
+            {state.ended === 'forced'
+              ? 'The band broke: your reserves ran out and the currency fell. The rate is yours now — so is the inflation.'
+              : 'Out of the band: the rate is yours now, and so is the currency’s fall.'}
+          </p>
+        )}
+      </div>
       <Figures state={state} />
       <Triangle corners={state.corners} />
 
-      <label className="mt-5 block text-sm text-onwood">
-        {state.inBand ? (
-          <>
-            Premium over the anchor: <strong className="tabular-nums">{premium.toFixed(1)}</strong> points (your rate{' '}
-            {rate.toFixed(2)} %)
-          </>
-        ) : (
-          <>
-            Your rate: <strong className="tabular-nums">{Math.max(0, rate).toFixed(2)} %</strong>
-          </>
-        )}
-        <input
-          type="range"
-          min={state.inBand ? 0 : -anchor}
-          max={state.inBand ? 8 : 12}
-          step={0.5}
-          value={premium}
-          onChange={(event) => setPremium(Number(event.target.value))}
-          className="mt-1 w-full accent-[var(--accent)]"
-        />
-      </label>
-      {chapter.controlsAllowed && state.inBand && (
-        <label className="mt-2 flex items-center gap-2 text-sm text-onwood">
-          <input type="checkbox" checked={controls} onChange={(event) => setControls(event.target.checked)} />
-          Capital controls (they slow the attack, and the economy)
+      <div className="in-plate in-plate--deck eu-band-deck">
+        <label className="eu-band-fader">
+          <span className="eu-band-fader-label">
+            {state.inBand ? (
+              <>
+                Premium over the anchor: <strong className="in-num">{fmt(premium)}</strong> points <span className="eu-band-soft">(your rate {fmt(rate, { decimals: 2 })}&nbsp;%)</span>
+              </>
+            ) : (
+              <>
+                Your rate: <strong className="in-num">{fmt(Math.max(0, rate), { decimals: 2 })}&nbsp;%</strong>
+              </>
+            )}
+          </span>
+          <input
+            type="range"
+            min={state.inBand ? 0 : -anchor}
+            max={state.inBand ? 8 : 12}
+            step={0.5}
+            value={premium}
+            onChange={(event) => setPremium(Number(event.target.value))}
+            className="in-fader"
+          />
         </label>
-      )}
-      {!chapter.controlsAllowed && (
-        <p className="mt-2 text-xs text-onwood-soft">Capital is free: controls are no longer an option.</p>
-      )}
-
-      {advice !== null && (
-        <div data-band-adviser className="mt-4 rounded-md border-l-4 border-edge-accent bg-inset p-3">
-          <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">Your adviser</p>
-          <p className="text-sm text-onwood">{describeMove(advice, state, chapter)}</p>
-          <button
-            type="button"
-            data-band-follow
-            onClick={() => take(advice)}
-            className="mt-2 rounded-md border border-edge-accent bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-on-accent"
-          >
-            Do it
+        {chapter.controlsAllowed && state.inBand && (
+          <button type="button" role="switch" aria-checked={controls} data-band-controls onClick={() => setControls(!controls)} className="eu-band-switch">
+            <span className="eu-keycap-led" aria-hidden="true" />
+            <span className="eu-keycap-name">Capital controls: {controls ? 'on' : 'off'}</span>
+            <span className="eu-keycap-cost">They slow the attack, and the economy.</span>
           </button>
+        )}
+        {!chapter.controlsAllowed && <p className="eu-band-soft text-xs">Capital is free: controls are no longer an option.</p>}
+
+        {advice !== null && (
+          <div data-band-adviser className="eu-band-adviser">
+            <p className="eu-band-soft text-xs font-semibold">Your adviser</p>
+            <p className="text-sm">{describeMove(advice, state, chapter)}</p>
+            <button type="button" data-band-follow onClick={() => take(advice)} className="in-key in-key--paper">
+              Do it
+            </button>
+          </div>
+        )}
+        {preview !== null && (
+          <p data-band-preview className="text-sm">
+            {state.inBand ? 'Holding at this premium' : 'At this rate'}: reserves {fmt(preview.reserves)} months, unemployment {fmt(preview.unemployment)}&nbsp;%, inflation{' '}
+            {fmt(preview.inflation)}&nbsp;%
+            {state.inBand && preview.ended === 'forced' ? ' — and the band breaks.' : '.'}
+          </p>
+        )}
+
+        <div className="eu-band-actions">
+          {(state.inBand ? (['hold', 'realign', 'leave'] as const) : (['hold'] as const)).map((action) => (
+            <button
+              key={action}
+              type="button"
+              data-band-action={action}
+              onClick={() => take(decision(action))}
+              className={action === 'hold' ? 'in-key in-key--you eu-primary' : 'in-key'}
+            >
+              {state.inBand ? ACTION_LABEL[action] : 'Set the rate'}
+            </button>
+          ))}
         </div>
-      )}
-      {preview !== null && (
-        <p data-band-preview className="mt-4 text-sm text-onwood">
-          {state.inBand ? 'Holding at this premium' : 'At this rate'}: reserves {preview.reserves.toFixed(1)} months,
-          unemployment {preview.unemployment.toFixed(1)} %, inflation {preview.inflation.toFixed(1)} %
-          {state.inBand && preview.ended === 'forced' ? ' — and the band breaks.' : '.'}
-        </p>
-      )}
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {(state.inBand ? (['hold', 'realign', 'leave'] as const) : (['hold'] as const)).map((action) => (
-          <button
-            key={action}
-            type="button"
-            data-band-action={action}
-            onClick={() => take(decision(action))}
-            className={`rounded-md border px-4 py-2 text-sm font-semibold ${
-              action === 'hold' ? 'border-edge-accent bg-accent text-on-accent' : 'border-edge-room text-onwood'
-            }`}
-          >
-            {state.inBand ? ACTION_LABEL[action] : 'Set the rate'}
-          </button>
-        ))}
       </div>
     </section>
   )
@@ -280,25 +326,30 @@ export default function ProloguePage() {
   const { chapter: id } = useParams()
   const chapter = id === 'snake' || id === 'ems' ? BAND_CHAPTERS[id] : null
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-12 text-onwood">
+    <main className="mx-auto min-h-screen w-full max-w-xl px-4 py-6 text-ink">
+      <nav className="mb-3">
+        <Link to="/campaign" data-band-back className="eu-link">
+          ← Back to Build Europe
+        </Link>
+      </nav>
       {chapter === null ? (
-        <p className="text-sm text-onwood">
-          No such chapter. <Link to="/campaign" className="underline">Back to the campaign</Link>
-        </p>
+        <p className="text-sm text-ink">No such chapter.</p>
       ) : (
-        <>
-          <p className="text-2xs uppercase tracking-[0.14em] text-onwood-faint">The prologue</p>
-          <h1 className="font-display text-3xl font-bold text-onwood">{chapter.title}</h1>
-          <p className="mt-2 text-base text-onwood-soft">
-            Your currency lives inside a band around the anchor’s. Keep it there with your rate
-            {chapter.controlsAllowed ? ' and your controls' : ''}, realign it, or leave.
-          </p>
-          <aside data-band-before className="mt-4 rounded-md border-l-4 border-edge-room bg-inset p-3">
-            <p className="text-2xs uppercase tracking-[0.12em] text-onwood-faint">{BEFORE[chapter.id].title}</p>
-            <p className="mt-1 text-sm text-onwood-soft">{BEFORE[chapter.id].line}</p>
-          </aside>
+        <div className="eu-screen">
+          <Top
+            year={chapter.title}
+            kicker="Mini-game"
+            line={`Your currency lives inside a band around the anchor’s. Keep it there with your rate${chapter.controlsAllowed ? ' and your controls' : ''}, realign it, or leave.`}
+          />
+          <details data-band-before className="in-plate ck-fold eu-fold--plate">
+            <summary>
+              <span className="ck-fold-title">What came before</span>
+              <span className="ck-fold-state">{BEFORE[chapter.id].title}</span>
+            </summary>
+            <p className="ck-fold-body text-sm text-ink-soft">{BEFORE[chapter.id].line}</p>
+          </details>
           <Play key={chapter.id} chapter={chapter} />
-        </>
+        </div>
       )}
     </main>
   )

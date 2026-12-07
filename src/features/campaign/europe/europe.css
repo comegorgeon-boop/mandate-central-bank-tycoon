@@ -323,10 +323,11 @@
 .eu-debate li { border-left: 3px solid var(--color-deck-line); padding-left: 8px; }
 .eu-debate b { color: var(--color-sheet); }
 
-/* Under the thumb: the commit row stays at the bottom of the screen. */
+/* The commit row closes the deck, under its last card. While the deck is
+   taller than the screen it is sticky, under the thumb; a short deck keeps
+   it in the flow, so it can never sit over a card (test round 4). */
 .eu-commit {
-  position: sticky;
-  bottom: 0;
+  position: relative;
   z-index: 2;
   margin: 0 -10px;
   padding: 10px 10px 12px;
@@ -335,6 +336,7 @@
   display: grid;
   gap: 4px;
 }
+.eu-commit--sticky { position: sticky; bottom: 0; }
 .eu-commit-read { font-size: 0.75rem; color: var(--color-on-deck-soft); text-align: center; }
 .eu-commit-read b { color: var(--color-on-deck); }
 .eu-commit .in-key.eu-primary:disabled { background: var(--color-deck-raised); color: var(--color-on-deck-soft); border-color: #000; }
@@ -449,3 +451,132 @@
 .eu-chain b { font-family: var(--font-display); font-weight: 800; }
 .eu-list li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--color-rule); font-size: 0.875rem; }
 .eu-striking { font-family: var(--font-display); font-stretch: 104%; font-weight: 800; }
+
+/* ------------------------------------------------------------ round 4 */
+
+/* Folds: a whole plate that folds (the situation on the reforms' screen), and a lid inside a plate. */
+.eu-fold--plate { padding: 0; }
+.eu-fold--plate > summary { padding: 11px 14px; }
+.eu-fold--plate > .ck-fold-body { padding: 0 14px 12px; }
+.eu-fold--inner { margin: 0 -14px -12px; }
+.eu-fold--inner > summary { padding: 8px 14px; }
+.eu-fold--inner > .ck-fold-body { padding: 2px 14px 12px; }
+
+/* The projection's one big figure, the member it is, and your gap. */
+.eu-big--proj { align-items: baseline; }
+.eu-big--proj .in-num { font-size: 3rem; line-height: 0.95; }
+.eu-big-who { font-family: var(--font-display); font-stretch: 108%; font-weight: 800; font-size: 1rem; }
+@media (min-width: 768px) {
+  .eu-big--proj .in-num { font-size: 3.5rem; }
+}
+
+/* Said once, under the odds. */
+.eu-res-note { grid-column: 1 / -1; font-size: 0.75rem; line-height: 1.3; color: var(--color-on-deck-soft); }
+
+/* Groups of keys: "Pick one" over cards that exclude each other, "Pick any" over the rest. */
+.eu-keygroup { display: grid; gap: 6px; }
+.eu-keygroup-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 800;
+  font-size: 0.875rem;
+  color: var(--color-on-deck);
+}
+.eu-keycap-led.eu-keygroup-led { position: static; flex: none; }
+
+/* A second vote's result: a stamp and one sentence. */
+.eu-revote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.eu-revote--deck { padding: 10px 0 0; border-top: 2px solid var(--color-deck-line); color: var(--color-on-deck); }
+.eu-revote-stamp {
+  padding: 2px 10px;
+  border: 2px solid var(--color-ink-black);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-stretch: 120%;
+  font-weight: 900;
+  font-size: 0.9375rem;
+  color: var(--color-ink-black);
+  transform: rotate(-3deg);
+}
+.eu-revote-stamp--yes { background: var(--color-led-good); }
+.eu-revote-stamp--no { background: var(--color-led-bad); }
+
+.eu-stage-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* The final's other mode, under the replay key. */
+.eu-next { gap: 8px; }
+
+/* Home sits on the cockpit's left edge when a screen breaks out of the column. */
+main:has(.eu-wide) .eu-home {
+  --eu-w: 100vw;
+  width: var(--eu-w);
+  margin-left: calc(50% - var(--eu-w) / 2);
+  padding: 0 7px;
+}
+@media (min-width: 768px) {
+  main:has(.eu-wide) .eu-home { --eu-w: min(calc(100vw - 48px), 1360px); padding: 0; }
+}
+
+/* ------------------------------------------------------------ the band mini-game (/campaign/prologue/*) */
+
+.eu-band-period { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.eu-band-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.eu-band-figure { padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.eu-band-num { font-size: 2rem; line-height: 1; white-space: nowrap; }
+.eu-band-unit { margin-left: 3px; font-size: 0.8125rem; font-weight: 700; }
+.eu-band-verdict { margin-top: 4px; }
+.eu-band-verdict .in-verdict { white-space: nowrap; }
+@media (max-width: 420px) {
+  .eu-band-num { font-size: 1.625rem; }
+  .eu-band-figure .in-label { font-size: 0.75rem; }
+}
+@media (min-width: 768px) {
+  .eu-band-num { font-size: 2.5rem; }
+}
+.eu-band-corners { display: grid; gap: 4px; }
+.eu-band-corners li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--color-rule); font-size: 0.875rem; }
+.eu-band-corners li:first-child { border-top: 0; }
+
+.eu-band-deck { padding: 14px 12px; display: grid; gap: 12px; }
+.eu-band-fader { display: grid; gap: 4px; font-size: 0.875rem; color: var(--color-on-deck); }
+.eu-band-fader strong { color: var(--color-sheet); font-size: 1.125rem; }
+.eu-band-soft { color: var(--color-on-deck-soft); }
+
+/* Capital controls: a deck key that stays down while they are on (your hand, in magenta). */
+.eu-band-switch {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 34px 10px 12px;
+  border: 2px solid #000;
+  border-bottom-width: 6px;
+  border-radius: 7px;
+  background: var(--color-deck-raised);
+  color: var(--color-on-deck);
+  cursor: pointer;
+  transition: transform 110ms ease-out;
+}
+.eu-band-switch:active { transform: translateY(3px); }
+.eu-band-switch[aria-checked='true'] { transform: translateY(4px); border-bottom-width: 2px; background: var(--color-you); color: var(--color-ink-black); }
+.eu-band-switch[aria-checked='true'] .eu-keycap-led { background: var(--color-sheet); box-shadow: inset 0 0 0 2px var(--color-ink-black); }
+.eu-band-switch[aria-checked='true'] .eu-keycap-cost { color: var(--color-ink-black); }
+
+.eu-band-adviser { display: grid; gap: 4px; justify-items: start; padding: 10px 12px; border-left: 3px solid var(--color-deck-line); color: var(--color-on-deck); }
+.eu-band-actions { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.eu-band-actions > .eu-primary { grid-column: 1 / -1; }

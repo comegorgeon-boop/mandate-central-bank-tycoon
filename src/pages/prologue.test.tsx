@@ -80,3 +80,18 @@ describe('the prologue', () => {
     expect(document.querySelector('[data-band-recap]')?.textContent).not.toMatch(/market won/)
   })
 })
+
+describe('the prologue on the instrument (test round 4)', () => {
+  it('always offers the way back, and the verdict says what the cost means', () => {
+    open('/campaign/prologue/snake')
+    expect(document.querySelector('[data-band-back]')?.getAttribute('href')).toBe('/campaign')
+    for (let i = 0; i < BAND_CHAPTERS.snake.periods.length; i += 1) {
+      const button = document.querySelector('[data-band-action="hold"]')
+      if (button === null) break
+      fireEvent.click(button)
+    }
+    expect(document.querySelector('[data-band-cost]')?.textContent).toMatch(/Lower is better/)
+    expect(document.querySelector('[data-band-cost]')?.textContent).toMatch(/adviser’s road/)
+    expect(document.querySelector('[data-band-back]')).not.toBeNull()
+  })
+})
