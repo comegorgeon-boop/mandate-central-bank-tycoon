@@ -16,11 +16,13 @@
 ## Now (2026-12-07, late night) — INTERFACE SPRINT, START HERE
 
 `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
-- **Deployed 895992de (main 55ea520 + font fix):** the judges' fix round, the effect's verdict naming what moved, Build Europe's final screen at 8 figures, every font face loaded at start-up. Full finish line green; offline: 0 requests after load on the live site (JOURNAL 74, 75).
+- **Deployed 3fd212c3** (JOURNAL 76): calm reference for market nerves, the exchange rate in per cent, Build Europe's winning final and tablets, no euro words in a Europe without the euro.
+- **Running:** Build Europe step 3, social and industrial options (worktree agent, QUESTIONS #56 to come). Merge, finish line, deploy.
+- **Earlier, deployed 895992de (main 55ea520 + font fix):** the judges' fix round, the effect's verdict naming what moved, Build Europe's final screen at 8 figures, every font face loaded at start-up. Full finish line green; offline: 0 requests after load on the live site (JOURNAL 74, 75).
 - **Before/after page** (republished after the judges' round, the player notified): https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (slug 81fe6558-a65e-4d25-9222-2c7e60899d48, version 1796665699-72e0, files in `scratchpad/beforeafter/`).
 - **The sprint's Tuesday deliverables are met.** Small items left on the interface:
-  - "+2.9 pts" of market stress means little without knowing what calm is; the euro line ("The euro +0.6") has no unit.
-  - Build Europe's final screen: never seen on a run that beats history; tablets (768-1023) keep one narrow column.
+  - The exchange-rate line was never seen live (unit test only); no word when market nerves are far above calm.
+  - Build Europe's final: on a phone the new panel pushes "Play again" below the fold.
   - "0 is history's road" spends a figure on a zero (a test pins the wording).
   Then go back to BRIEF's phases.
 - **Open for the player:** QUESTIONS #55. A law alone goes to the Council at 0 %, but can pass inside a treaty.
