@@ -1,3 +1,4 @@
+import { PressConference } from './PressConference.tsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   getInstrument,
@@ -577,26 +578,11 @@ export function QuickMeeting({
           )}
 
           {press !== null && (
-            <section ref={pressRef} data-press aria-label="The press conference" className="in-plate px-3 py-3">
-              <span className="in-label text-ink-soft">The press conference</span>
-              <p data-press-question className="mt-1 font-display text-lg font-bold leading-snug text-ink">
-                “{press.question.question}”
-              </p>
-              <div className="mt-3 grid gap-2">
-                {press.question.answers.map((answer) => (
-                  <button
-                    key={answer.id}
-                    type="button"
-                    data-press-answer={answer.id}
-                    onClick={() => submit({ ...press.pkg, communication: answer.communication, pledge: answer.pledge ?? null })}
-                    className="in-key in-key--paper justify-start text-left"
-                  >
-                    {answer.label}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-xs text-ink-soft">{press.question.note}</p>
-            </section>
+            <PressConference
+              ref={pressRef}
+              question={press.question}
+              onAnswer={(answer) => submit({ ...press.pkg, communication: answer.communication, pledge: answer.pledge ?? null })}
+            />
           )}
 
           {press === null ? (

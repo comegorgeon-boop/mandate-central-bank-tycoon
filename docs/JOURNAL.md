@@ -2227,3 +2227,43 @@ They are compared on one page for the player: https://claude.ai/artifact/Gbp7fzi
 - Growth jumps after a big hike (2.0 → 3.5): the opening's −2.5 output gap is closing. The model is right; the screen doesn't say so.
 - Two fictional mandates on different seeds open with the same numbers, because the opening is deterministic by design.
 - The newspaper's headline inflation (7–9 %) sits beside 3 % without energy on the meeting screen: the energy line exists, but the paper doesn't use the same word.
+
+
+## 71 — Interface sprint, waves 2 and 3 (first part): the instrument, deployed
+
+**Deployed b269a411** (merge c43927e). The audit walked the whole game with 0 contrast failures, and offline is clean against the live site.
+
+**Wave 2.** Direction D, "the instrument", is now the design system (`docs/DESIGN-SYSTEM.md`).
+- Colours: one per variable, magenta for the player's hand only.
+- Fonts: Archivo and Instrument Sans, bundled locally.
+- The meeting screen is the cockpit:
+  - the goal strip at the top;
+  - three vital-sign plates;
+  - energy on hazard tape;
+  - a live projection, you against doing nothing, one year out;
+  - segment meters for credibility, committee and public trust;
+  - the rate on a knob.
+- The effect is a full-screen moment at the next meeting.
+
+**Round-2 fixes** (JOURNAL 70):
+- The committee meter shows the likely vote live, before you confirm.
+- "Do it now" arms the remedy instead of submitting the meeting.
+- "Your call" counts an open pledge.
+- The room chart says "last N readings".
+
+**Wave 3, first four agents:**
+- Home: a nameplate, plus a knob sketch labelled "not the model".
+- Setup: two steps on plates, with a sticky commit bar.
+- Briefing: a mission card with the inherited vital signs.
+- Result: the banked score on a lamp-lit plate, you against doing nothing, and the moments that mattered.
+- Build Europe, all screens: the cards stop is a cockpit, the worst-year chart opens with a sentence, and the years roll on a dark stage.
+
+The prototype routes are retired.
+
+**Bug found on the way:** the counterfactual arms replayed the opener twice, so a quiet mandate trailed "doing nothing" by about 5 points. They now take only the records the meeting appended, and a new test checks it.
+
+**Still in the old layout:**
+- the room;
+- the interval and press conference.
+
+An agent is running on each. Naive testers are on the live site, one for the mandate and one for Build Europe.

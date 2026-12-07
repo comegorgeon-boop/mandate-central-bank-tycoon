@@ -301,9 +301,13 @@ function MomentScreen({ view, seed, onNext }: { readonly view: StopView; readonl
           </Link>
         </p>
       )}
-      <p data-record className="eu-note">
-        {stop.record}
-      </p>
+      {/* Folded: shown before the cards, history's answer is the one a
+          newcomer copies (test round 3), and the goal is "not necessarily
+          history's". The cards still mark what history chose. */}
+      <details className="eu-note">
+        <summary className="cursor-pointer">What history did</summary>
+        <p data-record>{stop.record}</p>
+      </details>
     </section>
   )
 }

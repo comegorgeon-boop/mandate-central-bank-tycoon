@@ -376,10 +376,11 @@ export function MeetingScreen({
       </header>
 
       {playingInterval ? (
-        <div className="mt-3">
+        <div>
           <IntervalPlayer
             frames={session.interval}
             onDone={() => setPlayingInterval(false)}
+            before={session.previousObservation}
             move={
               lastDecision === undefined
                 ? null

@@ -13,33 +13,27 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-07, ~03:30 Paris) — INTERFACE SPRINT, START HERE
+## Now (2026-12-07, ~08:40 Paris) — INTERFACE SPRINT, START HERE
 
 `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
-- **Deployed 3f33db7b** (merge 76023d0), offline clean against the site, contrast clean. It contains:
-  - the effect amplification ×2 for the player's levers (sprint part 8, QUESTIONS #54), with the honesty line on setup and on Build Europe's arrival screen;
-  - the round-2 fixes (JOURNAL 70): "Carry on" returns to the current meeting, and a hold no longer reads "Borrowing costs fall".
-- **Wave 1 done.** Four prototypes; comparison page https://claude.ai/artifact/Gbp7fziJ33arrLhk864EB9. Branches:
-  - A: `worktree-agent-ab8055ad317ba360f`;
-  - B: `worktree-agent-a8474fd74333c30a1`;
-  - C: `worktree-agent-ac13b021d752e07e4`;
-  - D: `worktree-agent-a88c61251c07a4635`.
-- **Direction D is final.** The player gave no answer by 04:20 Paris, so the naive testers' tie-break stands (JOURNAL 69).
-- **Wave 3 launched early (03:45)** on wave 2's eb12064, from `docs/WAVE3-BRIEF.md`. One agent each for home and setup, briefing, result and Build Europe (all of it: one file). The mandate's effect screen waits for wave 2, which owns it.
-- **5-hour limit hit at ~04:00.** All five agents resumed at 07:14 via SendMessage.
-- **Wave 2 running.** One pilot agent on worktree `worktree-agent-a4bfa2c20e06d23b3` builds the visual system from D, applies it to the meeting screen and writes `docs/DESIGN-SYSTEM.md`. It also carries the round-2 structural items:
-  - the committee's likely vote shown live next to the knob;
-  - "Do it now" (banking) no longer submits the meeting;
-  - "Your call" counts the dated pledge;
-  - the room chart range.
+- **Deployed b269a411** (merge c43927e): the instrument interface. JOURNAL 71 has the detail.
+  - Wave 2: the design system, the meeting cockpit and the effect moment.
+  - Wave 3: home, setup, briefing, result and all of Build Europe.
+  - Contrast: 0 failures over the full walk. Offline: clean against the site.
+- Direction D is final (no answer from the player by 04:20).
+- **Running:**
+  - wave 3, the room (desk tabs, advisers, charts, committee), on port 4325;
+  - wave 3, between meetings (interval, press conference, bulletin), on port 4326;
+  - naive testers, round 3, on the live site: a mandate (`scratchpad/tester-r3/`) and Build Europe (`scratchpad/tester-r3-europe/`).
 - **Next:**
-  1. Review wave 2, run the full finish line, merge and deploy.
-  2. Wave 3: one agent per screen (mandate: home and setup, briefing, effect, result; Europe: moment, cards, vote, years, recap), merged one by one, with naive testers after each merge.
-  3. Tuesday 9:00: the before/after page with the testers' verdict, then notify the player.
+  1. Merge the room and the interval one by one, with the full finish line (contrast ~25 min, never rebuild `dist` while it runs), then deploy.
+  2. Fix the testers' structural findings.
+  3. Tuesday 9:00: the before/after page (phone and desktop: meeting, effect, result, Build Europe) with the testers' verdict, then notify the player. Before captures are in `scratchpad/wave2/` and `scratchpad/wave3/*/before-*`.
 - **Still open:**
-  - on a fragile anchor, leaning banks less than looking through (3172 vs 3447);
-  - with ×2, the hard staff rule ends early more often (Fed 17 of 20, was 12);
-  - Build Europe's repeated recap is not reproduced.
+  - on a fragile anchor, leaning banks less than looking through;
+  - with ×2, the hard staff rule ends early more often;
+  - reloading mid-meeting replays the effect screen;
+  - the other tools are keys that open the desk, not live controls on the cockpit.
 
 ## Previously (2026-12-05, evening)
 
