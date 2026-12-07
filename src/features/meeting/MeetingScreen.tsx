@@ -57,6 +57,7 @@ import { SettingsPanel } from '../settings/SettingsPanel.tsx'
 import { shouldPlayInterval, useSettings } from '../settings/settings.ts'
 import { IntervalPlayer } from './IntervalPlayer.tsx'
 import { tenureLine } from './tenureLine.ts'
+import './room.css'
 
 /**
  * One policy meeting.
@@ -587,7 +588,7 @@ export function MeetingScreen({
               role="tablist"
               aria-label="Meeting panels"
               data-guide="tabs"
-              className="mt-6 flex flex-wrap gap-1"
+              className="rm-tabs"
             >
               {TABS.filter(
                 (tab) => tab.id !== 'area' || session.observation.area !== null,
@@ -609,18 +610,14 @@ export function MeetingScreen({
                     // puts dark ink on a still-dark ground for the length of the
                     // transition — measured at 1.11:1 on every tab change, which
                     // is worse than anything this redesign set out to fix.
-                    className={`-mb-px rounded-t-md border border-b-0 px-3 py-2 text-sm ${
-                      selected
-                        ? 'border-edge bg-panel font-semibold text-ink'
-                        : 'border-edge-room bg-room text-onwood-soft hover:bg-inset hover:text-onwood'
-                    }`}
+                    className="rm-tab"
                   >
                     {tab.label}
                     {tab.id === 'press' && breaking && (
                       <>
                         <span
                           aria-hidden="true"
-                          className="ml-1.5 inline-block h-2 w-2 rounded-full bg-bad align-middle"
+                          className="in-led in-led--bad"
                         />
                         <span className="sr-only"> — breaking news</span>
                       </>
@@ -635,7 +632,7 @@ export function MeetingScreen({
               id={`panel-${panel}`}
               aria-labelledby={`tab-${panel}`}
               tabIndex={-1}
-              className="rounded-lg rounded-tl-none border border-edge bg-panel p-4 text-ink shadow-panel sm:p-5"
+              className="in-plate rm-panel"
             >
               {panel === 'press' && <PressPanel session={session} />}
               {panel === 'brief' && (
@@ -718,7 +715,7 @@ export function MeetingScreen({
               <button
                 type="button"
                 onClick={() => setPanel('desk')}
-                className="mt-6 rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
+                className="in-key in-key--you mx-1.5 mt-4"
               >
                 Go to the Policy Desk
               </button>
@@ -754,10 +751,10 @@ export function MeetingScreen({
             {/* Folded to its one word (BRIEF, PHASE 2bis, point 4): five
                 figures and a paragraph of trust that a played ECB mandate
                 scrolled past at every meeting. */}
-            <details data-stance-fold="" className="mt-4 rounded border border-edge-room bg-room">
-              <summary className="flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2 text-xs uppercase tracking-wide text-onwood-faint">
-                <span>Stance, your word, public trust</span>
-                <span className="normal-case tracking-normal text-onwood-soft">
+            <details data-stance-fold="" className="ck-fold in-plate mx-1.5 mt-3">
+              <summary>
+                <span className="ck-fold-title">Stance, your word, public trust</span>
+                <span className="ck-fold-state">
                   {readStance(session.observation).label ?? 'unclear'}
                 </span>
               </summary>
@@ -805,10 +802,10 @@ export function MeetingScreen({
             {/* Folded to its one word (BRIEF, PHASE 2bis, point 4): five
                 figures and a paragraph of trust that a played ECB mandate
                 scrolled past at every meeting. */}
-            <details data-stance-fold="" className="mt-4 rounded border border-edge-room bg-room">
-              <summary className="flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2 text-xs uppercase tracking-wide text-onwood-faint">
-                <span>Stance, your word, public trust</span>
-                <span className="normal-case tracking-normal text-onwood-soft">
+            <details data-stance-fold="" className="ck-fold in-plate mx-1.5 mt-3">
+              <summary>
+                <span className="ck-fold-title">Stance, your word, public trust</span>
+                <span className="ck-fold-state">
                   {readStance(session.observation).label ?? 'unclear'}
                 </span>
               </summary>
@@ -828,7 +825,7 @@ export function MeetingScreen({
               role="tablist"
               aria-label="Meeting panels"
               data-guide="tabs"
-              className="mt-6 flex flex-wrap gap-1"
+              className="rm-tabs"
             >
               {TABS.filter(
                 (tab) => tab.id !== 'area' || session.observation.area !== null,
@@ -850,18 +847,14 @@ export function MeetingScreen({
                     // puts dark ink on a still-dark ground for the length of the
                     // transition — measured at 1.11:1 on every tab change, which
                     // is worse than anything this redesign set out to fix.
-                    className={`-mb-px rounded-t-md border border-b-0 px-3 py-2 text-sm ${
-                      selected
-                        ? 'border-edge bg-panel font-semibold text-ink'
-                        : 'border-edge-room bg-room text-onwood-soft hover:bg-inset hover:text-onwood'
-                    }`}
+                    className="rm-tab"
                   >
                     {tab.label}
                     {tab.id === 'press' && breaking && (
                       <>
                         <span
                           aria-hidden="true"
-                          className="ml-1.5 inline-block h-2 w-2 rounded-full bg-bad align-middle"
+                          className="in-led in-led--bad"
                         />
                         <span className="sr-only"> — breaking news</span>
                       </>
@@ -876,7 +869,7 @@ export function MeetingScreen({
               id={`panel-${panel}`}
               aria-labelledby={`tab-${panel}`}
               tabIndex={-1}
-              className="rounded-lg rounded-tl-none border border-edge bg-panel p-4 text-ink shadow-panel sm:p-5"
+              className="in-plate rm-panel"
             >
               {panel === 'press' && <PressPanel session={session} />}
               {panel === 'brief' && (
@@ -959,7 +952,7 @@ export function MeetingScreen({
               <button
                 type="button"
                 onClick={() => setPanel('desk')}
-                className="mt-6 rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
+                className="in-key in-key--you mx-1.5 mt-4"
               >
                 Go to the Policy Desk
               </button>

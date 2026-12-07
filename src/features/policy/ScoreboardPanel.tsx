@@ -23,10 +23,10 @@ export function ScoreboardPanel({ board }: { readonly board: Scoreboard }) {
   if (records.length === 0) return null
 
   return (
-    <section aria-labelledby="scoreboard-heading" className="mt-4 border-t border-edge pt-3">
+    <section aria-labelledby="scoreboard-heading" className="mt-3 border-t-2 border-edge-strong pt-3">
       <h3
         id="scoreboard-heading"
-        className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-faint"
+        className="in-label text-ink"
       >
         Who has been right
       </h3>
@@ -65,12 +65,17 @@ export function ScoreboardPanel({ board }: { readonly board: Scoreboard }) {
         })}
       </ul>
 
-      <p className="mt-2 text-2xs text-ink-faint">
+      <details className="group mt-2">
+        <summary className="cursor-pointer list-none text-xs font-semibold text-ink-soft underline decoration-dotted underline-offset-2 marker:content-none">
+          How it is counted
+        </summary>
+        <p className="mt-1 text-2xs text-ink-soft">
         Counted only where a school disagreed with you: its meeting replayed
         with that one rate changed, the same shocks, and judged {SCOREBOARD_HORIZON} meetings
         later on the mandate&rsquo;s own loss. A school you always follow has
         your record, not one of its own.
       </p>
+      </details>
     </section>
   )
 }

@@ -9,6 +9,7 @@ import {
   type PolicyStance,
 } from '../../simulation/index.ts'
 import { InstrumentStepper } from './InstrumentStepper.tsx'
+import { WITHHELD_REASON } from './toolCopy.ts'
 
 /**
  * Everything in the toolkit that is not the policy rate or the words.
@@ -35,6 +36,7 @@ export function BalanceSheetPanel({
   stance,
   balanceSheet,
   levels,
+  withheld = [],
   onChange,
 }: {
   readonly institution: Institution
@@ -50,6 +52,8 @@ export function BalanceSheetPanel({
   readonly balanceSheet: number | null
   /** Levels currently selected at the desk, keyed by instrument. */
   readonly levels: Readonly<Partial<Record<InstrumentId, number>>>
+  /** The scenario's instruments that did not exist yet: shown greyed. */
+  readonly withheld?: readonly string[]
   readonly onChange: (instrument: InstrumentId, next: number) => void
 }) {
   const instruments = availableInstruments(institution, difficulty).filter(
@@ -80,35 +84,29 @@ export function BalanceSheetPanel({
       instrument.id === 'asset_purchases' || instrument.id === 'balance_sheet_runoff',
   )
 
-  return (
-    <section
-      aria-labelledby="toolkit-heading"
-      className="mt-5 rounded border border-edge bg-sunk p-4"
-    >
-      <p className="text-xs uppercase tracking-wide text-ink-faint">
-        The rest of the toolkit
-      </p>
-      <h3 id="toolkit-heading" className="mt-1 text-base font-semibold text-ink">
-        Standing settings
-      </h3>
-      <p className="mt-1 text-sm text-ink-soft">
-        These stay in force between meetings. Leaving one alone is a decision to
-        keep it where it is, not an absence of one.
-        {balanceSheet !== null && explainsBalanceSheet && (
-          <>
-            {' '}
-            The balance sheet currently holds{' '}
-            <span className="font-medium tabular-nums text-ink">
-              {balanceSheet.toFixed(1)} % of GDP
-            </span>{' '}
-            in assets; purchases add to that at an annual pace and runoff subtracts
-            from it.
-          </>
-        )}
-      </p>
+  // Usable tools first; the greyed ones sink to the bottom of the panel.
+  const ordered = [
+    ...instruments.filter((instrument) => !withheld.includes(instrument.id)),
+    ...instruments.filter((instrument) => withheld.includes(instrument.id)),
+  ]
 
-      <div className="mt-3">
-        {instruments.map((instrument) => {
+  return (
+    <section aria-labelledby="toolkit-heading" data-toolkit="">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 id="toolkit-heading" className="rm-title">
+          Standing settings
+        </h3>
+        {balanceSheet !== null && explainsBalanceSheet && (
+          <span className="in-caption text-ink-soft">
+            Holdings{' '}
+            <span className="in-label tabular-nums text-ink">{balanceSheet.toFixed(1)} % of GDP</span>
+          </span>
+        )}
+      </div>
+      <p className="rm-cost mt-0.5">They stay in force until you change them.</p>
+
+      <div className="mt-2">
+        {ordered.map((instrument) => {
           const standing = standingLevel(stance, instrument.id) ?? 0
           return (
             <InstrumentStepper
@@ -118,6 +116,7 @@ export function BalanceSheetPanel({
               label={instrument.label[institution]}
               value={levels[instrument.id] ?? standing}
               standing={standing}
+              withheld={withheld.includes(instrument.id) ? WITHHELD_REASON : null}
               onChange={(next) => onChange(instrument.id, next)}
             />
           )

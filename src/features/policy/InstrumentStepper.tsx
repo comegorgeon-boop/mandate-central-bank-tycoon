@@ -1,5 +1,6 @@
 import type { InstrumentDefinition, InstrumentRange } from '../../simulation/index.ts'
 import { InstrumentBrief } from './InstrumentBrief.tsx'
+import { TOOL_COPY } from './toolCopy.ts'
 
 /**
  * One instrument's control, rendered from its definition alone.
@@ -71,6 +72,7 @@ export function InstrumentStepper({
   label,
   value,
   standing,
+  withheld = null,
   onChange,
 }: {
   readonly instrument: InstrumentDefinition
@@ -79,66 +81,79 @@ export function InstrumentStepper({
   readonly value: number
   /** Where this instrument stands going into the meeting, for the comparison. */
   readonly standing: number
+  /**
+   * Why the tool cannot be used in this run, in three words, or null. A
+   * historical scenario withholds the instruments that did not exist yet; the
+   * engine rejects them, so the control is greyed rather than offered.
+   */
+  readonly withheld?: string | null
   readonly onChange: (next: number) => void
 }) {
   const clamp = (next: number): number =>
     Math.min(range.max, Math.max(range.min, Number(next.toFixed(4))))
   const changed = Math.abs(value - standing) > 1e-9
+  const copy = TOOL_COPY[instrument.id]
+
+  if (withheld !== null) {
+    return (
+      <div className="rm-tool rm-tool--off" data-tool={instrument.id} data-tool-off="">
+        <div className="min-w-0">
+          <span className="rm-tool-name">{label}</span>
+          <p className="rm-does">{copy?.does ?? instrument.purpose}</p>
+        </div>
+        <span className="rm-off-tag">{withheld}</span>
+      </div>
+    )
+  }
 
   return (
-    <div className="border-b border-edge py-3 last:border-b-0">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="font-medium text-ink">{label}</span>
-        <span className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label={`Lower ${label}`}
-            disabled={value <= range.min + 1e-9}
-            onClick={() => onChange(clamp(value - range.increment))}
-            /* A quieter token rather than `disabled:opacity-30`, which
-               composited this glyph to 2.3:1 against the chassis. Both halves
-               of that looked right and the product did not — the fifth time in
-               this project, and the first to get past the lint rule written
-               for it, because a variant prefix is not whitespace. */
-            className="h-8 w-8 rounded border border-edge text-ink hover:bg-sunk disabled:cursor-not-allowed disabled:text-ink-faint"
-          >
-            −
-          </button>
-          <output
-            aria-label={`${label}, currently selected`}
-            className="min-w-32 text-center tabular-nums text-ink"
-          >
-            {formatMagnitude(value, instrument.unit)}
-          </output>
-          <button
-            type="button"
-            aria-label={`Raise ${label}`}
-            disabled={value >= range.max - 1e-9}
-            onClick={() => onChange(clamp(value + range.increment))}
-            /* A quieter token rather than `disabled:opacity-30`, which
-               composited this glyph to 2.3:1 against the chassis. Both halves
-               of that looked right and the product did not — the fifth time in
-               this project, and the first to get past the lint rule written
-               for it, because a variant prefix is not whitespace. */
-            className="h-8 w-8 rounded border border-edge text-ink hover:bg-sunk disabled:cursor-not-allowed disabled:text-ink-faint"
-          >
-            +
-          </button>
-        </span>
+    <div className="rm-tool" data-tool={instrument.id}>
+      <div className="min-w-0">
+        <span className="rm-tool-name">{label}</span>
+        <p className="rm-does mt-0.5">{copy?.does ?? instrument.purpose}</p>
+        {copy !== undefined && <p className="rm-cost">Cost: {copy.cost}</p>}
+        <p className="in-caption mt-1 text-ink-soft">
+          {changed ? (
+            <span className="rm-tool-changed">
+              From {formatMagnitude(standing, instrument.unit)}. Its effect is on the review.
+            </span>
+          ) : (
+            <>In force, unchanged.</>
+          )}
+        </p>
       </div>
 
-      <InstrumentBrief instrument={instrument} range={range} value={value} />
+      <div className="rm-stepper">
+        <button
+          type="button"
+          aria-label={`Lower ${label}`}
+          disabled={value <= range.min + 1e-9}
+          onClick={() => onChange(clamp(value - range.increment))}
+          className="in-key in-key--paper"
+        >
+          −
+        </button>
+        <output
+          aria-label={`${label}, currently selected`}
+          data-changed={changed}
+          className="rm-readout"
+        >
+          {formatMagnitude(value, instrument.unit)}
+        </output>
+        <button
+          type="button"
+          aria-label={`Raise ${label}`}
+          disabled={value >= range.max - 1e-9}
+          onClick={() => onChange(clamp(value + range.increment))}
+          className="in-key in-key--paper"
+        >
+          +
+        </button>
+      </div>
 
-      <p className="mt-1.5 text-xs text-ink-faint">
-        {changed ? (
-          <span className="text-accent-strong">
-            Changing from {formatMagnitude(standing, instrument.unit)}. The projected
-            effect of this move alone is on the confirmation screen.
-          </span>
-        ) : (
-          <>In force at {formatMagnitude(standing, instrument.unit)}, unchanged.</>
-        )}
-      </p>
+      <div className="sm:col-span-2">
+        <InstrumentBrief instrument={instrument} range={range} value={value} explains={false} />
+      </div>
     </div>
   )
 }

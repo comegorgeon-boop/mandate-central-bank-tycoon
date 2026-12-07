@@ -53,6 +53,7 @@ import { StancePreview } from './StancePreview.tsx'
 import { formatMeetings, transmissionLag } from './lag.ts'
 import { rateEffectHint } from './rateCopy.ts'
 import { buildStatement, deriveTone } from './statement.ts'
+import { TOOL_COPY, WITHHELD_REASON } from './toolCopy.ts'
 
 /**
  * The Policy Desk.
@@ -128,6 +129,9 @@ export function PolicyDeskPanel({
   const { institution, difficulty } = session.state.config
   const instrument = getInstrument('policy_rate')
   const scenario = scenarioOf(session.state.config)
+  // A year with no forward guidance (1972, 1979): the engine refuses any
+  // leaning or promise, so the desk greys them rather than offering them.
+  const guidanceWithheld = scenario?.withheldInstruments.includes('forward_guidance') ?? false
   const range = useMemo(
     () =>
       instrument
@@ -350,7 +354,7 @@ export function PolicyDeskPanel({
     const contradictions = detectContradictions(session.state, buildPackage())
     return (
       <section aria-labelledby="confirm-heading">
-        <h2 id="confirm-heading" className="text-lg font-semibold text-ink">
+        <h2 id="confirm-heading" className="rm-title text-ink">
           Confirm the policy package
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
@@ -358,7 +362,7 @@ export function PolicyDeskPanel({
           the decision is recorded and time advances to the next meeting.
         </p>
 
-        <dl className="mt-4 divide-y divide-edge border-y border-edge text-sm">
+        <dl className="mt-4 divide-y divide-edge border-y-2 border-edge-strong text-sm" data-review-package="">
           <div className="flex justify-between gap-4 py-2">
             <dt className="text-ink-soft">{instrument.label[institution]}</dt>
             <dd className="tabular-nums text-ink">{formatMove(move)}</dd>
@@ -431,8 +435,8 @@ export function PolicyDeskPanel({
           const pulled = Math.abs(preview.expectationsPullPerYear) >= 0.01
 
           return (
-            <div className="mt-4 rounded border border-edge-accent bg-sunk p-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-accent-strong">
+            <div className="rm-module">
+              <h3 className="in-label text-ink">
                 What the words are expected to do
               </h3>
               <ul className="mt-2 space-y-1 text-sm text-ink-soft">
@@ -511,18 +515,18 @@ export function PolicyDeskPanel({
           however, respond the moment this is announced.
         </p>
 
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="sticky bottom-0 z-10 -mx-3.5 mt-5 flex flex-wrap items-stretch gap-3 border-t-2 border-edge-strong bg-page px-3 py-2 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
           <button
             type="button"
             onClick={confirm}
-            className="rounded-md border border-good bg-good-surface px-4 py-2 text-sm font-semibold text-good-strong shadow-panel transition-colors hover:bg-panel"
+            className="in-key in-key--you"
           >
             Confirm and advance
           </button>
           <button
             type="button"
             onClick={() => setReviewing(false)}
-            className="rounded border border-edge px-4 py-2 text-sm text-ink hover:bg-sunk"
+            className="in-key in-key--paper"
           >
             Back to the desk
           </button>
@@ -531,16 +535,36 @@ export function PolicyDeskPanel({
     )
   }
 
+  // The benches as tool keys: what each does, and its state in a word.
+  const changedCount = levelActions.length
+  const benchCopy: Readonly<Record<BenchId, { readonly does: string; readonly state: string }>> = {
+    advice: {
+      does: 'Hear the committee argue.',
+      state: debate.disagreement === 0 ? 'agreed' : `${debate.disagreement} bp apart`,
+    },
+    words: {
+      does: TOOL_COPY.forward_guidance?.does ?? 'Steer what markets expect.',
+      state: guidanceWithheld ? WITHHELD_REASON : COMMITMENT_WORD[commitment],
+    },
+    toolkit: {
+      does: 'Bonds, loans, corridors, reserves.',
+      state: changedCount === 0 ? 'untouched' : `${COUNT_WORD[changedCount] ?? changedCount} changed`,
+    },
+  }
+
   return (
-    <section aria-labelledby="desk-heading">
-      <h2 id="desk-heading" className="text-lg font-semibold text-ink">
-        Policy Desk
-      </h2>
+    <section aria-labelledby="desk-heading" data-desk="">
+      <div className="rm-desk-head">
+        <h2 id="desk-heading" className="rm-title text-ink">
+          Policy Desk
+        </h2>
+        <span className="in-caption text-ink-soft">Every tool, one at a time.</span>
+      </div>
 
       {validation !== null && validation.rejections.length > 0 && (
         <div
           role="alert"
-          className="mt-4 rounded border border-bad bg-bad-surface p-3 text-sm text-bad-strong"
+          className="mt-4 rounded border-2 border-bad bg-bad-surface p-3 text-sm text-bad-strong"
         >
           <p className="font-medium">The package was rejected.</p>
           <ul className="mt-1 list-disc pl-5">
@@ -633,46 +657,43 @@ export function PolicyDeskPanel({
         </section>
       )}
 
-      <div className="mt-4">
-        <RateSlider
-          // The name this period's institution gave the rate it set. The
-          // Federal Reserve of 1929 announced a discount rate and had no funds
-          // target of any kind; the desk called it a "federal funds target
-          // range", which is the interface inventing an instrument.
-          label={rateInstrumentLabel(session.state.config) ?? instrument.label[institution]}
-          currentRate={currentRate}
-          value={move}
-          min={sliderMin}
-          max={range.max}
-          step={range.increment}
-          markers={markers}
-          forbidden={forbidden}
-          explains={showsHints}
-          onChange={setMove}
-        />
-        {/* The consequence, before the decision. Two paths on one chart: the
-            forecast the staff published, and where the move currently on the
-            dial takes it. It redraws while the slider moves, which is the
-            whole point — see `simulation/policy/livingFan.ts` for why this is
-            available at every difficulty and the engine-run projection below
-            is not. */}
-        {fans.length > 0 && (
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            {fans.map((fan) => (
-              <LivingFanChart key={fan.seriesId} fan={fan} />
-            ))}
+      {/* The rate: the main lever, on its own module. What it does and what
+          it costs on two short lines, the fader, and the figure it lands on
+          as the one big number in the room. */}
+      <div className="rm-module" data-tool="policy_rate">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+          <div className="min-w-0">
+            <p className="rm-does">{TOOL_COPY.policy_rate?.does}</p>
+            <p className="rm-cost">Cost: {TOOL_COPY.policy_rate?.cost}</p>
           </div>
-        )}
+          <p className="text-right">
+            <span className="in-caption block text-ink-soft">The rate after this decision</span>
+            <span className="in-num rm-big" data-desk-rate="">
+              {resultingRate.toFixed(2)}
+              <span className="rm-unit">%</span>
+            </span>
+          </p>
+        </div>
 
-        {/* The purpose sentence is what the fan above now draws, so above the
-            learning mandate the brief opens at its disclosure rather than at a
-            paragraph restating the chart. */}
-        <InstrumentBrief
-          instrument={instrument}
-          range={range}
-          value={move}
-          explains={showsHints}
-        />
+        <div className="mt-2">
+          <RateSlider
+            // The name this period's institution gave the rate it set. The
+            // Federal Reserve of 1929 announced a discount rate and had no funds
+            // target of any kind; the desk called it a "federal funds target
+            // range", which is the interface inventing an instrument.
+            label={rateInstrumentLabel(session.state.config) ?? instrument.label[institution]}
+            currentRate={currentRate}
+            value={move}
+            min={sliderMin}
+            max={range.max}
+            step={range.increment}
+            markers={markers}
+            forbidden={forbidden}
+            explains={showsHints}
+            onChange={setMove}
+          />
+        </div>
+
         {forbidden !== null && move < forbidden.belowBasisPoints && (
           <p className="mt-1.5 text-xs text-bad">
             Below {(currentRate + forbidden.belowBasisPoints / 100).toFixed(2)} %
@@ -682,34 +703,41 @@ export function PolicyDeskPanel({
           </p>
         )}
         {reserveTargeting && (
-          <p className="mt-1.5 text-xs text-ink-faint">
+          <p className="mt-1.5 text-xs text-ink-soft">
             You are targeting reserves, so this dial sets a midpoint: the rate
             that actually prevails will sit somewhere either side of it, and
             not by your choosing.
           </p>
         )}
         {sliderMin > range.min && (
-          <p className="mt-1.5 text-xs text-ink-faint">
-            The track stops at {formatMove(sliderMin)} because the rate cannot
-            be set below the {floor.toFixed(2)} % effective lower bound.
+          <p className="mt-1.5 text-xs text-ink-soft">
+            Floor: {floor.toFixed(2)} %, the effective lower bound.
           </p>
         )}
+
+        {/* The purpose sentence is what the fan below draws, so the brief
+            opens at its disclosure rather than at a paragraph restating it. */}
+        <InstrumentBrief
+          instrument={instrument}
+          range={range}
+          value={move}
+          explains={false}
+        />
       </div>
 
-      {/* The number that counts, and one sentence about it.
-       *
-       * Everything else on this desk moved behind a bench below. What stays is
-       * what a chair needs in front of them to make the decision: the dial,
-       * the rate it lands on, and what that does to the stance. The screen's
-       * standing complaint is that there is too much on it, and a desk with
-       * five panels open at once is a desk where the dial is the fifth thing
-       * you see. */}
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-y border-edge py-3">
-        <span className="text-sm text-ink-soft">The rate after this decision</span>
-        <span className="font-display text-2xl font-semibold tabular-nums text-ink">
-          {resultingRate.toFixed(2)} %
-        </span>
-      </div>
+      {/* The consequence, before the decision. Two paths on one chart: the
+          forecast the staff published, and where the move currently on the
+          dial takes it. It redraws while the slider moves, which is the
+          whole point — see `simulation/policy/livingFan.ts` for why this is
+          available at every difficulty and the engine-run projection is
+          not. Each in its variable's colour; your path in magenta. */}
+      {fans.length > 0 && (
+        <div className="rm-fans">
+          {fans.map((fan) => (
+            <LivingFanChart key={fan.seriesId} fan={fan} />
+          ))}
+        </div>
+      )}
 
       <StancePreview observation={session.observation} move={move} />
 
@@ -718,31 +746,33 @@ export function PolicyDeskPanel({
         <p className="mt-2 text-sm text-ink-soft">{rateEffectHint(move)}</p>
       )}
 
-      {/* The bench. Everything a decision *may* need, one click away and never
-          two of them open at once. */}
+      {/* The bench: the other tools, as three keys. Each says what it does
+          and its state in a word; one is open at a time. The accessible name
+          stays the bench's name, which tools and tests reach it by. */}
       <div
         role="tablist"
         aria-label="Policy desk"
-        className="mt-5 flex flex-wrap gap-1 border-b border-edge"
+        className="rm-benches"
       >
         {benches.map((entry) => {
           const selected = entry.id === bench
+          const copy = benchCopy[entry.id]
           return (
             <button
               key={entry.id}
               type="button"
               role="tab"
               id={`bench-${entry.id}`}
+              aria-label={entry.label}
               aria-selected={selected}
               aria-controls={`benchpanel-${entry.id}`}
+              data-bench={entry.id}
               onClick={() => setBench(entry.id)}
-              className={`-mb-px rounded-t border border-b-0 px-3 py-1.5 text-sm ${
-                selected
-                  ? 'border-edge bg-sunk font-semibold text-ink'
-                  : 'border-transparent text-ink-soft hover:text-ink'
-              }`}
+              className="rm-bench"
             >
-              {entry.label}
+              <span className="rm-bench-name">{entry.label}</span>
+              <span className="rm-bench-does">{copy.does}</span>
+              <span className="rm-bench-state">{copy.state}</span>
             </button>
           )
         })}
@@ -753,7 +783,7 @@ export function PolicyDeskPanel({
         id={`benchpanel-${bench}`}
         aria-labelledby={`bench-${bench}`}
         tabIndex={-1}
-        className="rounded-b border border-t-0 border-edge bg-sunk/40 p-3"
+        className="rm-bench-body"
       >
         {bench === 'advice' && (
           <>
@@ -764,14 +794,22 @@ export function PolicyDeskPanel({
                 engine's benchmark in `toolkitRule`, where it belongs. */}
             <DebatePanel debate={debate} selectedMove={move} />
             <ScoreboardPanel board={scoreboard} />
-            <p className="mt-3 text-xs text-ink-faint">
-              Peak effect around {formatMeetings(lag.peakMeetings)} from now,
-              mostly delivered within {formatMeetings(lag.spanMeetings)}. Too
-              little tightening lets inflation and expectations drift; too much
-              cools employment and strains the financial system. The
-              institution&rsquo;s standing depends on that balance over the
-              whole mandate, not at any one meeting.
-            </p>
+            <details className="mt-3 border-t-2 border-edge-strong pt-2">
+              <summary className="flex cursor-pointer list-none items-baseline justify-between gap-3 marker:content-none">
+                <span className="in-label text-ink">When it lands</span>
+                <span className="text-xs font-semibold text-ink-soft">
+                  peak in {formatMeetings(lag.peakMeetings)} ▾
+                </span>
+              </summary>
+              <p className="mt-1 text-xs text-ink-soft">
+                Peak effect around {formatMeetings(lag.peakMeetings)} from now,
+                mostly delivered within {formatMeetings(lag.spanMeetings)}. Too
+                little tightening lets inflation and expectations drift; too much
+                cools employment and strains the financial system. The
+                institution&rsquo;s standing depends on that balance over the
+                whole mandate, not at any one meeting.
+              </p>
+            </details>
           </>
         )}
 
@@ -790,6 +828,7 @@ export function PolicyDeskPanel({
             derivedTone={deriveTone(move, signal, commitment)}
             chosenTone={difficultyConfig.choosesTone ? chosenTone : null}
             allowsFreeTone={difficultyConfig.choosesTone}
+            guidanceWithheld={guidanceWithheld}
             onSignal={setSignal}
             onCommitment={setCommitment}
             onTone={setChosenTone}
@@ -803,6 +842,7 @@ export function PolicyDeskPanel({
             stance={session.state.stance}
             balanceSheet={session.observation.indicators.balance_sheet?.value ?? null}
             levels={levels}
+            withheld={scenario?.withheldInstruments ?? []}
             onChange={(id, next) =>
               setLevels((current) => ({ ...current, [id]: next }))
             }
@@ -812,19 +852,20 @@ export function PolicyDeskPanel({
 
       {/* Pinned to the bottom of a phone while the desk is on screen: it sat
           ~2,200 px down the room, under the case and the toolkit (phase 4
-          walk), where the quick surface keeps its action in reach. */}
-      <div className="sticky bottom-0 z-10 -mx-3 mt-5 border-t border-edge bg-page px-3 py-2 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+          walk), where the quick surface keeps its action in reach. The one
+          magenta key on the desk. */}
+      <div className="sticky bottom-0 z-10 -mx-3.5 mt-5 border-t-2 border-edge-strong bg-page px-3 py-2 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         <button
           type="button"
           onClick={() => setReviewing(true)}
           data-guide="review"
-          className="w-full rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood sm:w-auto"
+          className="in-key in-key--you w-full sm:w-auto"
         >
           Review policy package
         </button>
       </div>
 
-      <p className="mt-2 text-xs text-ink-faint">
+      <p className="in-caption mt-2 text-ink-soft">
         {getInstitution(institution).name} mandate —{' '}
         {scenario === null
           ? 'simplified fictional simulation'
@@ -833,4 +874,21 @@ export function PolicyDeskPanel({
       </p>
     </section>
   )
+}
+
+/** The words' state, in one word or two, for the closed bench key. */
+const COMMITMENT_WORD: Readonly<Record<CommunicationCommitment, string>> = {
+  none: 'no promise',
+  weak_bias: 'leaning',
+  conditional_path: 'promised',
+  strong_commitment: 'committed',
+}
+
+/** Counts spelled out on a key: a figure there is one more number on screen. */
+const COUNT_WORD: Readonly<Record<number, string>> = {
+  1: 'one',
+  2: 'two',
+  3: 'three',
+  4: 'four',
+  5: 'five',
 }

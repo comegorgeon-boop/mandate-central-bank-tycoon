@@ -38,12 +38,13 @@ export function PromisePanel({
   const priced = Math.round(weight * 100)
 
   return (
-    <div className="mt-3 rounded border border-edge bg-sunk p-3">
-      <h4 className="text-2xs font-semibold uppercase tracking-[0.14em] text-ink-soft">
-        What this is worth, and what it costs
-      </h4>
+    <details className="ck-fold rm-folds" data-promise-fold="">
+      <summary>
+        <span className="ck-fold-title">What this is worth, and what it costs</span>
+        <span className="ck-fold-state">{priced === 0 ? 'buys nothing' : binding ? 'a promise' : 'a little'}</span>
+      </summary>
 
-      <dl className="mt-2 space-y-2 text-sm">
+      <dl className="ck-fold-body space-y-2 text-sm">
         <div>
           <dt className="font-medium text-ink">What it buys</dt>
           <dd className="text-ink-soft">
@@ -139,6 +140,6 @@ export function PromisePanel({
           </dd>
         </div>
       </dl>
-    </div>
+    </details>
   )
 }
