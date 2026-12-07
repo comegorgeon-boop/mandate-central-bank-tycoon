@@ -1,0 +1,83 @@
+/*
+ * The briefing's vital plates (BriefingPage). Local to the briefing: the
+ * cockpit's `.ck-vital` is sized for a screen that also carries a knob and a
+ * projection, and at phone width it shrinks to three narrow columns. Here the
+ * three readings are the whole card, so each takes a full row on a phone and
+ * its figure stays huge. Built on `.in-plate`, `<Verdict>` and `<Gauge>`;
+ * candidates for `instrument.css` if another screen wants a wide vital.
+ */
+
+.bf-vitals {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bf-vital {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name verdict'
+    'fig target'
+    'gauge gauge';
+  align-items: end;
+  column-gap: 10px;
+  row-gap: 4px;
+  padding: 12px 14px 10px;
+  min-width: 0;
+}
+
+.bf-vital-name {
+  grid-area: name;
+  align-self: center;
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.1;
+}
+.bf-vital .in-verdict { grid-area: verdict; justify-self: end; }
+.bf-vital .in-gauge { grid-area: gauge; }
+
+.bf-vital-fig {
+  grid-area: fig;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.bf-vital-big { font-size: 3.25rem; }
+.bf-vital--guard .bf-vital-big { font-size: 2.5rem; }
+.bf-vital-unit {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  padding-bottom: 4px;
+}
+
+.bf-vital-target {
+  grid-area: target;
+  justify-self: end;
+  padding-bottom: 5px;
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .bf-vitals { gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bf-vital {
+    grid-template-areas:
+      'name verdict'
+      'fig fig'
+      'gauge gauge'
+      'target target';
+    padding: 16px 16px 12px;
+    row-gap: 8px;
+  }
+  .bf-vital-target { justify-self: start; padding-bottom: 0; }
+  .bf-vital-big { font-size: 4.5rem; }
+  .bf-vital--guard .bf-vital-big { font-size: 3.5rem; }
+  .bf-vital-unit { font-size: 1.375rem; padding-bottom: 6px; }
+}
