@@ -272,7 +272,8 @@ describe('the eras and the grand recap', () => {
     expect(q('[data-story-year]')?.textContent).toBe('1950–2024')
     expect(q('[data-era="1950"]')?.textContent).toMatch(/Market [+−]?\d+\u00a0%/)
     expect(q('[data-era="1950"]')?.textContent).not.toMatch(/\+-|\+−/)
-    expect(q('[data-lesson="viner"]')).not.toBeNull()
+    // The trade theory was the 1990 recap's; the final does not tell it twice (QUESTIONS #55).
+    expect(q('[data-lesson="viner"]')).toBeNull()
     // One theory, named once: the founding trinity and Maastricht's triangle are the same idea.
     const ids = all('[data-lesson]').map((li) => li.getAttribute('data-lesson'))
     expect(ids.includes('triangle') && (ids.includes('realignments') || ids.includes('quartet'))).toBe(false)

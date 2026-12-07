@@ -17,6 +17,7 @@ import {
   weightiestChoices,
   hashGaussian,
   nextStop,
+  playBy,
   playEurope,
   previewOf,
   remedies,
@@ -44,6 +45,8 @@ import {
   type ReformCard,
   type StopView,
   economicChain,
+  lessonsInChain,
+  oddsWith,
   refusalLink,
   foundingLessons,
 } from '../../../simulation/index.ts'
@@ -503,9 +506,11 @@ function decisionWith(run: EuropeRun, decision: EuropeDecision): EuropeRun {
  * the worst slump against signing nothing, a figure only where it differs
  * (the exact odds are on the Ratification meter once the key is pressed).
  */
-function projectionLine(view: StopView, run: EuropeRun, card: ReformCard, nothing: number | null): string {
-  const preview = previewOf(view, [card.id])
-  const odds = card.kind === 'nothing' || preview.odds.length === 0 ? 'No vote' : capital(oddsWords(preview.passes))
+function projectionLine(view: StopView, run: EuropeRun, card: ReformCard, selected: readonly string[], nothing: number | null): string {
+  // The package's chances with this card pressed (QUESTIONS #55): a card alone may go to another vote.
+  const ids = selected.includes(card.id) ? selected : [...selected.filter((s) => s !== 'nothing'), card.id]
+  const preview = previewOf(view, ids)
+  const odds = card.kind === 'nothing' || preview.odds.length === 0 ? 'No vote' : capital(oddsWords(oddsWith(view, selected, card.id)))
   const to = Math.min(view.stop.year + 4, LAST_YEAR)
   if (to < 1999 || card.kind === 'nothing' || nothing === null) return odds
   const outcome = playEurope(decisionWith(run, { stop: view.stop.id, cards: [card.id] }), to).outcome
@@ -590,8 +595,8 @@ function CardsScreen({
   const projections = useMemo(() => {
     if (difficulty !== 'medium') return null
     const nothing = nothingRoad === null ? null : worstOf(nothingRoad, Math.max(1999, stop.year), horizon).value
-    return Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card, nothing)]))
-  }, [difficulty, cards, view, run, nothingRoad, stop.year, horizon])
+    return Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card, selected, nothing)]))
+  }, [difficulty, cards, view, run, selected, nothingRoad, stop.year, horizon])
   const preview = useMemo(() => previewOf(view, selected), [view, selected])
   const debate = useMemo(() => {
     // The advisers argue about the euro's levers; before 1991, hard has the polls alone.
@@ -685,7 +690,7 @@ function CardsScreen({
         {/* Said once: a vote is a draw on these chances, so a long shot can pass and a safe bet fail. */}
         {!onlyNothing && (
           <p data-draw-note className="eu-res-note">
-            Each vote is a draw on these odds.
+            Each vote is a draw on these odds. A law alone goes to the Council, where a government can say no; a treaty goes to every parliament.
           </p>
         )}
         <ByCountry support={view.state.support} />
@@ -844,7 +849,7 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
     }
   }
   for (const card of signed) {
-    if (card.refuseEuro !== undefined || card.refuseEntry !== undefined || card.depart !== undefined) lines.push(`${card.label}.`)
+    if (card.refuseEuro !== undefined || card.refuseEntry !== undefined || card.admitAt !== undefined || card.depart !== undefined) lines.push(`${card.label}.`)
   }
   if (lines.length === 0 && gains.length === 0) lines.push('Nothing new: Europe goes on as it is.')
   const now = stop.year < 1991 ? (road.founding?.final ?? road.final) : road.final
@@ -1288,7 +1293,7 @@ function CountUp({ to }: { readonly to: number }) {
     return () => cancelAnimationFrame(frame)
   }, [to, still])
   const shown = still ? to : counted
-  return <span className="in-num text-2xl">{shown > 0 ? `+${shown}` : shown}</span>
+  return <span className="in-num text-2xl">{shown > 0 ? `+${shown}` : shown < 0 ? `−${-shown}` : '0'}</span>
 }
 
 function FinalScreen({
@@ -1308,15 +1313,17 @@ function FinalScreen({
   const history = historyOn(run.seed, start)
   const mine = useMemo(() => roadVerdict(road) + (road.founding?.verdict ?? 0), [road])
   const better = mine < history.score
-  const early = useMemo(
-    () => (road.founding === null ? null : foundingRecap(road.founding.outcome, history.founding ?? road.founding.outcome, road.founding.standing)),
-    [road.founding, history.founding],
-  )
+  // Worse than history: why, in three links at most (part 5).
+  const why = useMemo(() => {
+    if (better) return []
+    const refused = refusalOfEra(road, start, LAST_YEAR)
+    return [...(refused === null ? [] : [refused]), ...economicChain(road.outcome, 1999, LAST_YEAR, standing)].slice(0, 3)
+  }, [better, road, start, standing])
   const lessons = useMemo(() => {
-    // The founding era gives its trade lesson and the most telling of its money lessons.
-    const out: Array<{ id: string; name: string; line: string }> =
-      early === null || road.founding === null ? [] : [early.theory, ...foundingLessons(road.founding.outcome).slice(0, 1)]
-    const named = new Set<LessonId>()
+    // The founding era gives the most telling of its money lessons (its trade theory was the 1990 recap's).
+    const out: Array<{ id: string; name: string; line: string }> = road.founding === null ? [] : [...foundingLessons(road.founding.outcome).slice(0, 1)]
+    // A mechanism the chain above already told, with its country and figure, is not told again (QUESTIONS #55).
+    const named = new Set<LessonId>(lessonsInChain(why))
     for (const era of ['maastricht', 'euro', 'future'] as const) {
       const theory = theoryOfEra(era, road.outcome, standing, named)
       if (theory === null || out.some((l) => l.id === theory.id)) continue
@@ -1326,25 +1333,29 @@ function FinalScreen({
       named.add(theory.id as LessonId)
     }
     return out
-  }, [road, standing, early])
+  }, [road, standing, why])
   const euro = standing.nationalCurrency === 0
   const gap = Math.round(history.score - mine)
-  // The scale (test round 4: "−428 points" meant nothing). History's road is 0; a Europe that cost
-  // nothing at all would score +history's cost, the ceiling; below 0, how many times history's cost.
-  const ceiling = Math.max(1, Math.round(history.score))
-  const times = history.score > 0 ? mine / history.score : 1
-  const scale =
-    gap >= 0
-      ? `0 is history’s road; +${ceiling} would be a Europe with no slump at all.`
-      : `0 is history’s road. Yours cost ${times >= 1.95 ? `${Math.round(times)} times` : `${Math.round((times - 1) * 100)}\u00a0% more than`} what history’s did.`
-  const band = gap >= ceiling * 0.25 ? 'Far better' : gap >= 0 ? 'Better' : times < 1.5 ? 'A little worse' : times < 3 ? 'Worse' : 'Far worse'
+  // The scale (test round 4: "−428 points" meant nothing): history's road is 0, and easy's adviser,
+  // played on the same seed from the same start, is the good score to aim at. History's own cost
+  // is no yardstick: from 1950 it is negative (the market's gains count against it).
+  const adviserGap = useMemo(() => {
+    const adviser = playEurope(playBy(run.seed, adviserDecision, start))
+    return Math.max(1, Math.round(history.score - (roadVerdict(adviser) + (adviser.founding?.verdict ?? 0))))
+  }, [run.seed, start, history.score])
+  const scale = `0 is history’s road; easy’s adviser scores about +${adviserGap}.${gap < 0 ? ' Below 0, your Europe cost more than history’s.' : ''}`
+  const band =
+    gap >= adviserGap * 0.9
+      ? 'As good as the adviser'
+      : gap >= 0
+        ? 'Better than history'
+        : gap > -adviserGap
+          ? 'A little worse'
+          : gap > -3 * adviserGap
+            ? 'Worse'
+            : 'Far worse'
+  const bandState = gap >= 0 ? 'good' : gap > -adviserGap ? 'watch' : 'bad'
 
-  // Worse than history: why, in three links at most (part 5).
-  const why = useMemo(() => {
-    if (better) return []
-    const refused = refusalOfEra(road, start, LAST_YEAR)
-    return [...(refused === null ? [] : [refused]), ...economicChain(road.outcome, 1999, LAST_YEAR, standing)].slice(0, 3)
-  }, [better, road, start, standing])
   // The choices that moved the score most, each against history's at the same stop (QUESTIONS #53).
   const movers = useMemo(() => weightiestChoices(run), [run])
   const [first, ...rest] = euro ? chapters : []
@@ -1362,7 +1373,7 @@ function FinalScreen({
       <section className="in-plate in-plate--screws eu-plate" aria-label="Against history">
         <p data-final-score data-gap={gap} className="flex flex-wrap items-end gap-x-2 gap-y-1 text-sm text-ink">
           <span className="in-label">Against history</span> <CountUp to={gap} /> <span className="text-ink-soft">points</span>
-          <Verdict state={gap >= 0 ? 'good' : times < 1.5 ? 'watch' : 'bad'} word={band} />
+          <Verdict state={bandState} word={band} />
         </p>
         <p data-final-scale className="eu-note">
           {scale}
@@ -1401,7 +1412,7 @@ function FinalScreen({
           })}
           {road.final.left.length > 0 && (
             <li data-left className="text-bad">
-              Voted to leave: {road.final.left.map(polityName).join(', ')}.
+              Voted to leave: {road.final.left.map((id) => (road.final.exitVoted[id] === undefined ? polityName(id) : `${polityName(id)} (${road.final.exitVoted[id]! - 1})`)).join(', ')}.
             </li>
           )}
         </ul>

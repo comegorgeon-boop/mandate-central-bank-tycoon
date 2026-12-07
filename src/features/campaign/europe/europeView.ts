@@ -5,6 +5,7 @@
  */
 import {
   ERAS,
+  tradeTheory,
   FOUNDING_MAX_TENTHS,
   FOUNDING_MEMBERS,
   HISTORY_1990,
@@ -86,18 +87,7 @@ export function foundingRecap(
 ): { readonly text: string; readonly good: boolean; readonly theory: { readonly id: string; readonly name: string; readonly line: string } } {
   const mine = integrationGain(yours, 1990)
   const past = integrationGain(record, 1990)
-  const theory =
-    standing.policy.trade >= 3
-      ? {
-          id: 'viner',
-          name: 'Trade creation and diversion (Viner)',
-          line: 'A customs union pays when the trade it creates among its members outweighs the trade it diverts from cheaper outsiders. In Europe it did, by far.',
-        }
-      : {
-          id: 'balassa',
-          name: 'Balassa’s ladder',
-          line: 'Without a customs union, Europe stays on the lowest rungs: each market keeps its barriers, and the gains of scale and competition (Krugman) stay small.',
-        }
+  const theory = tradeTheory(standing.policy.trade, mine, past)
   return {
     // The market counts only the trade and farm rungs: the same rungs as history give the same figure,
     // and saying it twice ("8 %… history 8 %") made every other choice look decorative.

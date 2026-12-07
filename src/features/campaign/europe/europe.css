@@ -458,9 +458,9 @@
 .eu-fold--plate { padding: 0; }
 .eu-fold--plate > summary { padding: 11px 14px; }
 .eu-fold--plate > .ck-fold-body { padding: 0 14px 12px; }
-.eu-fold--inner { margin: 0 -14px -12px; }
-.eu-fold--inner > summary { padding: 8px 14px; }
-.eu-fold--inner > .ck-fold-body { padding: 2px 14px 12px; }
+.eu-fold--inner { margin: 0; border-top: 1px solid var(--color-rule); }
+.eu-fold--inner > summary { padding: 8px 0 0; }
+.eu-fold--inner > .ck-fold-body { padding: 8px 0 0; }
 
 /* The projection's one big figure, the member it is, and your gap. */
 .eu-big--proj { align-items: baseline; }
@@ -534,8 +534,8 @@ main:has(.eu-wide) .eu-home {
 .eu-band-period { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .eu-band-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .eu-band-figure { padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.eu-band-num { font-size: 2rem; line-height: 1; white-space: nowrap; }
-.eu-band-unit { margin-left: 3px; font-size: 0.8125rem; font-weight: 700; }
+.eu-band-num { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 3px; font-size: 2rem; line-height: 1; }
+.eu-band-unit { font-size: 0.8125rem; font-weight: 700; }
 .eu-band-verdict { margin-top: 4px; }
 .eu-band-verdict .in-verdict { white-space: nowrap; }
 @media (max-width: 420px) {
