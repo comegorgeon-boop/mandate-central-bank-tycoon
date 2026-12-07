@@ -1,39 +1,48 @@
+import { useMemo } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
   BANKED,
+  MEETINGS_PER_YEAR,
   pledgeOf,
   SCENARIOS,
   getInstitution,
+  inflationTargetFor,
   type RunSession,
+  type SimulationState,
 } from '../simulation/index.ts'
 import { LineChart, type ChartSeries } from '../components/LineChart.tsx'
+import { Lane, Odometer, Verdict, type State } from '../components/instrument/parts.tsx'
 import { useRun } from '../features/game/runContext.ts'
+import type { FinishedRun } from '../features/game/runContext.ts'
 import { CampaignResult } from '../features/campaign/CampaignResult.tsx'
 import { AnchorDebriefPanel } from '../features/result/AnchorDebriefPanel.tsx'
 import { buildMandateReport } from '../features/result/report.ts'
-import { Mascot } from '../components/Mascot.tsx'
 import { closingLine } from '../features/meeting/mascotLine.ts'
 import { DoctrineMandatesPanel } from '../features/result/DoctrineMandatesPanel.tsx'
 import { TheStandardPanel } from '../features/result/TheStandardPanel.tsx'
 import { AchievementsPanel } from '../features/result/AchievementsPanel.tsx'
 import { AgainstYourselfPanel } from '../features/result/AgainstYourselfPanel.tsx'
-import { buildTheStandard } from '../features/result/theStandard.ts'
+import { buildTheStandard, type TheStandard } from '../features/result/theStandard.ts'
+import { buildAgainstNothing, MOMENT_HORIZON, type AgainstNothing } from '../features/result/againstNothing.ts'
 import { bankedTotal } from '../simulation/index.ts'
 import { scenarioVerdict } from '../features/result/scenarioVerdict.ts'
-import { Tally } from '../components/engraving/motion.tsx'
+import '../features/result/result.css'
 
 /**
- * The post-mandate report.
+ * The end of a mandate (interface sprint, wave 3).
+ *
+ * The first screen is the feeling: a plate lit in the verdict's lamp colour
+ * with the banked score on it, huge; beside it what the player did to the
+ * economy against doing nothing, on the same seed and the same shocks; then
+ * the two or three moments that decided it, and the key to play again under
+ * the thumb. Everything else — the written account, the components, the
+ * charts, history, the committee — folds away, each lid stating its result.
  *
  * The run is over, so this screen is allowed to show the realised path of the
  * true economy rather than the published statistics the player was working
  * from. That difference is itself part of the lesson.
- *
- * The written account leads, directly under the header: what happened, what
- * went well, what went wrong, why the score is what it is. The score and its
- * component breakdown come after, as the Scorecard — support for the
- * narrative, not the headline.
  */
+
 /**
  * What this mandate is, in the words the player chose it by.
  *
@@ -50,17 +59,46 @@ function bucketLabel(session: RunSession): string {
   return `${getInstitution(institution).shortName} at ${difficulty}`
 }
 
+/** At most `count` evenly spaced points, first and last always kept. */
+function sample(values: readonly number[], count: number): number[] {
+  if (values.length <= count) return [...values]
+  return Array.from({ length: count }, (_, i) => values[Math.round((i * (values.length - 1)) / (count - 1))])
+}
+
+/**
+ * The comparisons that replay a mandate, wrapped. Each replays a whole
+ * alternative economy, and a throw from one once blanked this entire screen
+ * for every euro-area scenario. A comparison that cannot build itself is a
+ * missing panel, never a missing screen.
+ */
+function safely<T>(what: string, build: () => T | null): T | null {
+  try {
+    return build()
+  } catch (error) {
+    console.error(`${what} could not be built for this mandate`, error)
+    return null
+  }
+}
+
 export default function ResultPage() {
   const { runId } = useParams()
-  const navigate = useNavigate()
-  const { finished, begin } = useRun()
+  const { finished } = useRun()
 
   if (finished === null) return <Navigate to="/play/setup" replace />
   if (runId !== finished.runId) {
     return <Navigate to={`/play/result/${finished.runId}`} replace />
   }
+  return <ResultScreen finished={finished} />
+}
 
+function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
+  const navigate = useNavigate()
+  const { begin } = useRun()
   const { session, score, scoreboard, previousBest } = finished
+
+  const against = useMemo(() => safely('You against doing nothing', () => buildAgainstNothing(session)), [session])
+  const standard = useMemo(() => safely('The standard', () => buildTheStandard(session, score)), [session, score])
+
   const { config } = session.state
   const institution = getInstitution(config.institution)
   const outcome = session.outcome
@@ -69,10 +107,21 @@ export default function ResultPage() {
   const report = buildMandateReport(session.state, outcome, score, pledgeOf(session.decisions))
   const banked = bankedTotal(session.state)
   const verdict = scenarioVerdict(session.state, outcome)
+  const met = outcome.triggered === 'objective_met'
+  const state: State = met
+    ? 'good'
+    : outcome.status === 'failed'
+      ? 'bad'
+      : outcome.triggered === 'objective_missed'
+        ? 'watch'
+        : 'good'
+  const headline = met ? 'Objective met' : (outcome.label ?? 'Mandate ended')
+  const word = met ? 'won' : state === 'bad' ? 'lost' : state === 'watch' ? 'missed' : 'served'
   // The objective that cost the most points: weight times what was missed.
   const weakest =
     [...score.components].sort((a, b) => b.weight * (1 - b.raw) - a.weight * (1 - a.raw))[0]?.label ??
     'nothing in particular'
+  const beatTheStandard = standard !== null && banked.total > standard.replay.banked
 
   const line = (
     label: string,
@@ -95,374 +144,391 @@ export default function ResultPage() {
     navigate('/play/briefing')
   }
 
-  /*
-   * `onwood`, like the meeting screen's chrome and for the same reason: this
-   * header sits straight on the room, which is dark in both directions. The
-   * postmortem *document* below it is on paper and keeps `ink`.
-   *
-   * It was swept to `ink` with everything else this pass and came back at
-   * 1.09:1 in papers-on-the-table — a 36 px heading in near-black on dark
-   * walnut. Correct in the terminal, invisible in the other direction, and
-   * the second time the same sweep made the same mistake in the same pass.
-   */
+  const years = meetingsServed / MEETINGS_PER_YEAR
+
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl px-4 py-8 text-onwood">
-      <p className="text-2xs uppercase tracking-[0.14em] text-onwood-faint">
-        {institution.name} · {config.difficulty} · seed {config.seed}
-      </p>
-      <h1
-        className={`mt-1 font-display text-3xl font-semibold ${
-          outcome.triggered === 'objective_met' ? 'text-good-onwood' : 'text-onwood'
-        }`}
-      >
-        {outcome.triggered === 'objective_met'
-          ? 'Objective met — well done'
-          : (outcome.label ?? 'Mandate ended')}
-      </h1>
-      <p className="mt-1 font-mono text-sm text-onwood-soft">
-        {/* "N of M scheduled meetings" is gone for the same reason "Meeting 3
-            of 16" is: under a survival structure there is no M. What there is
-            is how long you held it, which is now half the result rather than
-            a footnote on it. */}
-        {outcome.triggered === 'objective_met'
-          ? `The economy was repaired and held in ${meetingsServed} meetings.`
-          : `${meetingsServed} meetings served — ${(meetingsServed / 8).toFixed(1)} years in office.`}
-      </p>
-
-      {/* The verdict against the record, for a historical scenario that ended
-          early. The scenarios kept their calendars and got this instead. */}
-      {verdict !== null && (
-        <p className="mt-2 border-l-2 border-edge-accent pl-2 font-mono text-sm text-accent-onwood">
-          {verdict}
-        </p>
-      )}
-
-      <CampaignResult session={session} />
-      <AnchorDebriefPanel session={session} />
-
-      {/* The banked total: both halves, always. The total alone is a
-          leaderboard of length and the rate alone is the average this whole
-          structure exists to get rid of. */}
-      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-y border-edge py-1.5 font-mono text-sm">
-        <div className="flex items-baseline gap-2">
-          <dt className="text-2xs uppercase tracking-[0.16em] text-onwood-faint">Banked</dt>
-          <dd className="tabular-nums text-onwood">
-            <Tally value={banked.total} delayMs={240} durationMs={1100} />
-          </dd>
-        </div>
-        <div className="flex items-baseline gap-2">
-          <dt className="text-2xs uppercase tracking-[0.16em] text-onwood-faint">
-            A meeting
-          </dt>
-          <dd className="tabular-nums text-onwood-soft">{banked.perMeeting}</dd>
-        </div>
-      </dl>
-
-      {outcome.triggered === 'objective_met' && (
+    <main className="min-h-screen bg-page text-ink">
+      <div className="rs">
         <section
-          aria-labelledby="passed-heading"
-          className="mt-4 rounded-lg border-l-4 border-good bg-good-surface p-4 shadow-panel"
-        >
-          <h2
-            id="passed-heading"
-            className="font-display text-xl font-semibold text-good-strong"
-          >
-            You brought it back.
-          </h2>
-          <p className="mt-1 text-sm text-ink">
-            {outcome.summary}
-          </p>
-          <p className="mt-2 text-sm text-ink">
-            That is the whole of monetary policy in one mandate: an economy
-            running hot, an instrument that acts with a lag, and an objective
-            you have to reach without breaking the other half of the mandate on
-            the way. Medium adds the shock that makes those two halves pull
-            against each other.
-          </p>
-        </section>
-      )}
-
-      {/* The postmortem is a document, so it sits on paper like everything
-          else the player reads. The charts inside it draw in ink, which is
-          what made them 1.04:1 while this section was on walnut. */}
-      <div className="mt-6 rounded-lg border border-edge bg-panel p-4 text-ink shadow-panel sm:p-6">
-      <section className="space-y-6" aria-labelledby="report-heading">
-        <h2 id="report-heading" className="sr-only">
-          The mandate, in full
-        </h2>
-
-        <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
-            What happened
-          </h3>
-          {report.whatHappened.map((paragraph) => (
-            <p key={paragraph} className="mt-2 text-sm leading-relaxed text-ink">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-
-        <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-good-strong">
-            What went well
-          </h3>
-          {report.whatWentWell.map((paragraph) => (
-            <p key={paragraph} className="mt-2 text-sm leading-relaxed text-ink">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-
-        <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-accent-strong">
-            What went wrong
-          </h3>
-          {report.whatWentWrong.map((paragraph) => (
-            <p key={paragraph} className="mt-2 text-sm leading-relaxed text-ink">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-
-        <details data-fold="why">
-          <summary className="cursor-pointer">
-            <h3 className="inline text-sm font-semibold uppercase tracking-wide text-ink-soft">
-              Why this score
-            </h3>
-            <span className="ml-2 text-sm text-ink">most was lost on {weakest.toLowerCase()}</span>
-          </summary>
-          {report.whyThisScore.map((paragraph) => (
-            <p key={paragraph} className="mt-2 text-sm leading-relaxed text-ink">
-              {paragraph}
-            </p>
-          ))}
-        </details>
-      </section>
-
-      {/*
-          **The scorecard explains; it does not score.**
-
-          This section used to open with its own four-line total out of
-          10,000, beside the banked figure at the top of the page — and the two
-          disagreed about whether competence beat passivity. A fourteen-year
-          mandate showed 5,437 banked and 1,741 here, and the records page
-          ranked on the second.
-
-          The decision was the player's and it was short: *"le score engrangé
-          est le score […] deux scores qui se contredisent, c'est pire que
-          n'importe lequel des deux."* So the total is gone and the components
-          stay, because they are the only thing that says *which objective* was
-          lost and by how much, which is what a report is for. The heading says
-          what it is now. See `simulation/scoring/theScore.ts`.
-      */}
-      <details data-fold="points" className="mt-10" aria-labelledby="score-heading">
-        <summary className="cursor-pointer">
-          <h2 id="score-heading" className="inline text-sm font-semibold uppercase tracking-wide text-ink-soft">
-            Where the points went
-          </h2>
-          <span className="ml-2 text-sm text-ink">{Math.round(score.weightedTotal * 100)} % of the objectives met</span>
-        </summary>
-        <p className="mt-1 text-sm text-ink-soft">
-          Each objective, how it went, and how much of the mandate it carries.
-          The score is the banked figure at the top of this page; this is what
-          it was made of.
-        </p>
-
-        <table className="mt-4 w-full border-collapse text-left text-sm">
-          <caption className="sr-only">What each objective contributed</caption>
-          <thead>
-            <tr className="border-b border-edge text-xs uppercase tracking-wide text-ink-faint">
-              <th scope="col" className="py-2 pr-2 font-medium">Component</th>
-              <th scope="col" className="py-2 pr-2 text-right font-medium">Result</th>
-              <th scope="col" className="py-2 text-right font-medium">Weight</th>
-            </tr>
-          </thead>
-          <tbody>
-            {score.components.map((component) => (
-              <tr key={component.id} className="border-b border-edge align-top">
-                <th scope="row" className="py-2 pr-2 font-medium text-ink">
-                  {component.label}
-                  <span className="block text-xs font-normal text-ink-faint">
-                    {component.explanation}
-                  </span>
-                </th>
-                <td className="py-2 pr-2 text-right tabular-nums text-ink">
-                  {Math.round(component.raw * 100)} %
-                </td>
-                <td className="py-2 text-right tabular-nums text-ink-soft">
-                  {Math.round(component.weight * 100)} %
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <p className="mt-3 text-xs text-ink-faint">
-          Weighted {Math.round(score.weightedTotal * 100)} % across these
-          objectives
-          {score.priceStabilityGate < 1 &&
-            `, with a price-stability gate of ×${score.priceStabilityGate.toFixed(2)}`}
-          {score.conductGate < 1 &&
-            `, with a steadiness gate of ×${score.conductGate.toFixed(2)}`}
-          . Engine v{score.simulationVersion}.
-        </p>
-      </details>
-
-      {outcome.causalChain.length > 0 && (
-        <section className="mt-8" aria-labelledby="cause-heading">
-          <h2 id="cause-heading" className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
-            How it ended
-          </h2>
-          <p className="mt-1 text-sm text-ink-soft">
-            Several factors contributed, in this order of weight.
-          </p>
-          <ol className="mt-3 space-y-2">
-            {outcome.causalChain.map((factor) => (
-              <li key={factor.label} className="border-l-2 border-edge pl-3">
-                <p className="text-sm font-medium text-ink">
-                  {factor.label}
-                  <span className="ml-2 font-normal tabular-nums text-ink-faint">
-                    {Math.round(factor.contribution * 100)} %
-                  </span>
-                </p>
-                <p className="text-sm text-ink-soft">{factor.detail}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <details data-fold="charts" className="mt-8" aria-labelledby="charts-heading">
-        <summary className="cursor-pointer">
-          <h2 id="charts-heading" className="inline text-sm font-semibold uppercase tracking-wide text-ink-soft">
-            The mandate in four charts
-          </h2>
-          <span className="ml-2 text-sm text-ink">
-            inflation ended at {(history[history.length - 1]?.latent.inflationHeadline ?? 0).toFixed(1)} %
-          </span>
-        </summary>
-        <p className="mt-1 text-sm text-ink-soft">
-          The true path of the economy, one point per meeting. During the run you saw
-          only the published version of this: later, noisier and revised.
-        </p>
-
-        <LineChart
-          title="Inflation"
-          unit="% per year"
-          reference={{ label: 'objective', value: institution.inflationTarget }}
-          series={[
-            line('Headline', (i) => history[i].latent.inflationHeadline, 'stroke-ink'),
-            line('Core', (i) => history[i].latent.inflationCore, 'stroke-good-strong', '5 3'),
-          ]}
-        />
-
-        <LineChart
-          title="Unemployment"
-          unit="%"
-          series={[
-            line('Unemployment', (i) => history[i].latent.unemployment, 'stroke-ink'),
-            line(
-              'Sustainable rate',
-              (i) => history[i].latent.naturalUnemployment,
-              'stroke-accent-strong',
-              '5 3',
-            ),
-          ]}
-        />
-
-        <LineChart
-          title="Policy rate"
-          unit="%"
-          series={[
-            line('Policy rate', (i) => history[i].latent.policyRate, 'stroke-ink'),
-          ]}
-        />
-
-        <LineChart
-          title="Output gap"
-          unit="% of potential"
-          reference={{ label: 'potential', value: 0 }}
-          series={[
-            line('Output gap', (i) => history[i].latent.outputGap, 'stroke-ink'),
-          ]}
-        />
-      </details>
-
-      <TheStandardPanel session={session} score={score} />
-
-      {/* Before the doctrines, because this is about the player and that is
-          about the argument. The order a reader wants at the end of a mandate
-          is: what I scored, how it compares with what I have done before, then
-          who in the room turned out to be right. */}
-      <AgainstYourselfPanel
-        banked={banked.total}
-        previousBest={previousBest}
-        bucketLabel={bucketLabel(session)}
-      />
-
-      <DoctrineMandatesPanel session={session} board={scoreboard} />
-
-      {/* Last, because it is the lightest thing on the page and the written
-          account is the point. Whether the mandate beat the path history took
-          is computed once, here, from the same comparison the standard panel
-          above builds — wrapped, because that replay is the one that blanked
-          this screen once already. */}
-      <AchievementsPanel
-        session={session}
-        score={score}
-        beatTheStandard={(() => {
-          try {
-            const standard = buildTheStandard(session, score)
-            return standard !== null && banked.total > standard.replay.banked
-          } catch {
-            return false
+          aria-label="Your score"
+          className={
+            state === 'good'
+              ? 'rs-hero in-plate in-plate--screws rs-hero--good'
+              : state === 'watch'
+                ? 'rs-hero in-plate in-plate--screws rs-hero--watch'
+                : 'rs-hero in-plate in-plate--screws rs-hero--bad'
           }
-        })()}
-      />
+        >
+          <p className="rs-kicker">
+            {institution.name}, {config.difficulty}
+          </p>
+          <h1 className="rs-title">{headline}</h1>
+          <Verdict state={state} word={word} />
+          <div className="rs-score">
+            <span className="rs-score-label">Banked</span>
+            <span
+              className="in-num rs-score-big"
+              data-banked={banked.total}
+              style={{ ['--chars' as string]: Math.max(3, String(banked.total).length) }}
+            >
+              <Odometer from={0} to={banked.total} decimals={0} delay={200} />
+            </span>
+            <span className="rs-score-rate">
+              {banked.perMeeting} a meeting ·{' '}
+              {met
+                ? `held in ${meetingsServed} meetings`
+                : `${meetingsServed} meetings, ${years.toFixed(1)} years in office`}
+            </span>
+          </div>
+          {verdict !== null && <p className="rs-hero-line">{verdict}</p>}
+        </section>
 
+        {against !== null && <Versus against={against} session={session} />}
+        {against !== null && against.moments.length > 0 && <Moments against={against} />}
+
+        <nav aria-label="What next" className="rs-actions">
+          <button type="button" onClick={replaySameSeed} className="in-key in-key--you" data-replay="">
+            Replay the same seed
+          </button>
+          <Link to="/play/setup" className="in-key in-key--paper">
+            New economy
+          </Link>
+          <Link to="/" className="in-key in-key--paper">
+            Home
+          </Link>
+        </nav>
+
+        <div className="rs-detail">
+          <CampaignResult session={session} />
+
+          <div className="rs-folds in-plate">
+            <section aria-labelledby="report-heading">
+              <h2 id="report-heading" className="sr-only">
+                The mandate, in full
+              </h2>
+
+              <details data-fold="story" className="ck-fold">
+                <summary>
+                  <h3 className="ck-fold-title">What happened</h3>
+                  <span className="ck-fold-state">{word}</span>
+                </summary>
+                <div className="ck-fold-body">
+                  {met && <p className="font-semibold text-good">{outcome.summary}</p>}
+                  {report.whatHappened.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                  <h4 className="rs-account-head text-good">What went well</h4>
+                  {report.whatWentWell.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                  <h4 className="rs-account-head text-bad">What went wrong</h4>
+                  {report.whatWentWrong.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                  <p className="text-ink-soft">
+                    {closingLine({
+                      completed: outcome.status === 'completed',
+                      objectiveMet: met,
+                      objectiveMissed: outcome.triggered === 'objective_missed',
+                      perMeeting: banked.perMeeting,
+                      fullMarksPerMeeting: BANKED.meetingPoints,
+                      conductGate: score.conductGate,
+                      supplyRegimeShare: score.supplyRegimeShare,
+                    })}
+                  </p>
+                </div>
+              </details>
+
+              <details data-fold="why" className="ck-fold">
+                <summary>
+                  <h3 className="ck-fold-title">Why this score</h3>
+                  <span className="ck-fold-state">most lost on {weakest.toLowerCase()}</span>
+                </summary>
+                <div className="ck-fold-body">
+                  {report.whyThisScore.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+              </details>
+            </section>
+
+            {/*
+                **The scorecard explains; it does not score.** The banked figure
+                at the top is the score (`simulation/scoring/theScore.ts`); these
+                components say which objective was lost and by how much.
+            */}
+            <details data-fold="points" className="ck-fold" aria-labelledby="score-heading">
+              <summary>
+                <h2 id="score-heading" className="ck-fold-title">
+                  Where the points went
+                </h2>
+                <span className="ck-fold-state">{Math.round(score.weightedTotal * 100)} % of the objectives met</span>
+              </summary>
+              <div className="ck-fold-body">
+                <p className="text-ink-soft">
+                  Each objective, how it went, and how much of the mandate it carries.
+                </p>
+                <table className="w-full border-collapse text-left text-sm">
+                  <caption className="sr-only">What each objective contributed</caption>
+                  <thead>
+                    <tr className="border-b-2 border-edge-strong text-xs text-ink-soft">
+                      <th scope="col" className="py-2 pr-2 font-semibold">Component</th>
+                      <th scope="col" className="py-2 pr-2 text-right font-semibold">Result</th>
+                      <th scope="col" className="py-2 text-right font-semibold">Weight</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {score.components.map((component) => (
+                      <tr key={component.id} className="border-b border-edge align-top">
+                        <th scope="row" className="py-2 pr-2 font-semibold text-ink">
+                          {component.label}
+                          <span className="block text-xs font-normal text-ink-soft">{component.explanation}</span>
+                        </th>
+                        <td className="py-2 pr-2 text-right tabular-nums text-ink">
+                          {Math.round(component.raw * 100)} %
+                        </td>
+                        <td className="py-2 text-right tabular-nums text-ink-soft">
+                          {Math.round(component.weight * 100)} %
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="text-xs text-ink-soft">
+                  Weighted {Math.round(score.weightedTotal * 100)} % across these objectives
+                  {score.priceStabilityGate < 1 &&
+                    `, with a price-stability gate of ×${score.priceStabilityGate.toFixed(2)}`}
+                  {score.conductGate < 1 && `, with a steadiness gate of ×${score.conductGate.toFixed(2)}`}
+                  . Engine v{score.simulationVersion}.
+                </p>
+              </div>
+            </details>
+
+            {outcome.causalChain.length > 0 && (
+              <details data-fold="cause" className="ck-fold" aria-labelledby="cause-heading">
+                <summary>
+                  <h2 id="cause-heading" className="ck-fold-title">
+                    How it ended
+                  </h2>
+                  <span className="ck-fold-state">{outcome.causalChain[0].label.toLowerCase()}</span>
+                </summary>
+                <div className="ck-fold-body">
+                  <p className="text-ink-soft">Several factors contributed, in this order of weight.</p>
+                  <ol className="space-y-2">
+                    {outcome.causalChain.map((factor) => (
+                      <li key={factor.label} className="border-l-2 border-edge-strong pl-3">
+                        <p className="font-semibold text-ink">
+                          {factor.label}
+                          <span className="ml-2 font-normal tabular-nums text-ink-soft">
+                            {Math.round(factor.contribution * 100)} %
+                          </span>
+                        </p>
+                        <p className="text-ink-soft">{factor.detail}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </details>
+            )}
+
+            <details data-fold="charts" className="ck-fold" aria-labelledby="charts-heading">
+              <summary>
+                <h2 id="charts-heading" className="ck-fold-title">
+                  The mandate in four charts
+                </h2>
+                <span className="ck-fold-state">
+                  inflation ended at {(history[history.length - 1]?.latent.inflationHeadline ?? 0).toFixed(1)} %
+                </span>
+              </summary>
+              <div className="ck-fold-body">
+                <p className="text-ink-soft">
+                  The true path of the economy, one point per meeting. During the run you saw only the published
+                  version of this: later, noisier and revised.
+                </p>
+                <LineChart
+                  title="Inflation"
+                  unit="% per year"
+                  reference={{ label: 'objective', value: institution.inflationTarget }}
+                  series={[
+                    line('Headline', (i) => history[i].latent.inflationHeadline, 'stroke-ink'),
+                    line('Core', (i) => history[i].latent.inflationCore, 'stroke-infl', '5 3'),
+                  ]}
+                />
+                <LineChart
+                  title="Unemployment"
+                  unit="%"
+                  series={[
+                    line('Unemployment', (i) => history[i].latent.unemployment, 'stroke-jobs'),
+                    line('Sustainable rate', (i) => history[i].latent.naturalUnemployment, 'stroke-ink', '5 3'),
+                  ]}
+                />
+                <LineChart
+                  title="Policy rate"
+                  unit="%"
+                  series={[line('Policy rate', (i) => history[i].latent.policyRate, 'stroke-you')]}
+                />
+                <LineChart
+                  title="Output gap"
+                  unit="% of potential"
+                  reference={{ label: 'potential', value: 0 }}
+                  series={[line('Output gap', (i) => history[i].latent.outputGap, 'stroke-growth')]}
+                />
+              </div>
+            </details>
+
+            {standard !== null && <StandardFold session={session} standard={standard} />}
+
+            <AnchorDebriefPanel session={session} />
+
+            <AgainstYourselfPanel
+              banked={banked.total}
+              previousBest={previousBest}
+              bucketLabel={bucketLabel(session)}
+            />
+
+            <DoctrineMandatesPanel session={session} board={scoreboard} />
+
+            <AchievementsPanel session={session} score={score} beatTheStandard={beatTheStandard} />
+          </div>
+
+          <p className="rs-footnote">
+            Your score is kept on the records page, in this browser only. This report itself is not stored: it
+            is lost when you leave the page.
+          </p>
+        </div>
       </div>
-
-      <div className="mt-8 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={replaySameSeed}
-          className="rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
-        >
-          Replay the same seed
-        </button>
-        <Link
-          to="/play/setup"
-          className="rounded border border-edge-room px-4 py-2 text-sm text-onwood hover:bg-inset"
-        >
-          New economy
-        </Link>
-        <Link
-          to="/"
-          className="rounded border border-edge-room px-4 py-2 text-sm text-onwood hover:bg-inset"
-        >
-          Home
-        </Link>
-      </div>
-
-      <aside className="mt-8 flex items-start gap-3 rounded-lg border border-edge-room bg-room p-4">
-        <Mascot size={92} className="shrink-0" />
-        <p className="text-sm leading-relaxed text-onwood-soft">
-          {closingLine({
-            completed: outcome.status === 'completed',
-            objectiveMet: outcome.triggered === 'objective_met',
-            objectiveMissed: outcome.triggered === 'objective_missed',
-            perMeeting: banked.perMeeting,
-            fullMarksPerMeeting: BANKED.meetingPoints,
-            conductGate: score.conductGate,
-            supplyRegimeShare: score.supplyRegimeShare,
-          })}
-        </p>
-      </aside>
-
-      <p className="mt-6 text-xs text-onwood-faint">
-        Your score is kept on the records page, in this browser only. This report
-        itself is not stored: it is lost when you leave the page.
-      </p>
     </main>
+  )
+}
+
+/** Your rate against history's, folded, its verdict on the lid. */
+function StandardFold({ session, standard }: { readonly session: RunSession; readonly standard: TheStandard }) {
+  const ahead = standard.playerBanked - standard.replay.banked
+  return (
+    <details data-fold="standard" className="ck-fold" aria-labelledby="standard-heading">
+      <summary>
+        <h2 id="standard-heading" className="ck-fold-title">
+          The standard
+        </h2>
+        <span className="ck-fold-state">{ahead > 0 ? 'you beat history' : ahead === 0 ? 'level with history' : 'history did better'}</span>
+      </summary>
+      <div className="ck-fold-body">
+        <TheStandardPanel session={session} standard={standard} />
+      </div>
+    </details>
+  )
+}
+
+/**
+ * You against doing nothing: the effect the player had, in the score's own
+ * unit, then how — the two halves of the mandate, meeting by meeting, your
+ * path as dots and doing nothing as rings (the cockpit's lanes).
+ */
+function Versus({ against, session }: { readonly against: AgainstNothing; readonly session: RunSession }) {
+  const { gain, youBanked, nothingBanked, nothing } = against
+  const behind = gain < 0
+  const lo = Math.min(0, youBanked, nothingBanked)
+  const hi = Math.max(youBanked, nothingBanked, lo + 1)
+  const share = (value: number) => Math.max(0.02, (value - lo) / (hi - lo))
+
+  const columns = 10
+  const path = (state: SimulationState, read: (s: SimulationState['history'][number]) => number) =>
+    sample(state.history.map(read), columns)
+  const inflation = {
+    withYou: path(session.state, (h) => h.latent.inflationCore),
+    without: path(nothing, (h) => h.latent.inflationCore),
+  }
+  const jobs = {
+    withYou: path(session.state, (h) => h.latent.unemployment),
+    without: path(nothing, (h) => h.latent.unemployment),
+  }
+  const target = inflationTargetFor(session.state.config)
+  const natural = session.state.history.at(-1)?.latent.naturalUnemployment ?? 0
+  const scale = (paths: readonly number[][], low: number, high: number) => {
+    const all = paths.flat()
+    return { min: Math.min(low, ...all) - 0.3, max: Math.max(high, ...all) + 0.3 }
+  }
+  const iScale = scale([inflation.withYou, inflation.without], target - 0.5, target + 0.5)
+  const jScale = scale([jobs.withYou, jobs.without], natural - 0.5, natural + 0.5)
+
+  return (
+    <section aria-labelledby="versus-heading" className="rs-versus in-plate" data-against-nothing={gain}>
+      <h2 id="versus-heading" className="rs-plate-title">
+        You against doing nothing
+      </h2>
+      <div className="rs-gain">
+        <span className={behind ? 'in-num rs-gain-big rs-gain-big--behind' : 'in-num rs-gain-big'}>
+          {gain > 0 ? '+' : gain < 0 ? '−' : ''}
+          {Math.abs(gain).toLocaleString('en-US')}
+        </span>
+        <span className="rs-gain-word">
+          {gain > 0 ? 'points more than doing nothing' : gain < 0 ? 'points below doing nothing' : 'the same as doing nothing'}
+        </span>
+      </div>
+      <div className="rs-bars" aria-hidden="true">
+        <div className="rs-bar rs-bar--you">
+          <span>
+            <span className="in-key-you" />
+            with you
+          </span>
+          <div className="rs-bar-track">
+            <div className="rs-bar-fill" style={{ right: `${(1 - share(youBanked)) * 100}%` }} />
+          </div>
+        </div>
+        <div className="rs-bar rs-bar--nothing">
+          <span>
+            <span className="in-key-nothing" />
+            doing nothing
+          </span>
+          <div className="rs-bar-track">
+            <div className="rs-bar-fill" style={{ right: `${(1 - share(nothingBanked)) * 100}%` }} />
+          </div>
+        </div>
+      </div>
+      <p className="sr-only">
+        With you, {youBanked} points banked. Doing nothing, on the same shocks, {nothingBanked}.
+      </p>
+      {/* The bars above are the legend: the same dot and the same ring. */}
+      <div className="rs-lanes">
+        <div className="rs-lane rs-lane--infl">
+          <span className="rs-lane-name">Inflation without energy</span>
+          <Lane withYou={inflation.withYou} without={inflation.without} min={iScale.min} max={iScale.max} low={target - 0.5} high={target + 0.5} peel slow />
+        </div>
+        <div className="rs-lane rs-lane--jobs">
+          <span className="rs-lane-name">Unemployment</span>
+          <Lane withYou={jobs.withYou} without={jobs.without} min={jScale.min} max={jScale.max} low={natural - 0.5} high={natural + 0.5} peel slow />
+        </div>
+        <div className="rs-axis" aria-hidden="true" data-chart-scale="">
+          <span>sworn in</span>
+          <span>the end</span>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** The two or three moments that decided it, each with what it was worth. */
+function Moments({ against }: { readonly against: AgainstNothing }) {
+  return (
+    <section aria-labelledby="moments-heading" className="rs-moments in-plate in-plate--deck">
+      <h2 id="moments-heading" className="rs-plate-title">
+        The moments that mattered
+      </h2>
+      <ol className="rs-moment-list">
+        {against.moments.map((moment) => (
+          <li key={`${moment.kind}-${moment.meeting}`} className="rs-moment" data-moment={moment.kind}>
+            <span className="rs-moment-when">Meeting {moment.meeting}</span>
+            <span className="rs-moment-what">{moment.title}</span>
+            <span className={moment.swing < 0 ? 'rs-moment-swing rs-moment-swing--behind' : 'rs-moment-swing'}>
+              {moment.swing > 0 ? '+' : moment.swing < 0 ? '−' : ''}
+              {Math.abs(moment.swing)}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="rs-moments-note">
+        Points against doing nothing over the {MOMENT_HORIZON === 4 ? 'four' : MOMENT_HORIZON} meetings after.
+      </p>
+    </section>
   )
 }

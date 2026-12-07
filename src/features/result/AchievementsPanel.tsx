@@ -68,34 +68,34 @@ export function AchievementsPanel({
 
   if (earned.length === 0) return null
 
+  // The lid's state, in words (phone figure cap): what is new leads.
+  const shown = ACHIEVEMENTS.filter((achievement) => earned.includes(achievement.id))
+  const state = fresh.size > 0 ? `${countWord(fresh.size)} new` : `${countWord(shown.length)} earned`
+
   return (
-    <section aria-labelledby="earned-heading" className="mt-10">
-      <h2
-        id="earned-heading"
-        className="text-sm font-semibold uppercase tracking-wide text-ink-soft"
-      >
-        What this one is remembered for
-      </h2>
-      <ul className="mt-3 space-y-2">
-        {ACHIEVEMENTS.filter((achievement) => earned.includes(achievement.id)).map(
-          (achievement) => (
-            <li
-              key={achievement.id}
-              className="border-t border-edge pt-2 text-sm"
-            >
-              <span className="font-medium text-ink">{achievement.name}</span>
-              {fresh.has(achievement.id) && (
-                <span className="ml-2 rounded-sm border border-edge-accent px-1 py-px text-2xs uppercase tracking-wide text-accent-strong">
-                  first time
-                </span>
-              )}
-              <span className="mt-0.5 block text-xs text-ink-faint">
-                {achievement.note}
-              </span>
-            </li>
-          ),
-        )}
+    <details data-fold="earned" className="ck-fold" aria-labelledby="earned-heading">
+      <summary>
+        <h2 id="earned-heading" className="ck-fold-title">
+          What this one is remembered for
+        </h2>
+        <span className="ck-fold-state">{state}</span>
+      </summary>
+      <ul className="ck-fold-body space-y-2">
+        {shown.map((achievement) => (
+          <li key={achievement.id} className="border-t border-edge pt-2 text-sm first:border-t-0 first:pt-0">
+            <span className="font-semibold text-ink">{achievement.name}</span>
+            {fresh.has(achievement.id) && <span className="ml-2 text-xs font-bold text-good">first time</span>}
+            <span className="mt-0.5 block text-xs text-ink-soft">{achievement.note}</span>
+          </li>
+        ))}
       </ul>
-    </section>
+    </details>
   )
+}
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+
+/** A small count in words, so a folded lid adds no figure to the screen. */
+function countWord(count: number): string {
+  return WORDS[count] ?? 'many'
 }
