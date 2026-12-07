@@ -60,13 +60,18 @@ export function lessonsOf(
   alreadyNamed: ReadonlySet<LessonId> = new Set(),
 ): readonly Lesson[] {
   const years = membersIn(outcome, from, to)
+  // Most theories here are about one currency: one rate, no exchange rate
+  // between members, debts in a money they do not issue. A Europe that kept
+  // its national currencies lives none of them, so they read only its euro
+  // years. The credit boom and the doom loop need no common money.
+  const euro = years.filter((y) => y.currency === 'euro')
   const found: Array<Lesson & { weight: number }> = []
 
   // Walters: one rate, too low where inflation is highest.
   let walters = { gap: 0, member: 'de' as HistoryMemberId, year: from, rate: 0, own: 0 }
   // Measured in the boom years, where it is the story: after 2008 the gap
   // between members is the slump, and other lessons name it.
-  for (const y of years.filter((year) => year.year < 2008)) {
+  for (const y of euro.filter((year) => year.year < 2008)) {
     for (const m of y.members) {
       if (!m.inArea) continue
       const own = ownRate(m, y.year)
@@ -85,7 +90,7 @@ export function lessonsOf(
   // Imbalances: prices drift apart inside one currency, and no exchange rate
   // corrects them. Measured before the crash, where they are built.
   let drift = { gap: 0, year: from, high: 'es' as HistoryMemberId, low: 'de' as HistoryMemberId, hi: 0, lo: 0 }
-  for (const y of years.filter((year) => year.year < 2008)) {
+  for (const y of euro.filter((year) => year.year < 2008)) {
     const inside = y.members.filter((m) => m.inArea)
     if (inside.length < 2) continue
     const high = inside.reduce((a, b) => (b.competitiveness > a.competitiveness ? b : a))
@@ -115,7 +120,7 @@ export function lessonsOf(
   }
 
   // De Grauwe: spreads jump without a lender of last resort.
-  const jumps = years.flatMap((y) => y.members.filter((m) => m.inArea && m.spread > 450).map((m) => ({ m, y: y.year })))
+  const jumps = euro.flatMap((y) => y.members.filter((m) => m.inArea && m.spread > 450).map((m) => ({ m, y: y.year })))
   if (jumps.length > 0) {
     const top = jumps.reduce((a, b) => (b.m.spread > a.m.spread ? b : a))
     found.push({
@@ -139,7 +144,7 @@ export function lessonsOf(
   }
 
   // The policy mix: austerity in a slump, the rate already at its floor.
-  const mixed = years.filter((y) => y.rate === 0).flatMap((y) => y.members.filter((m) => m.inArea && m.outputGap < -3 && m.deficit > 3).map((m) => ({ m, y: y.year })))
+  const mixed = euro.filter((y) => y.rate === 0).flatMap((y) => y.members.filter((m) => m.inArea && m.outputGap < -3 && m.deficit > 3).map((m) => ({ m, y: y.year })))
   if (mixed.length > 0) {
     const top = mixed.reduce((a, b) => (b.m.outputGap < a.m.outputGap ? b : a))
     found.push({
@@ -151,8 +156,8 @@ export function lessonsOf(
   }
 
   // Internal devaluation: competitiveness regained through wages, slowly.
-  const start = years[0]
-  const end = years[years.length - 1]
+  const start = euro[0]
+  const end = euro[euro.length - 1]
   if (start !== undefined && end !== undefined) {
     for (const m of end.members) {
       const before = start.members.find((p) => p.id === m.id)
@@ -170,7 +175,7 @@ export function lessonsOf(
   }
 
   // The exit.
-  for (const y of years) {
+  for (const y of euro) {
     const previous = outcome.years.find((p) => p.year === y.year - 1)
     for (const m of y.members) {
       const was = previous?.members.find((p) => p.id === m.id)
@@ -187,7 +192,7 @@ export function lessonsOf(
 
   // Asymmetric shocks and transfers (Mundell, Kenen).
   let spreadU = { gap: 0, year: from, high: 'de' as HistoryMemberId, low: 'de' as HistoryMemberId }
-  for (const y of years) {
+  for (const y of euro) {
     const inside = y.members.filter((m) => m.inArea)
     if (inside.length < 2) continue
     const high = inside.reduce((a, b) => (b.unemployment > a.unemployment ? b : a))

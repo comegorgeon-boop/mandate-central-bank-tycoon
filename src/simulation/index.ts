@@ -339,6 +339,7 @@ export {
   encodeArchitecture,
   decodeArchitecture,
   ladderPosition,
+  ladderShown,
   rungOf,
   sovereigntyCost,
   withLever,

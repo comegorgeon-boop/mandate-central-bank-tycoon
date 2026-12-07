@@ -49,3 +49,15 @@ describe('imbalances (PROGRAMME, era 3)', () => {
     expect(lesson?.line).toMatch(/Spain.*Germany/)
   })
 })
+
+describe('a Europe that kept its national currencies', () => {
+  it('lives no theory of one currency: only the credit boom and the doom loop can be named', () => {
+    const national = runHistory({
+      ...HISTORICAL_CHOICES,
+      timeline: HISTORICAL_CHOICES.timeline.map((t) => ({ ...t, architecture: { ...t.architecture, nationalCurrency: 1 } })),
+    })
+    expect(national.years.every((y) => y.currency === 'national')).toBe(true)
+    const ids = campaign(national).flat().map((l) => l.id)
+    for (const id of ids) expect(['credit_boom', 'doom_loop']).toContain(id)
+  })
+})
