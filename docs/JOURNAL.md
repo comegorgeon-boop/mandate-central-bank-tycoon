@@ -2267,3 +2267,41 @@ The prototype routes are retired.
 - the interval and press conference.
 
 An agent is running on each. Naive testers are on the live site, one for the mandate and one for Build Europe.
+
+
+## 72 — Test round 3 on the instrument (deploys b269a411 and d0583a74)
+
+**An outage, 08:50–12:10.** The safety classifier gave no verdict and the 5-hour limit hit, so the first two testers stopped after 3–4 screens. Their findings on home, setup, the briefing and the first Build Europe stop were fixed and deployed in d0583a74:
+- the home sketch now shows the dilemma and how far you turned;
+- setup's pressed switch is your hand;
+- the target window on gauges is green;
+- Build Europe folds history's answer behind "What history did";
+- no meter reads a dark "Little".
+
+**The mandate tester, played in full** on a phone: Fed easy won at meeting 9 (1326), Fed easy forced to resign at meeting 19, and 6 ECB medium meetings.
+
+**Best moments:**
+- The committee's live word on the knob: "you can predict the vote". This was round 2's worst moment, now its best.
+- The priced press conference.
+- The red "Forced resignation" plate with the doing-nothing comparison.
+
+**Worst moments:**
+- ECB inflation without energy read 3.1 at five meetings running, while every reveal said "0.4 pt lower than doing nothing". This is the model: shocks offset the policy. The game said so honestly, but it felt powerless.
+- Thrown into the room by a newswire, onto a wall of academic prose.
+- At the floor, with inflation high, "all with you" on the committee: it described the pre-set order, not the player.
+
+**Fixed now:**
+- The effect never leads on the market path ("market-implied rate, 1 year 0.1 pt higher" read as jargon). When only markets have moved, it says so in words.
+- A won mandate is no longer "beaten by eight" schools that banked more by serving longer. Once you have won, a school beats you only by winning sooner, or as soon with more.
+- A small financial-stress excess reads "stayed near", not "ran above", under "What went well".
+- No "-0.0 %" on the wire.
+- The room's desk opens where this meeting's knob stands.
+
+**Open:**
+- Newswires opening the room without asking.
+- "No dominant shock" above a runaway warning.
+- The "anchor" meter is never explained.
+- Answering the press conference also commits the decision.
+- Easy's "below 3.0" beside the banner's "at 2.0".
+- The digit roller's text for screen readers.
+- An unlabelled "More tools" row.
