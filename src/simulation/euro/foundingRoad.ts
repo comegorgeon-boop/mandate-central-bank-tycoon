@@ -61,6 +61,8 @@ export interface FoundingMove {
   readonly capitalFree?: boolean
   readonly cohesion?: 0 | 1 | 2
   readonly competition?: boolean
+  /** Champions in place of a competition policy (`FoundingPolicy.champions`): the two exclude each other. */
+  readonly champions?: boolean
   /** A government above the nations (the defence and political communities, 1952-54). */
   readonly political?: boolean
   readonly adoptsMajority?: boolean
@@ -163,7 +165,11 @@ export function applyMove(standing: FoundingStanding, move: FoundingMove): Found
   const { political, adoptsMajority, marketMajority, ...policy } = move
   void adoptsMajority
   void marketMajority
-  return { policy: { ...standing.policy, ...policy }, political: standing.political || political === true }
+  const next = { ...standing.policy, ...policy }
+  // Champions and a common competition policy exclude each other: the later move wins.
+  if (policy.champions === true) next.competition = false
+  else if (policy.competition === true) next.champions = false
+  return { policy: next, political: standing.political || political === true }
 }
 
 /** The support a country gives up for a founding move (negative: it gains). */

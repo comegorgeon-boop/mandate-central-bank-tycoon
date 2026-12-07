@@ -32,7 +32,7 @@ docs/CAMPAGNE-EUROPE.md).
 | Scale and competition in a larger market (Krugman) | 1979 | the common and single market rungs | the Balassa line when the ladder stays low | partly |
 | Gains of the single market (Cecchini report) | 1988 | the Single Act stop (1986), the market from 1993 | — | model |
 | Competition policy: merger and state-aid control | 1989 | the 1986 stop: "Police competition from Brussels"; without it the single market loses Cecchini's competition share (30 % of its gain) | the card | built (as a card) |
-| Industrial policy: Airbus, strategic trade (Brander–Spencer; Baldwin–Krugman) | 1970 / 1985 | context only: Europe's own measured gain was close to nil (QUESTIONS #49) | — | context |
+| Industrial policy: Airbus, strategic trade (Brander–Spencer; Baldwin–Krugman; Neven–Seabright) | 1970 / 1985 | the 1986 stop: "Build European champions", which excludes competition policy. The market loses Cecchini's competition share, and the strategic-trade gain is close to nil, as measured for Airbus (QUESTIONS #56) | the card | built (as a card) |
 | The CAP: guaranteed prices, surpluses, budget cost | 1962 | the CAP stop: prices or income aids; the waste counts in the score | — | model |
 | Catching up and convergence (Solow; Ben-David on trade) | 1956 / 1993 | the founding economy: poorer members grow faster, faster inside the market | "Market +X %" on the final screen | partly |
 | Cohesion and structural funds | 1975 / 1988 | the snake stop's regional fund, the Single Act's doubled funds, Maastricht's cohesion card | the card's lines | built |
@@ -69,6 +69,8 @@ docs/CAMPAGNE-EUROPE.md).
 | Next Generation EU, common debt | 2020 | the pandemic stop | the card | built |
 | SURE, European unemployment reinsurance | 2020 | the pandemic and energy stops | the card | built |
 | TPI | 2022 | the energy stop: a spread shield | the card | built |
+| The social chapter: minimum standards at work (the 1989 Charter; Maastricht's protocol without Britain; Amsterdam for all) | 1989 / 1992 / 1997 | the 1997 stop: "A social chapter", or "A social chapter without London". Minimum harmonisation binds only those below the floor; those above gain, since nobody can undercut them (the race to the bottom, Sinn). It moves support, not output (QUESTIONS #56) | the card, and each country's price on medium | built (as a card) |
+| Welfare-state models (Esping-Andersen) | 1990 | each country's social spending prices the social chapter (`SOCIAL_SPENDING`) | — | model |
 | Adequate minimum wages | 2022 | the energy stop: a European minimum wage | the card | built |
 | Draghi report, investment gap | 2024 | the 2024 stop; the sandbox's future | the card; sandbox "Investment gap" | built |
 | Brexit | 2016 | the 2016 stop; British support from 1973 | — | built (as a stop) |
@@ -98,3 +100,5 @@ docs/CAMPAGNE-EUROPE.md).
 The European market, Airbus, competition policy: context and vocabulary,
 not mechanics (BRIEF phase 3 C), unless a link imposes itself. The CAP and
 the single market are mechanics because they move trade and budgets.
+Competition policy and Airbus's champions became cards through Cecchini's
+competition share (QUESTIONS #49, #56).

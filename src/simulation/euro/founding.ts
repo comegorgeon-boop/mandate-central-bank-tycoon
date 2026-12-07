@@ -120,6 +120,17 @@ export interface FoundingPolicy {
    * its national champions and loses Cecchini's competition share.
    */
   readonly competition?: boolean
+  /**
+   * Industrial policy on Airbus's model: governments keep their state aid and
+   * merge their firms into European champions, in place of a common
+   * competition policy. The single market then loses Cecchini's competition
+   * share, as without one. Strategic trade (Brander and Spencer) adds nothing
+   * here: Airbus's measured net gain to Europe is close to nil, a small loss
+   * once the subsidies are counted (Baldwin and Krugman 1988) or a small gain
+   * that went mostly to travellers (Neven and Seabright 1995). The scale a
+   * champion reaches is already in the single market's other shares.
+   */
+  readonly champions?: boolean
 }
 
 export const NO_UNION: FoundingPolicy = { trade: 0, cap: 0, money: 'float', capitalFree: false, cohesion: 0 }
@@ -306,7 +317,7 @@ function integrationGain(choices: FoundingChoices, m: FoundingProfile, year: num
       if (rung === 4) {
         // The competition share comes only once a common competition policy is in force.
         const share = FOUNDING_PARAMS.competitionShare
-        const policed = choices.timeline.find((step) => step.policy.trade >= 4 && step.policy.competition === true)
+        const policed = choices.timeline.find((step) => step.policy.trade >= 4 && step.policy.competition === true && step.policy.champions !== true)
         gain += full * (1 - share) * phased(year - Math.max(first.year, joined))
         if (policed !== undefined && policed.year <= year) gain += full * share * phased(year - Math.max(policed.year, joined))
       } else gain += full * phased(year - Math.max(first.year, joined))

@@ -28,7 +28,7 @@ function strategy(k: number): (view: StopView) => EuropeDecision {
   if (k === 0) return (view) => historyDecision(view.stop, view.facts)
   if (k === 1) return adviserDecision
   return (view) => {
-    const cards = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding) && c.kind !== 'nothing')
+    const cards = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding, view.state) && c.kind !== 'nothing')
     const chosen: string[] = []
     const groups = new Set<string>()
     for (const card of cards) {

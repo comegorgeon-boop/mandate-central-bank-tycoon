@@ -15,7 +15,7 @@ let run: EuropeRun = { seed, decisions: [], start: 1950 }
 run = playBy(
   seed,
   (view) => {
-    const cards = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding))
+    const cards = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding, view.state))
     console.log(`${view.stop.year} ${view.stop.id} | ${momentOf(view)}`)
     console.log(`   members ${view.facts.members.join(',')} money ${view.facts.money} pol ${view.facts.political} euro ${view.facts.euro}`)
     console.log(`   cards: ${cards.map((c) => c.label).join(' / ')}`)
