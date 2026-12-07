@@ -70,7 +70,10 @@ export function Gauge({
   readonly risk?: number
   readonly figure?: string
 }) {
-  const shown = Math.max(0, Math.min(1, share))
+  // A share above zero lights at least one segment: a dark meter labelled
+  // "Little" read as switched off (test round 3).
+  const clamped = Math.max(0, Math.min(1, share))
+  const shown = clamped > 0 ? Math.max(clamped, 1 / 12) : 0
   return (
     <div data-gauge={label} className="eu-gauge" aria-label={`${label}: ${figure === undefined ? '' : `${figure}, `}${word}`}>
       <Meter name={label} value={shown * 100} risk={risk * 100} segments={12} colour={colour} read={word} />
@@ -79,6 +82,7 @@ export function Gauge({
 }
 
 function sovereigntyWord(share: number): string {
+  if (share <= 0) return 'None yet'
   if (share < 0.08) return 'Little'
   if (share < 0.2) return 'Some'
   if (share < 0.35) return 'A lot'

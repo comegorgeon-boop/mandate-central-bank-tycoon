@@ -33,7 +33,10 @@ export function RateSketch() {
   const [move, setMove] = useState(0)
   const points = move / 100
   const infl = INFL_BASE.map((v, i) => v - points * 1.15 * (LAG[i] ?? 0))
-  const jobs = JOBS_BASE.map((v, i) => v + points * 0.55 * (LAG[i] ?? 0))
+  // Steep enough that the biggest raise lands inflation on target and pushes
+  // unemployment over it: the dilemma the headline promises (test round 3:
+  // at full raise the jobs lane still read "on target").
+  const jobs = JOBS_BASE.map((v, i) => v + points * 0.8 * (LAG[i] ?? 0))
   const inflRead = reading(infl[STEPS - 1] ?? 0, INFL.low, INFL.high, 'too high')
   const jobsRead = reading(jobs[STEPS - 1] ?? 0, JOBS.low, JOBS.high, 'too high')
 
@@ -50,7 +53,7 @@ export function RateSketch() {
           valueText={move === 0 ? 'unchanged' : move > 0 ? 'raised' : 'cut'}
         />
         <span className="fr-sketch-hint" aria-hidden="true">
-          {move === 0 ? 'Turn me' : move > 0 ? 'Raised' : 'Cut'}
+          {move === 0 ? 'Turn me' : `${move > 0 ? 'Raised' : 'Cut'} ${(Math.abs(move) / 100).toFixed(2)} pt`}
         </span>
       </div>
       <h2 id="sketch-heading" className="fr-sketch-head">
@@ -74,7 +77,7 @@ export function RateSketch() {
       </div>
       <div className="fr-sketch-foot">
         <LaneLegend />
-        <span>A sketch, not the model.</span>
+        <span>A drawing to try. The game runs the real model.</span>
       </div>
     </section>
   )

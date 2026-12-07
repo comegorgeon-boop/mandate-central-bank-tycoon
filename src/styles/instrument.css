@@ -130,7 +130,9 @@
   position: absolute;
   top: 3px;
   height: 16px;
-  background: var(--color-sheet);
+  /* Green, as the projection's target band (test round 3: a white box and a
+     black tick, and a newcomer could not tell which was the target). */
+  background: color-mix(in srgb, var(--color-state-good) 35%, var(--color-sheet));
   border: 2px solid var(--color-ink-black);
   border-radius: 3px;
 }
