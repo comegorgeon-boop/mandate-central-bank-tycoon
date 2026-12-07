@@ -347,7 +347,7 @@ export function MeetingScreen({
           On `bg-raised` it was cream in papers-on-the-table and carrying
           on-wood text at 3.1:1. */}
       <header className="relative border-b-2 border-edge-strong bg-room px-3 py-1">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
             <p className="text-2xs text-onwood-faint">
               {institution.name} ·{' '}
@@ -371,7 +371,7 @@ export function MeetingScreen({
               {dated !== null ? dated : tenureLine(session)}
             </h1>
           </div>
-          <SettingsPanel className="shrink-0 open:absolute open:right-2 open:top-1 open:z-10 open:w-72" />
+          <SettingsPanel className="shrink-0 open:w-full sm:open:w-72" />
         </div>
       </header>
 
