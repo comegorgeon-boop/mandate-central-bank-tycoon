@@ -6,6 +6,8 @@ import {
 } from '../simulation/index.ts'
 import { useRun } from '../features/game/runContext.ts'
 import { bestByBucket, loadSave, type SavedRun } from '../features/records/storage.ts'
+import { RateSketch } from './front/RateSketch.tsx'
+import './front/front.css'
 
 /**
  * The front door.
@@ -69,149 +71,135 @@ export default function HomePage() {
         : `${getInstitution(saved.institution).shortName}, ${saved.difficulty}`
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-12 text-onwood">
-      <h1 className="font-display text-3xl font-bold text-onwood">
-        Mandate: Central Bank Tycoon
-      </h1>
-      <p className="mt-3 text-base text-onwood-soft">
-        You chair a central bank. You set one rate, you say one thing about it,
-        and you answer for the whole path of the economy at the end. The
-        instrument works and it works slowly, which is the entire problem.
-      </p>
-
-      {saved !== null && (
-        <section
-          aria-labelledby="resume-heading"
-          className="mt-8 rounded-lg border-l-4 border-edge-accent bg-inset p-4"
-        >
-          <h2
-            id="resume-heading"
-            className="text-2xs font-semibold uppercase tracking-[0.14em] text-onwood-faint"
-          >
-            A mandate in progress
-          </h2>
-          <p className="mt-1 text-sm text-onwood">
-            {savedLabel} · seed {saved.seed} · {saved.meetingsServed} meeting
-            {saved.meetingsServed === 1 ? '' : 's'} served.
+    <main className="fr-page">
+      <div className="fr-home">
+        <header className="in-plate in-plate--screws fr-nameplate">
+          <h1 aria-label="Mandate: Central Bank Tycoon">
+            <span className="fr-name">Mandate</span>
+            <span className="fr-subname">Central Bank Tycoon</span>
+          </h1>
+          <p className="fr-pitch">
+            You chair a central bank. You set one rate and answer for the whole
+            economy. It works, and it works slowly: that is the game.
           </p>
-          <button
-            type="button"
-            onClick={carryOn}
-            className="mt-3 rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
-          >
-            Carry on
-          </button>
-          {error !== null && (
-            <p role="alert" className="mt-2 text-xs text-bad-onwood">
-              {error}
-            </p>
+        </header>
+
+        <RateSketch />
+
+        {/* The two big choices, side by side and of equal weight (BRIEF, PHASE
+            2bis, point 1): the euro campaign is the flagship. Both are deck
+            keys; magenta is kept for the player's hand, so only "Carry on",
+            a mandate already in your hands, wears it. `data-start` and
+            `data-campaign-link` are what the tests and the browser tools
+            match on. */}
+        <div className="fr-doors">
+          {saved !== null && (
+            <section aria-labelledby="resume-heading" className="fr-resume">
+              <h2 id="resume-heading" className="sr-only">
+                A mandate in progress
+              </h2>
+              <button type="button" onClick={carryOn} className="in-key in-key--you fr-door w-full">
+                <span className="fr-door-name">Carry on</span>
+                <span className="fr-door-line">
+                  {savedLabel} · seed {saved.seed} · {saved.meetingsServed} meeting
+                  {saved.meetingsServed === 1 ? '' : 's'} served
+                </span>
+              </button>
+              {error !== null && (
+                <p role="alert" className="mt-2 text-xs text-bad">
+                  {error}
+                </p>
+              )}
+            </section>
           )}
-        </section>
-      )}
+          <Link data-start="true" to="/play/setup" className="in-key fr-door">
+            <span className="fr-door-name">
+              {saved === null ? 'Start a mandate' : 'Start a new mandate'}
+            </span>
+            <span className="fr-door-line">Run the Fed or the ECB through one economy.</span>
+          </Link>
+          <Link data-campaign-link="true" to="/campaign" className="in-key fr-door">
+            <span className="fr-door-name">Build Europe</span>
+            <span className="fr-door-line">From 1950 to 2024: trade, money, budget, and maybe a federation.</span>
+          </Link>
+        </div>
 
-      {/* The two big choices, side by side and of equal weight (BRIEF, PHASE
-          2bis, point 1): the euro campaign is the flagship, and it was a
-          small underlined link under the main button. `data-start` and
-          `data-campaign-link` are what the tests and the browser tools
-          match on. */}
-      <div className={`${saved === null ? 'mt-8' : 'mt-4'} grid gap-3 sm:grid-cols-2`}>
-        <Link
-          data-start="true"
-          to="/play/setup"
-          className="block rounded-lg border border-edge-accent bg-accent p-4 text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
-        >
-          <span className="block text-lg font-semibold">
-            {saved === null ? 'Start a mandate' : 'Start a new mandate'}
-          </span>
-          <span className="mt-1 block text-sm">Run the Fed or the ECB through one economy.</span>
-        </Link>
-        <Link
-          data-campaign-link="true"
-          to="/campaign"
-          className="block rounded-lg border border-edge-accent bg-accent p-4 text-on-accent shadow-panel transition-colors hover:bg-accent-onwood"
-        >
-          <span className="block text-lg font-semibold">Build Europe</span>
-          <span className="mt-1 block text-sm">From 1950 to 2024: trade, money, budget — and maybe a federation.</span>
-        </Link>
-      </div>
+        <div className="fr-more grid gap-3">
+          <div className="in-plate fr-folds">
+            {/* Folded: the setup screen asks the same choice. The fold says what it holds (CLAUDE.md). */}
+            <details data-kinds className="ck-fold">
+              <summary>
+                <span className="ck-fold-title">Two kinds of mandate</span>
+                <span className="ck-fold-state">invented or real</span>
+              </summary>
+              <dl className="ck-fold-body fr-fold-body">
+                <dt>An invented economy</dt>
+                <dd>
+                  Pick the Fed or the ECB. Easy has right answers and ends when you
+                  find them; medium pulls two ways at once; hard has none. Past easy,
+                  you serve until you are revoked.
+                </dd>
+                <dt>{countWord(SCENARIOS.length)} that happened</dt>
+                <dd>
+                  {/* Titles hold commas of their own ("One rate, several economies"): a dot between them. */}
+                  {SCENARIOS.map((entry) => entry.title).join(' · ')}. Sourced
+                  figures, and only what was known at the time.
+                </dd>
+              </dl>
+            </details>
 
-      {/* Folded: the setup screen asks the same choice. The fold says what it holds (CLAUDE.md). */}
-      <details data-kinds className="mt-10">
-        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          Two kinds of mandate · <span className="normal-case">invented or real</span>
-        </summary>
-        <dl className="mt-3 space-y-3 text-sm">
-          <div>
-            <dt className="font-medium text-onwood">An invented economy</dt>
-            <dd className="text-onwood-soft">
-              Pick the Fed or the ECB. Easy has right answers and ends when you
-              find them; medium pulls two ways at once; hard has none. Past easy,
-              you serve until you are revoked.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-medium text-onwood">
-              {countWord(SCENARIOS.length)} that happened
-            </dt>
-            <dd className="text-onwood-soft">
-              {/* Titles hold commas of their own ("One rate, several economies"): a dot between them. */}
-              {SCENARIOS.map((entry) => entry.title).join(' · ')}. Sourced
-              figures, and only what was known at the time.
-            </dd>
-          </div>
-        </dl>
-      </details>
-
-      {best.size > 0 && (
-        <section aria-labelledby="best-heading" className="mt-10">
-          <h2 id="best-heading" className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-            Your best, on this device
-          </h2>
-          <ul className="mt-2 space-y-1 text-sm">
-            {[...best.values()]
-              .sort((a, b) => b.score - a.score)
-              .slice(0, 4)
-              .map((entry) => (
-                <li key={entry.bucket} className="flex justify-between gap-4">
-                  <span className="text-onwood-soft">
-                    {entry.scenario !== null
-                      ? (SCENARIOS.find((s) => s.id === entry.scenario)?.title ??
-                        entry.scenario)
-                      : `${getInstitution(entry.institution).shortName}, ${entry.difficulty}`}
+            {best.size > 0 && (
+              <details className="ck-fold">
+                <summary>
+                  <span id="best-heading" className="ck-fold-title">
+                    Your best, on this device
                   </span>
-                  <span className="tabular-nums text-onwood">{entry.score}</span>
-                </li>
-              ))}
-          </ul>
-          <p className="mt-2 text-xs text-onwood-faint">
-            Kept in this browser and nowhere else — there is no account and no
-            online table. Scores from different mandates are not comparable and
-            are never put on one ladder.{' '}
-            <Link to="/records" className="underline hover:text-onwood">
-              All of them
-            </Link>
-            .
+                  <span className="ck-fold-state">{countWord(best.size).toLowerCase()} kept</span>
+                </summary>
+                <div className="ck-fold-body fr-fold-body">
+                  <ul className="fr-best" aria-labelledby="best-heading">
+                    {[...best.values()]
+                      .sort((a, b) => b.score - a.score)
+                      .slice(0, 4)
+                      .map((entry) => (
+                        <li key={entry.bucket}>
+                          <span>
+                            {entry.scenario !== null
+                              ? (SCENARIOS.find((s) => s.id === entry.scenario)?.title ??
+                                entry.scenario)
+                              : `${getInstitution(entry.institution).shortName}, ${entry.difficulty}`}
+                          </span>
+                          <span className="in-num">{entry.score}</span>
+                        </li>
+                      ))}
+                  </ul>
+                  <p className="fr-small mt-2">
+                    Kept in this browser and nowhere else — there is no account and no
+                    online table. Scores from different mandates are not comparable and
+                    are never put on one ladder.{' '}
+                    <Link to="/records" className="underline">
+                      All of them
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </details>
+            )}
+          </div>
+
+          <nav aria-label="About this game" className="fr-links px-1">
+            <Link to="/glossary">Glossary</Link>
+            <Link to="/records">Records</Link>
+            <Link to="/about">What this is, and what it is not</Link>
+          </nav>
+
+          <p className="fr-small max-w-prose px-1">
+            An educational simulation. The economies are models and the newswire is
+            fiction. Not investment advice, and not affiliated with the Federal
+            Reserve, the European Central Bank or any other institution.
           </p>
-        </section>
-      )}
-
-      <nav aria-label="About this game" className="mt-12 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <Link to="/glossary" className="text-onwood-soft underline hover:text-onwood">
-          Glossary
-        </Link>
-        <Link to="/records" className="text-onwood-soft underline hover:text-onwood">
-          Records
-        </Link>
-        <Link to="/about" className="text-onwood-soft underline hover:text-onwood">
-          What this is, and what it is not
-        </Link>
-      </nav>
-
-      <p className="mt-6 text-xs text-onwood-faint">
-        An educational simulation. The economies are models and the newswire is
-        fiction. Not investment advice, and not affiliated with the Federal
-        Reserve, the European Central Bank or any other institution.
-      </p>
+        </div>
+      </div>
     </main>
   )
 }
