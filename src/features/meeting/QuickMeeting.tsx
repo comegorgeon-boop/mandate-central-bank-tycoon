@@ -281,6 +281,10 @@ export function QuickMeeting({
     return { low: z.low, high: z.high ?? z.low }
   }
   const deskFrom = arrivalOf('desk', config) + 1
+  // When your path is doing nothing's all the way (a hold), say so once for
+  // the whole plate: dots sitting in their rings read as "no policy" otherwise.
+  const sameAsNothing = projection !== null && samePath(projection.inflation) && (!has('employment') || samePath(projection.jobs))
+  const expected = priced !== null && has('wager') ? Math.round(priced / range.increment) * range.increment : null
 
   return (
     <motion.section
@@ -294,6 +298,8 @@ export function QuickMeeting({
       {session.state.meetingIndex > 0 && <Recap session={session} counterfactual={counterfactual} />}
 
       <div className="ck">
+        {/* The left column on a wide screen: the situation, then the detail. */}
+        <div className="ck-col ck-col--a">
         {/* ── 1. The situation ── */}
         <div className="ck-sit" aria-label="The situation" role="group">
           <div className="ck-vitals" style={{ ['--vitals' as string]: readings.length }}>
@@ -358,13 +364,16 @@ export function QuickMeeting({
             />
           </div>
         </div>
+        </div>
 
+        {/* The middle column on a wide screen: the projection, then the reserves. */}
+        <div className="ck-col ck-col--b">
         {/* ── 2. The projection ── */}
         {has('tradeoff') && (
           <section className="in-plate in-plate--screws ck-proj" aria-label={`${HORIZON_TITLE}, with you and doing nothing`} data-tradeoff="">
             <div className="ck-proj-head">
               <h2 className="ck-proj-title">{HORIZON_TITLE}</h2>
-              {projection !== null && <LaneLegend />}
+              {projection !== null && (sameAsNothing ? <SameLegend /> : <LaneLegend />)}
             </div>
             {projection !== null && scales !== null ? (
               <>
@@ -441,6 +450,7 @@ export function QuickMeeting({
             )}
           </section>
         )}
+        </div>
 
         {/* ── 4. Your tools ── */}
         <section className="in-plate in-plate--deck ck-tools" aria-label="Your tools">
@@ -463,7 +473,7 @@ export function QuickMeeting({
               onChange={turn}
               label={label}
               valueText={move === 0 ? 'hold' : `${move > 0 ? 'up' : 'down'} ${Math.abs(move)} basis points`}
-              marks={priced !== null && has('wager') ? [{ at: Math.round(priced / range.increment) * range.increment, label: 'priced' }] : []}
+              marks={expected !== null ? [{ at: expected, label: 'priced' }] : []}
             />
             <div className="ck-rate-read">
               <span className="ck-rate-name">{label}</span>
@@ -476,6 +486,13 @@ export function QuickMeeting({
               <span className="ck-rate-after tabular-nums">
                 {move === 0 ? `stays at ${resulting.toFixed(2)} %` : `${currentRate.toFixed(2)} → ${resulting.toFixed(2)} %`}
               </span>
+              {expected !== null && (
+                // The reference for "surprise": the yellow tick on the knob.
+                <span className="ck-rate-expect" data-expected={expected}>
+                  <span className="ck-expect-tick" aria-hidden="true" />
+                  markets expect <b className="tabular-nums">{priced === 0 ? 'a hold' : `${fmt(priced ?? 0, { decimals: 0, sign: true })} bp`}</b>
+                </span>
+              )}
               <span className="ck-steppers">
                 <button type="button" className="in-key" aria-label={`Lower by ${range.increment} basis points`} onClick={() => turn(Math.max(minBp, move - range.increment))}>
                   −
@@ -515,8 +532,8 @@ export function QuickMeeting({
               <div className="ck-deckfolds">
                 <FoldedPanel
                   id="the-book"
-                  title="Against the priced path"
-                  state={priced === null ? 'nothing priced' : stake.beyondPriced ? `${Math.abs(Math.round(move - priced))} bp of surprise` : 'priced in'}
+                  title="Surprising markets"
+                  state={priced === null ? 'nothing priced' : stake.beyondPriced ? `${Math.abs(Math.round(move - priced))} bp ${move > priced ? 'above' : 'below'} them` : 'as expected'}
                 >
                   <Row label="Priced">
                     {priced === null ? <span className="text-ink-faint">—</span> : <RollingNumber value={priced} decimals={0} suffix=" bp" />}
@@ -612,6 +629,25 @@ export function QuickMeeting({
         </section>
       </div>
     </motion.section>
+  )
+}
+
+/** Your path and doing nothing's, the same at every step. */
+function samePath(path: Path): boolean {
+  return path.withYou.every((value, i) => Math.abs(value - (path.without[i] ?? value)) < 0.05)
+}
+
+/** The legend when you hold: one glyph, your dot in its ring, for the whole path. */
+function SameLegend() {
+  return (
+    <span className="ck-legend" data-same-path="">
+      <span>
+        <span className="ck-key-same" aria-hidden="true">
+          <span className="in-key-you" />
+        </span>
+        with you = doing nothing, all the way
+      </span>
+    </span>
   )
 }
 
@@ -762,6 +798,7 @@ export function AnchorLine({ session }: { readonly session: RunSession }) {
       {survey ? 'Belief in the target, surveyed' : 'Belief in the target'}{' '}
       <span className="in-num tabular-nums">{Math.round(anchor.value)} %</span>{' '}
       <span className={word === 'slipping' ? 'font-bold text-bad' : 'font-semibold text-ink'}>{word}</span>
+      <span className="text-ink-soft">: people who expect inflation back on target</span>
     </p>
   )
 }

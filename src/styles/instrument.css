@@ -598,6 +598,10 @@
   grid-template-areas: 'sit' 'proj' 'res' 'tools' 'detail';
 }
 
+/* The two left columns of a wide screen. Below 1180 they dissolve and their
+   parts take their own grid areas. */
+.ck-col { display: contents; }
+
 .ck-sit { grid-area: sit; display: grid; gap: 8px; align-content: start; }
 .ck-detail { grid-area: detail; display: grid; gap: 8px; align-content: start; }
 .ck-detail [data-topic-tabs] [role='tablist'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -692,6 +696,19 @@
 .ck-proj-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 0 8px; }
 .ck-proj-title { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 1rem; }
 .ck-legend { margin-left: auto; display: flex; gap: 12px; font-size: 0.75rem; color: #4a463f; }
+/* Your dot sitting in its ring: the hold's legend, for the whole path. */
+.ck-key-same {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 5px;
+  vertical-align: -3px;
+  border: 2px dashed var(--color-ink-black);
+  border-radius: 50%;
+}
+.ck-key-same .in-key-you { width: 8px; height: 8px; margin: 0; vertical-align: 0; }
+.ck-legend[data-same-path] { font-weight: 700; color: var(--color-ink-black); }
 
 .ck-lanes { display: grid; gap: 10px; }
 .ck-lane-row {
@@ -756,6 +773,10 @@
 .ck-rate-big { font-size: 2.5rem; color: var(--color-sheet); }
 .ck-rate-unit { font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; color: var(--color-on-deck-soft); margin-left: 4px; }
 .ck-rate-after { font-size: 0.75rem; color: var(--color-on-deck-soft); }
+.ck-rate-expect { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--color-on-deck); }
+.ck-rate-expect b { font-family: var(--font-display); font-weight: 800; }
+/* The same yellow tick the knob carries at the priced move. */
+.ck-expect-tick { width: 4px; height: 14px; border-radius: 1px; background: #ffc21a; flex: none; }
 .ck-steppers { display: flex; gap: 6px; }
 .ck-steppers .in-key { width: 48px; font-size: 1.25rem; padding: 4px 0; }
 
@@ -874,7 +895,8 @@
   .in-knob-body { inset: 16px; }
   .in-knob-body::after { height: 20px; top: 5px; }
   .ck-rate-big { font-size: 1.875rem; white-space: nowrap; }
-  .ck-steppers .in-key { width: 44px; }
+  .ck-steppers { gap: 10px; }
+  .ck-steppers .in-key { width: 52px; min-height: 48px; }
   .ck-toolkeys { grid-template-columns: minmax(0, 1fr); }
   .ck-sheet-only { display: block; }
   /* Under the thumb: the knob and the commit key first, the drawer below. */
@@ -907,11 +929,14 @@
 @media (min-width: 1180px) {
   .ck {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(320px, 0.9fr);
-    grid-template-areas:
-      'sit proj tools'
-      'detail res tools';
-    grid-template-rows: auto 1fr;
+    /* Two stacked columns and the deck: no row ties the middle to the left,
+       so neither leaves a hole under the shorter part. */
+    grid-template-areas: 'a b tools';
   }
+  .ck-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; align-self: stretch; }
+  .ck-col--a { grid-area: a; }
+  .ck-col--b { grid-area: b; }
+  .ck-col--b > .ck-res { flex: 1; align-content: start; }
   .ck-vitals { grid-template-columns: minmax(0, 1fr); }
   .ck-vital { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name name' 'fig verdict' 'gauge gauge'; align-items: end; }
   .ck-vital-name { grid-area: name; }
@@ -973,14 +998,16 @@
 
 /* ---------------------------------------------------------------- the effect */
 
-/* The full-screen moment at the next meeting: what your policy did. */
+/* The full-screen moment at the next meeting: what your policy did. The
+   ground is the putty chassis, not an alarm: the figure carries the inflation
+   colour, and a lamp-coloured band carries the verdict (with its word). */
 .in-effect {
   min-height: calc(100dvh - 48px);
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 22px clamp(14px, 5vw, 72px) 28px;
-  background: var(--color-infl);
+  padding: 0 clamp(14px, 5vw, 72px) 28px;
+  background: var(--color-putty);
   color: var(--color-ink-black);
   animation: in-effect-in 320ms var(--ease-out) both;
 }
@@ -988,16 +1015,28 @@
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
+.in-effect-band {
+  height: 10px;
+  margin: 0 calc(-1 * clamp(14px, 5vw, 72px)) 8px;
+  background: var(--color-led-watch);
+  border-bottom: 2px solid var(--color-ink-black);
+}
+.in-effect[data-tone='better'] .in-effect-band { background: var(--color-led-good); }
+.in-effect[data-tone='worse'] .in-effect-band { background: var(--color-led-bad); }
+.in-effect-grid { display: flex; flex-direction: column; gap: 14px; }
+.in-effect-main,
+.in-effect-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .in-effect-kicker { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 1rem; }
-.in-effect-big { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; font-size: clamp(5.5rem, 20vw, 13rem); }
+.in-effect-big { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; font-size: clamp(5.5rem, 20vw, 13rem); color: var(--color-infl-ink); line-height: 0.9; }
 .in-effect-unit { font-family: var(--font-display); font-weight: 800; font-size: 0.3em; padding-bottom: 0.12em; }
-.in-effect-from { font-family: var(--font-display); font-weight: 800; font-size: 0.24em; padding-bottom: 0.2em; }
+.in-effect-from { font-family: var(--font-display); font-weight: 800; font-size: 0.24em; padding-bottom: 0.2em; color: var(--color-ink-black); }
+.in-effect-verdict { align-self: flex-start; }
+.in-effect-verdict .in-verdict { font-size: 0.9375rem; padding: 5px 10px 5px 8px; }
 .in-effect-plate {
   background: var(--color-sheet);
   border: 3px solid var(--color-ink-black);
   border-radius: var(--radius-lg);
   padding: 12px 14px 10px;
-  max-width: 980px;
   display: grid;
   gap: 8px;
 }
@@ -1005,11 +1044,26 @@
   font-family: var(--font-display);
   font-stretch: 105%;
   font-weight: 800;
-  font-size: clamp(1.375rem, 3vw, 2.25rem);
-  line-height: 1.12;
-  max-width: 28ch;
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  max-width: 30ch;
   animation: rise-in 400ms 700ms both var(--ease-out);
 }
+.in-effect-moves { display: grid; }
+.in-effect-move {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--color-rule);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.in-effect-move:first-child { border-top: 0; }
+.in-effect-move .in-arrow { width: 20px; height: 20px; }
+.in-effect-move > .in-effect-move-name:first-child { grid-column: 1 / 3; }
+.in-effect-move .in-num { font-size: 1.25rem; }
 .in-effect-pair { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; font-size: 0.8125rem; font-weight: 600; }
 .in-effect-track { position: relative; height: 26px; margin: 0 12px; overflow-x: clip; overflow-clip-margin: 14px; }
 .in-effect-track::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 2px; background: var(--color-rule); }
@@ -1017,9 +1071,32 @@
 .in-effect-track .in-dot,
 .in-effect-track .in-ghost { top: 13px; left: 0; }
 .in-effect-track .in-dot { background: var(--color-infl); }
-.in-effect-extra { max-width: 980px; }
-.in-effect-extra > details { border: 2px solid var(--color-ink-black); border-radius: var(--radius-md); background: var(--color-sheet); margin-top: 8px; }
+.in-effect-extra { display: grid; gap: 8px; }
+.in-effect-extra > details { border: 2px solid var(--color-ink-black); border-radius: var(--radius-md); background: var(--color-sheet); }
 
+/* Phone: one column; the key under the thumb, after the markets. */
+@media (max-width: 1023px) {
+  .in-effect-grid,
+  .in-effect-main,
+  .in-effect-side { display: contents; }
+  .in-effect-markets { order: 1; }
+  .in-effect-go { order: 2; }
+  .in-effect-extra { order: 3; }
+}
 @media (max-width: 767px) {
-  .in-effect { padding-top: 16px; gap: 10px; }
+  .in-effect { gap: 10px; }
+  .in-effect-band { margin-bottom: 4px; }
+}
+
+/* Desktop: the moment on the left, the comparison and the markets on the right. */
+@media (min-width: 1024px) {
+  .in-effect-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+    max-width: 1320px;
+  }
+  .in-effect-grid { margin-block: auto; }
+  .in-effect-side { padding-top: 34px; }
 }
