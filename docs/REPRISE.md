@@ -17,6 +17,7 @@
 
 `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
 - **Deployed 3fd212c3** (JOURNAL 76): calm reference for market nerves, the exchange rate in per cent, Build Europe's winning final and tablets, no euro words in a Europe without the euro.
+- **Running (JOURNAL 78):** two fix agents from the naive tester's round 4 (`scratchpad/testers/r4/REPORT.md`): mandate contradictions (#57, port 4338) and Build Europe consistency (#58, port 4339). Merge one by one, finish line, deploy. Then: the mid-mandate "Hold" streak on easy (a real decision in meetings 8–13).
 - **Deployed 60ece0ba** (JOURNAL 77, QUESTIONS #56): Build Europe step 3's social and industrial options. Step 3 left: calibration from 1950 (the two misses of #50 stay documented, not bent), the explanations chain, finish. Check the SOCX figures of #56 against a source when online research is allowed.
 - **Earlier, deployed 895992de (main 55ea520 + font fix):** the judges' fix round, the effect's verdict naming what moved, Build Europe's final screen at 8 figures, every font face loaded at start-up. Full finish line green; offline: 0 requests after load on the live site (JOURNAL 74, 75).
 - **Before/after page** (republished after the judges' round, the player notified): https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (slug 81fe6558-a65e-4d25-9222-2c7e60899d48, version 1796665699-72e0, files in `scratchpad/beforeafter/`).
