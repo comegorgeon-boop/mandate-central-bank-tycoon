@@ -13,27 +13,27 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-07, ~08:40 Paris) — INTERFACE SPRINT, START HERE
+## Now (2026-12-07, ~13:30 Paris) — INTERFACE SPRINT, START HERE
 
 `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
-- **Deployed b269a411** (merge c43927e): the instrument interface. JOURNAL 71 has the detail.
-  - Wave 2: the design system, the meeting cockpit and the effect moment.
-  - Wave 3: home, setup, briefing, result and all of Build Europe.
-  - Contrast: 0 failures over the full walk. Offline: clean against the site.
-- Direction D is final (no answer from the player by 04:20).
-- **Running:**
-  - wave 3, the room (desk tabs, advisers, charts, committee), on port 4325;
-  - wave 3, between meetings (interval, press conference, bulletin), on port 4326;
-  - naive testers, round 3, on the live site: a mandate (`scratchpad/tester-r3/`) and Build Europe (`scratchpad/tester-r3-europe/`).
+- **Deployed d0583a74:** the instrument interface (b269a411), plus:
+  - between decisions: the interval with two market readings, the bulletin, and press answers showing their price;
+  - round-3 fixes: the home sketch shows the dilemma; setup's switch; green target windows; Build Europe folds history's answer; no dark "Little".
+  - Contrast: 0 failures. Offline: clean against the site.
+- **Merged, not deployed: the room** (f4ab948): desk tools as one control each, greyed with a reason; chart colours; folds; the area table fits a phone. Its full finish line is running; deploy when green.
+- **An outage, 08:50–12:10.** The safety classifier gave no verdict, then the 5-hour limit hit. Both naive testers of round 3 were cut off after 3–4 screens; their partial reports are in JOURNAL 72.
+- **Running:** both testers again on the live site, a mandate and Build Europe.
 - **Next:**
-  1. Merge the room and the interval one by one, with the full finish line (contrast ~25 min, never rebuild `dist` while it runs), then deploy.
+  1. Deploy the room.
   2. Fix the testers' structural findings.
-  3. Tuesday 9:00: the before/after page (phone and desktop: meeting, effect, result, Build Europe) with the testers' verdict, then notify the player. Before captures are in `scratchpad/wave2/` and `scratchpad/wave3/*/before-*`.
+  3. Tuesday 9:00: the before/after page (phone and desktop: meeting, effect, result, Build Europe) with the testers' verdict, then notify the player. Before captures are in `scratchpad/wave2/before-*` and `scratchpad/wave3/*/before-*`.
 - **Still open:**
-  - on a fragile anchor, leaning banks less than looking through;
-  - with ×2, the hard staff rule ends early more often;
-  - reloading mid-meeting replays the effect screen;
-  - the other tools are keys that open the desk, not live controls on the cockpit.
+  - On a fragile anchor, leaning banks less than looking through.
+  - With ×2, the hard staff rule ends early more often.
+  - Reloading mid-meeting replays the effect screen.
+  - The other tools open the desk rather than being live controls.
+  - The interval's dates are fictional even in history.
+  - Magenta is used for two warnings in the room.
 
 ## Previously (2026-12-05, evening)
 
