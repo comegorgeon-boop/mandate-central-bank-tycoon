@@ -13,24 +13,21 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-07, ~14:20 Paris) — INTERFACE SPRINT, START HERE
+## Now (2026-12-07, evening) — INTERFACE SPRINT, START HERE
 
 `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
-- **Deployed 2b5b8678:**
-  - all of wave 3, including the room and between decisions;
-  - the round-3 fixes (JOURNAL 72);
-  - crisis meetings stay on the cockpit;
-  - the effect and the recap lead only on the mandate's two figures.
-
-  The first deploy attempt failed on `tsc` (dead code: `vitest` does not typecheck). Fixed in e678b8a. **Always run `npx tsc -b` before deploying.**
-- **Merged, not deployed: Build Europe round 4.** Its full finish line is running; deploy when green.
-  - Engine (QUESTIONS #55): the world remembers what you built; Britain's exit is told; veto and majority are exclusive; cards that change nothing are no longer offered.
-  - Interface: odds as a draw, readable years, figures cut, the snake on the instrument, an end screen with a scale.
-- **Open for the player** (QUESTIONS #55): a law alone goes to the Council (0 %), but inside a treaty it can pass at the parliaments. Fixing that changes history's road.
+- **Deployed 1136cdb5:** everything merged so far, including Build Europe round 4. Contrast: 0 failures. Offline: clean against the site.
+- **Before/after page published** and the player notified: https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (files in `scratchpad/beforeafter/`). Naive judges: 4 → 7 and 5 → 7 out of 10 (JOURNAL 73).
+- **Running:** the fix round from the judges, one agent per screen, on ports 4331–4333:
+  - Build Europe on a phone;
+  - the effect and the meeting;
+  - the result.
 - **Next:**
-  1. Deploy round 4.
-  2. Capture "after" on the live site (`scratchpad/final/final.mjs`; Europe from `scratchpad/wave3/europe-r4/tools/cap.mjs`).
-  3. Build the before/after page with the testers' verdict, publish it, notify the player (Tuesday 9:00 at the latest).
+  1. Merge the three one by one.
+  2. Run the full finish line (`npx tsc -b` first; contrast ~25 min, never rebuild `dist` while it runs).
+  3. Deploy.
+  4. Re-capture "after" (`scratchpad/final/final.mjs`), republish the page (slug 81fe6558-a65e-4d25-9222-2c7e60899d48), notify the player.
+- **Open for the player:** QUESTIONS #55. A law alone goes to the Council at 0 %, but can pass inside a treaty.
 - **Still open:**
   - fragile anchor: leaning loses to looking through;
   - the hard staff rule ends early more often under ×2;

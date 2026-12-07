@@ -2327,3 +2327,19 @@ An agent is running on each. Naive testers are on the live site, one for the man
 **Two agents launched:**
 - one on the interface layer (`src/features/campaign/europe/`, the snake, the end screen);
 - one on the euro engine and its texts (the world's memory, 2010, Britain, exclusive veto and majority, duplicate lines, and how much of the score's spread is luck).
+
+
+## 73 — The before/after page, judged
+
+**Deployed 1136cdb5:** Build Europe round 4 (QUESTIONS #55: the world remembers, Britain's exit told, odds as a draw, readable years, the snake on the instrument). Contrast: 0 failures. Offline: clean against the site.
+
+**The before/after page:** https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5. It shows the meeting, effect, result and Build Europe on phone and desktop. The "before" is deploy 59722f70 (merge d499bb4), on the same seed where possible. The player was notified.
+
+**Naive judges, from the captures:**
+- **A novice: 4 → 7/10.** "A spreadsheet turned into a game you'd open twice, but it still drops jargon and empty space at the worst moments."
+- **An economics student: 5 → 7/10.** "Exact numbers were swapped for words and big type in exactly the places a player needs them." The effect screen is prettier but informs less than before.
+
+**Fix round launched,** one agent per screen:
+- Build Europe on a phone: cards first, odds back as figures, "now" and "forecast" labelled;
+- the effect and the meeting: a ground that doesn't alarm, markets inline, the desktop width used, a reference for "surprise", 44 px −/+;
+- the result: gaps coloured by help or hurt, shocks separated from your moves, the biggest loss on the first screen.
