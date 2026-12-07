@@ -1778,3 +1778,57 @@ Historical scenarios never scale their shocks.
 - Under machine load, some long tests hit their timeouts (`storyPremises` 2.2 s alone, against 1.8 s at ×1). They pass when run alone.
 
 **To reverse:** set `EFFECT_GAIN` to 1, which gives the game exactly as before. The test edits can stay. `WORLD_SHOCK_GAIN` is the dial to try amplifying the invented world.
+
+## 55. Build Europe after a second naive playtest: the world remembers what you built (APPLIED — each reversible)
+
+A tester played medium from 1950 (political union in 1950, "One money now" in 1970, Britain in at Rome), then replayed twice, changing only 2010. What follows sorts what was a bug from what was the model. Harnesses: `npx tsx src/simulation/dev/debtStop.ts` (the 2010 stop on that road), `dev/storyRoad.ts` (what each stop says and offers on a road), `dev/luck.ts` (luck against choices). Tests: `src/simulation/euro/storyBuilt.test.ts`.
+
+**1. "The 2010 choice changes nothing": the model's honest answer, shown dishonestly (fixed).** The 2010 choice reaches `runHistory` correctly: on a road without political union its cards span about 70 points (seed `s0`: from −50 for "The ECB buys the debt" to −120 for "Propose nothing"). But once a political union stands, `history.ts` already runs a federal budget at 3, common debt at 2 and the lender of last resort at 2. "Loans with conditions", "Eurobonds" and "The ECB buys the debt" then change nothing, and the spread cap is already at 180 bp. On the tester's road (seeds `s3`, `s5`, `s11`), every 2010 card lands within 1 point of "Propose nothing", except unemployment reinsurance, which moves it up to 16 points. That is why every forecast read the same worst slump. The bug was offering those cards at all.
+- **Decided.** `inForce(architecture)` (exported from `history.ts`, the same mapping the simulation uses) is what `cardAvailable` reads. A card raising a lever a political union already holds is no longer offered, at any stop: the 1992 federal budget and lender, 2008's common stimulus, 2010, 2012's fiscal union, 2020's recovery fund, 2022's spread shield, 2024's common investment.
+- On a federal road, the 2010 and 2012 moments say so: "The federal budget and its central bank already stand behind every member." and "The federal government carries its states' debts."
+
+**2. The world forgets what you built (fixed, with state the engine already had).**
+- **One money signed in 1970** (`facts.money === 'single'`): no 1993 EMS crisis (already gated), no 1998 "Who enters the euro?", no 2001 "Greece asks to join", and no Maastricht opt-outs from a currency already shared. The 1997 moment becomes "One money has run since the 1970s. The governments weigh common limits on deficits." The 1972 moment says "the members already share one money", not "the Six".
+- **Majority voting.** New fact `majority` (`state.qualifiedMajority`). Maastricht's "Majority voting" is not offered where it already stands. The 1965 empty chair and the 2005 Constitution (whose only engine effect is majority voting) are skipped there: the question is settled.
+- **Political union now brings majority voting (an engine change).** Before, it did not: a European government deciding by unanimity, and the tester was offered majority voting again. `signMove` (after 1991) and `playFounding` (before) set `qualifiedMajority` when political union passes. History's road changes only on the seeds where the 1954 army passes (8 of 40 in `dev/foundingRoad.ts`). There, 1988's capital-and-cohesion law now passes by majority (40/40 instead of 32/40), and that harness's founding verdict goes from −104.5 to −100.6. History's mean score over 24 seeds (`dev/luck.ts`, strategy 0) stays at −77. The 1991 roads (`dev/europe.ts`) are unchanged, except federation's lowest 2024 support (uk 40 → 39, dk 48 → 47). **To reverse:** remove `federates` in `signMove` and `(to.political && !from.political)` in `playFounding`.
+
+**3. Britain disappears silently (fixed).** Exits were already voted (`exitVotes`) and recorded (`state.left`, `state.exitVoted`), but never told. `StoryFacts` gains `departed` (who, and the year of the vote) and `lastStop`. `momentOf` now opens the next stop with "In 1988, Britain voted to leave the union." once. One name: `POLITIES` and `FOUNDING_MEMBERS` call it "Britain" (it was "the United Kingdom" there and "Britain" on the cards), and so does the 2016 record line. "The Six" is gone from the stops: the model has five founders (Luxembourg is not modelled), and Britain may join at Rome. It now reads "the founders", "the members" or "the Community". An exit voted after the last stop (the tester's 2024) can only appear on the final screen: the UI must give its year.
+
+**4. "Keep the veto" and "Vote by majority" both signable (fixed in the data).** Both cards carry `group: 'voting'`, so `toggleCard` makes them exclusive.
+
+**5. "Passes: 0 %" on history's own cards that then pass: not rounding, a real inconsistency in the model (measured, not changed).**
+- A card alone that is a law goes to the Council, where a government says no below 40 points of support (odds exactly 0). In a package that becomes a treaty, the same card goes to the parliaments, whose bar is 25 (a logistic). The odds then jump: on the tester's road (seed `s7`), 2012's three history cards each show 0 % alone and 72 % together, and 2020's two show 0 % alone and 82 % together.
+- The fix the model calls for, that a government must agree in the Council before its parliament ratifies, would turn 126 of 4,694 yes votes on history's road from 1950 into noes (40 seeds), and so change history's own road. It is left to the player.
+- **Fixed, a real bug:** under majority voting, a law's preview read "passes 1" whatever the vote. It now uses the vote's own rule: the governments for it weigh 65 % or more, so 1 or 0 (`chanceOfPassing`, tested against `voteAt`).
+- **Added for the screen:** `oddsWith(view, selected, id)`, the package's odds with that card pressed, to show in place of the card-alone odds.
+
+**6. Lines said twice.**
+- The regional fund now reads "A regional fund, from 1975" / "Money for the poorest regions." The result screen appends the date, so it was said twice; a test checks that no card names a year twice.
+- **The Viner line.** `tradeTheory(trade, mine, past)` (`foundingLessons.ts`) says "it did" only at 2 % or more. Otherwise it says "it barely did", or "it did not: by 1990 the market stands at −4 % of output, against history's +8 %". A market reads negative because its gain is net of the farm policy's waste and is amplified as history's plus twice the distance (#54). Flooring it at 0 was tried and dropped: below half of history's gain, every market would read 0, and the course's ordering (nothing < free-trade area < customs union, `founding.test.ts`) would be lost.
+- **The Greece imbalance said twice** came from the chain of causes and the era lesson telling the same mechanism. `lessonsInChain(chain)` (`causes.ts`) gives the lesson ids a chain already tells, to pass as `named`.
+
+**7. Scoring.**
+- *Attribution.* "1957 · Bring Britain in now −314" is a real counterfactual: `weightiestChoices` swaps that one decision for history's, keeps the rest, and replays. On history's road otherwise, Britain in from 1958 is worth between +54 and +68 (8 seeds: more trade in the founding economy). On the tester's road, Britain then shares the 1972 single money, and the cost follows. The "Nothing new" on the result screen is a UI omission: the screen lists the cards that refuse or depart, not `admitAt`. Not changed.
+- *Luck against choices* (`dev/luck.ts`): 24 rule-players × 24 seeds. Each player signs a hashed subset of the available cards, the same on every seed; player 0 is history, player 1 the adviser. The seed draws every ratification and exit referendum.
+
+| | choices | vote draws | draws that depend on the choices | sd of player means | mean sd of one player across seeds |
+|---|---|---|---|---|---|
+| from 1950 | 86 % | 2 % | 12 % | 221 | 61 |
+| from 1991 | 49 % | 6 % | 45 % | 23 | 17.6 |
+
+For history and the adviser, luck is small (sd 8 and 5 from 1950). For players who put large treaties to the vote, it is large: sd 100–260 for 5 of the 24 players from 1950, against a 50-point gap between history and the adviser. Luck mostly matters through the choices: whether a federal treaty passes is a draw, and its stakes are the player's. The table is the same before this section's changes (86/2/12 and 48/5/46). Balance not changed.
+
+**For the UI (not done here; another agent owns `src/features/campaign/europe/`):**
+- The 1990 recap and the final screen take `tradeTheory(standing.policy.trade, mine, past)` in place of `foundingRecap`'s fixed theory. The final screen drops `early.theory`, since the 1990 recap has already shown it.
+- The final screen seeds `named` with `lessonsInChain(why)`.
+- The per-card "Passes" uses `oddsWith(view, selected, card.id)`, and shows "<1 %" rather than "0 %" for a chance above zero.
+- The result screen lists `admitAt` cards ("Bring Britain in now.") as it lists `refuseEntry` ones.
+- "Voted to leave" gives the year: `road.final.exitVoted[id] - 1`.
+
+**To reverse everything else:**
+- Drop the `when`/`momentOn` additions in `europe.ts`.
+- Make `cardAvailable` read `standing` instead of `inForce(standing)`.
+- Remove `group: 'voting'`.
+- Revert the names and the "from 1975" label.
+- Make `chanceOfPassing` return 1 again under majority voting.
+- Strip the exit prefix from `momentOf`.
