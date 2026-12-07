@@ -2174,3 +2174,26 @@ Still open from this round:
 - A favourable shock wearing off now reads "fading, prices +X" in a neutral colour. It used to show a red "prices +", which made "Import route reopens" look like it raised prices.
 - **Not reproduced:** Build Europe's "1950–1990: Market … · history …" line exists only on the final screen. The code recaps each era once (`recapped`). The tester's "about 12 times" may come from their own script; a later tester has to confirm before anyone changes it.
 
+
+## 69 — Interface sprint, wave 1: four cockpits, judged
+
+**Done.** Four prototypes of the same cockpit, on the same data (Fed medium, seed `cockpit-1`, and the 2010 Build Europe stop), each in its own worktree:
+- A, head-up display;
+- B, market terminal;
+- C, mission control;
+- D, "the instrument" (colourful hardware).
+
+They are compared on one page for the player: https://claude.ai/artifact/Gbp7fziJ33arrLhk864EB9.
+
+**Naive testers, from the captures alone:**
+- **Novice ranking: D > C > B > A.** "D is the only one that feels like a toy I want to touch." A reads as stock cyberpunk.
+- **Economics student ranking: B > C > D > A.** B gives the most information per pixel, with honest cost labels.
+- **Summed ranks:** B, C and D tie at 4 and A comes last at 8. The novice breaks the tie: **D**.
+
+**Criticisms to carry into wave 2, whatever the direction:**
+- unlabelled meter numbers on a phone ("61 / 1/4 / 81");
+- the "with you" path vanishes under "doing nothing" when the two coincide (the amplification has to fix this);
+- the Europe "worst year" chart is cryptic;
+- "a bit high" undersells 3.5 % against a 2 % goal;
+- false precision ("3.02");
+- the effect screen's meeting number is off by one.
