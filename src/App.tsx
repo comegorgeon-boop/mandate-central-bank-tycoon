@@ -14,7 +14,6 @@ import MotionLab from './pages/MotionLab.tsx'
 import CampaignPage from './pages/CampaignPage.tsx'
 import ProloguePage from './pages/ProloguePage.tsx'
 import SandboxPage from './pages/SandboxPage.tsx'
-import MeetingD from './prototypes/d/MeetingD.tsx'
 import EuropeD from './prototypes/d/EuropeD.tsx'
 
 function App() {
@@ -37,8 +36,7 @@ function App() {
           {/* A development page, routed like one: reachable by typing it, and
               linked from nowhere. See the comment at the head of MotionLab. */}
           <Route path="/lab" element={<MotionLab />} />
-          {/* Interface sprint, wave 1: prototype D, hidden routes. */}
-          <Route path="/proto/d/meeting" element={<MeetingD />} />
+          {/* Prototype D, Build Europe: hidden route until wave 3 ports it. */}
           <Route path="/proto/d/europe" element={<EuropeD />} />
         </Routes>
       </RunProvider>
