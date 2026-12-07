@@ -244,3 +244,61 @@ export function refusalOfEra(road: EuropeResult, from: number, to: number): Link
   const link = refusalLink(PolityName(blocker.polity), blocker.cost, last.before.support[blocker.polity] ?? 0, last.depth, last.year)
   return link.theory === '' ? null : { text: link.text.replace(' said no', ` said no in ${last.year}`), theory: link.theory }
 }
+
+// ---------------------------------------------------------------- the cockpit's readings (display only)
+
+/** A member's name short enough for a bar row on a phone. */
+export function barName(id: HistoryMemberId): string {
+  if (id === 'east') return 'Baltics'
+  return memberName(id)
+}
+
+export interface CountryNow {
+  readonly id: HistoryMemberId
+  readonly unemployment: number
+  /** Borrowing cost above Germany's, percentage points. */
+  readonly spread: number
+}
+
+/** The members in the euro in `year`, as the situation's bars read them (the aggregate "rest" left out). */
+export function countriesIn(outcome: HistoryOutcome, year: number): readonly CountryNow[] {
+  const y = outcome.years.find((candidate) => candidate.year === year)
+  if (y === undefined) return []
+  return HISTORY_MEMBERS.filter((member) => member.id !== 'rest').flatMap((member) => {
+    const m = y.members.find((candidate) => candidate.id === member.id)
+    return m === undefined || !m.inArea ? [] : [{ id: member.id, unemployment: m.unemployment, spread: Math.max(0, m.spread) / 100 }]
+  })
+}
+
+export interface PeakRow {
+  readonly id: HistoryMemberId
+  /** Worst unemployment from `from` to `to` with the reforms ticked. */
+  readonly yours: number
+  /** The same, if nothing is signed (or, on the moment, in history). */
+  readonly other: number
+}
+
+/** The worst-hit members on two roads: the live projection's rows, and the moment's. */
+export function peakRows(yours: HistoryOutcome, other: HistoryOutcome, from: number, to: number, limit = 4): readonly PeakRow[] {
+  return HISTORY_MEMBERS.filter((member) => member.id !== 'rest')
+    .map((member) => ({ id: member.id, yours: peakOf(yours, member.id, from, to), other: peakOf(other, member.id, from, to) }))
+    .filter((row) => row.yours > 0 || row.other > 0)
+    .sort((a, b) => Math.max(b.yours, b.other) - Math.max(a.yours, a.other))
+    .slice(0, limit)
+}
+
+/**
+ * The projection in one sentence, so the chart never has to be decoded
+ * (testers found the bare "worst year" chart cryptic, JOURNAL 69).
+ */
+export function peakLine(rows: readonly PeakRow[], to: number, ticked: boolean): string {
+  const worst = rows[0]
+  if (worst === undefined) return ''
+  if (!ticked) return `Sign nothing, and ${memberName(worst.id)} reaches ${worst.other.toFixed(0)} % jobless by ${to}.`
+  const moved = [...rows].sort((a, b) => Math.abs(b.yours - b.other) - Math.abs(a.yours - a.other))[0]
+  if (moved === undefined || Math.abs(moved.yours - moved.other) < 0.5) return `By ${to}, these reforms do not change the worst slump.`
+  const diff = Math.round(Math.abs(moved.yours - moved.other))
+  return moved.yours < moved.other
+    ? `Your reforms spare ${memberName(moved.id)} ${diff} ${diff === 1 ? 'point' : 'points'} of unemployment by ${to}.`
+    : `Your reforms cost ${memberName(moved.id)} ${diff} ${diff === 1 ? 'point' : 'points'} of unemployment by ${to}.`
+}
