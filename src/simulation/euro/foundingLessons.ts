@@ -10,7 +10,7 @@
  * Pure. No React, no network, no randomness.
  */
 
-import { FOUNDING_MEMBERS, type FoundingId, type FoundingOutcome, type FoundingPolicy } from './founding.ts'
+import { FOUNDING_MEMBERS, type FoundingId, type FoundingOutcome, type FoundingPolicy, type TradeLevel } from './founding.ts'
 
 export type FoundingLessonId = 'quartet' | 'realignments' | 'barro_gordon' | 'credibility' | 'bruno_sachs' | 'pooled_bank' | 'triffin'
 
@@ -145,4 +145,35 @@ export function foundingLessons(outcome: FoundingOutcome, lastYear = 1990): read
   }
 
   return found.sort((a, b) => b.weight - a.weight).map(({ id, name, line }) => ({ id, name, line }))
+}
+
+/** What a market adds to output, % of GDP, under which the recap says it barely paid. */
+const BARELY = 2
+
+const signed = (x: number): string => (Math.round(x) < 0 ? `−${Math.abs(Math.round(x))}` : `+${Math.round(x)}`)
+
+/**
+ * The founding era's trade theory, told by this run's own market: `mine` and
+ * `past` are what the player's market and history's add to output by 1990,
+ * GDP-weighted %, net of the farm policy's waste (`integrationGain` on
+ * screen). The Viner line used to end "In Europe it did, by far" on every
+ * road with a customs union, right after "your market was −4 %" (QUESTIONS #55).
+ */
+export function tradeTheory(trade: TradeLevel, mine: number, past: number): { readonly id: 'viner' | 'balassa'; readonly name: string; readonly line: string } {
+  if (trade >= 3) {
+    const rule = 'A customs union pays when the trade it creates among its members outweighs the trade it diverts from cheaper outsiders.'
+    const against = `against history’s ${signed(past)} %`
+    const yours =
+      mine >= BARELY
+        ? `In your Europe it did: by 1990 the market adds ${mine.toFixed(0)} % to output.`
+        : mine >= 0
+          ? `In your Europe it barely did: by 1990 the market adds ${mine.toFixed(0)} %, ${against}.`
+          : `In your Europe it did not: by 1990 the market stands at ${signed(mine)} % of output, ${against}.`
+    return { id: 'viner', name: 'Trade creation and diversion (Viner)', line: `${rule} ${yours}` }
+  }
+  return {
+    id: 'balassa',
+    name: 'Balassa’s ladder',
+    line: 'Without a customs union, Europe stays on the lowest rungs: each market keeps its barriers, and the gains of scale and competition (Krugman) stay small.',
+  }
 }

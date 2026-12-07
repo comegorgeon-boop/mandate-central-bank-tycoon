@@ -26,10 +26,12 @@ import {
 import { LEVERS } from './architecture.ts'
 import type { MoneyRegime } from './founding.ts'
 import { HISTORY_1990 } from './foundingRoad.ts'
-import { HISTORICAL_SHOCKS, LAST_YEAR, runHistory, type HistoryMemberId } from './history.ts'
+import { HISTORICAL_SHOCKS, LAST_YEAR, inForce, runHistory, type HistoryMemberId } from './history.ts'
 import {
   BEFORE_MAASTRICHT,
   NO_CRISIS,
+  POLITIES,
+  QUALIFIED_SHARE,
   SUPPORT,
   oddsFor,
   canOptOut,
@@ -109,6 +111,12 @@ export interface StoryFacts {
   readonly inEuro: readonly HistoryMemberId[]
   /** The cards the player signed at each earlier stop. */
   readonly signed: Readonly<Record<string, readonly string[]>>
+  /** Ordinary laws pass by qualified majority (signed, or brought by a government above the nations). */
+  readonly majority: boolean
+  /** Countries that voted themselves out, and the year of the vote. */
+  readonly departed: ReadonlyArray<{ readonly polity: PolityId; readonly year: number }>
+  /** The year of the last stop decided, or null at the first. */
+  readonly lastStop: number | null
 }
 
 export type EraId = 'founding' | 'maastricht' | 'euro' | 'future'
@@ -179,11 +187,12 @@ const NOTHING: ReformCard = {
 
 const isIn = (f: StoryFacts, id: PolityId): boolean => f.members.includes(id)
 
-const SHORT: Partial<Record<PolityId, string>> = { uk: 'Britain', ie: 'Ireland', dk: 'Denmark' }
+/** No single money signed before 1991 (the Werner plan's "one money now" makes it, from 1972). */
+const noMoneyYet = (f: StoryFacts): boolean => f.money !== 'single'
 
 /** "Britain, Ireland and Denmark". */
 function listed(ids: readonly PolityId[]): string {
-  const names = ids.map((id) => SHORT[id] ?? id)
+  const names = ids.map((id) => POLITIES.find((p) => p.id === id)?.name ?? id)
   return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }
 
@@ -208,7 +217,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     effective: 1952,
     cards: [
       { id: 'coal', label: 'Pool coal and steel', brings: 'War between France and Germany becomes materially impossible; one market for two industries.', costs: 'A High Authority decides above the governments.', history: true, found: { trade: 1 }, group: 'trade' },
-      { id: 'fta', label: 'A free-trade area', brings: 'Tariffs fall between the Six, and each keeps its own trade policy.', costs: 'Less trade created than a common market, and no common institutions.', found: { trade: 2 }, group: 'trade' },
+      { id: 'fta', label: 'A free-trade area', brings: 'Tariffs fall between the members, and each keeps its own trade policy.', costs: 'Less trade created than a common market, and no common institutions.', found: { trade: 2 }, group: 'trade' },
     ],
     adviser: ['coal'],
   },
@@ -233,19 +242,19 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     id: 'rome',
     year: 1957,
     title: 'The Treaties of Rome',
-    moment: 'After the army’s failure, the Six try again through the economy.',
+    moment: 'After the army’s failure, the founders try again through the economy.',
     momentOn: (f) =>
       f.political
-        ? 'A European government is signed. Now the Six turn to the economy.'
+        ? 'A European government is signed. Now the founders turn to the economy.'
         : f.signed.edc?.includes('army') === true
-          ? 'After the army’s failure, the Six try again through the economy.'
-          : 'Without a European army, the Six turn to the economy.',
+          ? 'After the army’s failure, the founders try again through the economy.'
+          : 'Without a European army, the founders turn to the economy.',
     record: 'History chose a customs union and a common market, from 1958.',
     era: 'founding',
     crisis: false,
     effective: 1958,
     cards: [
-      { id: 'common-market', label: 'A customs union and common market', brings: 'Trade created among the Six, one external tariff, goods, people and capital moving in time.', costs: 'One trade policy for all; some trade diverted from outsiders.', history: true, found: { trade: 3 }, group: 'trade' },
+      { id: 'common-market', label: 'A customs union and common market', brings: 'Trade created among the members, one external tariff, goods, people and capital moving in time.', costs: 'One trade policy for all; some trade diverted from outsiders.', history: true, found: { trade: 3 }, group: 'trade' },
       { id: 'free-trade', label: 'Free trade only', brings: 'The British choice: tariffs fall, each country keeps its own policy.', costs: 'Smaller gains; no common rules, no common institutions.', found: { trade: 2 }, group: 'trade' },
       { id: 'with-britain', label: 'Bring Britain in now', brings: 'The largest European economy of the time joins the market from the start.', costs: 'London wants free trade, not a union: every later step gets harder.', admitAt: { uk: 1958 } },
     ],
@@ -255,7 +264,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     id: 'cap',
     year: 1962,
     title: 'The Common Agricultural Policy',
-    moment: 'A third of the Six’s workers are still on the land, and food prices swing.',
+    moment: 'A third of the Community’s workers are still on the land, and food prices swing.',
     record: 'History chose guaranteed prices.',
     era: 'founding',
     crisis: false,
@@ -273,9 +282,11 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     record: 'History kept every country’s veto in practice (the Luxembourg compromise).',
     era: 'founding',
     crisis: true,
+    // Majority voting already stands (a government above the nations brings it): no veto left to fight over.
+    when: (f) => !f.majority,
     cards: [
-      { id: 'veto', label: 'Keep the veto', brings: 'France returns; no country is ever outvoted.', costs: 'Every decision needs all; the market stalls for twenty years.', history: true },
-      { id: 'majority', label: 'Vote by majority, as the treaty says', brings: 'Ordinary laws pass without unanimity.', costs: 'A country can be outvoted on what it cares about.', adoptsMajority: true, found: { adoptsMajority: true } },
+      { id: 'veto', label: 'Keep the veto', brings: 'France returns; no country is ever outvoted.', costs: 'Every decision needs all; the market stalls for twenty years.', history: true, group: 'voting' },
+      { id: 'majority', label: 'Vote by majority, as the treaty says', brings: 'Ordinary laws pass without unanimity.', costs: 'A country can be outvoted on what it cares about.', adoptsMajority: true, found: { adoptsMajority: true }, group: 'voting' },
     ],
     adviser: ['veto'],
   },
@@ -289,7 +300,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     crisis: true,
     effective: 1972,
     cards: [
-      { id: 'currency-now', label: 'One money now', brings: 'No more devaluations among the Six.', costs: 'One rate for economies still far apart, and a bank run by governments.', found: { money: 'single' }, group: 'money' },
+      { id: 'currency-now', label: 'One money now', brings: 'No more devaluations among the members.', costs: 'One rate for economies still far apart, and a bank run by governments.', found: { money: 'single' }, group: 'money' },
       { id: 'currency-bank', label: 'One money, with an independent bank', brings: 'The Bundesbank’s credibility for all.', costs: 'More sovereignty still: no government sets the rate.', found: { money: 'single', independent: true }, group: 'money' },
       { id: 'promise', label: 'Promise it for later', brings: 'Each currency keeps its own rate through the storms.', costs: 'No common anchor when Bretton Woods ends.', history: true, group: 'money' },
     ],
@@ -301,7 +312,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     title: 'The snake, and the first enlargement',
     moment: 'The currencies float. Britain, Ireland and Denmark ask to join.',
     momentOn: (f) => {
-      const money = f.money === 'single' ? 'The dollar floats; the Six already share one money.' : 'The currencies float.'
+      const money = f.money === 'single' ? 'The dollar floats; the members already share one money.' : 'The currencies float.'
       const ask = firstCandidates(f)
       return ask.length === 0 ? money : `${money} ${listed(ask)} ask${ask.length === 1 ? 's' : ''} to join.`
     },
@@ -311,7 +322,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     effective: 1972,
     cards: [
       { id: 'band', label: 'Tie the currencies in a band', brings: 'Stable rates inside the market; farm prices protected.', costs: 'A country that inflates more must realign, or leave the band.', history: true, found: { money: 'band' }, when: (f) => f.money !== 'single' },
-      { id: 'funds', label: 'A regional fund', brings: 'Money for the poorest regions, from 1975.', costs: 'The richer members pay.', history: true, found: { cohesion: 1 }, effective: 1975 },
+      { id: 'funds', label: 'A regional fund, from 1975', brings: 'Money for the poorest regions.', costs: 'The richer members pay.', history: true, found: { cohesion: 1 }, effective: 1975 },
       { id: 'no-enlargement', label: 'Keep the three out', brings: 'A smaller union that agrees more easily.', costs: 'Their markets stay outside; their trade is diverted.', refuseEntry: ['uk', 'ie', 'dk'], when: (f) => firstCandidates(f).length === 3 },
       // Britain already in (brought in at Rome): only the two others are at the door.
       { id: 'no-enlargement-two', label: 'Keep Ireland and Denmark out', brings: 'A smaller union that agrees more easily.', costs: 'Their markets stay outside; their trade is diverted.', refuseEntry: ['ie', 'dk'], when: (f) => isIn(f, 'uk') && !isIn(f, 'ie') && !isIn(f, 'dk') },
@@ -369,13 +380,13 @@ const LATER_STOPS: readonly EuropeStop[] = [
     effective: 1999,
     cards: [
       { id: 'euro', label: 'A single currency', brings: 'No more devaluations inside the market; one money, one rate.', costs: 'Each country gives up its own currency and its own rate.', history: true, cap: { nationalCurrency: 0 } },
-      { id: 'opt-outs', label: 'Opt-outs for London and Copenhagen', brings: 'The two most sceptical peoples keep their currencies.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['uk', 'dk'], when: (f) => isIn(f, 'uk') && isIn(f, 'dk') },
-      { id: 'opt-out-uk', label: 'An opt-out for London', brings: 'The most sceptical people keeps its currency.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['uk'], when: (f) => isIn(f, 'uk') && !isIn(f, 'dk') },
-      { id: 'opt-out-dk', label: 'An opt-out for Copenhagen', brings: 'The most sceptical people keeps its currency.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['dk'], when: (f) => isIn(f, 'dk') && !isIn(f, 'uk') },
+      { id: 'opt-outs', label: 'Opt-outs for London and Copenhagen', brings: 'The two most sceptical peoples keep their currencies.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['uk', 'dk'], when: (f) => noMoneyYet(f) && isIn(f, 'uk') && isIn(f, 'dk') },
+      { id: 'opt-out-uk', label: 'An opt-out for London', brings: 'The most sceptical people keeps its currency.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['uk'], when: (f) => noMoneyYet(f) && isIn(f, 'uk') && !isIn(f, 'dk') },
+      { id: 'opt-out-dk', label: 'An opt-out for Copenhagen', brings: 'The most sceptical people keeps its currency.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['dk'], when: (f) => noMoneyYet(f) && isIn(f, 'dk') && !isIn(f, 'uk') },
       { id: 'cohesion', label: 'Cohesion funds', brings: 'Roads, schools and firms where incomes are lowest.', costs: 'A standing bill for the richer members.', history: true, raise: { structuralFunds: 1 } },
       { id: 'budget', label: 'A federal budget', brings: 'Money flows to the member in a slump.', costs: 'The payers’ voters notice; a tax power in Brussels.', raise: { federalBudget: 1 } },
       { id: 'resort', label: 'A lender of last resort', brings: 'A panic cannot push a solvent state out.', costs: 'Governments may borrow more, counting on rescue.', raise: { lastResort: 1 } },
-      { id: 'majority', label: 'Majority voting', brings: 'Ordinary laws pass without unanimity.', costs: 'A country can be outvoted on what it cares about.', adoptsMajority: true },
+      { id: 'majority', label: 'Majority voting', brings: 'Ordinary laws pass without unanimity.', costs: 'A country can be outvoted on what it cares about.', adoptsMajority: true, when: (f) => !f.majority },
     ],
     adviser: ['euro', 'opt-outs', 'opt-out-uk', 'opt-out-dk', 'cohesion'],
   },
@@ -408,7 +419,12 @@ const LATER_STOPS: readonly EuropeStop[] = [
     year: 1997,
     title: 'The Stability Pact',
     moment: 'Germany wants guarantees before giving up the mark.',
-    momentOn: (f) => (f.euro ? 'Germany wants guarantees before giving up the mark.' : 'Without one money, the governments weigh common limits on deficits.'),
+    momentOn: (f) =>
+      f.money === 'single'
+        ? 'One money has run since the 1970s. The governments weigh common limits on deficits.'
+        : f.euro
+          ? 'Germany wants guarantees before giving up the mark.'
+          : 'Without one money, the governments weigh common limits on deficits.',
     record: 'History chose the Pact: deficits under 3 %, debts under 60 %.',
     era: 'maastricht',
     crisis: false,
@@ -430,6 +446,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
     era: 'maastricht',
     crisis: false,
     requiresEuro: true,
+    // One money since the 1970s: every member is already in it, nobody enters.
+    when: noMoneyYet,
     cards: [
       { id: 'eleven', label: 'All eleven', brings: 'A large market with one money.', costs: 'Very different economies on one rate.', history: true, group: 'entry', when: (f) => isIn(f, 'es') && isIn(f, 'pt') },
       { id: 'all', label: 'Every candidate', brings: 'A large market with one money.', costs: 'Very different economies on one rate.', history: true, group: 'entry', when: (f) => !(isIn(f, 'es') && isIn(f, 'pt')) },
@@ -445,7 +463,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
     title: 'Greece asks to join',
     moment: 'Its debt is far over the line; its deficit, it says, is under it.',
     // Greece kept waiting in 1979 never joined the union: it cannot ask for the euro.
-    when: (f) => isIn(f, 'gr'),
+    // With one money since the 1970s, Greece has shared it since it joined.
+    when: (f) => isIn(f, 'gr') && noMoneyYet(f),
     record: 'History admitted Greece.',
     era: 'euro',
     crisis: false,
@@ -482,6 +501,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
     record: 'History put a Constitution to the peoples; France and the Netherlands said no; Lisbon followed.',
     era: 'euro',
     crisis: false,
+    // Its rules are majority voting: where it already stands, there is nothing left to put.
+    when: (f) => !f.majority,
     cards: [
       { id: 'constitution', label: 'The Constitution', brings: 'Majority voting, a president, a foreign minister.', costs: 'It goes to the peoples, who may say no.', history: true, adoptsMajority: true, group: 'treaty' },
       { id: 'modest', label: 'A modest treaty', brings: 'The same voting rules, through the parliaments.', costs: 'Decided over the peoples’ heads.', adoptsMajority: true, parliamentary: true, group: 'treaty' },
@@ -509,6 +530,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
     year: 2010,
     title: 'The debt crisis',
     moment: 'A deficit is revised. Markets ask who is next.',
+    momentOn: (f) =>
+      f.political ? 'A deficit is revised. The federal budget and its central bank already stand behind every member.' : 'A deficit is revised. Markets ask who is next.',
     record: 'History lent under conditions: the EFSF, then the ESM.',
     era: 'euro',
     crisis: true,
@@ -526,7 +549,12 @@ const LATER_STOPS: readonly EuropeStop[] = [
     year: 2012,
     title: 'Whatever it takes?',
     moment: 'Spreads at records. The currency itself is in question.',
-    momentOn: (f) => (f.euro ? 'Spreads at records. The currency itself is in question.' : 'Spreads at records. Some states can no longer borrow.'),
+    momentOn: (f) =>
+      f.political
+        ? 'The slump drags on. The federal government carries its states’ debts.'
+        : f.euro
+          ? 'Spreads at records. The currency itself is in question.'
+          : 'Spreads at records. Some states can no longer borrow.',
     record: 'History tightened the rules, started the banking union, and the ECB promised “whatever it takes”.',
     era: 'euro',
     crisis: true,
@@ -564,7 +592,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     year: 2016,
     title: 'The British question',
     moment: 'British support for the union has collapsed. London calls a referendum.',
-    record: 'History: the United Kingdom voted to leave, by 52 to 48.',
+    record: 'History: Britain voted to leave, by 52 to 48.',
     era: 'euro',
     crisis: false,
     ukStrained: true,
@@ -636,9 +664,25 @@ export function cardsOn(view: StopView): readonly ReformCard[] {
   return cardsOf(view.stop).filter((card) => premiseHolds(card, view.facts))
 }
 
-/** The moment as this road lives it. */
+/**
+ * The moment as this road lives it, opened by what happened since the last
+ * stop that the player did not decide: a country that voted itself out. An
+ * exit is an event the player sees, not a name that drops from the lists.
+ */
 export function momentOf(view: StopView): string {
-  return view.stop.momentOn?.(view.facts) ?? view.stop.moment
+  const moment = view.stop.momentOn?.(view.facts) ?? view.stop.moment
+  const news = exitNews(view.facts)
+  return news === null ? moment : `${news} ${moment}`
+}
+
+/** "In 1987, Britain voted to leave the union." for exits since the last stop, or null. */
+export function exitNews(facts: StoryFacts): string | null {
+  const since = facts.lastStop
+  const fresh = facts.departed.filter((d) => since === null || d.year >= since)
+  if (fresh.length === 0) return null
+  const years = [...new Set(fresh.map((d) => d.year))].sort((a, b) => a - b)
+  const names = listed(fresh.map((d) => d.polity))
+  return `In ${years.join(' and ')}, ${names} voted to leave the union.`
 }
 
 /** The cards on the table at a stop: its own, then the two that are always there. */
@@ -658,7 +702,10 @@ export function cardAvailable(card: ReformCard, standing: Architecture, founding
     return after.political !== founding.political || card.found.adoptsMajority === true || JSON.stringify(after.policy) !== JSON.stringify(founding.policy)
   }
   if (card.raise !== undefined) {
-    return Object.entries(card.raise).some(([lever, level]) => standing[lever as Lever] < (level ?? 0))
+    // What is in force, not only what was signed: a political union already
+    // brings the federal budget, the common debt and the lender of last resort.
+    const held = inForce(standing)
+    return Object.entries(card.raise).some(([lever, level]) => held[lever as Lever] < (level ?? 0))
   }
   if (card.cap !== undefined) {
     return Object.entries(card.cap).some(([lever, level]) => standing[lever as Lever] > (level ?? 0))
@@ -850,6 +897,7 @@ function factsOf(run: EuropeRun, road: EuropeResult, state: PolityState, standin
   const founding = road.founding?.standing ?? (startOf(run) === 1991 ? HISTORY_1990 : null)
   const signed: Record<string, readonly string[]> = {}
   for (const d of run.decisions) signed[d.stop] = d.cards
+  const last = run.decisions.at(-1)
   return {
     members: state.members,
     money: founding?.policy.money ?? 'float',
@@ -857,6 +905,10 @@ function factsOf(run: EuropeRun, road: EuropeResult, state: PolityState, standin
     euro: standing.nationalCurrency === 0 || founding?.policy.money === 'single',
     inEuro: road.outcome.years.at(-1)?.members.filter((m) => m.inArea).map((m) => m.id) ?? [],
     signed,
+    majority: state.qualifiedMajority,
+    // An exit is voted at the end of a year and takes effect on 1 January: `exitVoted` holds the new year.
+    departed: state.left.map((polity) => ({ polity, year: (state.exitVoted[polity] ?? state.year) - 1 })),
+    lastStop: last === undefined ? null : (stopById(last.stop)?.year ?? null),
   }
 }
 
@@ -909,6 +961,31 @@ export interface Preview {
   readonly passes: number
 }
 
+/**
+ * The chance a vote passes, by the rule `voteOn` counts it with: every yes
+ * for a treaty or under unanimity; under majority voting, a law passes when
+ * the governments for it (known in advance) weigh 65 % of the votes. This
+ * used to read 1 for any law under majority voting, which then failed.
+ */
+function chanceOfPassing(state: PolityState, odds: readonly CountryOdds[], treaty: boolean): number {
+  if (treaty || !state.qualifiedMajority) return odds.reduce((p, o) => p * o.odds, 1)
+  const weight = (list: readonly CountryOdds[]) => list.reduce((sum, o) => sum + (POLITIES.find((p) => p.id === o.polity)?.population ?? 0), 0)
+  return weight(odds.filter((o) => o.odds === 1)) >= QUALIFIED_SHARE * weight(odds) - 1e-9 ? 1 : 0
+}
+
+/**
+ * The chance the selection passes with one more card in it: what pressing
+ * that card would do to the package's odds. A card alone can go to a
+ * different vote than the package (a law to the Council, where each
+ * government needs its people's support over 40; inside a treaty, to the
+ * parliaments, with a bar at 25), so its odds alone say little about the
+ * package's (QUESTIONS #55).
+ */
+export function oddsWith(view: StopView, selected: readonly string[], id: string): number {
+  const ids = selected.includes(id) ? selected : [...selected.filter((s) => s !== 'nothing'), id]
+  return previewOf(view, ids).passes
+}
+
 /** What a selection would ask of each country, before it is put. */
 export function previewOf(view: StopView, ids: readonly string[]): Preview {
   const cards = picked(view.stop, ids)
@@ -941,8 +1018,7 @@ export function previewOf(view: StopView, ids: readonly string[]): Preview {
   if (unchanged) return { to, treaty: false, odds: [], passes: 1 }
   const odds = ratificationOdds(state, view.standing, to, view.window, adoptsMajority, [], parliamentary)
   const treaty = isTreaty(view.standing, to, adoptsMajority)
-  const passes = treaty || !state.qualifiedMajority ? odds.reduce((p, o) => p * o.odds, 1) : 1
-  return { to, treaty, odds, passes }
+  return { to, treaty, odds, passes: chanceOfPassing(state, odds, treaty) }
 }
 
 /** The vote at a stop just decided, if anything was put to it. */

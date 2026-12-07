@@ -72,7 +72,7 @@ export default function CampaignPage() {
         onChair={chair}
         otherModes={otherModes}
       />
-      <nav className="mt-10 text-sm text-onwood-soft">
+      <nav className="eu-home mt-10 text-sm text-onwood-soft">
         <Link to="/" className="underline underline-offset-2">
           Home
         </Link>

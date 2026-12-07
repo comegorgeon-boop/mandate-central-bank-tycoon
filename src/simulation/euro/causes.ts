@@ -16,12 +16,33 @@
 
 import type { Architecture } from './architecture.ts'
 import { HISTORY_MEMBERS, type HistoryMemberId, type HistoryOutcome, type MemberYear } from './history.ts'
+import type { LessonId } from './lessons.ts'
 
 export interface Link {
   /** One short sentence with this run's figures. */
   readonly text: string
   /** The theory that predicted it, as a correcteur would expect it named. */
   readonly theory: string
+}
+
+/** The lesson (`lessons.ts`) that tells the same mechanism as a link, by the link's theory. */
+const SAME_AS: Readonly<Record<string, LessonId>> = {
+  imbalances: 'imbalances',
+  Mundell: 'asymmetric_shock',
+  Kenen: 'transfers',
+  'De Grauwe': 'fragility',
+  'the doom loop': 'doom_loop',
+  'the cost of leaving': 'exit_cost',
+}
+
+/**
+ * The lessons a chain already tells: the final screen passes them as named,
+ * so that the same mechanism, with the same country and figure, is not told
+ * twice (a playtester read Greece's imbalance in the chain, then again as a
+ * lesson; QUESTIONS #55).
+ */
+export function lessonsInChain(chain: readonly Link[]): ReadonlySet<LessonId> {
+  return new Set(chain.flatMap((link) => (SAME_AS[link.theory] === undefined ? [] : [SAME_AS[link.theory]!])))
 }
 
 const nameOf = (id: HistoryMemberId): string => HISTORY_MEMBERS.find((m) => m.id === id)?.name ?? id

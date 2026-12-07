@@ -342,6 +342,23 @@ interface Working {
 }
 
 /**
+ * What a signed architecture puts in force. A political union brings a
+ * European government: a real budget, a federal debt and a central bank that
+ * stands behind it (its own effects on budgets and spreads are in the
+ * simulation). A card that raises one of these where a political union
+ * stands changes nothing, and is not offered (`europe.ts`, QUESTIONS #55).
+ */
+export function inForce(signed: Architecture): Architecture {
+  if (signed.politicalUnion !== 1) return signed
+  return {
+    ...signed,
+    federalBudget: Math.max(signed.federalBudget, 3),
+    commonDebt: Math.max(signed.commonDebt, 2),
+    lastResort: Math.max(signed.lastResort, 2),
+  }
+}
+
+/**
  * Runs the area from FIRST_YEAR to `lastYear` (the record ends at LAST_YEAR;
  * the future chapter runs on), as the game shows it.
  *
@@ -470,18 +487,8 @@ function simulateHistory(
 
   for (let year = FIRST_YEAR; year <= lastYear; year += 1) {
     const signed = architectureIn(choices.timeline, year)
-    // A political union brings a European government: a real budget, a
-    // federal debt and a central bank that stands behind it. Its own effects
-    // on budgets and spreads are below.
     const federal = signed.politicalUnion === 1
-    const arch: Architecture = federal
-      ? {
-          ...signed,
-          federalBudget: Math.max(signed.federalBudget, 3),
-          commonDebt: Math.max(signed.commonDebt, 2),
-          lastResort: Math.max(signed.lastResort, 2),
-        }
-      : signed
+    const arch = inForce(signed)
     const national = signed.nationalCurrency === 1
     currency = national ? 'national' : 'euro'
     let devaluedThisYear = 0

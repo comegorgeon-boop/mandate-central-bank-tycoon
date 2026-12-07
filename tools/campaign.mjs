@@ -40,7 +40,8 @@ for (let i = 0; i < 160; i += 1) {
 const final = await page.textContent('[data-final-verdict]')
 console.log(`Construction: ${final}`)
 await page.screenshot({ path: 'captures/construction.png', fullPage: true })
-if (!/ECB chair/.test((await page.textContent('[data-primary]').catch(() => '')) ?? '')) {
+// The chair is a secondary key since round 4 ("Play again" is primary).
+if ((await page.locator('[data-take-chair]').count()) === 0) {
   console.log('No euro in this Europe: no chair to take.')
   await browser.close()
   if (errors.length > 0) {
@@ -51,7 +52,7 @@ if (!/ECB chair/.test((await page.textContent('[data-primary]').catch(() => ''))
   process.exit(0)
 }
 
-await page.click('[data-primary]') // Take the ECB chair — 2010–2012
+await page.click('[data-take-chair]') // Take the ECB chair — 2010–2012
 await enterFirstMeeting(page)
 
 let meetings = 1

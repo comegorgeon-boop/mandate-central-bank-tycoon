@@ -39,13 +39,16 @@ export function Primary({
   children,
   onClick,
   disabled = false,
+  hooks = {},
 }: {
   readonly children: ReactNode
   readonly onClick: () => void
   readonly disabled?: boolean
+  /** Extra `data-*` hooks for tests and tools. */
+  readonly hooks?: Readonly<Record<`data-${string}`, string>>
 }) {
   return (
-    <button type="button" data-primary onClick={onClick} disabled={disabled} className="in-key in-key--you eu-primary">
+    <button type="button" data-primary {...hooks} onClick={onClick} disabled={disabled} className="in-key in-key--you eu-primary">
       {children}
     </button>
   )
@@ -91,7 +94,7 @@ function sovereigntyWord(share: number): string {
 
 export function SovereigntyGauge({ architecture, founding = null }: { readonly architecture: Architecture; readonly founding?: FoundingStanding | null }) {
   const share = sovereigntyShare(architecture, founding)
-  return <Gauge label="Sovereignty given up" share={share} word={sovereigntyWord(share)} colour="var(--color-led-watch)" figure={`${Math.round(share * 100)} %`} />
+  return <Gauge label="Sovereignty given up" share={share} word={sovereigntyWord(share)} colour="var(--color-led-watch)" figure={`${Math.round(share * 100)}\u00a0%`} />
 }
 
 const FOUNDING_RUNG_WORD: Readonly<Record<string, string>> = { '-1': 'National markets', '-0.5': 'Coal and steel' }
