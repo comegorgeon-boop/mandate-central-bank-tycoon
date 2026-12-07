@@ -758,7 +758,8 @@ export function AnchorLine({ session }: { readonly session: RunSession }) {
   const survey = anchor.uncertainty > 0
   return (
     <p data-anchor-line={word} className="in-plate px-3 py-1.5 text-sm text-ink">
-      {survey ? 'The anchor, surveyed' : 'The anchor'}{' '}
+      {/* Named for what it measures (test round 3: "the anchor" was never explained). */}
+      {survey ? 'Belief in the target, surveyed' : 'Belief in the target'}{' '}
       <span className="in-num tabular-nums">{Math.round(anchor.value)} %</span>{' '}
       <span className={word === 'slipping' ? 'font-bold text-bad' : 'font-semibold text-ink'}>{word}</span>
     </p>
