@@ -373,7 +373,7 @@ export function QuickMeeting({
                     <LaneRow kind="jobs" name="Unemployment" path={projection.jobs} scale={scales.jobs} zone={zoneOf('unemployment')} />
                   )}
                 </div>
-                <div className="ck-axis" aria-hidden="true">
+                <div className="ck-axis" aria-hidden="true" data-chart-scale="">
                   <div>
                     <span>now</span>
                     {Array.from({ length: YEARS }, (_, i) => (
@@ -680,7 +680,7 @@ function LaneRow({
   const delta = end - path.without[HORIZON]!
   const same = Math.abs(delta) < 0.05
   return (
-    <div className={`ck-lane-row ck-lane-row--${kind}`}>
+    <div className={kind === 'infl' ? 'ck-lane-row ck-lane-row--infl' : 'ck-lane-row ck-lane-row--jobs'}>
       <span className="ck-lane-name">{name}</span>
       <Lane withYou={path.withYou} without={path.without} min={scale.min} max={scale.max} low={zone.low} high={zone.high} />
       <div className="ck-lane-read">

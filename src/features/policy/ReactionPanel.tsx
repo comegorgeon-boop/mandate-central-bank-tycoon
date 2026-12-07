@@ -142,7 +142,7 @@ export function ReactionPanel({
         </div>
       )}
 
-      <button type="button" onClick={onContinue} data-effect-done="" className="in-key in-key--you self-start px-6 py-3">
+      <button type="button" onClick={onContinue} data-effect-done="" className="in-key self-start px-6 py-3 text-base">
         Continue to the next meeting
       </button>
 
