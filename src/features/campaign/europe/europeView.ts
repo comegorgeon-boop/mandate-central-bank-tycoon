@@ -64,14 +64,13 @@ export const sameGain = (mine: number, past: number): boolean => mine.toFixed(0)
 
 /** The founding era's line and theory (the recap of 1950–1990). */
 /**
- * What the market did to output, as a verb: "adds 8 % to" or "takes 4 % off".
- * Never "adds −4 %" (test round 4). `past` gives the past tense, with no object.
+ * What the market did to output, plainly: "raised it by 8 %", "cut it by 4 %".
+ * Never "adds −4 %" (test round 4), never "takes 8 % off… added 8 %" (judges, wave 3).
  */
-export function marketVerb(gain: number, past = false): string {
+export function marketVerb(gain: number, object = 'it'): string {
   const n = Math.abs(Number(gain.toFixed(0)))
-  if (n === 0) return past ? 'left it unchanged' : 'leaves unchanged'
-  if (gain > 0) return past ? `added ${n}\u00a0%` : `adds ${n}\u00a0% to`
-  return past ? `took ${n}\u00a0% off` : `takes ${n}\u00a0% off`
+  if (n === 0) return `left ${object} unchanged`
+  return gain > 0 ? `raised ${object} by ${n}\u00a0%` : `cut ${object} by ${n}\u00a0%`
 }
 
 /** A signed whole percentage with a true minus and a non-breaking space: "+8 %", "−4 %". */
@@ -92,8 +91,8 @@ export function foundingRecap(
     // The market counts only the trade and farm rungs: the same rungs as history give the same figure,
     // and saying it twice ("8 %… history 8 %") made every other choice look decorative.
     text: sameGain(mine, past)
-      ? `By 1990, the market you built ${marketVerb(mine)} Europe’s output, as much as history’s: your other choices weigh elsewhere.`
-      : `By 1990, the market you built ${marketVerb(mine)} Europe’s output. History’s ${marketVerb(past, true)}.`,
+      ? `By 1990, your market ${marketVerb(mine, 'Europe’s output')}, just as history’s did: your other choices weigh elsewhere.`
+      : `By 1990, your market ${marketVerb(mine, 'Europe’s output')}; history’s ${marketVerb(past)}.`,
     good: mine >= past - 0.5,
     theory,
   }
