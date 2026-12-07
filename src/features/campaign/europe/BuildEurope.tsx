@@ -1417,8 +1417,13 @@ function FinalScreen({
           )}
         </ul>
         {movers.length > 0 && (
-          <div data-movers className="text-sm">
-            <p className="text-ink-soft">What moved it most, each against history’s choice:</p>
+          // Folded, its lid naming the weightiest choice in words (the figure cap, test round 4).
+          <details data-movers className="ck-fold eu-fold--inner text-sm">
+            <summary>
+              <span className="ck-fold-title">What moved it most</span>
+              <span className="ck-fold-state">{movers[0]!.cards.map((c) => c.label).join(', ')}</span>
+            </summary>
+            <p className="ck-fold-body text-ink-soft">Each choice against history’s at the same stop:</p>
             <ul className="eu-list mt-1">
               {movers.map((m) => (
                 <li key={m.stop.id} data-mover={m.stop.id}>
@@ -1432,7 +1437,7 @@ function FinalScreen({
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         )}
       </section>
       {why.length > 0 && (
