@@ -711,7 +711,7 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
             </p>
           </>
         ) : (
-          <p className="text-xs text-ink-soft">Nothing arrived yet: the lag.</p>
+          <p className="text-xs text-ink-soft">{counterfactual?.headline.startsWith('Markets') === true ? 'Markets moved; prices and jobs not yet: the lag.' : 'Nothing arrived yet: the lag.'}</p>
         )}
       </div>
       {year !== null && (
