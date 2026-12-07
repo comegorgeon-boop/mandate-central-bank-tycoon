@@ -4,13 +4,14 @@ import type { FrontPage } from '../../simulation/index.ts'
 import { FrontPagesPanel } from './FrontPagesPanel.tsx'
 import type { RealisedEntry } from './instrumentLedger.ts'
 import type { SettledPromise } from './settledPromise.ts'
-import { callTerms, type CallOutcome, type CommitteeVote, type Institution, type RunConfig, type SeriesId } from '../../simulation/index.ts'
+import { callTerms, type CallOutcome, type CommitteeVote, type RunConfig } from '../../simulation/index.ts'
 import type { CounterfactualLine } from '../meeting/counterfactualLine.ts'
 import { Reveal } from '../meeting/Reveal.tsx'
 import { meetingVerdict, type MeetingVerdict } from '../meeting/verdict.ts'
 import { VotePanel } from '../meeting/VotePanel.tsx'
 import { buildReaction, splitTape } from './reaction.ts'
 import { verdictWords } from './verdictWords.ts'
+import { biggestMoves } from './marketMoves.ts'
 import { RealisedEffectPanel } from './RealisedEffectPanel.tsx'
 import { Odometer, TrendArrow, Verdict, fmt } from '../../components/instrument/parts.tsx'
 import { useReducedMotion } from '../../components/engraving/motion.tsx'
@@ -182,7 +183,14 @@ export function ReactionPanel({
                 markets.map((m) => (
                   <li key={m.id} className="in-effect-move" data-move={m.id}>
                     <TrendArrow heading={m.change > 0 ? 1 : -1} label={m.change > 0 ? 'up' : 'down'} />
-                    <span className="in-effect-move-name">{m.name}</span>
+                    <span className="in-effect-move-name">
+                      {m.name}
+                      {m.reference !== null && (
+                        <span className="in-effect-move-ref" data-move-ref="">
+                          {m.reference}
+                        </span>
+                      )}
+                    </span>
                     <span className="in-num tabular-nums">{m.text}</span>
                   </li>
                 ))
@@ -300,63 +308,6 @@ const VERDICT: Record<MeetingVerdict, 'good' | 'watch' | 'bad'> = {
   better: 'good',
   worse: 'bad',
   mixed: 'watch',
-}
-
-/**
- * The markets that answer the same day, in plain names, with the size of a
- * move a newcomer would call "a move" — so the ranking compares a yield and
- * a share index on one footing. Equities are compared in per cent.
- */
-const MARKETS: readonly {
-  readonly id: SeriesId
-  readonly name: (institution: Institution, change: number) => string
-  readonly unit: number
-  readonly kind: 'pt' | 'pct' | 'index' | 'stress'
-}[] = [
-  { id: 'long_rate', name: () => '10-year yield', unit: 0.1, kind: 'pt' },
-  { id: 'equity_index', name: () => 'Shares', unit: 1, kind: 'pct' },
-  // A volatility index has no unit a newcomer can read ("Market jitters
-  // +2.9", judges, winter 2026): the word carries the meaning, the figure
-  // stays exact, in the index's own points.
-  { id: 'market_volatility', name: (_, change) => (change > 0 ? 'Markets more nervous' : 'Markets calmer'), unit: 1, kind: 'stress' },
-  { id: 'exchange_rate', name: (institution) => (institution === 'ecb' ? 'The euro' : 'The dollar'), unit: 0.5, kind: 'index' },
-  { id: 'credit_spread', name: () => 'Company borrowing costs', unit: 0.05, kind: 'pt' },
-  { id: 'market_expected_rate', name: () => 'Rates markets expect', unit: 0.1, kind: 'pt' },
-  { id: 'inflation_expectations_1y', name: () => 'Inflation people expect', unit: 0.05, kind: 'pt' },
-]
-
-interface MarketMove {
-  readonly id: SeriesId
-  readonly name: string
-  readonly change: number
-  readonly text: string
-}
-
-/** The two biggest same-day moves, biggest first. Nothing that did not move. */
-function biggestMoves(before: ObservationSet, onTheDay: ObservationSet, institution: Institution, count = 2): readonly MarketMove[] {
-  const moves: (MarketMove & { readonly size: number })[] = []
-  for (const market of MARKETS) {
-    const then = before.indicators[market.id]?.value ?? null
-    const now = onTheDay.indicators[market.id]?.value ?? null
-    if (then === null || now === null) continue
-    const raw = now - then
-    const change = market.kind === 'pct' ? (then === 0 ? 0 : (raw / then) * 100) : raw
-    const text =
-      market.kind === 'pt'
-        ? `${fmt(change, { decimals: 2, sign: true })} pt`
-        : market.kind === 'pct'
-          ? `${fmt(change, { sign: true })} %`
-          : market.kind === 'stress'
-            ? `${fmt(change, { sign: true })} pts`
-            : fmt(change, { sign: true })
-    // Rounded to nothing is not a move.
-    if (/^[+−-]?[0.]+( pts?| %)?$/.test(text)) continue
-    moves.push({ id: market.id, name: market.name(institution, change), change, text, size: Math.abs(change) / market.unit })
-  }
-  return moves
-    .sort((a, b) => b.size - a.size)
-    .slice(0, count)
-    .map(({ id, name, change, text }) => ({ id, name, change, text }))
 }
 
 /**

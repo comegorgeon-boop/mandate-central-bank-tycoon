@@ -264,6 +264,10 @@ describe('the eras and the grand recap', () => {
     expect(q('[data-take-chair]')?.textContent).toMatch(/^Take the ECB chair/)
     // The score has a scale.
     expect(q('[data-final-scale]')?.textContent).toMatch(/^0 is history’s road/)
+    // A win has its reason under the score (the choice that earned most), not a void where the causes of a loss go.
+    expect(q('[data-why]')).toBeNull()
+    expect(q('[data-why-better] [data-mover]')?.textContent).toMatch(/^\d{4} · .+[+−]\d+$/)
+    expect(q('[data-no-euro]')).toBeNull()
   }, 30_000)
 
   it('from 1950: the Schuman Declaration first, a recap of the founding decades, then Maastricht', () => {

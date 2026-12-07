@@ -43,6 +43,7 @@ import {
   type OnRefusal,
   type PolityId,
   type ReformCard,
+  type WeighedChoice,
   type StopView,
   economicChain,
   lessonsInChain,
@@ -1342,6 +1343,22 @@ function CountUp({ to }: { readonly to: number }) {
   return <span className="in-num eu-score-num">{shown > 0 ? `+${shown}` : shown < 0 ? `−${-shown}` : '0'}</span>
 }
 
+/** One choice weighed against history's at its stop: the year and the cards, then the points it moved. */
+function Mover({ mover, lead = false }: { readonly mover: WeighedChoice; readonly lead?: boolean }) {
+  const points = Math.round(Math.abs(mover.points))
+  return (
+    <li data-mover={mover.stop.id} className={lead ? 'eu-lead-row' : undefined}>
+      <span className="text-ink">
+        {mover.stop.year} · {mover.cards.map((c) => c.label).join(', ')}
+      </span>
+      <span className={`in-num ${lead ? 'eu-lead-num ' : ''}${mover.points > 0 ? 'text-good' : 'text-bad'}`}>
+        {mover.points > 0 ? '+' : '−'}
+        {points}
+      </span>
+    </li>
+  )
+}
+
 function FinalScreen({
   run,
   chapters,
@@ -1404,6 +1421,7 @@ function FinalScreen({
 
   // The choices that moved the score most, each against history's at the same stop (QUESTIONS #53).
   const movers = useMemo(() => weightiestChoices(run), [run])
+  const [leader, ...others] = movers
   // A desktop has the room the phone has not: there the eras and the causes start open (the figure cap is the phone's).
   const [roomy] = useState(() => globalThis.matchMedia?.('(min-width: 1024px)').matches === true)
   const [first, ...rest] = euro ? chapters : []
@@ -1482,7 +1500,7 @@ function FinalScreen({
                 )}
               </ul>
             </details>
-            {movers.length > 0 && (
+            {movers.length > 0 && !better && (
               // Folded, its lid naming the weightiest choice in words (the figure cap, test round 4).
               <details data-movers className="ck-fold eu-fold--inner text-sm">
                 <summary>
@@ -1507,6 +1525,32 @@ function FinalScreen({
             )}
           </div>
         </section>
+        {better && leader !== undefined && (
+          // A run that beats history had no reason under its score: "why it cost more" is for a
+          // loss, and the left column ended in a void (leftovers, winter 2026). The win's reason is
+          // the choice that earned the most against history's at the same stop, open; the rest fold
+          // under a count in one word.
+          <section data-movers data-why-better className="in-plate eu-plate" aria-label="What made the difference">
+            <h2 className="eu-plate-title">What made the difference</h2>
+            <ul className="eu-lead">
+              <Mover mover={leader} lead />
+            </ul>
+            {others.length > 0 && (
+              <details data-more-movers open={roomy || undefined} className="ck-fold eu-fold--inner text-sm">
+                <summary>
+                  <span className="ck-fold-title">More choices that counted</span>
+                  <span className="ck-fold-state">{COUNT_WORD[others.length] ?? 'More'}</span>
+                </summary>
+                <ul className="eu-list ck-fold-body">
+                  {others.map((m) => (
+                    <Mover key={m.stop.id} mover={m} />
+                  ))}
+                </ul>
+              </details>
+            )}
+            <p className="eu-note">Each against history’s choice at the same stop, the rest of your road kept.</p>
+          </section>
+        )}
         {cause !== undefined && (
           // Why it cost more: the first link open, the rest folded under a count in one word.
           <section data-why className="in-plate eu-plate" aria-label="Why it cost more">
@@ -1577,6 +1621,12 @@ function FinalScreen({
               ))}
             </div>
           </div>
+        )}
+        {!euro && (
+          // Without the euro the chair is not offered, and the screen used to fall silent about why.
+          <p data-no-euro className="eu-note">
+            Your Europe kept its national currencies, so there is no euro crisis to chair.
+          </p>
         )}
         <p className="text-center">
           <Link to="/campaign/sandbox" data-open-sandbox className="eu-link">
