@@ -10,6 +10,7 @@ import { Reveal } from '../meeting/Reveal.tsx'
 import { meetingVerdict, type MeetingVerdict } from '../meeting/verdict.ts'
 import { VotePanel } from '../meeting/VotePanel.tsx'
 import { buildReaction, splitTape } from './reaction.ts'
+import { verdictWords } from './verdictWords.ts'
 import { RealisedEffectPanel } from './RealisedEffectPanel.tsx'
 import { Odometer, TrendArrow, Verdict, fmt } from '../../components/instrument/parts.tsx'
 import { useReducedMotion } from '../../components/engraving/motion.tsx'
@@ -83,6 +84,7 @@ export function ReactionPanel({
 
   const held = coreNow !== null && coreBefore !== null && Math.abs(coreNow - coreBefore) < 0.05
   const tone = VERDICT[verdict]
+  const toneWords = useMemo(() => verdictWords(before, current, config), [before, current, config])
   const markets = useMemo(() => biggestMoves(before, onTheDay, config.institution), [before, onTheDay, config.institution])
   const voted = vote.ballots.length > 0 && vote.headline !== null
 
@@ -106,7 +108,7 @@ export function ReactionPanel({
             </div>
           )}
           <span className="in-effect-verdict">
-            <Verdict state={tone.state} word={tone.word} />
+            <Verdict state={tone} word={toneWords} />
           </span>
 
           <p className="in-effect-line">
@@ -290,11 +292,14 @@ export function ReactionPanel({
   )
 }
 
-/** The verdict as a lamp and a word, never colour alone. */
-const VERDICT: Record<MeetingVerdict, { readonly state: 'good' | 'watch' | 'bad'; readonly word: string }> = {
-  better: { state: 'good', word: 'closer to your goal' },
-  worse: { state: 'bad', word: 'further from your goal' },
-  mixed: { state: 'watch', word: 'no clear change yet' },
+/**
+ * The verdict's lamp. Its words (`verdictWords`) name which figure moved, so
+ * the tag cannot seem to contradict the big figure beside it.
+ */
+const VERDICT: Record<MeetingVerdict, 'good' | 'watch' | 'bad'> = {
+  better: 'good',
+  worse: 'bad',
+  mixed: 'watch',
 }
 
 /**
@@ -302,10 +307,18 @@ const VERDICT: Record<MeetingVerdict, { readonly state: 'good' | 'watch' | 'bad'
  * move a newcomer would call "a move" — so the ranking compares a yield and
  * a share index on one footing. Equities are compared in per cent.
  */
-const MARKETS: readonly { readonly id: SeriesId; readonly name: (institution: Institution) => string; readonly unit: number; readonly kind: 'pt' | 'pct' | 'index' }[] = [
+const MARKETS: readonly {
+  readonly id: SeriesId
+  readonly name: (institution: Institution, change: number) => string
+  readonly unit: number
+  readonly kind: 'pt' | 'pct' | 'index' | 'stress'
+}[] = [
   { id: 'long_rate', name: () => '10-year yield', unit: 0.1, kind: 'pt' },
   { id: 'equity_index', name: () => 'Shares', unit: 1, kind: 'pct' },
-  { id: 'market_volatility', name: () => 'Market jitters', unit: 1, kind: 'index' },
+  // A volatility index has no unit a newcomer can read ("Market jitters
+  // +2.9", judges, winter 2026): the word carries the meaning, the figure
+  // stays exact, in the index's own points.
+  { id: 'market_volatility', name: (_, change) => (change > 0 ? 'Markets more nervous' : 'Markets calmer'), unit: 1, kind: 'stress' },
   { id: 'exchange_rate', name: (institution) => (institution === 'ecb' ? 'The euro' : 'The dollar'), unit: 0.5, kind: 'index' },
   { id: 'credit_spread', name: () => 'Company borrowing costs', unit: 0.05, kind: 'pt' },
   { id: 'market_expected_rate', name: () => 'Rates markets expect', unit: 0.1, kind: 'pt' },
@@ -328,10 +341,17 @@ function biggestMoves(before: ObservationSet, onTheDay: ObservationSet, institut
     if (then === null || now === null) continue
     const raw = now - then
     const change = market.kind === 'pct' ? (then === 0 ? 0 : (raw / then) * 100) : raw
-    const text = market.kind === 'pt' ? `${fmt(change, { decimals: 2, sign: true })} pt` : market.kind === 'pct' ? `${fmt(change, { sign: true })} %` : fmt(change, { sign: true })
+    const text =
+      market.kind === 'pt'
+        ? `${fmt(change, { decimals: 2, sign: true })} pt`
+        : market.kind === 'pct'
+          ? `${fmt(change, { sign: true })} %`
+          : market.kind === 'stress'
+            ? `${fmt(change, { sign: true })} pts`
+            : fmt(change, { sign: true })
     // Rounded to nothing is not a move.
-    if (/^[0.]+( pt| %)?$/.test(text)) continue
-    moves.push({ id: market.id, name: market.name(institution), change, text, size: Math.abs(change) / market.unit })
+    if (/^[+−-]?[0.]+( pts?| %)?$/.test(text)) continue
+    moves.push({ id: market.id, name: market.name(institution, change), change, text, size: Math.abs(change) / market.unit })
   }
   return moves
     .sort((a, b) => b.size - a.size)
