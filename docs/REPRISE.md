@@ -13,27 +13,30 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-07, ~13:30 Paris) — INTERFACE SPRINT, START HERE
+## Now (2026-12-07, ~14:20 Paris) — INTERFACE SPRINT, START HERE
 
 `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
-- **Deployed d0583a74:** the instrument interface (b269a411), plus:
-  - between decisions: the interval with two market readings, the bulletin, and press answers showing their price;
-  - round-3 fixes: the home sketch shows the dilemma; setup's switch; green target windows; Build Europe folds history's answer; no dark "Little".
-  - Contrast: 0 failures. Offline: clean against the site.
-- **Merged, not deployed: the room** (f4ab948): desk tools as one control each, greyed with a reason; chart colours; folds; the area table fits a phone. Its full finish line is running; deploy when green.
-- **An outage, 08:50–12:10.** The safety classifier gave no verdict, then the 5-hour limit hit. Both naive testers of round 3 were cut off after 3–4 screens; their partial reports are in JOURNAL 72.
-- **Running:** both testers again on the live site, a mandate and Build Europe.
+- **Deployed 2b5b8678:**
+  - all of wave 3, including the room and between decisions;
+  - the round-3 fixes (JOURNAL 72);
+  - crisis meetings stay on the cockpit;
+  - the effect and the recap lead only on the mandate's two figures.
+
+  The first deploy attempt failed on `tsc` (dead code: `vitest` does not typecheck). Fixed in e678b8a. **Always run `npx tsc -b` before deploying.**
+- **Merged, not deployed: Build Europe round 4.** Its full finish line is running; deploy when green.
+  - Engine (QUESTIONS #55): the world remembers what you built; Britain's exit is told; veto and majority are exclusive; cards that change nothing are no longer offered.
+  - Interface: odds as a draw, readable years, figures cut, the snake on the instrument, an end screen with a scale.
+- **Open for the player** (QUESTIONS #55): a law alone goes to the Council (0 %), but inside a treaty it can pass at the parliaments. Fixing that changes history's road.
 - **Next:**
-  1. Deploy the room.
-  2. Fix the testers' structural findings.
-  3. Tuesday 9:00: the before/after page (phone and desktop: meeting, effect, result, Build Europe) with the testers' verdict, then notify the player. Before captures are in `scratchpad/wave2/before-*` and `scratchpad/wave3/*/before-*`.
+  1. Deploy round 4.
+  2. Capture "after" on the live site (`scratchpad/final/final.mjs`; Europe from `scratchpad/wave3/europe-r4/tools/cap.mjs`).
+  3. Build the before/after page with the testers' verdict, publish it, notify the player (Tuesday 9:00 at the latest).
 - **Still open:**
-  - On a fragile anchor, leaning banks less than looking through.
-  - With ×2, the hard staff rule ends early more often.
-  - Reloading mid-meeting replays the effect screen.
-  - The other tools open the desk rather than being live controls.
-  - The interval's dates are fictional even in history.
-  - Magenta is used for two warnings in the room.
+  - fragile anchor: leaning loses to looking through;
+  - the hard staff rule ends early more often under ×2;
+  - reload replays the effect;
+  - Build Europe's final screen carries 28 figures;
+  - the interval's dates are fictional in history.
 
 ## Previously (2026-12-05, evening)
 
