@@ -49,9 +49,9 @@ export function AimDisclosure({
   return (
     <details
       data-aim=""
-      className="border-b border-edge bg-raised px-3 py-1.5 [&[open]]:pb-3"
+      className="border-b-2 border-edge-strong bg-panel px-3 py-1 text-ink [&[open]]:pb-3"
     >
-      <summary className="cursor-pointer list-none font-mono text-2xs uppercase tracking-[0.16em] text-ink-faint hover:text-ink-soft">
+      <summary className="cursor-pointer list-none font-display text-xs font-bold text-ink-soft hover:text-ink">
         <span className="underline decoration-dotted underline-offset-2">
           What am I trying to do?
         </span>
@@ -62,8 +62,8 @@ export function AimDisclosure({
         <p
           className={
             compact
-              ? 'mb-2.5 font-mono text-xs text-ink-soft'
-              : 'mb-3 font-mono text-sm text-ink-soft'
+              ? 'mb-2.5 text-xs text-ink-soft'
+              : 'mb-3 text-sm text-ink-soft'
           }
         >
           {aimLine(config)}

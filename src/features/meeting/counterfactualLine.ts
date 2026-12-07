@@ -50,6 +50,9 @@ export interface CounterfactualLine {
     readonly decimals: number
     readonly unit: string
     readonly series: string
+    /** Where it is, and where it would be had you done nothing. */
+    readonly actual: number
+    readonly counterfactual: number
   } | null
 }
 
@@ -145,7 +148,7 @@ export function counterfactualLine(
     headline,
     detail,
     // A difference between two percentages is in points: "+0.92 %" read as a rate.
-    figure: { value: lead.total, decimals: lead.decimals, unit: unit === '%' ? 'pt' : unit, series: noun },
+    figure: { value: lead.total, decimals: lead.decimals, unit: unit === '%' ? 'pt' : unit, series: noun, actual: lead.actual, counterfactual: lead.counterfactual },
   }
 }
 

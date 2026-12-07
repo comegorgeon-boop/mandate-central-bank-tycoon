@@ -18,7 +18,7 @@ import { getDifficulty, projectSeries, type PolicyPackage, type RunSession } fro
  */
 
 // Eight, not four (QUESTIONS #52): a rate peaks quarters after it is made, and
-// at four meetings +100 bp read as −0.1 — a tester saw "+350 bp: −0.3" and
+// at four meetings (half a year) +100 bp read as −0.1 — a tester saw "+350 bp: −0.3" and
 // concluded the rate did nothing. At eight it is −0.3 per 100 bp.
 const HORIZON = 8
 
@@ -40,7 +40,7 @@ export function TradeOff({ session, move }: { readonly session: RunSession; read
     <div data-tradeoff="" className="px-2 py-1.5">
       <p className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-faint">
         {/* In words: "8" was a figure on a phone screen capped at 13. */}
-        In two years{move === 0 ? '' : ', against holding'}
+        A year out{move === 0 ? '' : ', against holding'}
       </p>
       <ul className="mt-1 space-y-1">
         {series.map((entry) => {
