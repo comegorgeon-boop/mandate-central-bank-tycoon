@@ -629,8 +629,28 @@ main:has(.eu-wide) .eu-home {
 .eu-final .eu-fold--inner > summary { padding: 9px 0 1px; }
 .eu-final .eu-fold--inner .eu-list li:first-child { border-top: 0; }
 .eu-final .ck-fold-body.eu-list { padding: 4px 0 0; }
+.eu-final .eu-list li { align-items: baseline; }
 
-@media (min-width: 1024px) {
+/* A win's reason: the choice that earned most, its points large on the left
+   (in the good ink, with their sign), the stop and its cards beside them. The
+   DOM keeps the reading order "1986 · cards +20"; only the box moves. */
+.eu-lead-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 14px;
+  font-family: var(--font-display);
+  font-stretch: 104%;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+.eu-lead-num { order: -1; font-size: 2.75rem; line-height: 0.95; letter-spacing: -0.02em; }
+
+/* Tablet and up: two columns, the verdict and its reasons on the left, the
+   union and what to do next on the right. A tablet had the phone's single
+   narrow column, half its width unused (leftovers, winter 2026). */
+@media (min-width: 768px) {
   .eu-final {
     --eu-w: min(calc(100vw - 48px), 1200px);
     width: var(--eu-w);
@@ -641,9 +661,13 @@ main:has(.eu-wide) .eu-home {
   }
   .eu-final-main,
   .eu-final-side { gap: 14px; }
-  .eu-score-num { font-size: 4.5rem; }
+  .eu-final .eu-year--long { font-size: clamp(2.75rem, calc(6.2vw - 4px), 4rem); }
 }
 @media (min-width: 1024px) {
+  .eu-score-num { font-size: 4.5rem; }
+  .eu-lead-num { font-size: 3.5rem; }
+}
+@media (min-width: 768px) {
   main:has(.eu-final) .eu-home {
     --eu-w: min(calc(100vw - 48px), 1200px);
     width: var(--eu-w);
