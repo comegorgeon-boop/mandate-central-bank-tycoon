@@ -7,8 +7,8 @@ import { inflationTargetFor, sustainableRateFor, type ObservationSet, type RunCo
  * figures the mandate scores. The screen's big figure is inflation *without*
  * energy. A bare "closer to your goal" beside "3.0 % held" puzzled a newcomer
  * (judges, winter 2026): the tag was true, but about numbers the screen did
- * not show. So the tag now says which of the two moved — "unemployment closer
- * to target", "inflation with energy further from target" — and stays exactly
+ * not show. So the tag now says which of the two moved — "jobs closer
+ * to target", "all prices further from target" (headline inflation, energy included) — and stays exactly
  * as true as the lamp, because it reads the same figures with the same
  * threshold.
  */
@@ -17,8 +17,8 @@ import { inflationTargetFor, sustainableRateFor, type ObservationSet, type RunCo
 const NOISE = 0.05
 
 const NAMES = {
-  headline_inflation: 'inflation with energy',
-  unemployment: 'unemployment',
+  headline_inflation: 'all prices',
+  unemployment: 'jobs',
 } as const
 
 export function verdictWords(before: ObservationSet, after: ObservationSet, config: RunConfig): string {

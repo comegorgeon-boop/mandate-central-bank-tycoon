@@ -51,27 +51,27 @@ describe('the effect verdict names what moved', () => {
     const before = observation({ headline_inflation: target + 1, core_inflation: 3, unemployment: natural + 1 })
     const after = observation({ headline_inflation: target + 1, core_inflation: 3, unemployment: natural + 0.6 })
     expect(meetingVerdict(before, after, config)).toBe('better')
-    expect(verdictWords(before, after, config)).toBe('unemployment closer to target')
+    expect(verdictWords(before, after, config)).toBe('jobs closer to target')
   })
 
   it('calls headline inflation by the name that sets it apart from the big figure', () => {
     const before = observation({ headline_inflation: target + 1, unemployment: natural })
     const after = observation({ headline_inflation: target + 1.4, unemployment: natural })
     expect(meetingVerdict(before, after, config)).toBe('worse')
-    expect(verdictWords(before, after, config)).toBe('inflation with energy further from target')
+    expect(verdictWords(before, after, config)).toBe('all prices further from target')
   })
 
   it('names both sides of a mixed meeting', () => {
     const before = observation({ headline_inflation: target + 1, unemployment: natural + 1 })
     const after = observation({ headline_inflation: target + 0.5, unemployment: natural + 1.5 })
     expect(meetingVerdict(before, after, config)).toBe('mixed')
-    expect(verdictWords(before, after, config)).toBe('inflation with energy closer, unemployment further')
+    expect(verdictWords(before, after, config)).toBe('all prices closer, jobs further')
   })
 
   it('names both when both got closer, and says nothing moved under the noise', () => {
     const before = observation({ headline_inflation: target + 1, unemployment: natural + 1 })
     expect(verdictWords(before, observation({ headline_inflation: target + 0.5, unemployment: natural + 0.5 }), config)).toBe(
-      'unemployment and inflation with energy closer to target',
+      'jobs and all prices closer to target',
     )
     expect(verdictWords(before, observation({ headline_inflation: target + 0.98, unemployment: natural + 1.02 }), config)).toBe('no clear change yet')
   })
