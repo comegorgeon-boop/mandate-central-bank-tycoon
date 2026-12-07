@@ -1,6 +1,7 @@
 import type { Difficulty, Institution } from '../types/core.ts'
 import type { ForecastFan } from '../types/observation.ts'
 import { IS_CURVE, PHILLIPS } from '../config/model.ts'
+import { EFFECT_GAIN } from '../config/amplification.ts'
 import { SUBSTEPS_PER_MEETING, YEARS_PER_MEETING } from '../config/time.ts'
 import { LABOR } from '../config/model.ts'
 import { buildLagKernel } from '../engine/lags.ts'
@@ -114,7 +115,8 @@ function deliveredBy(difficulty: Difficulty, horizonMeetings: number): number {
  * engine converges to if a rate is held.
  */
 function gapPerPoint(): number {
-  return IS_CURVE.rateSensitivity / IS_CURVE.meanReversion
+  // Amplified like the engine it summarises (config/amplification.ts).
+  return (EFFECT_GAIN * IS_CURVE.rateSensitivity) / IS_CURVE.meanReversion
 }
 
 /**

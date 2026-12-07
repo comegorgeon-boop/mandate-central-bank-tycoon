@@ -1719,3 +1719,62 @@ A naive playtester (medium, 1950→2024) saw later stops ignore what they had bu
 **Also.** Cards that exclude each other wear round marks (◉/○) and the line says "Round marks: only one of them" (1950's two trade cards were exclusive under "Sign one or more"). The 1950–1990 line no longer reads "Market +8 % · history +8 %": the market figure counts only the trade and farm rungs, so the same rungs give the same figure; it now says "same market as history". The final screen names up to three choices that moved the score most (`weightiestChoices`: each choice swapped for history's at that stop, the rest kept). Tests: `src/simulation/euro/storyPremises.test.ts`.
 
 **To reverse:** drop the `when`/`momentOn` fields and go back to `cardsOf`/`stop.moment` in `BuildEurope.tsx`.
+
+## 54. One amplification of effects, ×2 (APPLIED — reversible; SPRINT-INTERFACE part 8)
+
+**Decided.** One number, `EFFECT_GAIN = 2` in `src/simulation/config/amplification.ts`, multiplies what the player's own levers do, the same way for every lever. The doc comment there lists every site. In short:
+- **The rate.** The lag buffers hold the real-rate gap the economy *feels*: the gap plus `(EFFECT_GAIN − 1)` × the chair's grip (`gripExtra`, `engine/indices.ts`). Demand (IS curve, and the rate's part of financial conditions) and the duration losses of a fast tightening are all read off those buffers, so they all grow in that one place. Valuations, the currency, the ECB's rate-level spread term and the members read the same felt gap.
+- **Where the grip is measured from.** In an invented economy, from neutral (so the felt gap is 2 × the gap). In a historical scenario, from the rate that prevailed at that meeting (`rateReferenceFor`). A chair who sets history's rate gets history's economy, and only a departure from it is amplified.
+- **The other levers.** The balance sheet and the crisis tools (lending, swap lines, the window, targeted refinancing, transmission protection, reserves) are amplified at the term each one moves. So are words: the tone's effect on expectations, the emphasis's effect on the anchor, and the pull of a standing path. The priced path's reaction is a belief, not an effect, and is not amplified.
+- **The architecture in a mandate** (`effectsOf`): each lever's distance from no architecture is multiplied, and so is its sovereignty price in `measure.ts`. With the benefits doubled and the price not, levers got cheaper, and the non-dominance test failed until the price followed.
+- **Build Europe** (`runHistory`, `runFounding`). Every member's path is history's road plus 2 × the player's distance from it, under the same shocks. History's road is returned untouched, so its fit to the record is unchanged. Exits and attacks are taken from the player's raw road. Two more rules: unemployment past 25 % counts half (`jobless`), and the euro's trade gain never goes below 0. `HISTORICAL_CHOICES` moved to `euro/record.ts` to avoid an import cycle.
+- **The previews follow the engine.** `livingFan` (gap per point) and `guidancePreview` (the pull per year) are amplified too.
+- **The honesty line.** It sits on the setup screen, seen once per mandate: "The game speeds up and enlarges effects so you can feel them; their direction and trade-offs are real." Build Europe does not go through the setup screen and does not show it.
+
+**Chosen by measurement.** The new harness is `npx tsx src/simulation/dev/amplification.ts`. The others were run as #52 runs them. Before = ×1 at this HEAD. The #52 figures had drifted with later commits: staff 3854, not 3751.
+
+| criterion | ×1 | ×2 |
+|---|---|---|
+| 1. +100 bp then hold: core 8 meetings out, fed/easy · fed/medium · ecb/easy · ecb/medium | −0.27 · −0.28 · −0.27 · −0.27 | **−0.60 · −0.59 · −0.66 · −0.63** |
+| 1. the same on hard (realistic lags), fed · ecb | −0.01 · −0.02 | −0.06 · −0.21 |
+| 2. tutorial served from the order line alone (`orderOnly`), fed · ecb | 40/40 · 40/40 | **40/40 · 40/40** |
+| 2. staff rule on medium, fed: largest one-meeting move in core · unemployment; mandates ended early | 0.86 · 0.29; 0/20 | 0.93 · 0.34; 0/20 |
+| 2. the largest single move allowed (350 bp), once, medium fed: peak unemployment; ended | 5.72; 0/20 | 5.86; 0/20 |
+| 2. hard, skill vs idle (`skillGradient`, 8 cells) | skill 24–39, idle 0–11 | skill 24–40, idle 0–11 |
+| 2. hard, staff rule ended early, fed · ecb (20 seeds, 24 meetings) | 12 · 15 | 17 · 19 |
+| 3. fed/medium deflation spiral, best run vs need (`deadEndings`) | 0/4 | **4/4** (fires) |
+| 3. fed/medium depression | 3/4 | **4/4** (fires) |
+| 3. ecb/medium fragmentation crisis | 1/2 | **2/2** (fires) |
+| 3. fed/medium ended early, of 30: hold · Taylor smoothed · hawk smoothed | 12 · 12 · 24 | 15 · 15 · 24 |
+| 4. fed/medium banked, best (staff) vs worst reasonable (hawk smoothed) | 3854 / 1639 = 2.35× | **4038 / 1234 = 3.27×** |
+| 4. ecb/medium banked, staff vs hold | 3229 / 1615 = 2.0× | 3490 / 1262 = 2.8× |
+| 4. fragile anchor, fed: lean vs look through | 3188 vs 3327 | 3172 vs 3447 (**still misses**) |
+| 5. direction tests (transmission, projection, non-dominance, roads, history fits) | green | green, see below |
+| Build Europe verdict (lower is better): history · mastermind · no euro · bare euro · federation | 38.8 · 17.1 · 33.2 · 116.2 · 17.1 | 38.8 · 13.1 · 40.2 · 133.2 · 23.9 |
+| the same with ratification and support (40 seeds) | 40.1 · 18.2 · 32.3 · 114.1 · 39.5 | 40.4 · 13.4 · 44.1 · 131.0 · 48.2 |
+
+×1.75 gave 2.98× on criterion 4 and core −0.50. ×2.5 gave −0.74 but **39/40** from the order line, which breaks the CLAUDE.md bar. So 2, the largest value tried that keeps the tutorial servable blind.
+
+At ×1 the game is unchanged bit for bit: `energyLever.ts` and `orderOnly.ts` print tables identical to the baseline.
+
+**A miss of the brief, measured: the invented world's shocks are not amplified.** Part 8 asks for "fictional shocks grow in the same proportion". `WORLD_SHOCK_GAIN` is that dial, and it stays at 1 because:
+- at ×1.5 (ambient shocks and events), the order line serves 39/40, and looking through energy loses the ECB Council on 27 of 30 seeds instead of 14;
+- at ×2 with the events alone, the order line serves 34/40;
+- with the thresholds fixed in points, a world as strong as the chair is a harder game, not a more visible one.
+
+Historical scenarios never scale their shocks.
+
+**Fairness.**
+- `theStandard.ts` replays history's rates in the same engine, where they carry no grip. The comparison is history against the player, both under ×2.
+- History replays (`scenarioFit.ts`) move by at most 0.2 points of inflation RMSE. The window is amplified, and the replay's rate rounding is a small departure.
+- The soak's competent chair completes every scenario on 12 seeds exactly as at ×1 (1929: 11/12 both).
+
+**Still a miss, unchanged from #52:** on a fragile anchor, leaning banks less than looking through.
+
+**Tests changed, and why:**
+- `nixonBurns.test.ts`: "peaks in the right region". The staff rule this file plays sets 3.5–6 % against history's 4.5–12.9 %. Its peak goes 17.4 → 18.6 %, over the 18 % bound: that is the departure, enlarged by design. The region is now read on the record's own rates, 16.0 % at ×1 and at ×2 against the record's 12.1 %. The rule must still rise past 9 %. All other assertions are unchanged.
+- `projection.test.ts`: "fast channel moves further than slow ones" is now read at the next meeting, where "immediately" lives. At the four-meeting horizon, inflation (0.19) now outmoves the priced path (0.09), which is the point of the change.
+- `euro/measure.ts` (the non-dominance harness): the sovereignty price is multiplied with the architecture's effects (see above).
+- Under machine load, some long tests hit their timeouts (`storyPremises` 2.2 s alone, against 1.8 s at ×1). They pass when run alone.
+
+**To reverse:** set `EFFECT_GAIN` to 1, which gives the game exactly as before. The test edits can stay. `WORLD_SHOCK_GAIN` is the dial to try amplifying the invented world.

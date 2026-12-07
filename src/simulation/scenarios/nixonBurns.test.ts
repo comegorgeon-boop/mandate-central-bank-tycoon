@@ -43,6 +43,30 @@ function playedByTheRule() {
   })
 }
 
+/**
+ * The same seed, on the rates that actually prevailed (as `theStandard.ts`
+ * replays them). Under `EFFECT_GAIN` (config/amplification.ts) a chair's
+ * departure from history's rate is amplified on purpose, and the rule above
+ * departs a long way — 3.5 to 6 % against history's 4.5 to 12.9 % — so the
+ * *region* of the record is read on the record's own policy (QUESTIONS #54).
+ */
+function playedByHistory() {
+  const config = createRunConfig({
+    institution: 'fed',
+    difficulty: 'hard',
+    seed: 'NIXON-FIT',
+    scenario: 'nixon_burns_1972',
+    simulationVersion: SIMULATION_VERSION,
+  })
+  return playRun(config, (session) => {
+    const calendar = NIXON_BURNS_1972.calendar
+    const want = calendar[Math.min(session.state.meetingIndex, calendar.length - 1)].benchmarkRate
+    const raw = Math.round((want - session.state.stance.targetRate) * 4) * 25
+    const move = Math.max(-500, Math.min(500, raw))
+    return { actions: move === 0 ? [] : [{ instrument: 'policy_rate', magnitude: move }], communication: null }
+  })
+}
+
 describe('the period the scenario is named after', () => {
   const session = playedByTheRule()
   const history = session.state.history
@@ -81,8 +105,16 @@ describe('the period the scenario is named after', () => {
   })
 
   it('peaks in the right region rather than merely trending up', () => {
+    // On the rule: rising well past the opening. Its peak is 18.6 % with the
+    // amplification (17.4 % without): the rule's loose departure from
+    // history, enlarged by design.
     expect(peakInflation).toBeGreaterThan(9)
-    expect(peakInflation).toBeLessThan(18)
+    // On the record's own rates: 16.0 % with or without the amplification,
+    // against the record's 12.1 %.
+    const replayed = playedByHistory().state.history
+    const historyPeak = Math.max(...replayed.map((s) => s.latent.inflationHeadline))
+    expect(historyPeak).toBeGreaterThan(9)
+    expect(historyPeak).toBeLessThan(18)
   })
 })
 

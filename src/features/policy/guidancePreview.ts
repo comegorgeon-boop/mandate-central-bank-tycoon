@@ -1,5 +1,6 @@
 import {
   COMMUNICATION,
+  EFFECT_GAIN,
   EXPECTATIONS,
   promiseHorizon,
   MEETINGS_PER_YEAR,
@@ -93,6 +94,7 @@ export function guidancePreview({
     // for as long as it stands. Stated per year because that is the unit the
     // pull is defined in; a meeting is an eighth of it.
     expectationsPullPerYear:
+      EFFECT_GAIN *
       EXPECTATIONS.guidancePull *
       COMMUNICATION.guidanceInflationSensitivity *
       (credibility / 100) *

@@ -139,6 +139,10 @@ function ArrivalScreen({ onStart, otherModes }: { readonly onStart: (start: 1950
           Or start at Maastricht, in 1991
         </button>
       </p>
+      {/* Said once, as on the mandate's setup screen (QUESTIONS #54). */}
+      <p data-honesty className="mt-4 text-center text-sm text-onwood-soft">
+        The game enlarges your choices’ effects so you can feel them; their direction is real.
+      </p>
       {otherModes}
     </section>
   )

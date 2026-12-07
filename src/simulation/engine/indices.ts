@@ -11,6 +11,7 @@ import {
   SUPPLY_REGIME_BAND,
   TAYLOR,
 } from '../config/model.ts'
+import { EFFECT_GAIN } from '../config/amplification.ts'
 import { clamp } from '../config/bounds.ts'
 import { getInstitution } from '../config/institutions.ts'
 import { POLICY_RATE_FLOOR } from '../config/instruments.ts'
@@ -25,6 +26,27 @@ export function realPolicyRate(latent: LatentState): number {
 /** Real policy rate relative to neutral. Positive means restrictive. */
 export function realRateGap(latent: LatentState): number {
   return realPolicyRate(latent) - latent.neutralRealRate
+}
+
+/**
+ * How much the chair's grip adds to the stance the economy feels, in points
+ * of real rate: `EFFECT_GAIN - 1` times the distance between the rate and its
+ * reference (config/amplification.ts).
+ *
+ * The reference is the economy's own neutral rate in an invented economy, so
+ * the felt gap is simply `EFFECT_GAIN` times the real-rate gap. In a
+ * historical scenario it is the rate that prevailed at that meeting: the
+ * opening and the shocks are the record's, a chair who sets history's rate
+ * gets history's economy exactly, and only a departure from it is amplified.
+ */
+export function gripExtra(latent: LatentState, reference: number | null): number {
+  const grip = reference === null ? realRateGap(latent) : latent.policyRate - reference
+  return (EFFECT_GAIN - 1) * grip
+}
+
+/** The real-rate gap the economy responds to: `realRateGap` plus the grip. */
+export function feltRateGap(latent: LatentState, reference: number | null): number {
+  return realRateGap(latent) + gripExtra(latent, reference)
 }
 
 /**

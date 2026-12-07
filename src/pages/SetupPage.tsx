@@ -83,6 +83,12 @@ export default function SetupPage() {
           ? 'A simplified fictional simulation of monetary policy. Not affiliated with, and not an official product of, any central bank.'
           : 'A simplified model of a real period, played from sourced starting conditions. The decisions are yours and the economy is a model; nothing here is a record of what anyone said. Not affiliated with, and not an official product of, any central bank.'}
       </p>
+      {/* Said once, where every mandate starts (config/amplification.ts,
+          QUESTIONS #54): the engine multiplies what the player's levers do. */}
+      <p className="mt-2 text-sm text-onwood-soft">
+        The game speeds up and enlarges effects so you can feel them; their
+        direction and trade-offs are real.
+      </p>
 
       {/*
         Two steps, not one list of nine.

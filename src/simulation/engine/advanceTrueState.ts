@@ -11,9 +11,10 @@ import {
   anchorFragilityOf,
   inflationTargetFor,
   measurementRegime,
+  rateReferenceFor,
   scenarioOf,
 } from '../scenarios/scenarios.ts'
-import { realRateGap } from './indices.ts'
+import { feltRateGap } from './indices.ts'
 import { buildLagKernel } from './lags.ts'
 import { advanceMembers, fragmentationDrag } from './members.ts'
 import { NEUTRAL_EFFECTS, effectsOf } from '../euro/architecture.ts'
@@ -139,6 +140,8 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
     state.meetingIndex / Math.max(1, state.config.meetingCount),
   )
   const prng = restorePrng(state.rng)
+  // What the chair's grip is measured from: see `gripExtra`.
+  const rateReference = rateReferenceFor(state.config, state.meetingIndex)
 
   const diagnostics: DiagnosticEvent[] = []
   let latent = state.latent
@@ -176,6 +179,7 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
         anchorFragility,
         inheritedMiss,
         mandateElapsed,
+        rateReference,
         dt: DT,
       },
       prng,
@@ -186,7 +190,7 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
     // The area's members move on the same sub-step and off the same
     // restriction the aggregate just responded to, so dispersion and the
     // aggregate can never describe different quarters.
-    members = advanceMembers(members, latent, realRateGap(latent), DT, architecture)
+    members = advanceMembers(members, latent, feltRateGap(latent, rateReference), DT, architecture)
     // What the strained members cost the area (QUESTIONS #39, point 4).
     // Zero until a spread passes the transmission break, and zero outside a
     // currency area, so every other mandate is bit for bit what it was.

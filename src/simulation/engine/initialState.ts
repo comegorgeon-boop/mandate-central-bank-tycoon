@@ -7,18 +7,19 @@ import { clamp } from '../config/bounds.ts'
 import { getDifficulty } from '../config/difficulty.ts'
 import { getInstitution } from '../config/institutions.ts'
 import { tenureHorizon } from '../config/tenure.ts'
-import { BANKING, FISCAL, LABOR, VOLATILITY, okunAt } from '../config/model.ts'
+import { BANKING, FINANCIAL_CONDITIONS, FISCAL, LABOR, VOLATILITY, okunAt } from '../config/model.ts'
 import { INSTRUMENT_EFFECTS } from '../config/instruments.ts'
 import { applyOpeningCrisis } from '../events/openingCrisis.ts'
 import { fillLag } from './lags.ts'
 import {
   financialConditionsIndex,
+  gripExtra,
   pricedPathFloor,
   realRateGap,
   taylorBenchmark,
 } from './indices.ts'
 import { createMembers } from './members.ts'
-import { getScenario, scenarioOf } from '../scenarios/scenarios.ts'
+import { getScenario, rateReferenceFor, scenarioOf } from '../scenarios/scenarios.ts'
 
 /**
  * How tightly the opening perturbation clusters around the institution's
@@ -865,8 +866,12 @@ export function createInitialState(
   // Pre-fill the lag buffers with the opening steady state. Without this the
   // convolution would read an empty history and the economy would behave as
   // though policy had just been switched on.
-  const openingRateGap = realRateGap(latentAtOpen)
-  const openingConditions = financialConditionsIndex(latentAtOpen, config.institution)
+  // As the economy feels them: the chair's grip amplified (`gripExtra`).
+  const openingExtra = gripExtra(latentAtOpen, rateReferenceFor(config, 0))
+  const openingRateGap = realRateGap(latentAtOpen) + openingExtra
+  const openingConditions =
+    financialConditionsIndex(latentAtOpen, config.institution) +
+    FINANCIAL_CONDITIONS.rateGap * openingExtra
 
   let state: SimulationState = {
     config,
