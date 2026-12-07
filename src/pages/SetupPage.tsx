@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   difficultyLength,
@@ -11,6 +11,7 @@ import {
 import { useRun } from '../features/game/runContext.ts'
 import { MAX_SEED_LENGTH, randomSeed, sanitizeSeed } from '../features/game/seed.ts'
 import { SettingsPanel } from '../features/settings/SettingsPanel.tsx'
+import './front/front.css'
 
 /**
  * Run setup.
@@ -48,6 +49,23 @@ const INSTITUTION_LINE: Readonly<Record<Institution, string>> = {
   ecb: 'Price stability first, the rest after it.',
 }
 
+/** "The Federal Reserve, August 1979 to July 1983" → "1979–83": the period as a readout. */
+function yearsOf(subtitle: string): string {
+  const years = subtitle.match(/\b(1[89]\d\d|20\d\d)\b/g) ?? []
+  const first = years[0]
+  const last = years[years.length - 1]
+  if (first === undefined || last === undefined) return ''
+  if (first === last) return first
+  return first.slice(0, 2) === last.slice(0, 2) ? `${first}–${last.slice(2)}` : `${first}–${last}`
+}
+
+/** A small count, spelled out (as on the home page): seven, not 7. */
+function countWord(n: number): string {
+  const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+  const word = words[n] ?? String(n)
+  return word.charAt(0).toUpperCase() + word.slice(1)
+}
+
 const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard']
 const INSTITUTIONS: readonly Institution[] = ['fed', 'ecb']
 
@@ -75,39 +93,138 @@ export default function SetupPage() {
     navigate('/play/briefing')
   }
 
+  const pickScenario = (entry: (typeof SCENARIOS)[number]): void => {
+    setScenario(entry.id)
+    // A record belongs to one bank; step one follows it, so the two steps
+    // never disagree on screen.
+    setInstitution(entry.institution)
+  }
+
+  const ownCrises = SCENARIOS.filter((entry) => entry.institution === institution)
+  const otherCrises = SCENARIOS.filter((entry) => entry.institution !== institution)
+  const otherBank = getInstitution(institution === 'fed' ? 'ecb' : 'fed').shortName
+
+  const crisisButton = (entry: (typeof SCENARIOS)[number]) => {
+    const selected = scenario === entry.id
+    return (
+      <Fragment key={entry.id}>
+      <button
+        type="button"
+        // The id, for the tools in `tools/` to select a scenario by.
+        // Matching on the title would be matching on copy, and the
+        // screenshot board exists precisely to catch copy changing.
+        data-scenario={entry.id}
+        aria-pressed={selected}
+        onClick={() => pickScenario(entry)}
+        className="fr-choice"
+      >
+        <span className="fr-crisis-row">
+          <span className="fr-choice-name">{entry.title}</span>
+          <span className="fr-crisis-years">{yearsOf(entry.subtitle)}</span>
+        </span>
+        {/* The bank is the group it sits in; the dates are what is left. */}
+        <span className="fr-choice-meta">{entry.subtitle.replace(/^[^,]+,\s*/, '')}</span>
+        {/* Detail opens with the gesture: the paragraph is for the record you picked. */}
+        {selected && (
+          <span className="fr-crisis-open">
+            <span className="fr-choice-line">{entry.briefing}</span>
+          </span>
+        )}
+      </button>
+      {selected && (
+        <section aria-labelledby="scenario-terms" className="fr-notes">
+          <h2 id="scenario-terms" className="in-label">
+            There is no difficulty to choose
+          </h2>
+          <p className="fr-small">
+            Difficulty here is what was known at the time, and it is already
+            decided: {getInstitution(entry.institution).shortName},{' '}
+            {entry.meetingCount} meetings — the length of the period itself —
+            on the statistics that were actually published, including the ones
+            that were wrong in one direction the whole way through. The seed
+            still changes what happens around you.
+          </p>
+        </section>
+      )}
+      </Fragment>
+    )
+  }
+
+  const choiceLine =
+    kind === 'historical'
+      ? (chosen?.title ?? 'Pick a crisis')
+      : `${getInstitution(institution).shortName}, ${DIFFICULTY_COPY[difficulty].name.toLowerCase()}`
+
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-8 text-onwood">
-      <h1 className="text-2xl font-semibold text-onwood">Set up your mandate</h1>
-      <p className="mt-2 text-sm text-onwood-soft">
-        {chosen === null
-          ? 'A simplified fictional simulation of monetary policy. Not affiliated with, and not an official product of, any central bank.'
-          : 'A simplified model of a real period, played from sourced starting conditions. The decisions are yours and the economy is a model; nothing here is a record of what anyone said. Not affiliated with, and not an official product of, any central bank.'}
-      </p>
-      {/* Said once, where every mandate starts (config/amplification.ts,
-          QUESTIONS #54): the engine multiplies what the player's levers do. */}
-      <p className="mt-2 text-sm text-onwood-soft">
-        The game speeds up and enlarges effects so you can feel them; their
-        direction and trade-offs are real.
-      </p>
+    <main className="fr-page fr-setup">
+      <div className="fr-top">
+        <h1>Set up your mandate</h1>
+        <Link to="/">Back</Link>
+      </div>
+
+      <div className="fr-notes">
+        <p className="fr-small">
+          {chosen === null
+            ? 'A simplified fictional simulation of monetary policy. Not affiliated with, and not an official product of, any central bank.'
+            : 'A simplified model of a real period, played from sourced starting conditions. The decisions are yours and the economy is a model; nothing here is a record of what anyone said. Not affiliated with, and not an official product of, any central bank.'}
+        </p>
+        {/* Said once, where every mandate starts (config/amplification.ts,
+            QUESTIONS #54): the engine multiplies what the player's levers do. */}
+        <p className="fr-small">
+          The game speeds up and enlarges effects so you can feel them; their
+          direction and trade-offs are real.
+        </p>
+      </div>
 
       {/*
-        Two steps, not one list of nine.
+        Two steps: the bank, then the economy it runs — an invented one at a
+        difficulty, or one that happened.
 
         > "Aujourd'hui on se tape toute la liste des scénarios historiques à
         > faire défiler, c'est trop. D'abord un choix simple : HISTORIQUE ou
         > FICTIF. Si historique, alors seulement on choisit lequel."
 
-        The first screen of a game was a scrolling catalogue of seven dated
-        crises, each with a paragraph — a reading task before the reading
-        task. The question is binary and it is now asked as one: an invented
-        economy, or one that happened. The catalogue only appears for the
-        player who has said they want it.
+        The catalogue of crises only appears for the player who has said they
+        want it, and the crises of the bank chosen in step one come first.
+        Every hook the tools click (`data-institution`, `data-scenario`,
+        `data-scenario-kind`, `data-difficulty`) is on screen once its step is.
       */}
-      <fieldset className="mt-8">
-        <legend className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          Mandate
+      <fieldset className="in-plate in-plate--screws fr-step">
+        <legend className="fr-step-head">
+          <span className="fr-step-n" aria-hidden="true">1</span>
+          Your bank
         </legend>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="fr-banks">
+          {INSTITUTIONS.map((id) => {
+            const config = getInstitution(id)
+            return (
+              <button
+                key={id}
+                type="button"
+                data-institution={id}
+                aria-pressed={id === institution}
+                aria-label={`${config.name}. ${INSTITUTION_LINE[id]}`}
+                onClick={() => {
+                  setInstitution(id)
+                  if (chosen !== null && chosen.institution !== id) setScenario(null)
+                }}
+                className="fr-choice fr-bank"
+              >
+                <span className="fr-choice-name">{config.shortName}</span>
+                <span className="fr-choice-meta">{config.name}</span>
+                <span className="fr-choice-line">{INSTITUTION_LINE[id]}</span>
+              </button>
+            )
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset className="in-plate in-plate--screws fr-step">
+        <legend className="fr-step-head">
+          <span className="fr-step-n" aria-hidden="true">2</span>
+          Your economy
+        </legend>
+        <div className="fr-switch">
           <button
             type="button"
             data-scenario="fictional"
@@ -116,226 +233,122 @@ export default function SetupPage() {
               setKind('fictional')
               setScenario(null)
             }}
-            className={`rounded border p-3 text-left ${
-              kind === 'fictional'
-                ? 'border-edge-accent bg-inset'
-                : 'border-edge-room bg-room hover:bg-inset'
-            }`}
           >
-            <span className="font-medium text-onwood">A fictional mandate</span>
-            <span className="mt-1 block text-sm text-onwood-soft">
-              An invented economy, from a seed.
-            </span>
+            <span className="fr-switch-name">Invented</span>
+            <span className="fr-switch-line">From a seed, at a difficulty.</span>
           </button>
           <button
             type="button"
             data-scenario-kind="historical"
             aria-pressed={kind === 'historical'}
             onClick={() => setKind('historical')}
-            className={`rounded border p-3 text-left ${
-              kind === 'historical'
-                ? 'border-edge-accent bg-inset'
-                : 'border-edge-room bg-room hover:bg-inset'
-            }`}
           >
-            <span className="font-medium text-onwood">One that happened</span>
-            <span className="mt-1 block text-sm text-onwood-soft">
-              {SCENARIOS.length} real crises, with the data of the day.
+            <span className="fr-switch-name">One that happened</span>
+            <span className="fr-switch-line">
+              {countWord(SCENARIOS.length)} real crises, with the data of the day.
             </span>
           </button>
         </div>
 
-        {/* Step two, and only for the player who asked for it. */}
-        {kind === 'historical' && (
-          <div className="mt-3 flex flex-col gap-2 border-l-2 border-edge-accent pl-3">
-            {SCENARIOS.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                // The id, for the tools in `tools/` to select a scenario by.
-                // Matching on the title would be matching on copy, and the
-                // screenshot board exists precisely to catch copy changing.
-                data-scenario={entry.id}
-                aria-pressed={scenario === entry.id}
-                onClick={() => setScenario(entry.id)}
-                className={`rounded border p-3 text-left ${
-                  scenario === entry.id
-                    ? 'border-edge-accent bg-inset'
-                    : 'border-edge-room bg-room hover:bg-inset'
-                }`}
-              >
-                <span className="font-medium text-onwood">
-                  {entry.title} — {entry.subtitle}
-                </span>
-                <span className="mt-1 block text-sm text-onwood-soft">
-                  {entry.briefing}
-                </span>
-              </button>
-            ))}
+        {kind === 'fictional' && (
+          <div className="fr-levels" role="group" aria-label="Difficulty">
+            {DIFFICULTIES.map((id) => {
+              const copy = DIFFICULTY_COPY[id]
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  data-difficulty={id}
+                  aria-pressed={id === difficulty}
+                  onClick={() => setDifficulty(id)}
+                  className="fr-choice"
+                >
+                  <span className="fr-choice-name">
+                    {copy.name}
+                    {/* Read aloud as "Easy — ends when…"; the dash is for the ear. */}
+                    <span className="sr-only"> — </span>
+                  </span>
+                  <span className="fr-choice-meta">{difficultyLength(id)}</span>
+                  <span className="fr-choice-line">{copy.summary}</span>
+                </button>
+              )
+            })}
           </div>
         )}
+
+        {/* Step two, the real ones, and only for the player who asked for them. */}
+        {kind === 'historical' && (
+          <div className="fr-crises">
+            {ownCrises.map(crisisButton)}
+            {otherCrises.length > 0 && (
+              <p className="fr-crises-other">At the {otherBank}</p>
+            )}
+            {otherCrises.map(crisisButton)}
+          </div>
+        )}
+
       </fieldset>
 
-      {chosen !== null && (
-        <section
-          className="mt-6 rounded border border-edge-room bg-room p-3"
-          aria-labelledby="scenario-terms"
-        >
-          <h2
-            id="scenario-terms"
-            className="text-sm font-semibold uppercase tracking-wide text-onwood-soft"
-          >
-            There is no difficulty to choose
-          </h2>
-          <p className="mt-1 text-sm text-onwood-soft">
-            Difficulty here is what was known at the time, and it is already
-            decided: {getInstitution(chosen.institution).shortName},{' '}
-            {chosen.meetingCount} meetings — the length of the period itself —
-            on the statistics that were actually
-            published — including the ones that were wrong in one direction the
-            whole way through. The seed still changes what happens around you.
-          </p>
-        </section>
-      )}
-
-      {chosen === null && (
-      <fieldset className="mt-6">
-        <legend className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          Institution
-        </legend>
-        <div className="mt-2 flex flex-col gap-2">
-          {INSTITUTIONS.map((id) => {
-            const selected = id === institution
-            const config = getInstitution(id)
-            return (
-              <button
-                key={id}
-                type="button"
-                data-institution={id}
-                aria-pressed={selected}
-                onClick={() => setInstitution(id)}
-                className={`rounded border p-3 text-left ${
-                  selected
-                    ? 'border-edge-accent bg-inset'
-                    : 'border-edge-room bg-room hover:bg-inset'
-                }`}
-              >
-                <span
-                  className={`font-medium ${selected ? 'text-onwood' : 'text-onwood'}`}
-                >
-                  {config.name}
-                </span>
-                <span className="mt-1 block text-sm text-onwood-soft">
-                  {INSTITUTION_LINE[id]}
-                </span>
+      <div className="in-plate fr-seed">
+        {/* Folded: a newcomer does not need it, and the fold shows the seed itself (CLAUDE.md: a folded panel says its state). */}
+        <details data-seed className="ck-fold">
+          <summary>
+            <span className="ck-fold-title">Seed</span>
+            <span className="ck-fold-state">{trimmed.length === 0 ? 'none' : seed}</span>
+          </summary>
+          <div className="ck-fold-body">
+            <p className="fr-small">Same seed, same game.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <label className="sr-only" htmlFor="seed-input">
+                Scenario seed
+              </label>
+              <input
+                id="seed-input"
+                value={seed}
+                maxLength={MAX_SEED_LENGTH}
+                onChange={(event) => setSeed(sanitizeSeed(event.target.value))}
+              />
+              <button type="button" onClick={() => setSeed(randomSeed())} className="in-key in-key--paper">
+                Random seed
               </button>
-            )
-          })}
-        </div>
-      </fieldset>
-      )}
-
-      {chosen === null && (
-      <fieldset className="mt-6">
-        <legend className="text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          Difficulty
-        </legend>
-        <div className="mt-2 flex flex-col gap-2">
-          {DIFFICULTIES.map((id) => {
-            const selected = id === difficulty
-            const copy = DIFFICULTY_COPY[id]
-            return (
-              <button
-                key={id}
-                type="button"
-                data-difficulty={id}
-                aria-pressed={selected}
-                onClick={() => setDifficulty(id)}
-                className={`rounded border p-3 text-left ${
-                  selected
-                    ? 'border-edge-accent bg-inset'
-                    : 'border-edge-room bg-room hover:bg-inset'
-                }`}
-              >
-                <span
-                  className={`font-medium ${selected ? 'text-onwood' : 'text-onwood'}`}
-                >
-                  {copy.name} — {difficultyLength(id)}
-                </span>
-                <span className="mt-1 block text-sm text-onwood-soft">
-                  {copy.summary}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
-      )}
-
-      {/* Folded: a newcomer does not need it, and the fold shows the seed itself (CLAUDE.md: a folded panel says its state). */}
-      <details data-seed className="mt-6">
-        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-onwood-soft">
-          Seed · <span className="font-mono normal-case">{trimmed.length === 0 ? 'none' : seed}</span>
-        </summary>
-        <p className="mt-1 text-sm text-onwood-soft">Same seed, same game.</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <label className="sr-only" htmlFor="seed-input">
-            Scenario seed
-          </label>
-          <input
-            id="seed-input"
-            value={seed}
-            maxLength={MAX_SEED_LENGTH}
-            onChange={(event) => setSeed(sanitizeSeed(event.target.value))}
-            className="flex-1 rounded border border-edge-room bg-room px-3 py-2 font-mono text-sm text-onwood"
-          />
-          <button
-            type="button"
-            onClick={() => setSeed(randomSeed())}
-            className="rounded border border-edge-room px-3 py-2 text-sm text-onwood hover:bg-inset"
-          >
-            Random seed
-          </button>
-        </div>
-      </details>
+            </div>
+          </div>
+        </details>
+      </div>
       {trimmed.length === 0 && (
-        <p className="mt-2 text-xs text-accent-onwood">
+        <p className="px-1 text-xs font-semibold text-bad">
           Enter a seed of at least one letter or digit.
         </p>
       )}
 
-      <SettingsPanel className="mt-8" />
+      <SettingsPanel />
 
-      <div className="mt-8 flex flex-wrap items-center gap-4">
+      <p className="fr-small px-1">
+        Your mandate is saved in this browser after every confirmed decision,
+        so closing the tab does not end it. Nothing leaves this device: there
+        is no account and no online table.
+      </p>
+
+      {/* Under the thumb: what you picked, and the one magenta key. */}
+      <div className="fr-commit">
+        <div className="fr-commit-read">
+          <span className="fr-commit-label">Your mandate</span>
+          <span className="fr-commit-choice">{choiceLine}</span>
+        </div>
         <button
           type="button"
           onClick={start}
           /* A historical mandate needs its record chosen. Without this the
              button would start a *fictional* run for a player who had just
              said they wanted a historical one — the quietest possible way to
-             ignore an answer. */
+             ignore an answer. Disabled by colour, never by transparency
+             (lintGuards): the key goes quiet on the deck. */
           disabled={trimmed.length === 0 || (kind === 'historical' && scenario === null)}
-          /* Disabled by colour, not by transparency. `disabled:opacity-50`
-             dimmed the *text* along with the button and composited
-             `text-on-accent` below AA — the same defect as the steppers, on
-             the button that starts every mandate, and unmeasured because
-             every walk fills the seed before photographing it. The accent
-             ground goes quiet instead, which is what "not yet" should look
-             like anyway. */
-          className="rounded-md border border-edge-accent bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-panel transition-colors hover:bg-accent-onwood disabled:cursor-not-allowed disabled:border-edge disabled:bg-sunk disabled:text-ink-faint"
+          className="in-key in-key--you"
         >
           Start the mandate
         </button>
-        <Link to="/" className="text-sm text-onwood-soft underline hover:text-onwood">
-          Back
-        </Link>
       </div>
-
-      <p className="mt-8 text-xs text-onwood-faint">
-        Your mandate is saved in this browser after every confirmed decision,
-        so closing the tab does not end it. Nothing leaves this device: there
-        is no account and no online table.
-      </p>
     </main>
   )
 }
