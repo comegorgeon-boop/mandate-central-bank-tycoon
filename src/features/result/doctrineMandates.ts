@@ -64,6 +64,8 @@ export interface DoctrineMandate {
   readonly endedLabel: string | null
   /** Meetings it lasted. */
   readonly meetings: number
+  /** Whether it ended by meeting the objective (easy's way to win). */
+  readonly won: boolean
   /**
    * Meetings at which it had standing to decide anything.
    *
@@ -141,6 +143,7 @@ function playAs(doctrine: Doctrine, config: RunConfig): DoctrineMandate {
     endedAs: session.outcome.summary ?? 'Served the full mandate.',
     endedLabel: session.outcome.label,
     meetings: session.state.meetingIndex,
+    won: session.outcome.triggered === 'objective_met',
     spoke,
   }
 }
@@ -163,6 +166,16 @@ export function compareMandates(playerSession: RunSession): MandateComparison {
     player: player.total,
     playerPerMeeting: player.perMeeting,
     mandates,
-    beatenBy: mandates.filter((entry) => entry.banked > player.total).length,
+    // A chair who met the objective ended the mandate early on purpose, and a
+    // school that served on banked more by staying (test round 3: "won at
+    // meeting 9, then eight beat you" read as being cheated). Once you have
+    // won, a school beats you only by winning sooner, or as soon with more.
+    beatenBy: mandates.filter((entry) =>
+      playerSession.outcome.triggered === 'objective_met'
+        ? entry.won &&
+          (entry.meetings < playerSession.state.meetingIndex ||
+            (entry.meetings === playerSession.state.meetingIndex && entry.banked > player.total))
+        : entry.banked > player.total,
+    ).length,
   }
 }

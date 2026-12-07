@@ -128,7 +128,9 @@ const PER_MANDATE_CAP = 4
 const ADRIFT = { inflation: 4, unemployment: 3 } as const
 
 function format(value: number, unit = ' %'): string {
-  return `${value.toFixed(1)}${unit}`
+  // Never "-0.0": a value that rounds to zero is zero (test round 3).
+  const shown = value.toFixed(1)
+  return `${shown === '-0.0' ? '0.0' : shown.replace('-', '−')}${unit}`
 }
 
 /** Has a target crossed from "wide" to "badly adrift" at this meeting? */
