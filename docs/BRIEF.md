@@ -11,12 +11,67 @@ reprends tout seul quand elle revient.
 
 ## PRIORITÉ ABSOLUE
 
-### 1. LE SPRINT INTERFACE — avant tout le reste jusqu'au mardi 8 déc. 2026, 9 h (Paris)
+### 1. RETOURS DE JEU DU JOUEUR ET D'UN AMI (8 déc. 2026) — avant tout le reste
 
-Voir `docs/SPRINT-INTERFACE.md`, et le suivre. Il vaut pour les deux modes (le
-mandat et Construire l'Europe). Le plugin frontend-design sert pour toute
-l'interface. Aucune question au joueur, sauf le choix de la direction
-artistique — et même là, ne pas attendre.
+**Plus de sprint** : avancer à un rythme soutenu mais régulier, autant de temps
+qu'il faut. Le joueur ne se replonge pas avant **vendredi 11 déc.** : ne pas
+l'attendre, ne lui poser aucune question d'ici là. Agents en parallèle quand ça
+fait vraiment gagner du temps, mais **faire durer la limite de la semaine (qui
+commence mardi 9 h) jusqu'à samedi**. Pour vendredi : une page à lire en trente
+secondes — ce qui a changé, les variantes d'interface à comparer, les décisions
+qui l'attendent.
+
+**1. Le problème central, dans les deux modes : on se sent limité.** L'ami :
+« c'est beaucoup plus lisible » mais « on ne peut pas faire grand-chose ». Le
+joueur aussi, au mandat (Fed, BCE) comme dans Construire l'Europe : on fait des
+choses, il ne se passe pas grand-chose, on ne voit pas la conséquence de ses
+actions. Une interface claire ne suffit pas s'il n'y a rien de fort à décider.
+- Chaque décision produit une réaction immédiate et visible, puis des
+  conséquences plus tard que le jeu rattache explicitement à elle (« Votre union
+  bancaire de 2008 vient d'arrêter la panique en Espagne »).
+- Le joueur peut tenter des choses audacieuses : montrer le prix et le risque
+  plutôt que griser l'option.
+- Davantage de vrais choix à chaque tour : des outils aux effets bien distincts,
+  et des moments décisifs où la décision change franchement l'issue.
+- Si les conséquences restent trop petites pour qu'on les sente, augmenter
+  l'amplification, en gardant le contrôle (partie 8 du sprint, QUESTIONS #54).
+- À chaque tour de testeurs : « Qu'avez-vous voulu faire sans pouvoir le
+  faire ? Quand avez-vous eu l'impression que votre action ne changeait rien ? »
+  Corriger ces moments-là en premier.
+
+**2. Construire l'Europe : les votes sont trop faciles.** Une mesure aberrante,
+refusée, passe presque automatiquement si on attend un an ou si on la
+redemande. Et (QUESTIONS #55) une réforme à 0 % seule passe à 72 % dans un
+traité.
+- Fini les relances gratuites : un vote raté coûte du soutien, et on ne revote
+  que si quelque chose a vraiment changé (une concession, une dérogation, une
+  crise, un soutien qui a monté). Sinon, attendre plusieurs années.
+- Une mesure aberrante reste refusée tant que le soutien n'a pas vraiment bougé.
+- Un traité est plus dur à faire passer qu'une loi : chaque gouvernement dit
+  d'abord oui au Conseil, puis son parlement ou son peuple ratifie.
+- Les chances affichées correspondent à ce qui arrive vraiment. Si des votes
+  historiques échouent ensuite, chercher ce qui manque dans le modèle du
+  soutien, sans tordre de coefficient, et le noter.
+
+**3. L'interface : continuer jusqu'à 9 sur 10, à l'unanimité.** Bien, mais un
+peu agressive, et un peu jouet.
+- Proposer d'autres variantes à comparer : au moins deux versions plus calmes et
+  plus haut de gamme du style actuel, et une direction vraiment différente.
+  Publier une page de comparaison et notifier le joueur ; en attendant son
+  choix, continuer avec le style actuel.
+- Faire tourner des testeurs jusqu'à ce que tous notent au moins 9/10
+  l'interface ET le sentiment de pouvoir agir. À chaque tour, des testeurs
+  neufs (qui n'ont pas vu les versions précédentes), aux profils différents : un
+  novice, un étudiant en économie, un joueur habitué aux jeux de stratégie, un
+  designer exigeant. Écrire à l'avance ce que veut dire chaque note (9 = « je le
+  recommanderais à mes amis et je continuerais à jouer »), leur demander d'être
+  sévères, garder leurs mots exacts dans JOURNAL.md. Ne jamais rédiger leur
+  consigne de façon à obtenir une bonne note.
+- Quand les amis du joueur testent et contredisent les agents, ce sont les
+  humains qui ont raison.
+
+*(Le sprint interface, `docs/SPRINT-INTERFACE.md`, est terminé et déployé le
+7 déc. ; ses règles d'écran et la direction D restent en vigueur.)*
 
 ### 2. LA CAMPAGNE « CONSTRUIRE L'EUROPE » (5 déc. 2026)
 
