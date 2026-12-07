@@ -612,3 +612,41 @@ main:has(.eu-wide) .eu-home {
   .eu-proj .eu-big--proj .in-num { font-size: 2.25rem; }
   .eu-proj .eu-fold--inner > summary { padding: 6px 0 0; }
 }
+
+/* ------------------------------------------------------------ the final, after the judges */
+
+/* Phone: the verdict, the score and the adviser's yardstick; the detail folds,
+   each lid stating its state in one word (under 13 figures at 390 x 844).
+   Desktop: two columns, the verdict and its reasons on the left, the union
+   and what to do next on the right. */
+.eu-final-main,
+.eu-final-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.eu-score { display: grid; gap: 2px; }
+.eu-score-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.eu-score-num { font-size: 3.25rem; line-height: 0.95; letter-spacing: -0.03em; }
+.eu-score-unit { font-family: var(--font-display); font-stretch: 108%; font-weight: 700; font-size: 1rem; color: var(--color-ink-soft); }
+.eu-folds { display: grid; }
+.eu-final .eu-fold--inner > summary { padding: 9px 0 1px; }
+.eu-final .eu-fold--inner .eu-list li:first-child { border-top: 0; }
+.eu-final .ck-fold-body.eu-list { padding: 4px 0 0; }
+
+@media (min-width: 1024px) {
+  .eu-final {
+    --eu-w: min(calc(100vw - 48px), 1200px);
+    width: var(--eu-w);
+    margin-left: calc(50% - var(--eu-w) / 2);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .eu-final-main,
+  .eu-final-side { gap: 14px; }
+  .eu-score-num { font-size: 4.5rem; }
+}
+@media (min-width: 1024px) {
+  main:has(.eu-final) .eu-home {
+    --eu-w: min(calc(100vw - 48px), 1200px);
+    width: var(--eu-w);
+    margin-left: calc(50% - var(--eu-w) / 2);
+  }
+}

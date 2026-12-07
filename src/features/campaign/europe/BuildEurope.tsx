@@ -1309,6 +1309,11 @@ function RecapScreen({
 
 // ---------------------------------------------------------------- final
 
+/** A small count spelled out, for a fold's one-word state (no figure on the lid). */
+const COUNT_WORD: Readonly<Record<number, string>> = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five' }
+
+const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1)
+
 function Lesson({ lesson }: { readonly lesson: { readonly id: string; readonly name: string; readonly line: string } }) {
   return (
     <p data-lesson={lesson.id} className="border-l-2 border-edge-strong pl-3 text-sm text-ink">
@@ -1334,7 +1339,7 @@ function CountUp({ to }: { readonly to: number }) {
     return () => cancelAnimationFrame(frame)
   }, [to, still])
   const shown = still ? to : counted
-  return <span className="in-num text-2xl">{shown > 0 ? `+${shown}` : shown < 0 ? `−${-shown}` : '0'}</span>
+  return <span className="in-num eu-score-num">{shown > 0 ? `+${shown}` : shown < 0 ? `−${-shown}` : '0'}</span>
 }
 
 function FinalScreen({
@@ -1384,7 +1389,7 @@ function FinalScreen({
     const adviser = playEurope(playBy(run.seed, adviserDecision, start))
     return Math.max(1, Math.round(history.score - (roadVerdict(adviser) + (adviser.founding?.verdict ?? 0))))
   }, [run.seed, start, history.score])
-  const scale = `0 is history’s road; easy’s adviser scores about +${adviserGap}.${gap < 0 ? ' Below 0, your Europe cost more than history’s.' : ''}`
+  const scale = `0 is history’s road; easy’s adviser scores about +${adviserGap}.`
   const band =
     gap >= adviserGap * 0.9
       ? 'As good as the adviser'
@@ -1399,141 +1404,186 @@ function FinalScreen({
 
   // The choices that moved the score most, each against history's at the same stop (QUESTIONS #53).
   const movers = useMemo(() => weightiestChoices(run), [run])
+  // A desktop has the room the phone has not: there the eras and the causes start open (the figure cap is the phone's).
+  const [roomy] = useState(() => globalThis.matchMedia?.('(min-width: 1024px)').matches === true)
   const [first, ...rest] = euro ? chapters : []
+  // Each era against history's, and the fold's one word for the lot (CLAUDE.md: a folded panel shows its state).
+  const eras = useMemo(() => {
+    const out: Array<{ from: number; to: number; text: string; past: string; ahead: number }> = []
+    if (road.founding !== null && history.founding !== null) {
+      const yours = integrationGain(road.founding.outcome, 1990)
+      const past = integrationGain(history.founding, 1990)
+      const same = sameGain(yours, past)
+      out.push({ from: 1950, to: 1990, text: `Market ${signedPct(yours)}`, past: same ? 'same as history' : `history ${signedPct(past)}`, ahead: same ? 0 : Math.sign(yours - past) })
+    }
+    for (const era of ['euro', 'future'] as const) {
+      const { from, to } = ERAS[era]
+      const worst = worstOf(road.outcome, from, to)
+      const record = peakOf(history.outcome, worst.member, from, to)
+      const same = pct(worst.value) === pct(record)
+      out.push({ from, to, text: `${capital(memberName(worst.member))} ${pct(worst.value)}`, past: `history ${pct(record)}`, ahead: same ? 0 : Math.sign(record - worst.value) })
+    }
+    return out
+  }, [road, history])
+  const erasWord = eras.every((e) => e.ahead > 0) ? 'Ahead' : eras.every((e) => e.ahead < 0) ? 'Behind' : eras.every((e) => e.ahead === 0) ? 'Even' : 'Mixed'
+  const left = road.final.left
+  const [cause, ...causes] = why
   return (
-    <section data-screen="final" data-final-recap className="eu-screen">
-      <Top
-        year={`${start}–2024`}
-        kicker="Your Europe against history"
-        line={
-          <span data-final-verdict className={`eu-striking ${better ? 'text-good' : 'text-bad'}`}>
-            {road.outcome.broken ? 'The euro did not survive your Europe.' : better ? 'Better than the Europe that was built.' : 'Worse than the Europe that was built.'}
-          </span>
-        }
-      />
-      <section className="in-plate in-plate--screws eu-plate" aria-label="Against history">
-        <p data-final-score data-gap={gap} className="flex flex-wrap items-end gap-x-2 gap-y-1 text-sm text-ink">
-          <span className="in-label">Against history</span> <CountUp to={gap} /> <span className="text-ink-soft">points</span>
-          <Verdict state={bandState} word={band} />
-        </p>
-        <p data-final-scale className="eu-note">
-          {scale}
-        </p>
-        <ul data-eras className="eu-list">
-          {road.founding !== null && history.founding !== null && (
-            <li data-era={1950}>
-              <span className="text-ink-soft">1950–1990</span>
-              <span className="text-ink">
-                {sameGain(integrationGain(road.founding.outcome, 1990), integrationGain(history.founding, 1990)) ? (
-                  <>
-                    Market {signedPct(integrationGain(road.founding.outcome, 1990))} <span className="text-ink-soft">· same as history</span>
-                  </>
-                ) : (
-                  <>
-                    Market {signedPct(integrationGain(road.founding.outcome, 1990))} <span className="text-ink-soft">· history {signedPct(integrationGain(history.founding, 1990))}</span>
-                  </>
+    <section data-screen="final" data-final-recap className="eu-screen eu-final">
+      <div className="eu-final-main">
+        <Top
+          year={`${start}–2024`}
+          kicker="Your Europe against history"
+          line={
+            <span data-final-verdict className={`eu-striking ${better ? 'text-good' : 'text-bad'}`}>
+              {road.outcome.broken ? 'The euro did not survive your Europe.' : better ? 'Better than the Europe that was built.' : 'Worse than the Europe that was built.'}
+            </span>
+          }
+        />
+        <section className="in-plate in-plate--screws eu-plate" aria-label="Against history">
+          {/* The two decisive figures: your score, and the adviser's beside history's zero (judges, final screen). */}
+          <p data-final-score data-gap={gap} className="eu-score">
+            <span className="in-label">Against history</span>
+            <span className="eu-score-row">
+              <CountUp to={gap} />
+              <span className="eu-score-unit">points</span>
+              <Verdict state={bandState} word={band} />
+            </span>
+          </p>
+          <p data-final-scale className="eu-note">
+            {scale}
+          </p>
+          {left.length > 0 && (
+            <p data-left className="text-sm font-semibold text-bad">
+              Voted to leave: {left.map((id) => polityName(id)).join(', ')}.
+            </p>
+          )}
+          <div className="eu-folds">
+            <details data-eras open={roomy || undefined} className="ck-fold eu-fold--inner text-sm">
+              <summary>
+                <span className="ck-fold-title">Era by era</span>
+                <span className="ck-fold-state">{erasWord}</span>
+              </summary>
+              <ul className="eu-list ck-fold-body">
+                {eras.map((e) => (
+                  <li key={e.from} data-era={e.from}>
+                    <span className="text-ink-soft">
+                      {e.from}–{e.to}
+                    </span>
+                    <span className="text-ink">
+                      {e.text} <span className="text-ink-soft">· {e.past}</span>
+                    </span>
+                  </li>
+                ))}
+                {left.length > 0 && (
+                  <li data-left-years className="text-bad">
+                    Left: {left.map((id) => (road.final.exitVoted[id] === undefined ? polityName(id) : `${polityName(id)} (${road.final.exitVoted[id]! - 1})`)).join(', ')}
+                  </li>
                 )}
-              </span>
-            </li>
-          )}
-          {(['euro', 'future'] as const).map((era) => {
-            const { from, to } = ERAS[era]
-            const worst = worstOf(road.outcome, from, to)
-            const record = peakOf(history.outcome, worst.member, from, to)
-            return (
-              <li key={era} data-era={from}>
-                <span className="text-ink-soft">
-                  {from}–{to}
-                </span>
-                <span className="text-ink">
-                  {capital(memberName(worst.member))} {pct(worst.value)} <span className="text-ink-soft">· history {pct(record)}</span>
-                </span>
+              </ul>
+            </details>
+            {movers.length > 0 && (
+              // Folded, its lid naming the weightiest choice in words (the figure cap, test round 4).
+              <details data-movers className="ck-fold eu-fold--inner text-sm">
+                <summary>
+                  <span className="ck-fold-title">What moved it most</span>
+                  <span className="ck-fold-state">{movers[0]!.cards.map((c) => c.label).join(', ')}</span>
+                </summary>
+                <p className="ck-fold-body text-ink-soft">Each choice against history’s at the same stop:</p>
+                <ul className="eu-list mt-1">
+                  {movers.map((m) => (
+                    <li key={m.stop.id} data-mover={m.stop.id}>
+                      <span className="text-ink">
+                        {m.stop.year} · {m.cards.map((c) => c.label).join(', ')}
+                      </span>
+                      <span className={`in-num ${m.points > 0 ? 'text-good' : 'text-bad'}`}>
+                        {m.points > 0 ? '+' : '−'}
+                        {Math.round(Math.abs(m.points))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+        </section>
+        {cause !== undefined && (
+          // Why it cost more: the first link open, the rest folded under a count in one word.
+          <section data-why className="in-plate eu-plate" aria-label="Why it cost more">
+            <h2 className="eu-plate-title">Why it cost more</h2>
+            <ol className="eu-chain">
+              <li data-cause={cause.theory}>
+                {cause.text} <b>({cause.theory})</b>
               </li>
-            )
-          })}
-          {road.final.left.length > 0 && (
-            <li data-left className="text-bad">
-              Voted to leave: {road.final.left.map((id) => (road.final.exitVoted[id] === undefined ? polityName(id) : `${polityName(id)} (${road.final.exitVoted[id]! - 1})`)).join(', ')}.
-            </li>
-          )}
-        </ul>
-        {movers.length > 0 && (
-          // Folded, its lid naming the weightiest choice in words (the figure cap, test round 4).
-          <details data-movers className="ck-fold eu-fold--inner text-sm">
-            <summary>
-              <span className="ck-fold-title">What moved it most</span>
-              <span className="ck-fold-state">{movers[0]!.cards.map((c) => c.label).join(', ')}</span>
-            </summary>
-            <p className="ck-fold-body text-ink-soft">Each choice against history’s at the same stop:</p>
-            <ul className="eu-list mt-1">
-              {movers.map((m) => (
-                <li key={m.stop.id} data-mover={m.stop.id}>
-                  <span className="text-ink">
-                    {m.stop.year} · {m.cards.map((c) => c.label).join(', ')}
-                  </span>
-                  <span className={`in-num ${m.points > 0 ? 'text-good' : 'text-bad'}`}>
-                    {m.points > 0 ? '+' : '−'}
-                    {Math.round(Math.abs(m.points))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </details>
+            </ol>
+            {causes.length > 0 && (
+              <details data-more-causes open={roomy || undefined} className="ck-fold eu-fold--inner text-sm">
+                <summary>
+                  <span className="ck-fold-title">More causes</span>
+                  <span className="ck-fold-state">{COUNT_WORD[causes.length] ?? 'More'}</span>
+                </summary>
+                <ol className="eu-chain ck-fold-body">
+                  {causes.map((link) => (
+                    <li key={link.text} data-cause={link.theory}>
+                      {link.text} <b>({link.theory})</b>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+          </section>
         )}
-      </section>
-      {why.length > 0 && (
-        <ol data-why className="in-plate eu-plate eu-chain">
-          {why.map((link) => (
-            <li key={link.text} data-cause={link.theory}>
-              {link.text} <b>({link.theory})</b>
-            </li>
-          ))}
-        </ol>
-      )}
-      <div className="in-plate eu-plate">
-        <SupportGauge value={unionSupport(road.final.support)} />
-        <BalassaGauge architecture={standing} />
-        <p data-rodrik={rodrik(standing).corner} className="eu-note">
-          <span className="font-semibold text-ink">Pick two of three.</span> {rodrikLine(rodrik(standing))}
+      </div>
+      <div className="eu-final-side">
+        <div className="in-plate eu-plate">
+          <SupportGauge value={unionSupport(road.final.support)} />
+          <BalassaGauge architecture={standing} />
+          <p data-rodrik={rodrik(standing).corner} className="eu-note">
+            <span className="font-semibold text-ink">Pick two of three.</span> {rodrikLine(rodrik(standing))}
+          </p>
+        </div>
+        {lessons.length > 0 && (
+          <div data-lessons className="in-plate eu-plate">
+            <Lesson lesson={lessons[0]} />
+            {lessons.length > 1 && (
+              // The rest folds, its lid saying how many in a word (CLAUDE.md: a folded panel shows its state).
+              <details data-more-lessons open={roomy || undefined} className="ck-fold eu-fold--inner text-sm">
+                <summary>
+                  <span className="ck-fold-title">More theories you lived</span>
+                  <span className="ck-fold-state">{COUNT_WORD[lessons.length - 1] ?? 'More'}</span>
+                </summary>
+                <div className="ck-fold-body space-y-2">
+                  {lessons.slice(1).map((lesson) => (
+                    <Lesson key={lesson.id} lesson={lesson} />
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+        )}
+        {/* The primary key replays this mode; the chair is another mode, so it is the secondary (test round 4). */}
+        <Primary onClick={onRestart} hooks={{ 'data-restart': '' }}>
+          Play again from {start}
+        </Primary>
+        {first !== undefined && (
+          <div data-chair className="in-plate eu-plate eu-next">
+            <p className="eu-note">Or run the euro you built, in its crises:</p>
+            <div className="flex flex-wrap gap-2">
+              {/* Named by their crisis, not their years: the dates are on the chair's own screen (figure cap). */}
+              {[first, ...rest].map((chapter, index) => (
+                <button key={chapter.id} type="button" data-play-chapter={chapter.id} data-take-chair={index === 0 || undefined} onClick={() => onChair(chapter, standing)} className="in-key in-key--paper">
+                  {index === 0 ? `Take the ECB chair: ${lowerFirst(chapter.title)}` : `Or ${lowerFirst(chapter.title)}`}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <p className="text-center">
+          <Link to="/campaign/sandbox" data-open-sandbox className="eu-link">
+            The sandbox
+          </Link>
         </p>
       </div>
-      {lessons.length > 0 && (
-        <div data-lessons className="in-plate eu-plate">
-          <Lesson lesson={lessons[0]} />
-          {lessons.length > 1 && (
-            // The rest folds, and says how many it holds (CLAUDE.md: a folded panel shows its state).
-            <details data-more-lessons className="text-sm text-ink-soft">
-              <summary className="cursor-pointer">{lessons.length - 1 === 1 ? 'One more theory you lived' : `${lessons.length - 1} more theories you lived`}</summary>
-              <div className="mt-2 space-y-2">
-                {lessons.slice(1).map((lesson) => (
-                  <Lesson key={lesson.id} lesson={lesson} />
-                ))}
-              </div>
-            </details>
-          )}
-        </div>
-      )}
-      {/* The primary key replays this mode; the chair is another mode, so it is the secondary (test round 4). */}
-      <Primary onClick={onRestart} hooks={{ 'data-restart': '' }}>
-        Play again from {start}
-      </Primary>
-      {first !== undefined && (
-        <div data-chair className="in-plate eu-plate eu-next">
-          <p className="eu-note">Or run the euro you built, in its crises:</p>
-          <div className="flex flex-wrap gap-2">
-            {[first, ...rest].map((chapter, index) => (
-              <button key={chapter.id} type="button" data-play-chapter={chapter.id} data-take-chair={index === 0 || undefined} onClick={() => onChair(chapter, standing)} className="in-key in-key--paper">
-                {index === 0 ? `Take the ECB chair, ${chapter.years}` : `Or ${chapter.years}`}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      <p className="text-center">
-        <Link to="/campaign/sandbox" data-open-sandbox className="eu-link">
-          The sandbox
-        </Link>
-      </p>
     </section>
   )
 }
