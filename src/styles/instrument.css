@@ -1031,7 +1031,11 @@
 .in-effect-unit { font-family: var(--font-display); font-weight: 800; font-size: 0.3em; padding-bottom: 0.12em; }
 .in-effect-from { font-family: var(--font-display); font-weight: 800; font-size: 0.24em; padding-bottom: 0.2em; color: var(--color-ink-black); }
 .in-effect-verdict { align-self: flex-start; }
-.in-effect-verdict .in-verdict { font-size: 0.9375rem; padding: 5px 10px 5px 8px; }
+/* The tag names what moved ("unemployment and inflation with energy closer to
+   target"), so it may run to two lines: let it wrap inside the plate. */
+.in-effect-verdict { max-width: min(100%, 22rem); }
+.in-effect-verdict .in-verdict { font-size: 0.9375rem; padding: 5px 10px 5px 8px; white-space: normal; }
+.in-effect-verdict .in-led { flex: none; }
 .in-effect-plate {
   background: var(--color-sheet);
   border: 3px solid var(--color-ink-black);
