@@ -1,27 +1,32 @@
 import type { ReactNode } from 'react'
 import { LADDER, foundingRung, ladderPosition, rungOf, type Architecture, type FoundingStanding } from '../../../simulation/index.ts'
+import { Meter, Roll } from '../../../components/instrument/parts.tsx'
 import { sovereigntyShare } from './europeView.ts'
 
 /**
- * The pieces every screen of the campaign is built from. The four screen
- * rules (docs/STORYBOARD-EURO.md, kept by docs/CAMPAGNE-EUROPE.md): one thing
- * per screen; at the top the year, one sentence and one primary button;
- * history as a landmark, never an order; the theory after the experience.
+ * The pieces every screen of the campaign is built from, drawn with the
+ * instrument (docs/DESIGN-SYSTEM.md). The four screen rules
+ * (docs/STORYBOARD-EURO.md, kept by docs/CAMPAGNE-EUROPE.md): one thing per
+ * screen; at the top the year, one sentence and one primary button; history
+ * as a landmark, never an order; the theory after the experience.
  */
 
+/** The year plate: the year huge, the crisis on an ink tag, one sentence. */
 export function Top({ year, kicker, line }: { readonly year: string; readonly kicker?: string; readonly line: ReactNode | null }) {
   return (
-    <header className="mb-6">
+    <header className="in-plate in-plate--screws eu-top">
       {kicker !== undefined && (
-        <p data-kicker className="text-xs font-semibold uppercase tracking-[0.14em] text-onwood-soft">
-          {kicker}
-        </p>
+        <div className="eu-top-head">
+          <p data-kicker className="eu-kicker">
+            {kicker}
+          </p>
+        </div>
       )}
-      <h1 data-story-year className="font-display text-5xl font-bold leading-none text-onwood">
-        {year}
+      <h1 data-story-year className={year.length > 4 ? 'in-num eu-year eu-year--long' : 'in-num eu-year'}>
+        <Roll text={year} />
       </h1>
       {line !== null && (
-        <p data-story-line className="mt-3 text-lg text-onwood">
+        <p data-story-line className="eu-line">
           {line}
         </p>
       )}
@@ -29,6 +34,7 @@ export function Top({ year, kicker, line }: { readonly year: string; readonly ki
   )
 }
 
+/** The one magenta key of a screen: your hand, committing. */
 export function Primary({
   children,
   onClick,
@@ -39,32 +45,36 @@ export function Primary({
   readonly disabled?: boolean
 }) {
   return (
-    <button
-      type="button"
-      data-primary
-      onClick={onClick}
-      disabled={disabled}
-      className="mt-6 w-full rounded-lg bg-accent px-4 py-3 text-lg font-semibold text-on-accent disabled:cursor-not-allowed disabled:bg-inset disabled:text-onwood-soft"
-    >
+    <button type="button" data-primary onClick={onClick} disabled={disabled} className="in-key in-key--you eu-primary">
       {children}
     </button>
   )
 }
 
-export function Gauge({ label, share, word }: { readonly label: string; readonly share: number; readonly word: string }) {
+/**
+ * A reserve as a segment meter, always with its word. The `data-gauge` hook
+ * and its label (name, figure, word) are what tests and tools read.
+ */
+export function Gauge({
+  label,
+  share,
+  word,
+  colour,
+  risk = 0,
+  figure,
+}: {
+  readonly label: string
+  readonly share: number
+  readonly word: string
+  readonly colour: string
+  readonly risk?: number
+  readonly figure?: string
+}) {
+  const shown = Math.max(0, Math.min(1, share))
   return (
-    <figure data-gauge={label} className="mt-4" aria-label={`${label}: ${word}`}>
-      <figcaption className="flex justify-between text-xs text-onwood-soft">
-        <span>{label}</span>
-        <span className="font-semibold text-onwood">{word}</span>
-      </figcaption>
-      <div className="mt-1 h-2 rounded-full bg-inset">
-        <div
-          className="h-2 rounded-full bg-accent transition-[width] duration-500"
-          style={{ width: `${Math.max(2, Math.min(100, share * 100))}%` }}
-        />
-      </div>
-    </figure>
+    <div data-gauge={label} className="eu-gauge" aria-label={`${label}: ${figure === undefined ? '' : `${figure}, `}${word}`}>
+      <Meter name={label} value={shown * 100} risk={risk * 100} segments={12} colour={colour} read={word} />
+    </div>
   )
 }
 
@@ -77,7 +87,7 @@ function sovereigntyWord(share: number): string {
 
 export function SovereigntyGauge({ architecture, founding = null }: { readonly architecture: Architecture; readonly founding?: FoundingStanding | null }) {
   const share = sovereigntyShare(architecture, founding)
-  return <Gauge label="Sovereignty given up" share={share} word={sovereigntyWord(share)} />
+  return <Gauge label="Sovereignty given up" share={share} word={sovereigntyWord(share)} colour="var(--color-led-watch)" figure={`${Math.round(share * 100)} %`} />
 }
 
 const FOUNDING_RUNG_WORD: Readonly<Record<string, string>> = { '-1': 'National markets', '-0.5': 'Coal and steel' }
@@ -86,7 +96,7 @@ export function BalassaGauge({ architecture, founding = null }: { readonly archi
   // Before 1991 the ladder is read from the founding union; after, from the euro's levers.
   const position = founding === null ? ladderPosition(architecture) : foundingRung(founding)
   const word = founding === null ? rungOf(architecture) : (FOUNDING_RUNG_WORD[String(position)] ?? LADDER[Math.min(LADDER.length - 1, Math.floor(position))] ?? LADDER[0])
-  return <Gauge label="Balassa’s ladder" share={(position + 1.5) / (LADDER.length + 0.5)} word={word} />
+  return <Gauge label="Balassa’s ladder" share={(position + 1.5) / (LADDER.length + 0.5)} word={word} colour="var(--color-growth)" />
 }
 
 export function supportWord(value: number): string {
@@ -96,7 +106,48 @@ export function supportWord(value: number): string {
   return 'Collapsing'
 }
 
-/** The one new figure of Build Europe (part 4): the peoples' support. */
-export function SupportGauge({ value }: { readonly value: number }) {
-  return <Gauge label="Support of the peoples" share={value / 100} word={supportWord(value)} />
+/** The one new figure of Build Europe (part 4): the peoples' support. `before` blinks what the move would spend. */
+export function SupportGauge({ value, before }: { readonly value: number; readonly before?: number }) {
+  const risk = before === undefined ? 0 : Math.max(0, before - value) / 100
+  return (
+    <Gauge
+      label="Support of the peoples"
+      share={(before !== undefined && before > value ? before : value) / 100}
+      risk={risk}
+      word={supportWord(value)}
+      colour="var(--color-led-good)"
+      figure={String(Math.round(value))}
+    />
+  )
+}
+
+/** A horizontal bar drawn by transform: the fill is scaled, never resized. `mark` is the dashed tick of the other road. */
+export function Bar({
+  value,
+  max,
+  mark,
+  tone,
+  text,
+  thin = false,
+}: {
+  readonly thin?: boolean
+  readonly value: number
+  readonly max: number
+  readonly mark?: number
+  readonly tone: 'jobs' | 'borrow' | 'infl' | 'support'
+  readonly text: string
+}) {
+  const at = (x: number) => Math.max(0, Math.min(1, x / max))
+  const fill = { jobs: 'eu-bar-fill eu-bar-fill--jobs', borrow: 'eu-bar-fill eu-bar-fill--borrow', infl: 'eu-bar-fill eu-bar-fill--infl', support: 'eu-bar-fill eu-bar-fill--support' }[tone]
+  return (
+    <span className={thin ? 'eu-bar eu-bar--thin' : 'eu-bar'}>
+      <span className="eu-bar-track" aria-hidden="true">
+        <span className={fill} style={{ transform: `scaleX(${at(value)})` }} />
+        {mark !== undefined && <span className="eu-bar-mark" style={{ transform: `translateX(${at(mark) * 100}%)` }} />}
+      </span>
+      <span className="eu-bar-val in-num">
+        <Roll text={text} />
+      </span>
+    </span>
+  )
 }

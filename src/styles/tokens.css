@@ -1,616 +1,252 @@
 /*
- * The three faces, self-hosted and subsetted.
+ * The design tokens: "the instrument" (interface sprint, wave 2).
  *
- * Fetched once by `tools/fonts.mjs` and committed: the project's first rule is
- * that nothing is requested once the static files are loaded, and a
- * stylesheet from a font CDN breaks it twice — somebody else's origin, and
- * while the player is reading. 68.8 KB for six faces, 137 characters each.
+ * The economy as a piece of hand-built hardware: coloured plates screwed onto
+ * a putty chassis, ink-black edges, a knurled knob, faders, flip covers over
+ * the crisis tools, keys you press. It replaces the boardroom (walnut, brass,
+ * paper) and the amber terminal that followed it. See docs/DESIGN-SYSTEM.md
+ * for the palette, the type scale, the components and the rules.
  *
- * `swap`, deliberately. A player who waits for a font to render a number is
- * worse off than one who reads it in the fallback for 80 ms.
- */
-@font-face {
-  font-family: 'Spectral';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/spectral-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Spectral';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/spectral-600.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Public Sans';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/public-sans-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Public Sans';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/public-sans-600.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/ibm-plex-mono-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/ibm-plex-mono-600.woff2') format('woff2');
-}
-
-/*
- * The design tokens. Nothing in this interface may name a raw colour.
+ * Two layers, as before, and the separation is still the point:
  *
- * Two layers, and the separation is the whole point of the file:
+ *   1. A PALETTE of named materials and signal colours.
+ *   2. SEMANTIC tokens that say what a thing is *for*. Components use these.
  *
- *   1. A PALETTE of named materials — walnut, brass, paper, viridian, claret.
- *      These are the boardroom, and they never change meaning.
- *   2. SEMANTIC tokens that say what a thing is *for* — the page ground, a
- *      panel, primary text, a positive reading. Components use only these.
+ * The semantic NAMES are the ones ninety components already say (`bg-panel`,
+ * `text-ink`, `text-onwood`, `bg-accent`, `border-edge`…), so every screen
+ * changed material at once. What they mean now:
  *
- * A component that writes `bg-walnut-800` has decided that panels are made of
- * walnut, and every future change to that decision has to find it. A component
- * that writes `bg-panel` has decided nothing, which is why the two visual
- * directions below can be swapped by editing one block.
+ *   page / room     the putty chassis everything is screwed onto
+ *   panel / raised  a paper plate on it
+ *   sunk / inset    a recess in a plate
+ *   ink / onwood    text — the chassis and the plates are both light, so the
+ *                   two pairs are the same dark ink
+ *   edge-strong     the ink edge of a plate (2 px)
+ *   accent          **the player's hand**: a magenta fill on what you press
+ *                   and set. Never decoration, never a heading colour.
+ *   accent-strong   emphasis as text — ink, heavier, never magenta
  *
- * ---------------------------------------------------------------------------
- * THE TWO DIRECTIONS
- * ---------------------------------------------------------------------------
+ * The old palette names (`term-*`, `amber-*`, `walnut-*`, `brass-*`, `paper-*`,
+ * `viridian-*`, `claret-*`) are kept as aliases onto the new materials, so a
+ * component that still names one inline changes with the rest.
  *
- * Both are the same boardroom; they differ in where the *reading surface* is.
+ * Contrast (WCAG AA, 4.5:1 for text), measured on the worst ground each token
+ * is used on — the putty chassis or the room strip, never only the paper:
  *
- *   A. PAPERS ON THE TABLE (the default, and the one that ships)
- *      Dark walnut room, brass fittings — and the panels you actually read are
- *      cream paper with near-black ink, as though the briefing documents were
- *      laid on the table under a lamp. Body text runs at 15.9:1 against its
- *      own ground.
- *
- *   B. THE ROOM AFTER HOURS
- *      The same room with no papers out: every surface is walnut, text is warm
- *      off-white, brass carries the emphasis. Quieter and more of a piece, and
- *      it reads at 12.6:1 — genuinely good, but below A, and a mandate is
- *      forty minutes of reading small numbers.
- *
- * A ships because the brief puts legibility before aesthetics and A is
- * measurably more legible. To see B, change `--direction` below to `after-hours`
- * — the block immediately under it is the only thing that has to change.
- *
- * ---------------------------------------------------------------------------
- * TYPE
- * ---------------------------------------------------------------------------
- *
- * System stacks, deliberately. A webfont means a network request for a file
- * this build does not ship, and the mandate forbids network calls once the
- * static files are loaded — so a Google Fonts link is out regardless of how
- * good the face is. The serif stack leads with Iowan Old Style and Palatino,
- * which are on every Mac and read beautifully at display sizes; the sans leads
- * with the platform UI face, which is what the reader's eye is most trained on.
+ *   ink       #1c1b19  paper 16.5  putty 11.5
+ *   ink-soft  #4a463f  paper  9.0  putty  6.3  room 5.4
+ *   ink-faint #524d45  paper  8.0  putty  5.6  room 4.8
+ *   good      #0f5e31  paper  7.5  putty  5.3
+ *   bad       #9e1f18  paper  7.6  putty  5.3
+ *   watch     #7a4f00  paper  6.8  putty  4.8
+ *   ink on magenta (#ff2d87) 4.9 · ink on inflation orange 5.5
+ *   paper on unemployment blue 5.9 · ink on growth teal 7.0 · ink on energy 10.6
  */
 
-/*
- * A variant for "only in the printed direction".
- *
- * The two directions differ in colour almost everywhere and in *substance* in
- * exactly one place: the note has an engraved border and the terminal does
- * not. One custom variant is cheaper and far more honest than a prop threaded
- * through the meeting screen, and it keeps the rule where every other
- * direction rule lives — in this file.
- */
 @custom-variant direction-paper (&:where([data-direction='papers-on-the-table'] *));
 
 @theme {
-  /* ---- Palette: the materials --------------------------------------- */
+  /* ---- The chassis and its plates ----------------------------------- */
+  --color-putty: #d7d3c8; /* the chassis */
+  --color-putty-deep: #cdc8bc; /* a strip on the chassis */
+  --color-sheet: #fbfaf6; /* a paper plate */
+  --color-sheet-sunk: #efece4;
+  --color-sheet-raised: #f4f1ea;
+  --color-sheet-inset: #e7e3d9;
+  --color-rule: #b9b3a6; /* a hairline inside a plate */
+  --color-ink-black: #1c1b19;
 
-  /* Dark walnut. The room: panelling, frame, the ground everything sits on.
-   *
-   * Lifted off black. The darkest value was #16100c — near enough to pure
-   * black that light text on it *flashed*, which is what "les contrastes
-   * flashent, c'est agressif" describes. Passing a contrast ratio and being
-   * comfortable to read for forty minutes are different tests, and only the
-   * first one is automatable. Everything here is now a real brown with light
-   * in it. */
-  /* ---- The terminal -------------------------------------------------- */
-  /*
-   * A trading-floor terminal: amber on near-black, in the genre of the
-   * machines that sat on every dealing desk from the eighties on. The genre,
-   * not any one maker's product.
-   *
-   * This is the fourth attempt at the ground and the first one that is
-   * actually dark. Walnut, then vault-brown at #14100c, then #1c1711 — each
-   * described as "near-black" and each still a brown, which is why the same
-   * complaint came back three times: *gold does not glint on brown.* It
-   * glints on black. These values are neutral and cold on purpose, with a
-   * faint blue cast rather than a warm one, so amber laid on them reads as a
-   * lit phosphor rather than as a slightly different brown.
-   *
-   * Measured against `--term-900`, the panel ground:
-   *   amber-300  10.8:1      text-primary    14.0:1
-   *   amber-400   7.9:1      text-secondary   7.7:1
-   *   up-400      8.5:1      text-muted       5.0:1
-   *   down-400    6.4:1
-   */
-  --color-term-void: #07090b; /* the screen behind everything */
-  --color-term-900: #0b0e11; /* a panel */
-  --color-term-850: #11151a; /* a raised panel, a header strip */
-  --color-term-800: #161b21; /* an inset: a field, a well */
-  --color-term-rule: #232a33; /* the one-pixel rule between panels */
-  --color-term-rule-strong: #3a4552;
+  /* The deck: the dark control surface the tools sit on. */
+  --color-deck: #1f1e1c;
+  --color-deck-raised: #2a2926;
+  --color-deck-line: #3a3834;
+  --color-deck-well: #0f0f0e;
+  --color-on-deck: #efece4; /* 14.1 on the deck */
+  --color-on-deck-soft: #aaa59b; /* 6.8 on the deck */
 
-  /* Amber. The terminal's own colour, and the only colour that is not a
-   * verdict: everything the eye is meant to land on is this. */
-  --color-amber-600: #8a5f08;
-  --color-amber-500: #b67d0a;
-  --color-amber-400: #e0960d;
-  --color-amber-300: #f5b73d;
-  --color-amber-200: #ffd27a;
+  /* ---- One colour per variable, the same everywhere ------------------ */
+  /* Each has a FILL (a plate, a dot, a bar) and an INK (the same hue dark
+     enough to be text on paper). Never swap them. */
+  --color-infl: #ff5a1f; /* inflation without energy */
+  --color-infl-ink: #a8300a;
+  --color-jobs: #2b50e8; /* unemployment */
+  --color-jobs-ink: #1f3fd1;
+  --color-growth: #19b5c9; /* growth */
+  --color-growth-ink: #0a5f69;
+  --color-energy: #ffc21a; /* energy: hazard tape, out of your reach */
 
-  /* Light grey, for everything that is read rather than watched. */
-  --color-term-text: #d6dce3;
-  --color-term-text-2: #9aa5b1;
-  /* Lifted from #78838f, which cleared 5.01:1 on the panel ground and 4.49:1
-   * on the sunk one — under AA by a hundredth, on every muted caption inside
-   * a well. Measuring a text token against the *panel* and shipping it is the
-   * same mistake as measuring a brass against walnut and using it on cream:
-   * a token has to clear its worst ground, not its usual one. This clears
-   * 4.74:1 on the sunk surface and 5.3:1 on the panel. */
-  --color-term-text-3: #7c8794;
+  /* ---- Your hand ----------------------------------------------------- */
+  --color-you: #ff2d87; /* what you press, set, and what you changed */
+  --color-you-ink: #a3004f; /* "by you" as text on paper (7.5) */
 
-  /* Up and down. Bright, because on a terminal they are the alarm. */
-  --color-up-400: #35c46b;
-  --color-up-200: #9fe6bd;
-  --color-up-900: #072414;
-  --color-down-400: #ff5c5c;
-  --color-down-200: #ffb3b3;
-  --color-down-900: #2a0c0c;
+  /* ---- State: lamps and words ---------------------------------------- */
+  --color-led-good: #19d36b;
+  --color-led-watch: #ffb000;
+  --color-led-bad: #ff3b30;
+  --color-state-good: #0f5e31;
+  --color-state-watch: #7a4f00;
+  --color-state-bad: #9e1f18;
 
-  /* Kept as aliases so nothing that still names the vault breaks while the
-   * terminal lands. Both are now the terminal's ground. */
-  --color-vault: var(--color-term-void);
-  --color-vault-raised: var(--color-term-900);
-  --color-walnut-950: #241b15;
-  --color-walnut-900: #2c211a;
-  --color-walnut-850: #342820;
-  --color-walnut-800: #3f3026;
-  --color-walnut-700: #4f3a2d;
-  --color-walnut-600: #63483a;
-  --color-walnut-500: #7d5f4a;
-
-  /* Brass. Fittings, rules, the mark of something worth looking at. Used
-   * sparingly: brass everywhere is brass nowhere. */
-  --color-brass-700: #63491f;
-  --color-brass-600: #8a6a2f;
-  --color-brass-500: #a8842f;
-  --color-brass-400: #c9a227;
-  --color-brass-300: #ddbe5c;
-  --color-brass-200: #ecd89b;
-
-  /* Cream paper. Warm and slightly off, never white: paper reflects a room,
-   * it does not emit light. The lightest value here is what a page looks like
-   * under a lamp, which is the point of the metaphor. */
-  --color-paper-50: #f2ebdd;
-  --color-paper-100: #eae1cf;
-  --color-paper-200: #ded2ba;
-  --color-paper-300: #cbbb9e;
-  --color-paper-400: #ad9878;
-
-  /* Ink. Text on paper, never on walnut. Warm dark brown rather than black,
-   * so the darkest thing on the page and the lightest thing on it are the same
-   * family and the eye is not asked to cross the whole range on every line. */
-  --color-ink-900: #2a231b;
-  --color-ink-700: #493e32;
-  --color-ink-500: #6d5f4f;
-  /* Muted ink, dark enough for the *raised* tint and not only the sheet.
-   * `ink-500` runs 4.9:1 on paper-50 and 4.13:1 on paper-200, which is how a
-   * token measured against its usual ground ships failing on its worst one.
-   * This clears 4.6:1 on paper-200 and 6.4:1 on paper-50. */
-  --color-ink-450: #655848;
-  --color-ink-400: #8a7c6a;
-
-  /* Deep green. Good news, and only good news. */
-  --color-viridian-900: #10251c;
-  --color-viridian-800: #17392a;
-  --color-viridian-600: #2f7355;
-  --color-viridian-500: #3d8f69;
-  --color-viridian-400: #63b18c;
-  --color-viridian-200: #b6ddc9;
-
-  /* Burgundy. Danger, and only danger. */
-  --color-claret-900: #2a1015;
-  --color-claret-800: #451820;
-  --color-claret-600: #8e2f3f;
-  --color-claret-500: #a83d4e;
-  --color-claret-400: #d17d8a;
-  /* Added because claret-400 was *almost* light enough. It runs 4.77:1 on
-   * walnut-850 and 4.22:1 on walnut-800 — so a danger marker inside a raised
-   * element failed AA while the identical marker on a panel passed, which is
-   * not a distinction any reader could be expected to care about. This value
-   * clears 4.98:1 on the lightest wood in the file and 6.18:1 on the ground
-   * the standing panel actually uses. */
-  --color-claret-350: #d98e99;
-  --color-claret-200: #e8bcc3;
+  /* ---- Old names, aliased onto the instrument ------------------------ */
+  --color-term-void: var(--color-ink-black);
+  --color-term-900: var(--color-sheet);
+  --color-term-850: var(--color-sheet-raised);
+  --color-term-800: var(--color-sheet-sunk);
+  --color-term-rule: var(--color-rule);
+  --color-term-rule-strong: var(--color-ink-black);
+  --color-term-text: var(--color-ink-black);
+  --color-term-text-2: #4a463f;
+  --color-term-text-3: #524d45;
+  --color-amber-600: var(--color-state-watch);
+  --color-amber-500: var(--color-energy);
+  --color-amber-400: var(--color-energy);
+  --color-amber-300: var(--color-energy);
+  --color-amber-200: var(--color-energy);
+  --color-up-400: var(--color-state-good);
+  --color-up-200: var(--color-state-good);
+  --color-up-900: #d9f2e2;
+  --color-down-400: var(--color-state-bad);
+  --color-down-200: var(--color-state-bad);
+  --color-down-900: #fbe0dc;
+  --color-vault: var(--color-putty);
+  --color-vault-raised: var(--color-sheet);
+  --color-walnut-950: var(--color-ink-black);
+  --color-walnut-900: var(--color-ink-black);
+  --color-walnut-850: var(--color-deck);
+  --color-walnut-800: var(--color-deck-raised);
+  --color-walnut-700: #524d45;
+  --color-walnut-600: #4a463f;
+  --color-walnut-500: #6b665c;
+  --color-brass-700: var(--color-ink-black);
+  --color-brass-600: #4a463f;
+  --color-brass-500: var(--color-energy);
+  --color-brass-400: var(--color-energy);
+  --color-brass-300: var(--color-energy);
+  --color-brass-200: var(--color-sheet-raised);
+  --color-paper-50: var(--color-sheet);
+  --color-paper-100: var(--color-sheet-sunk);
+  --color-paper-200: var(--color-sheet-inset);
+  --color-paper-300: var(--color-rule);
+  --color-paper-400: #8f897c;
+  --color-ink-900: var(--color-ink-black);
+  --color-ink-700: #4a463f;
+  --color-ink-500: #524d45;
+  --color-ink-450: #524d45;
+  --color-ink-400: #6b665c;
+  --color-viridian-900: #d9f2e2;
+  --color-viridian-800: var(--color-state-good);
+  --color-viridian-600: var(--color-state-good);
+  --color-viridian-500: var(--color-led-good);
+  --color-viridian-400: var(--color-led-good);
+  --color-viridian-200: #d9f2e2;
+  --color-claret-900: #fbe0dc;
+  --color-claret-800: var(--color-state-bad);
+  --color-claret-600: var(--color-state-bad);
+  --color-claret-500: var(--color-state-bad);
+  --color-claret-400: var(--color-led-bad);
+  --color-claret-350: var(--color-state-bad);
+  --color-claret-200: #fbe0dc;
 
   /* ---- Type ---------------------------------------------------------- */
-
-  /* The identity, restored. It had been diluted to system stacks, which is
-   * most of why the interface read as generic: a system sans at three sizes
-   * is what every template looks like. Each fallback is a face with the same
-   * proportions, so a swap does not reflow. */
-  --font-display:
-    'Spectral', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia,
-    ui-serif, serif;
-  --font-sans:
-    'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
-    'Helvetica Neue', Arial, sans-serif;
-  --font-mono:
-    'IBM Plex Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas,
-    monospace;
-
-  /* A modular scale at 1.2, rounded to whole- or half-pixels. Numbers are
-   * read at `base` and below; nothing smaller than `xs` carries information a
-   * decision depends on. */
-  --text-2xs: 0.6875rem; /* 11px — release provenance, footnotes */
-  --text-xs: 0.75rem; /* 12px — labels, units */
-  --text-sm: 0.875rem; /* 14px — supporting copy */
-  --text-base: 1rem; /* 16px — body */
-  --text-lg: 1.125rem; /* 18px — figures in a row */
-  --text-xl: 1.375rem; /* 22px — panel headings */
-  --text-2xl: 1.75rem; /* 28px — screen headings */
-  --text-3xl: 2.25rem; /* 36px — the score, the date */
-  /* The one enormous thing on a screen, and never more than one. A figure at
-   * this size beside a label at 11px is the single change that stops an
-   * interface reading as a template: a layout with three sizes within a
-   * factor of two has no hierarchy, it has a grid of equals. */
-  --text-4xl: 3.25rem; /* 52px — phone */
-  --text-5xl: 4.5rem; /* 72px — desktop */
-
-  /* ---- Space, radius, shadow ----------------------------------------- */
-
   /*
-   * Zero, all four, and that is the whole instruction: *zéro angle arrondi,
-   * zéro ombre, zéro dégradé.*
+   * Two faces, bundled with the build (fontsource, imported in main.tsx):
+   * no font is fetched at play time.
    *
-   * Set here rather than by hunting `rounded-lg` through ninety components,
-   * because Tailwind's radius utilities resolve these variables at use time —
-   * so `rounded-lg` keeps compiling, keeps meaning something, and renders
-   * square. A terminal is made of rules and right angles; a rounded corner is
-   * a document's idea of friendliness and it is the single most reliable tell
-   * that a page was assembled rather than built.
+   *   Archivo (variable, width axis 62–125)  numbers and labels: wide, heavy,
+   *                                          tabular. The instrument's printing.
+   *   Instrument Sans                        the little prose there is.
    *
-   * To put the room back, restore 2 / 4 / 8 / 12 here and nowhere else.
+   * `--font-mono` is Archivo too: it was IBM Plex Mono, and the all-caps
+   * monospace labels were what made the screen look like a form. Figures stay
+   * aligned through `tabular-nums`, not through a monospace.
    */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
+  --font-display: 'Archivo Variable', 'Instrument Sans', ui-sans-serif, sans-serif;
+  --font-sans: 'Instrument Sans', 'Archivo Variable', ui-sans-serif, sans-serif;
+  --font-mono: 'Archivo Variable', 'Instrument Sans', ui-sans-serif, sans-serif;
 
-  /* Likewise none. Depth on a terminal is a rule, not a blur. */
-  --shadow-panel: none;
-  --shadow-raised: none;
-  --shadow-inset-rule: none;
+  /* A steep scale: the key figure enormous, the rest discreet. */
+  --text-2xs: 0.6875rem; /* 11px — captions, units */
+  --text-xs: 0.75rem; /* 12px — labels */
+  --text-sm: 0.875rem; /* 14px — prose */
+  --text-base: 1rem; /* 16px */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: 1.375rem; /* 22px — plate titles */
+  --text-2xl: 1.75rem; /* 28px — screen headings */
+  --text-3xl: 2.25rem; /* 36px — a reading */
+  --text-4xl: 3.25rem; /* 52px — the key figure, phone */
+  --text-5xl: 4.5rem; /* 72px — the key figure, desktop */
+
+  /* ---- Radius and depth ---------------------------------------------- */
+  /* Hardware has machined corners, not pills and not razor edges. Depth is a
+     bevel and a hard offset, never a soft blur. */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --shadow-panel: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+  --shadow-raised: 0 3px 0 var(--color-ink-black);
+  --shadow-inset-rule: inset 0 2px 0 rgba(0, 0, 0, 0.1);
 }
 
 /*
- * ---------------------------------------------------------------------------
- * THE DEFAULT — the room after hours. The semantic layer.
- * ---------------------------------------------------------------------------
- *
- * This was direction B and is now the one that ships, because the player
- * reported it as "nettement plus lisible" after playing both. That is worth
- * recording precisely, because on paper the *other* one measured better: its
- * body text ran at 15.9:1 against 12.6:1 here, and it was chosen on exactly
- * that number.
- *
- * What the number missed is that legibility over forty minutes is not one
- * text-on-background ratio. Papers-on-the-table put cream panels on a
- * near-black room, so the eye crossed the entire luminance range every time it
- * moved between a panel and the room around it — a dozen times a meeting. Each
- * pair passed; the *page* was exhausting. A single-material room asks the eye
- * to adjust once.
- *
- * The other lesson is that an automated audit is necessary and not sufficient.
- * It can prove no pair fails; it cannot tell you the screen is tiring, and it
- * cannot tell you a panel is unreadable if the harness never puts that panel on
- * screen — which is exactly how the between-meetings reaction shipped at
- * 1.04:1 under an ALL CLEAR.
- *
- * Contrast ratios against their own ground, measured after the palette was
- * softened off pure black and pure white:
- *
- *   --ink-primary   on --surface-panel   12.0:1
- *   --ink-secondary on --surface-panel    9.5:1
- *   --ink-muted     on --surface-panel    5.1:1
- *   --onwood-primary on --surface-page   13.0:1
- *
- * `--ink-muted` is the floor and it is deliberately *only* used for release
- * provenance and units — never for a number or a sentence a decision depends
- * on.
+ * The semantic layer. One direction now: the setting that switched between
+ * two is gone with the boardroom (the attribute is ignored if a saved setting
+ * still carries it).
  */
 :root {
-  --direction: after-hours;
+  --direction: instrument;
+  color-scheme: light;
 
-  color-scheme: dark;
+  --surface-page: var(--color-putty);
+  --surface-room: var(--color-putty-deep);
+  --surface-panel: var(--color-sheet);
+  --surface-sunk: var(--color-sheet-sunk);
+  --surface-raised: var(--color-sheet-raised);
+  --surface-inset: var(--color-sheet-inset);
 
-  /* Grounds. One material throughout, and it is a screen: the panels are
-   * lit glass on a near-black chassis, separated by one-pixel rules.
-   *
-   * `--surface-page` is darker than every panel on it, which is the whole
-   * trick of a terminal layout — the gaps between tiled panels read as the
-   * machine showing through, so a grid of panels needs no borders to be a
-   * grid. */
-  --surface-page: var(--color-term-void);
-  --surface-room: var(--color-term-900);
-  --surface-panel: var(--color-term-900);
-  --surface-sunk: var(--color-term-800);
-  --surface-raised: var(--color-term-850);
-  --surface-inset: var(--color-term-800);
+  --ink-primary: var(--color-ink-black);
+  --ink-secondary: #4a463f;
+  --ink-muted: #524d45;
 
-  /* Text on a panel. Named `ink` throughout the interface because that is what
-   * it is *for* — the text you read a document in — not because of its colour,
-   * which is why the same component code works in both directions. */
-  --ink-primary: var(--color-term-text);
-  --ink-secondary: var(--color-term-text-2);
-  --ink-muted: var(--color-term-text-3);
+  --onwood-primary: var(--color-ink-black);
+  --onwood-secondary: #4a463f;
+  --onwood-muted: #524d45;
 
-  /* `onwood` is the same grey now. There is no second material to be on: the
-   * name survives because ninety components say it, and renaming a token
-   * across the interface to no visual effect is how a rebuild acquires a
-   * hundred files of diff that nobody can review. */
-  --onwood-primary: var(--color-term-text);
-  --onwood-secondary: var(--color-term-text-2);
-  --onwood-muted: var(--color-term-text-3);
+  --edge-panel: var(--color-rule);
+  --edge-strong: var(--color-ink-black);
+  --edge-room: #a9a397;
+  --edge-accent: var(--color-ink-black);
 
-  /* Edges. One-pixel rules, which on a terminal are the only furniture. */
-  --edge-panel: var(--color-term-rule);
-  --edge-strong: var(--color-term-rule-strong);
-  --edge-room: var(--color-term-rule);
-  --edge-accent: var(--color-amber-600);
+  --good: var(--color-state-good);
+  --good-strong: var(--color-state-good);
+  --good-surface: #d9f2e2;
+  --good-on-dark: var(--color-state-good);
 
-  /* Meaning. Two pairs, one for each ground. */
-  --good: var(--color-up-400);
-  --good-strong: var(--color-up-200);
-  --good-surface: var(--color-up-900);
-  --good-on-dark: var(--color-up-400);
+  --bad: var(--color-state-bad);
+  --bad-strong: var(--color-state-bad);
+  --bad-surface: #fbe0dc;
+  --bad-on-dark: var(--color-state-bad);
 
-  --bad: var(--color-down-400);
-  --bad-strong: var(--color-down-200);
-  --bad-surface: var(--color-down-900);
-  --bad-on-dark: var(--color-down-400);
+  /* The player's hand: magenta, with ink on it. */
+  --accent: var(--color-you);
+  --on-accent: var(--color-ink-black);
+  /* Emphasis as text: ink. Magenta text would make every heading look
+     pressable, and magenta is kept for what is. */
+  --accent-strong: var(--color-ink-black);
+  --accent-on-dark: var(--color-ink-black);
+  --accent-surface: var(--color-sheet-raised);
+  --on-accent-surface: var(--color-ink-black);
+  --on-accent-surface-soft: #4a463f;
 
-  /*
-   * Brass comes in three, and which one you want depends entirely on what is
-   * behind it. Getting this wrong is how an interface ends up with 1.5:1 text,
-   * so the tokens are named for their ground rather than for their lightness.
-   */
-  /* Amber as a *fill* — a pressed button, a rule. */
-  --accent: var(--color-amber-500);
-  /* Text on that fill. Its own value rather than `ink-900`, because softening
-   * the palette off black moved ink to 4.43:1 against brass — under AA by a
-   * hair, on every primary button in the game. A token that has one job can be
-   * held to it. */
-  --on-accent: #0a0704;
-  /* Amber as *text*, on a panel. */
-  --accent-strong: var(--color-amber-200);
-  /* Amber as text on the chassis itself. */
-  --accent-on-dark: var(--color-amber-300);
-  --accent-surface: var(--color-term-850);
-  /*
-   * And the text that goes on `--accent-surface`, as a declared pair.
-   *
-   * This exists because `--accent-surface` is the one surface in the file that
-   * changes *material* between the two directions — walnut here, cream paper
-   * in papers-on-the-table — so no single text token is right on both. The
-   * objective banner picked `--accent-on-dark`, which is correct here and runs
-   * at 1.43:1 on cream. A surface whose colour flips has to carry its own
-   * foreground, or every component that uses it gets to make the same mistake
-   * independently.
-   */
-  --on-accent-surface: var(--color-amber-300);
-  --on-accent-surface-soft: var(--color-term-text-2);
+  --scrim: var(--color-putty-deep);
+  --scrim-wash: rgba(28, 27, 25, 0.55);
 
-  /*
-   * The scrim: what covers the room while one control is being pointed at.
-   *
-   * Opaque rather than translucent, and the room's own darkest wood rather
-   * than black. Two reasons, both learned here. A translucent scrim composites
-   * with whatever is under it, so the text it covers lands at an unpredictable
-   * ratio against an unpredictable ground — the audit would have to measure
-   * every pairing the page can produce, and the one it missed would be the one
-   * a player met. And a black wash reads as a modal dialog borrowed from
-   * another application; this room is made of wood, and the lights going down
-   * in it should look like the lights going down in it.
-   */
-  --scrim: var(--color-term-850);
-
-  /*
-   * The spotlight wash — **translucent**, and this reverses an earlier call.
-   *
-   * The scrim above is opaque, for a reason that was good at the time: a
-   * translucent wash composites with whatever is under it, so the text it
-   * covers lands at an unpredictable ratio. That argument holds for a modal
-   * that covers a *document*. It is wrong for a spotlight, and on a terminal
-   * it fails badly.
-   *
-   * An opaque near-black pane over a near-black chassis does not read as
-   * "dimmed". It reads as **gone**. On a phone, where the spotlighted control
-   * is a forty-pixel strip, the first-meeting guide painted four opaque panes
-   * over the other eight hundred pixels and a player reported, correctly,
-   * that the game went to big black screens.
-   *
-   * A wash dims instead of deleting: the room stays visible and quiet, which
-   * is the whole idea of pointing at one thing. The contrast objection does
-   * not apply, because text under a spotlight is not text anyone is being
-   * asked to read — and the caption, which *is* read, sits on its own opaque
-   * panel.
-   */
-  --scrim-wash: rgba(0, 0, 0, 0.66);
-
-  /* The focus ring. One ring everywhere, bright enough to find on both
-   * grounds, because a keyboard player who loses the caret has lost the
-   * screen. */
-  --focus: var(--color-amber-300);
+  /* The focus ring is your hand too. */
+  --focus: var(--color-you-ink);
 }
 
-/*
- * ---------------------------------------------------------------------------
- * THE ALTERNATIVE — papers on the table.
- * ---------------------------------------------------------------------------
- *
- * The briefing documents laid out on the table in cream and ink. Kept, and
- * offered in the settings, because it is genuinely the more *striking* of the
- * two and some readers will prefer it — but no longer the default: see the
- * note above the block above for why the measurement that chose it first was
- * the wrong measurement.
- *
- * Applied by `data-direction="papers-on-the-table"` on the document element,
- * or on any subtree, which is how the two can be shown side by side.
- */
-/*
- * ---------------------------------------------------------------------------
- * THE BANKNOTE — one sheet, printed rather than lit.
- * ---------------------------------------------------------------------------
- *
- * The decision, and the reason it is not an inversion of the terminal:
- *
- * > "garde-le, mais il doit devenir une variante PAPIER dessinée exprès —
- * > l'encre et le papier de mon identité d'origine, un billet de banque — et
- * > pas une inversion mécanique du terminal."
- *
- * What was here before was a **hybrid**: cream panels floating on a dark
- * walnut room. That made sense when the identity was a boardroom with papers
- * laid on a table. Against a terminal it reads as the terminal with the
- * panels bleached, which is exactly the mechanical inversion being rejected —
- * and it is also what produced most of this pass's contrast failures, because
- * two materials mean every component has to know which one it is standing on.
- *
- * So the sheet goes all the way to the edges. One material, one text pair,
- * the same structural simplicity the terminal has — and the drawn furniture
- * the project already owns (the guilloché band, the toothed seal, the seeded
- * serial number) stops being decoration on a dark screen and becomes what it
- * actually is: the engraving on a note.
- *
- * Measured against the sheet at `--color-paper-50`:
- *   ink-900   15.9:1      brass-700 (accent)  6.6:1
- *   ink-700    8.2:1      viridian-800        5.9:1
- *   ink-500    4.9:1      claret-800          8.1:1
- */
-[data-direction='papers-on-the-table'] {
-  /*
-   * The room, restored.
-   *
-   * `--surface-page` and `--surface-room` became the terminal's near-black
-   * chassis in `:root`, and this block never overrode them because it never
-   * had to: they were walnut, and walnut and the terminal are both dark, so
-   * paper panels sat on either without anyone noticing. That stopped being
-   * true the moment the meeting screen started painting `bg-page` on its own
-   * `<main>` and letting children inherit — paper ink at #493e32 on a #07090b
-   * chassis is 1.9:1, and the audit found it 300 times.
-   *
-   * The lesson is the two-layer file's own: a direction must override every
-   * ground it means to change, and "it was dark before and it is dark now"
-   * is not an override, it is a coincidence that held.
-   */
-  /* The sheet, to the edges. `--surface-page` was the dark room; a note has
-     no room behind it, it has a margin. */
-  --surface-page: var(--color-paper-100);
-  --surface-room: var(--color-paper-50);
-  --surface-panel: var(--color-paper-50);
-  --surface-sunk: var(--color-paper-100);
-  --surface-raised: var(--color-paper-200);
-  --surface-inset: var(--color-paper-200);
-
-  --ink-primary: var(--color-ink-900);
-  --ink-secondary: var(--color-ink-700);
-  --ink-muted: var(--color-ink-450);
-
-  /*
-   * And the room's own text, for the same reason the grounds above are back.
-   *
-   * `--onwood-*` became the terminal's cold greys in `:root`. This block did
-   * not override them and did not need to while the room was walnut in both
-   * directions — but a cold #7c8794 on warm walnut-900 runs 4.29:1, under AA
-   * by a fifth. Warm on warm is what the room was always paired with.
-   */
-  /* There is no wood any more, and no dark ground to be on: `onwood` is ink
-     like everything else. The name survives because ninety components say
-     it, and the two pairs now differ only in the terminal. */
-  --onwood-primary: var(--color-ink-900);
-  --onwood-secondary: var(--color-ink-700);
-  --onwood-muted: var(--color-ink-450);
-
-  /* And the on-dark meaning tokens, which no longer have a dark to be on. */
-  --good-on-dark: #28654a;
-  --bad-on-dark: var(--color-claret-600);
-  --accent-on-dark: var(--color-brass-700);
-
-  /* Engraved rules: the printed lines on a note, not panel borders. */
-  --edge-panel: var(--color-paper-300);
-  --edge-strong: var(--color-paper-400);
-  --edge-room: var(--color-paper-300);
-  --edge-accent: var(--color-brass-600);
-
-  --good: #28654a;
-  --good-strong: var(--color-viridian-800);
-  --good-surface: #e4efe8;
-
-  --bad: var(--color-claret-600);
-  --bad-strong: var(--color-claret-800);
-  --bad-surface: #f4e5e8;
-
-  --accent-strong: var(--color-brass-700);
-  --accent-surface: #efe4c9;
-  /* Cream, so the pair is dark: brass-700 runs 6.6:1 on it and ink-700 8.2:1. */
-  --on-accent-surface: var(--color-brass-700);
-  --on-accent-surface-soft: var(--color-ink-700);
-
-  /* A sheet is lit; its scrim is the paper itself going quiet, not a dark. */
-  --scrim: var(--color-paper-200);
-  /* And its wash is ink thinned, not black: a shadow across a page. */
-  --scrim-wash: rgba(42, 35, 27, 0.5);
-
-  /*
-   * Brass as a fill, with paper on it: the one place a note is solid.
-   *
-   * `brass-600` was the obvious choice and it is the one value that cannot
-   * work — a mid-tone fails *both* ways, 4.23:1 under paper and 3.09:1 under
-   * ink, so there is no text colour that rescues it. A fill has to commit to
-   * being dark or light before anything can be printed on it. `brass-700`
-   * with paper on it runs 7.07:1.
-   */
-  --accent: var(--color-brass-700);
-  --on-accent: var(--color-paper-50);
-  --focus: var(--color-brass-700);
-}
-
-/*
- * The semantic layer, published as Tailwind utilities.
- *
- * `@theme inline` rather than `@theme` is load-bearing: it makes the generated
- * utility resolve `var(--surface-panel)` at use time rather than baking the
- * value in, so a subtree carrying `data-direction` re-themes
- * itself with no second set of classes. That is what lets both directions be
- * shown on one screen, and it is what will let a light mode exist later
- * without touching a component.
- */
-/*
- * Note the naming: the semantic text tokens are `--ink-*` and `--onwood-*`,
- * never `--text-*`. Tailwind owns the `--text-` namespace for the type scale,
- * so a `--text-primary` here would have quietly published itself as a
- * *font size* called `text-primary`.
- */
+/* Published as utilities, resolved at use time. `--ink-*`, never `--text-*`:
+   Tailwind owns that namespace for font sizes. */
 @theme inline {
   --color-page: var(--surface-page);
   --color-room: var(--surface-room);
@@ -649,62 +285,44 @@
   --color-on-accent-surface: var(--on-accent-surface);
   --color-on-accent-surface-soft: var(--on-accent-surface-soft);
 
-  /* The vault colours are NOT re-declared here. They are materials, not
-     roles — a vault is the same near-black in both directions — so they are
-     already `--color-*` in the material `@theme` above, which is what
-     generates `bg-vault`. Writing `--color-vault: var(--color-vault)` in this
-     block, as a first draft did, is a self-reference that only happened to
-     work because `inline` substitutes the text and the material layer answers
-     it at the use site. It resolved; it was still a cycle on the page. */
   --color-scrim: var(--scrim);
   --color-scrim-wash: var(--scrim-wash);
   --color-focus: var(--focus);
 }
 
-/*
- * ---------------------------------------------------------------------------
- * Base
- * ---------------------------------------------------------------------------
- */
+/* ---------------------------------------------------------------- Base */
 
 body {
   margin: 0;
   background-color: var(--surface-page);
   color: var(--onwood-primary);
   font-family: var(--font-sans);
-  /* The room is panelled: a faint vertical grain, at an opacity that reads as
-   * texture rather than as pattern. Pure CSS, no asset, no request. */
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.012) 0px,
-    rgba(255, 255, 255, 0.012) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+  -webkit-font-smoothing: antialiased;
 }
 
-/*
- * One focus ring, everywhere, and never removed.
- *
- * `:focus-visible` rather than `:focus` so a mouse click does not leave a ring
- * behind, and an offset so the ring never sits on top of the thing it marks.
- */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus);
+/* Headings and labels print in Archivo, a touch wide. */
+.font-display,
+.font-mono {
+  font-stretch: 108%;
+}
+
+/* One focus ring, everywhere, never removed: 3 px of your colour. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
 
-/*
- * Motion.
+/* ---------------------------------------------------------------- Motion
  *
- * Every animated surface in this build reads `--motion-duration` rather than
- * hard-coding a time, so honouring the reader's preference is one rule rather
- * than an audit. The time-lapse between meetings reads it too: at zero it does
- * not play at all, it presents its final state immediately.
+ * Transform and opacity only, 200–400 ms for a transition, and everything off
+ * under prefers-reduced-motion with one rule. `--motion-duration` is read by
+ * the interval player.
  */
 :root {
   --motion-duration: 1;
+  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -716,31 +334,18 @@ body {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* ---------------------------------------------------------------------------
- * Motion.
- *
- * All of it is CSS animation, which the `prefers-reduced-motion` block above
- * switches off wholesale with one rule. That is the reason none of this is
- * done in JavaScript: a motion preference honoured in four places is a motion
- * preference honoured in three of them the first time somebody adds a fifth.
- *
- * The rule each of these is written to: motion has to *say* something. A panel
- * that rises as it arrives tells you it is new. A line that draws itself tells
- * you which direction to read it in. A figure that flashes tells you it moved
- * since you last looked. Decoration that says nothing is worse than stillness,
- * because it spends the one thing the interface is short of — attention.
- * ------------------------------------------------------------------------ */
-
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -748,7 +353,6 @@ body {
   }
 }
 
-/* A series drawing itself left to right, which is the direction time runs. */
 @keyframes draw-line {
   from {
     stroke-dashoffset: 1;
@@ -758,48 +362,50 @@ body {
   }
 }
 
-/* A figure that moved since the last meeting, said once and quietly. */
+/* A figure that moved since the last meeting: a magenta underline that
+   shrinks away (transform only). */
 @keyframes mark-change {
-  0% {
-    background-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  from {
+    transform: scaleX(1);
   }
-  100% {
-    background-color: transparent;
+  to {
+    transform: scaleX(0);
   }
 }
 
-/**
- * The mandate going well.
- *
- * A single sweep of light across the plaque, once, when the reading turns
- * good. The interface used to signal danger and nothing else — a mandate held
- * at target with everybody in work got the same grey screen as one drifting
- * into a spiral. The words changed first; this is the part that makes it feel
- * like something happened.
- */
 @keyframes sweep {
   from {
-    background-position: -160% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: 260% 0;
+    transform: translateX(100%);
   }
 }
 
 .animate-rise {
-  animation: rise-in 320ms ease-out both;
+  animation: rise-in 300ms var(--ease-out) both;
 }
 
 .animate-draw {
-  /* `pathLength="1"` on the element normalises the geometry, so the dash
-   * length is 1 whatever the chart's real coordinates are. */
   stroke-dasharray: 1;
   animation: draw-line 620ms ease-out both;
 }
 
 .animate-change {
+  position: relative;
+}
+
+.animate-change::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: var(--color-you);
+  transform-origin: left;
   animation: mark-change 900ms ease-out both;
-  border-radius: 0.2rem;
+  pointer-events: none;
 }
 
 .animate-sweep {
@@ -812,17 +418,10 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    100deg,
-    transparent 35%,
-    color-mix(in srgb, var(--good) 28%, transparent) 50%,
-    transparent 65%
-  );
-  background-size: 220% 100%;
+  background: linear-gradient(100deg, transparent 35%, rgba(25, 211, 107, 0.35) 50%, transparent 65%);
   animation: sweep 1100ms ease-out both;
 }
 
-/* Figures line up in columns or they cannot be compared down a page. */
 .tabular,
 [class*='tabular-nums'] {
   font-variant-numeric: tabular-nums;

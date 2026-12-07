@@ -64,7 +64,8 @@ export function openArms(session: RunSession): CounterfactualArms {
  * `before` is the session as it stood when the package was confirmed, and
  * `after` is the result: the events that fired are the ones `after` recorded
  * at `before`'s meeting index, and they are replayed into each arm exactly as
- * they landed in the real world.
+ * they landed in the real world. (The records `after` appended,
+ * not those stamped with the index: the opener shares meeting 0.)
  */
 export function advanceArms(
   arms: CounterfactualArms,
@@ -72,10 +73,10 @@ export function advanceArms(
   after: RunSession,
   pkg: PolicyPackage,
 ): CounterfactualArms {
-  const meetingIndex = before.state.meetingIndex
-  const events = after.state.eventLog.filter(
-    (record) => record.meetingIndex === meetingIndex,
-  )
+  // The records this meeting appended, not every record stamped with its
+  // index: at meeting 0 the opener is already in the log (and in every arm's
+  // initial state), so filtering by index replayed it into the arms twice.
+  const events = after.state.eventLog.slice(before.state.eventLog.length)
 
   const next: Partial<Record<FrozenSet, SimulationState>> = {}
   for (const frozen of ARMS) {

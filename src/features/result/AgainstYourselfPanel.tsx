@@ -37,63 +37,53 @@ export function AgainstYourselfPanel({
   /** What this bucket is called, in the player's words. */
   readonly bucketLabel: string
 }) {
-  if (previousBest === null) {
-    return (
-      <p className="mt-6 text-sm text-ink-soft">
-        Your first go at {bucketLabel}. The seed is on the setup screen — the same one
-        replays the same economy, which is the only way to find out whether a
-        different decision was a better one.
-      </p>
-    )
-  }
-
-  const difference = banked - previousBest.score
-  const beaten = difference > 0
+  const difference = previousBest === null ? 0 : banked - previousBest.score
+  // The lid's one word: a personal best is the news, so it leads.
+  const state =
+    previousBest === null ? 'first go' : difference > 0 ? 'personal best' : difference === 0 ? 'equalled' : 'below best'
 
   return (
-    <section
-      aria-labelledby="against-yourself-heading"
-      className="mt-6 border-t border-edge pt-4"
-    >
-      <h2
-        id="against-yourself-heading"
-        className="text-sm font-semibold uppercase tracking-wide text-ink-soft"
-      >
-        Against yourself
-      </h2>
-
-      <p className="mt-2 text-sm text-ink">
-        {beaten ? (
-          <>
-            <span className="font-semibold text-good-strong">
-              A personal best for {bucketLabel}
-            </span>{' '}
-            — {banked.toLocaleString()} against{' '}
-            {previousBest.score.toLocaleString()}, by{' '}
-            {Math.abs(difference).toLocaleString()}.
-          </>
-        ) : difference === 0 ? (
-          <>
-            Exactly your best for {bucketLabel}:{' '}
-            {banked.toLocaleString()}, again.
-          </>
+    <details data-fold="yourself" className="ck-fold" aria-labelledby="against-yourself-heading">
+      <summary>
+        <h2 id="against-yourself-heading" className="ck-fold-title">
+          Against yourself
+        </h2>
+        <span className="ck-fold-state">{state}</span>
+      </summary>
+      <div className="ck-fold-body">
+        {previousBest === null ? (
+          <p className="text-sm text-ink-soft">
+            Your first go at {bucketLabel}. The seed is on the setup screen — the same one
+            replays the same economy, which is the only way to find out whether a
+            different decision was a better one.
+          </p>
         ) : (
-          <>
-            Your best for {bucketLabel} is{' '}
-            <span className="font-semibold tabular-nums text-ink">
-              {previousBest.score.toLocaleString()}
-            </span>
-            , {Math.abs(difference).toLocaleString()} above this one — set on
-            seed {previousBest.seed}.
-          </>
+          <p className="text-sm text-ink">
+            {difference > 0 ? (
+              <>
+                <span className="font-semibold text-good">A personal best for {bucketLabel}</span> —{' '}
+                {banked.toLocaleString()} against {previousBest.score.toLocaleString()}, by{' '}
+                {Math.abs(difference).toLocaleString()}.
+              </>
+            ) : difference === 0 ? (
+              <>
+                Exactly your best for {bucketLabel}: {banked.toLocaleString()}, again.
+              </>
+            ) : (
+              <>
+                Your best for {bucketLabel} is{' '}
+                <span className="font-semibold tabular-nums text-ink">{previousBest.score.toLocaleString()}</span>,{' '}
+                {Math.abs(difference).toLocaleString()} above this one — set on seed {previousBest.seed}.
+              </>
+            )}
+          </p>
         )}
-      </p>
-
-      <p className="mt-1 text-xs text-ink-faint">
-        Kept in this browser and compared only inside this bucket. There is no
-        online table: an easy tutorial and a historical mandate are different
-        problems, and putting them on one ladder would say they were not.
-      </p>
-    </section>
+        <p className="text-xs text-ink-soft">
+          Kept in this browser and compared only inside this bucket. There is no
+          online table: an easy tutorial and a historical mandate are different
+          problems, and putting them on one ladder would say they were not.
+        </p>
+      </div>
+    </details>
   )
 }

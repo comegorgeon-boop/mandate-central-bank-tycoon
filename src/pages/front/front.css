@@ -1,0 +1,402 @@
+/*
+ * The front door and the setup bench (wave 3): home and mandate setup on the
+ * instrument (docs/DESIGN-SYSTEM.md). Local to these two screens, prefixed
+ * `fr-`. Built only from the system's tokens and parts; nothing here is a new
+ * colour. Candidates for promotion are listed in the wave-3 report:
+ * `.fr-choice` (a selectable plate whose selection is your hand) and
+ * `.fr-switch` (a two-way key pair).
+ */
+
+/* ------------------------------------------------------------ page */
+
+.fr-page {
+  min-height: 100vh;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 10px 28px;
+  color: var(--color-ink-black);
+}
+
+/* ------------------------------------------------------------ nameplate */
+
+.fr-nameplate {
+  padding: 16px 18px 14px;
+  overflow: hidden;
+}
+.fr-nameplate h1 { margin: 0; }
+.fr-name {
+  display: block;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 900;
+  font-size: clamp(3.25rem, 15vw, 6.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+.fr-subname {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: clamp(1rem, 3.6vw, 1.5rem);
+  line-height: 1.1;
+}
+.fr-pitch {
+  margin-top: 12px;
+  max-width: 36ch;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+/* ------------------------------------------------------------ the sketch: knob and two lanes */
+
+.fr-sketch {
+  padding: 14px 14px 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'knob head'
+    'knob lanes';
+  column-gap: 14px;
+  row-gap: 8px;
+  align-items: start;
+}
+.fr-sketch-knob {
+  grid-area: knob;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.fr-sketch-knob .in-knob { width: 116px; height: 116px; }
+.fr-sketch-knob .in-knob-body { inset: 16px; }
+.fr-sketch-knob .in-knob-body::after { height: 20px; top: 5px; }
+.fr-sketch-hint {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--color-on-deck-soft);
+  text-align: center;
+}
+.fr-sketch-head {
+  grid-area: head;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 1.0625rem;
+  line-height: 1.15;
+  color: var(--color-on-deck);
+}
+.fr-sketch-lanes {
+  grid-area: lanes;
+  display: grid;
+  gap: 6px;
+}
+.fr-lane {
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  border: 2px solid #000;
+  border-radius: var(--radius-md);
+  padding: 5px 6px 6px;
+  display: grid;
+  gap: 4px;
+}
+.fr-lane-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px;
+}
+.fr-lane-name { font-family: var(--font-display); font-stretch: 108%; font-weight: 800; font-size: 0.8125rem; }
+.fr-lane--infl { --lane-colour: var(--color-infl); }
+.fr-lane--jobs { --lane-colour: var(--color-jobs); }
+.fr-lane--infl .fr-lane-name { color: var(--color-infl-ink); }
+.fr-lane--jobs .fr-lane-name { color: var(--color-jobs-ink); }
+.fr-lane .in-lane { min-height: 46px; }
+.fr-lane .in-verdict { transform: none; font-size: 0.75rem; padding: 2px 6px 2px 4px; }
+.fr-sketch-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--color-on-deck-soft);
+}
+.fr-sketch-foot .ck-legend { color: var(--color-on-deck); margin-left: 0; }
+.fr-sketch-foot .in-key-you { background: var(--color-on-deck); }
+.fr-sketch-foot .in-key-nothing { border-color: var(--color-on-deck); }
+
+/* ------------------------------------------------------------ the big keys */
+
+.fr-doors { display: grid; gap: 8px; }
+.in-key.fr-door {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 10px 16px;
+  text-align: left;
+}
+.fr-door-name { font-size: 1.25rem; font-weight: 900; line-height: 1.05; }
+.fr-door-line {
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.fr-door.in-key .fr-door-line { color: var(--color-on-deck-soft); }
+.fr-door.in-key--you .fr-door-line { color: var(--color-ink-black); }
+
+/* ------------------------------------------------------------ folds on paper */
+
+.fr-folds { padding: 0; overflow: hidden; }
+.fr-fold-body { font-size: 0.875rem; line-height: 1.4; }
+.fr-fold-body dt { font-family: var(--font-display); font-stretch: 108%; font-weight: 800; font-size: 0.875rem; }
+.fr-fold-body dd { margin: 2px 0 10px; color: var(--ink-secondary); }
+.fr-best li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--color-rule); }
+.fr-best li:last-child { border-bottom: 0; }
+
+.fr-small { font-size: 0.75rem; line-height: 1.4; color: var(--ink-secondary); }
+.fr-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.875rem; }
+.fr-links a { text-decoration: underline; text-underline-offset: 2px; color: var(--color-ink-black); }
+
+/* ------------------------------------------------------------ home layout */
+
+.fr-home { display: grid; gap: 8px; }
+
+@media (min-width: 900px) {
+  .fr-page { padding: 28px 24px 40px; }
+  .fr-home {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas:
+      'plate sketch'
+      'doors sketch'
+      'more  more';
+    column-gap: 14px;
+    row-gap: 12px;
+    align-items: start;
+  }
+  .fr-home { min-height: calc(100vh - 68px); align-content: center; }
+  .fr-home > .fr-nameplate { grid-area: plate; }
+  .fr-name { font-size: clamp(3.5rem, 6.4vw, 5.5rem); }
+  .fr-home > .fr-sketch { grid-area: sketch; padding: 20px; column-gap: 20px; }
+  .fr-home > .fr-doors { grid-area: doors; }
+  .fr-home > .fr-more { grid-area: more; }
+  .fr-sketch-knob .in-knob { width: 156px; height: 156px; }
+  .fr-sketch-knob .in-knob-body { inset: 20px; }
+  .fr-sketch-knob .in-knob-body::after { height: 26px; top: 7px; }
+  .fr-sketch-head { font-size: 1.375rem; }
+  .fr-lane .in-lane { min-height: 72px; }
+  .fr-doors { grid-template-columns: 1fr 1fr; }
+  .fr-doors > .fr-resume { grid-column: 1 / -1; }
+  .in-key.fr-door { min-height: 104px; }
+}
+
+/* ------------------------------------------------------------ setup */
+
+.fr-setup { max-width: 860px; display: grid; gap: 8px; }
+.fr-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+.fr-top h1 {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 900;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.fr-top a { font-size: 0.875rem; text-decoration: underline; text-underline-offset: 2px; color: var(--color-ink-black); }
+.fr-notes { padding: 0 4px; display: grid; gap: 4px; }
+
+.fr-step { padding: 12px 10px 10px; display: grid; gap: 10px; border: 0; margin: 0; min-width: 0; }
+.fr-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 1rem;
+  float: left;
+  width: 100%;
+}
+.fr-step-head + * { clear: both; }
+.fr-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-ink-black);
+  color: var(--color-sheet);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  flex: none;
+}
+
+/* A plate you can pick. Picked: your hand, a magenta edge and pointer. */
+.fr-choice {
+  appearance: none;
+  position: relative;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px 10px 18px;
+  text-align: left;
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  border: 2px solid var(--color-ink-black);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+}
+.fr-choice:hover { background: var(--color-sheet-raised); }
+.fr-choice:active { transform: translateY(2px); }
+.fr-choice::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 10px;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--color-rule);
+  transform-origin: center;
+  transition: transform 220ms var(--ease-spring, ease-out);
+}
+.fr-choice[aria-pressed='true'] {
+  border-color: var(--color-you);
+  box-shadow: 0 0 0 2px var(--color-you);
+}
+.fr-choice[aria-pressed='true']::before { background: var(--color-you); transform: scaleY(1.08); }
+.fr-choice-name {
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 900;
+  font-size: 1.25rem;
+  line-height: 1.05;
+}
+.fr-choice-meta { font-family: var(--font-display); font-stretch: 108%; font-weight: 700; font-size: 0.8125rem; color: var(--ink-secondary); }
+.fr-choice-line { font-size: 0.8125rem; line-height: 1.35; color: var(--ink-secondary); }
+.fr-choice[aria-pressed='true'] .fr-choice-meta { color: var(--color-you-ink); }
+
+.fr-banks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fr-bank .fr-choice-name { font-size: 2.5rem; font-stretch: 125%; letter-spacing: -0.02em; }
+.fr-levels { display: grid; gap: 8px; }
+.fr-crises { display: grid; gap: 8px; }
+.fr-crises-other {
+  padding: 2px 4px 0;
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+}
+.fr-crisis-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.fr-crisis-years { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; font-size: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fr-crisis-open { animation: rise-in 260ms var(--ease-out) both; display: grid; gap: 6px; margin-top: 4px; }
+
+/* Invented or real: two keys, one down. */
+.fr-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 2px solid var(--color-ink-black);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-deck);
+}
+.fr-switch > button {
+  appearance: none;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 10px;
+  text-align: left;
+  background: var(--color-deck);
+  color: var(--color-on-deck);
+  border: 0;
+  cursor: pointer;
+}
+.fr-switch > button + button { border-left: 2px solid #000; }
+.fr-switch > button[aria-pressed='true'] {
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  box-shadow: inset 0 -4px 0 var(--color-you);
+}
+.fr-switch-name { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 0.9375rem; }
+.fr-switch-line { font-size: 0.75rem; line-height: 1.3; color: var(--color-on-deck-soft); }
+.fr-switch > button[aria-pressed='true'] .fr-switch-line { color: var(--ink-secondary); }
+
+/* The seed, a fold on paper that shows its value. */
+.fr-seed { padding: 0; overflow: hidden; }
+.fr-seed input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  border: 2px solid var(--color-ink-black);
+  border-radius: var(--radius-sm);
+  background: var(--color-sheet-sunk);
+  padding: 6px 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--color-ink-black);
+}
+
+/* The commit bar, under the thumb. */
+.fr-commit {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 -10px;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  background: var(--color-deck);
+  color: var(--color-on-deck);
+  border-top: 2px solid #000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fr-commit-read { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.fr-commit-label { font-size: 0.75rem; color: var(--color-on-deck-soft); }
+.fr-commit-choice {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.1;
+  color: var(--color-on-deck);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fr-commit .in-key--you { min-height: 54px; padding: 6px 18px; flex: none; }
+.fr-commit .in-key--you:disabled {
+  background: var(--color-deck-raised);
+  color: var(--color-on-deck-soft);
+  border-color: #000;
+}
+
+@media (min-width: 768px) {
+  .fr-setup { gap: 12px; }
+  .fr-top h1 { font-size: 2.5rem; }
+  .fr-step { padding: 16px 16px 14px; }
+  .fr-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fr-commit { margin: 0; border: 2px solid #000; border-radius: var(--radius-md); bottom: 12px; padding: 12px 16px; }
+}

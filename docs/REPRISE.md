@@ -13,26 +13,33 @@
 9. **Memory** = this file (state), JOURNAL.md (3 lines per chantier), QUESTIONS.md (decisions taken without waiting, with how to reverse them).
 10. **Never**: force push, history rewrite, branch deletion, plugin/MCP install, LLM calls, network in play, invented quotes of real people.
 
-## Now (2026-12-06, late) — INTERFACE SPRINT, START HERE
+## Now (2026-12-07, ~03:30 Paris) — INTERFACE SPRINT, START HERE
 
-**Usage limit reached mid-sprint.** `docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
-- **Deployed 59722f70** (merge d499bb4), offline clean against the site. It contains the energy model (QUESTIONS #52), the screen on inflation without energy (JOURNAL 68) and Build Europe following the player's choices (QUESTIONS #53). Contrast clean (`contrast29.log`).
-- **Wave 1 done (7 Dec, ~01:20 Paris).** Four cockpit prototypes are built and committed on worktree branches:
-  - A, head-up display: `worktree-agent-ab8055ad317ba360f` (7e7af51);
-  - B, market terminal: `worktree-agent-a8474fd74333c30a1` (4a40576);
-  - C, mission control: `worktree-agent-ac13b021d752e07e4` (69ff187);
-  - D, "the instrument": `worktree-agent-a88c61251c07a4635` (6c087b8).
-- **The choice:**
-  - Comparison page for the player: https://claude.ai/artifact/Gbp7fziJ33arrLhk864EB9. The player was notified; **deadline ~04:20 Paris**.
-  - If they have not chosen by then, take the naive testers' winner (ranking agent running) and start wave 2: one agent turns the chosen direction into the visual system, meeting screen first.
-- **Still running:**
-  - the effect amplification (sprint part 8) on its own worktree;
-  - the round-2 naive tester on the live site.
-- **The full test suite timed out under load** while six agents ran. Re-run it on a quiet machine before any merge.
-- Test round 1 is in JOURNAL 68. Still open from it:
-  - the committee's wings are never shown before the vote;
-  - a positive supply event shows prices +0.29;
-  - Build Europe's repeated recap.
+`docs/SPRINT-INTERFACE.md` heads BRIEF's absolute priority until Tue 8 Dec, 9:00 Paris.
+- **Deployed 3f33db7b** (merge 76023d0), offline clean against the site, contrast clean. It contains:
+  - the effect amplification ×2 for the player's levers (sprint part 8, QUESTIONS #54), with the honesty line on setup and on Build Europe's arrival screen;
+  - the round-2 fixes (JOURNAL 70): "Carry on" returns to the current meeting, and a hold no longer reads "Borrowing costs fall".
+- **Wave 1 done.** Four prototypes; comparison page https://claude.ai/artifact/Gbp7fziJ33arrLhk864EB9. Branches:
+  - A: `worktree-agent-ab8055ad317ba360f`;
+  - B: `worktree-agent-a8474fd74333c30a1`;
+  - C: `worktree-agent-ac13b021d752e07e4`;
+  - D: `worktree-agent-a88c61251c07a4635`.
+- **Direction D is final.** The player gave no answer by 04:20 Paris, so the naive testers' tie-break stands (JOURNAL 69).
+- **Wave 3 launched early (03:45)** on wave 2's eb12064, from `docs/WAVE3-BRIEF.md`. One agent each for home and setup, briefing, result and Build Europe (all of it: one file). The mandate's effect screen waits for wave 2, which owns it.
+- **5-hour limit hit at ~04:00.** All five agents resumed at 07:14 via SendMessage.
+- **Wave 2 running.** One pilot agent on worktree `worktree-agent-a4bfa2c20e06d23b3` builds the visual system from D, applies it to the meeting screen and writes `docs/DESIGN-SYSTEM.md`. It also carries the round-2 structural items:
+  - the committee's likely vote shown live next to the knob;
+  - "Do it now" (banking) no longer submits the meeting;
+  - "Your call" counts the dated pledge;
+  - the room chart range.
+- **Next:**
+  1. Review wave 2, run the full finish line, merge and deploy.
+  2. Wave 3: one agent per screen (mandate: home and setup, briefing, effect, result; Europe: moment, cards, vote, years, recap), merged one by one, with naive testers after each merge.
+  3. Tuesday 9:00: the before/after page with the testers' verdict, then notify the player.
+- **Still open:**
+  - on a fragile anchor, leaning banks less than looking through (3172 vs 3447);
+  - with ×2, the hard staff rule ends early more often (Fed 17 of 20, was 12);
+  - Build Europe's repeated recap is not reproduced.
 
 ## Previously (2026-12-05, evening)
 

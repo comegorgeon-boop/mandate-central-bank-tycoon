@@ -1,0 +1,315 @@
+/*
+ * The end of a mandate (docs/DESIGN-SYSTEM.md, wave 3).
+ *
+ * Local to the result screen and the records page, prefixed `rs-`. Built on
+ * the instrument's parts (`in-plate`, `in-verdict`, `in-odo`, `in-lane`,
+ * `ck-fold`, `in-key`); nothing here redefines them.
+ *
+ * The one bold move: the score sits on a plate lit in the verdict's lamp
+ * colour. The whole first screen is the lamp — green, amber or red — and the
+ * word on the paper tag says which, so colour is never alone.
+ */
+
+.rs {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 12px 0;
+  display: grid;
+  gap: 12px;
+  grid-template-areas: 'hero' 'versus' 'moments' 'actions' 'detail';
+}
+
+.rs-hero { grid-area: hero; }
+.rs-versus { grid-area: versus; }
+.rs-moments { grid-area: moments; }
+.rs-actions { grid-area: actions; }
+.rs-detail { grid-area: detail; display: grid; gap: 12px; align-content: start; }
+
+/* ------------------------------------------------------------ the lit plate */
+
+.rs-hero {
+  padding: 16px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+/* Doubled class: `.in-plate` paints the paper and may load after this file. */
+.rs-hero.rs-hero--good { background: var(--color-led-good); }
+.rs-hero.rs-hero--watch { background: var(--color-led-watch); }
+.rs-hero.rs-hero--bad { background: var(--color-led-bad); }
+
+.rs-kicker {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--color-ink-black);
+}
+
+.rs-title {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 900;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--color-ink-black);
+  max-width: 18ch;
+}
+
+.rs-score {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 3px solid var(--color-ink-black);
+  container-type: inline-size;
+}
+.rs-score-label {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  color: var(--color-ink-black);
+}
+.rs-score-big {
+  /* As big as the plate allows for this many characters (`--chars`, set by
+     the page), so 1,856 and −12,040 both fill it without overflowing. */
+  font-size: min(12rem, calc(100cqi / (var(--chars, 4) * 0.84)));
+  color: var(--color-ink-black);
+  animation: rs-land 420ms var(--ease-spring) both;
+}
+@keyframes rs-land {
+  from { transform: translateY(18px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.rs-score-rate {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+.rs-hero .in-verdict { align-self: flex-start; font-size: 0.9375rem; }
+.rs-hero-line {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--color-ink-black);
+  max-width: 46ch;
+}
+
+/* ------------------------------------------------------------ you against nothing */
+
+.rs-versus { padding: 14px 14px 12px; display: grid; gap: 10px; }
+.rs-plate-title {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+.rs-gain { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 4px 10px; }
+.rs-gain-big { font-size: clamp(3.25rem, 14vw, 4.75rem); color: var(--color-you-ink); }
+.rs-gain-big--behind { color: var(--color-state-bad); }
+.rs-gain-word {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.1;
+  padding-bottom: 6px;
+  max-width: 14ch;
+}
+
+/* One grid for both bars, so the two tracks start at the same x. */
+.rs-bars {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rs-bar { display: contents; }
+.rs-bar-track { position: relative; height: 22px; }
+.rs-bar-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  transform-origin: left center;
+  animation: rs-grow 700ms 200ms var(--ease-out) both;
+}
+@keyframes rs-grow {
+  from { transform: scaleX(0); }
+}
+.rs-bar--you .rs-bar-fill { background: var(--color-you); border: 2px solid var(--color-ink-black); }
+.rs-bar--nothing .rs-bar-fill { border: 2px dashed var(--color-ink-black); background: transparent; }
+
+.rs-lanes { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--color-rule); }
+.rs-lane { display: grid; gap: 3px; }
+.rs-lane-name { font-size: 0.75rem; font-weight: 600; color: var(--color-ink-soft); }
+.rs-lane--infl { --lane-colour: var(--color-infl); }
+.rs-lane--jobs { --lane-colour: var(--color-jobs); }
+.rs-lane .in-lane { min-height: 64px; }
+.rs-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  color: var(--color-ink-soft);
+}
+
+/* ------------------------------------------------------------ moments */
+
+.rs-moments { padding: 14px 14px 8px; display: grid; gap: 4px; align-content: start; }
+.rs-moments .rs-plate-title { color: var(--color-on-deck); }
+.rs-moment-list { display: grid; }
+.rs-moment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-deck-line);
+}
+.rs-moment:first-child { border-top: 0; }
+.rs-moment-when {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 0.75rem;
+  color: var(--color-on-deck-soft);
+  white-space: nowrap;
+}
+.rs-moment-what {
+  font-family: var(--font-display);
+  font-stretch: 104%;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--color-on-deck);
+}
+.rs-moment-swing {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 900;
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  color: #ff8fc0;
+  white-space: nowrap;
+}
+.rs-moment-swing--behind { color: #ffb4ad; }
+.rs-moments-note { font-size: 0.75rem; color: var(--color-on-deck-soft); padding-top: 4px; }
+
+/* ------------------------------------------------------------ actions */
+
+.rs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  background: var(--color-deck);
+  border: 2px solid #000;
+  border-radius: var(--radius-md);
+}
+.rs-actions .in-key--you { flex: 1 1 100%; min-height: 54px; }
+.rs-actions .in-key--paper { flex: 1 1 0; }
+
+/* ------------------------------------------------------------ the detail */
+
+.rs-folds { overflow: hidden; }
+.rs-folds .ck-fold-body { font-size: 0.875rem; line-height: 1.5; }
+.rs-folds .ck-fold-body > * + * { margin-top: 8px; }
+.rs-folds .ck-fold > summary { min-height: 44px; align-items: center; }
+.rs-account-head {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 800;
+  font-size: 0.875rem;
+  margin-top: 14px;
+}
+.rs-account-head:first-child { margin-top: 0; }
+.rs-footnote { font-size: 0.75rem; color: var(--color-ink-soft); padding: 4px 4px 20px; }
+
+/* ---------------------------------------------------------------- phone */
+
+@media (max-width: 767px) {
+  .rs { padding: 8px 8px 0; gap: 8px; }
+  .rs-title { font-size: 1.625rem; }
+  /* Under the thumb: play again rides along the bottom edge. */
+  .rs-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    margin: 0 -8px;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------------------------------------------------------------- desktop */
+
+@media (min-width: 1024px) {
+  .rs {
+    padding: 20px 20px 0;
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'hero versus'
+      'hero moments'
+      'actions moments'
+      'detail detail';
+    align-items: start;
+  }
+  .rs-hero { padding: 22px 24px 26px; align-self: stretch; }
+  .rs-title { font-size: 2.75rem; }
+  .rs-actions .in-key--you { flex: 2 1 0; }
+  .rs-detail { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ================================================================ records */
+
+/* The same score world: one plate per kind of mandate, its best figure big. */
+.rs-records {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 12px 24px;
+  display: grid;
+  gap: 12px;
+}
+.rs-records-head { display: grid; gap: 6px; padding: 4px 4px 2px; }
+.rs-record { padding: 14px; display: grid; gap: 10px; }
+.rs-record-best {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 3px solid var(--color-ink-black);
+}
+.rs-record-best-label {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  padding-bottom: 8px;
+}
+.rs-record-best-num { font-size: clamp(3.5rem, 16vw, 5.5rem); }
+.rs-record-list { display: grid; }
+.rs-record-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-rule);
+  font-size: 0.875rem;
+}
+.rs-record-score { font-size: 1.375rem; }
+.rs-record-fold { border-top: 1px solid var(--color-rule); margin: 0 -14px -14px; }
+.rs-records-keys { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,4 +1,4 @@
-import { prefersReducedMotion, useSettings, type VisualDirection } from './settings.ts'
+import { prefersReducedMotion, useSettings } from './settings.ts'
 
 /**
  * The settings, as a disclosure rather than a screen.
@@ -10,78 +10,22 @@ import { prefersReducedMotion, useSettings, type VisualDirection } from './setti
  * meeting to say so.
  */
 
-const DIRECTIONS: readonly {
-  readonly id: VisualDirection
-  readonly name: string
-  readonly detail: string
-}[] = [
-  {
-    id: 'after-hours',
-    name: 'The terminal',
-    detail:
-      'Amber on a near-black chassis, panels tiled edge to edge, every ' +
-      'figure in one monospace. A dealing screen.',
-  },
-  {
-    id: 'papers-on-the-table',
-    name: 'The banknote',
-    detail:
-      'The same instrument printed rather than lit: ink on cream, engraved ' +
-      'rules, the seal and the serial. One sheet, not panels on a table.',
-  },
-]
-
 export function SettingsPanel({ className = '' }: { readonly className?: string }) {
   const { settings, update } = useSettings()
   const reducedMotion = prefersReducedMotion()
 
   return (
-    <details className={`rounded-lg border border-edge-room bg-room ${className}`}>
-      <summary className="cursor-pointer list-none px-3 py-2 text-xs uppercase tracking-[0.14em] text-onwood-soft hover:text-onwood">
+    <details className={`rounded-md border-2 border-edge-strong bg-panel text-ink ${className}`}>
+      <summary className="cursor-pointer list-none px-3 py-1.5 font-display text-xs font-bold text-ink hover:bg-inset">
         Settings
       </summary>
 
-      <div className="border-t border-edge-room px-3 py-3">
+      <div className="border-t-2 border-edge-strong px-3 py-3">
         <fieldset>
-          <legend className="text-xs font-semibold uppercase tracking-wide text-onwood-soft">
-            How the room is dressed
-          </legend>
-          <div className="mt-2 flex flex-col gap-2">
-            {DIRECTIONS.map((option) => {
-              const selected = option.id === settings.direction
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => update({ direction: option.id })}
-                  className={`rounded-md border p-2 text-left ${
-                    selected
-                      ? 'border-edge-accent bg-inset'
-                      : 'border-edge-room hover:bg-inset'
-                  }`}
-                >
-                  <span
-                    className={`text-sm font-medium ${
-                      selected ? 'text-accent-onwood' : 'text-onwood'
-                    }`}
-                  >
-                    {option.name}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-onwood-soft">
-                    {option.detail}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
-
-        <fieldset className="mt-4">
-          <legend className="text-xs font-semibold uppercase tracking-wide text-onwood-soft">
+          <legend className="font-display text-xs font-bold text-ink">
             Between meetings
           </legend>
-          <label className="mt-2 flex items-start gap-2 text-sm text-onwood">
+          <label className="mt-2 flex items-start gap-2 text-sm text-ink">
             <input
               type="checkbox"
               checked={settings.playTheInterval}
@@ -90,7 +34,7 @@ export function SettingsPanel({ className = '' }: { readonly className?: string 
             />
             <span>
               Play the interval
-              <span className="mt-0.5 block text-xs text-onwood-soft">
+              <span className="mt-0.5 block text-xs text-ink-soft">
                 Watch the quarter pass — the curves extend, markets move, the
                 dispatches arrive when they happen. It stops at the end and waits
                 for you; Enter, Space, Escape or a click gets past it sooner.
@@ -98,7 +42,7 @@ export function SettingsPanel({ className = '' }: { readonly className?: string 
             </span>
           </label>
           {reducedMotion && (
-            <p className="mt-2 text-xs text-accent-onwood">
+            <p className="mt-2 text-xs text-ink-soft">
               Your system asks for reduced motion, so the interval will not play
               whatever this is set to. It arrives already over, with everything
               that happened still listed.

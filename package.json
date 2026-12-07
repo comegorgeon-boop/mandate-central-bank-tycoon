@@ -21,6 +21,8 @@
     "check:campaign": "node tools/campaign.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/instrument-sans": "^5.3.1",
     "motion": "^14.4.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

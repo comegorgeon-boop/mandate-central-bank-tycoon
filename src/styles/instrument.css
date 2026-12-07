@@ -1,0 +1,1023 @@
+/*
+ * The instrument's parts (docs/DESIGN-SYSTEM.md).
+ *
+ * Plain CSS rather than utility soup, because these are machined parts with
+ * many states and pseudo-elements (screws, stripes, knurling). Every class is
+ * prefixed `in-`; the meeting cockpit's layout is prefixed `ck-`. Colours come
+ * from the tokens only. Everything that moves moves by transform or opacity.
+ */
+
+/* ------------------------------------------------------------ type */
+
+.in-num {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+}
+
+.in-label {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.15;
+}
+
+.in-caption {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+/* ------------------------------------------------------------ plate */
+
+/* A plate screwed onto the chassis: hard ink edge, a bevel, two screws. */
+.in-plate {
+  position: relative;
+  border: 2px solid var(--color-ink-black);
+  border-radius: var(--radius-md);
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  box-shadow: var(--shadow-panel);
+}
+
+.in-plate--screws::before,
+.in-plate--screws::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.75), rgba(0, 0, 0, 0.4) 70%);
+  pointer-events: none;
+}
+.in-plate--screws::before { left: 5px; }
+.in-plate--screws::after { right: 5px; }
+
+.in-plate--infl { background: var(--color-infl); color: var(--color-ink-black); }
+.in-plate--jobs { background: var(--color-jobs); color: var(--color-sheet); }
+.in-plate--growth { background: var(--color-growth); color: var(--color-ink-black); }
+.in-plate--anchor { background: var(--color-sheet-raised); color: var(--color-ink-black); }
+.in-plate--deck { background: var(--color-deck); color: var(--color-on-deck); }
+
+/* ------------------------------------------------------------ lamp, verdict, arrow */
+
+.in-led {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--color-ink-black);
+  flex: none;
+}
+.in-led--good { background: var(--color-led-good); }
+.in-led--watch { background: var(--color-led-watch); }
+.in-led--bad { background: var(--color-led-bad); }
+
+/* The verdict: a paper tag stuck on the plate, slightly askew. */
+.in-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  padding: 3px 8px 3px 6px;
+  border: 2px solid var(--color-ink-black);
+  border-radius: var(--radius-sm);
+  transform: rotate(-2deg);
+  white-space: nowrap;
+}
+
+.in-arrow {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.in-arrow g { transition: transform 260ms var(--ease-out); }
+
+/* ------------------------------------------------------------ gauge */
+
+/* A printed scale; the target as a paper window; a needle. */
+.in-gauge {
+  position: relative;
+  height: 22px;
+  /* The needle's carrier is as wide as the gauge and slides by transform:
+     clip it, or a reading at the end of the scale widens the page. */
+  overflow-x: clip;
+  overflow-clip-margin: 6px;
+}
+
+.in-gauge-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.in-gauge-zone {
+  position: absolute;
+  top: 3px;
+  height: 16px;
+  background: var(--color-sheet);
+  border: 2px solid var(--color-ink-black);
+  border-radius: 3px;
+}
+
+.in-gauge-needle {
+  position: absolute;
+  inset: 0;
+  transition: transform 300ms var(--ease-out);
+}
+
+.in-gauge-needle::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--color-ink-black);
+  box-shadow: 0 0 0 2px var(--color-sheet);
+}
+
+/* ------------------------------------------------------------ rolling figures */
+
+.in-roll {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.in-roll > span {
+  display: inline-block;
+  animation: in-roll-in 240ms var(--ease-out);
+}
+
+@keyframes in-roll-in {
+  from { transform: translateY(70%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.in-odo {
+  display: inline-flex;
+  line-height: 1;
+}
+.in-odo-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+.in-odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 1200ms cubic-bezier(0.15, 0.85, 0.25, 1);
+}
+.in-odo-strip > span { height: 1em; }
+
+/* ------------------------------------------------------------ hazard tape */
+
+/* Energy, and anything else out of your reach: yellow and black. */
+.in-hazard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  background: var(--color-energy);
+  color: var(--color-ink-black);
+  border: 2px solid var(--color-ink-black);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.in-hazard::before {
+  content: '';
+  align-self: stretch;
+  width: 40px;
+  flex: none;
+  background: repeating-linear-gradient(-45deg, var(--color-ink-black) 0 8px, var(--color-energy) 8px 16px);
+  border-right: 2px solid var(--color-ink-black);
+}
+.in-hazard-text {
+  padding: 4px 10px 4px 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.in-hazard-text b {
+  font-family: var(--font-display);
+  font-stretch: 115%;
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------ meter */
+
+/* A row of segments: reserves you can spend. Lit ones are what you have;
+   blinking magenta ones are what this move would spend. Always labelled. */
+.in-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'name read' 'segs segs';
+  align-items: baseline;
+  row-gap: 4px;
+  column-gap: 8px;
+  min-width: 0;
+}
+.in-meter-name {
+  grid-area: name;
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  color: inherit;
+}
+.in-meter-read {
+  grid-area: read;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.in-meter-segs {
+  grid-area: segs;
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  padding: 2px;
+  background: var(--color-deck-well);
+  border: 2px solid var(--color-deck-line);
+  border-radius: 4px;
+}
+.in-seg {
+  flex: 1;
+  border-radius: 2px;
+  background: #3a3834;
+}
+.in-seg.is-on { background: var(--seg-colour, var(--color-led-good)); }
+.in-seg.is-risk {
+  background: var(--color-you);
+  animation: in-blink 760ms steps(2, jump-none) infinite;
+}
+
+@keyframes in-blink {
+  from { opacity: 1; }
+  to { opacity: 0.3; }
+}
+
+/* ------------------------------------------------------------ the knob */
+
+.in-knob {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+  flex: none;
+}
+.in-knob:active { cursor: grabbing; }
+.in-knob:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.in-knob-scale {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.in-knob-body {
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #2b2a27 0 54%, transparent 55%),
+    repeating-conic-gradient(#3b3935 0 4deg, #161514 4deg 8deg);
+  border: 2px solid #000;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.12), 0 4px 0 #000;
+  transition: transform 110ms linear;
+}
+.in-knob-body::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 6px;
+  height: 26px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--color-you);
+}
+
+/* The native slider the knob drives: the keyboard's and the screen
+   reader's way in, and the tools'. Invisible, never removed. */
+.in-knob-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ keys */
+
+/* A key you press. Depth is the thick bottom edge; pressing removes it. */
+.in-key {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 2px solid #000;
+  border-bottom-width: 5px;
+  border-radius: var(--radius-md);
+  background: var(--color-deck-raised);
+  color: var(--color-on-deck);
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 0.875rem;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+  text-decoration: none;
+}
+.in-key:active { transform: translateY(3px); }
+.in-key:disabled {
+  cursor: not-allowed;
+  background: var(--color-deck);
+  color: var(--color-on-deck-soft);
+  border-bottom-width: 2px;
+}
+
+.in-key--paper {
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  border-color: var(--color-ink-black);
+}
+.in-key--paper:hover { background: var(--color-sheet-raised); }
+
+/* The big one: your hand, committing. */
+.in-key--you {
+  background: var(--color-you);
+  color: var(--color-ink-black);
+  border-width: 3px;
+  border-bottom-width: 7px;
+  font-weight: 900;
+  font-size: 1.125rem;
+}
+.in-key--you:hover { background: #ff4a97; }
+
+/* ------------------------------------------------------------ fader */
+
+.in-fader {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 34px;
+  background: transparent;
+  cursor: pointer;
+}
+.in-fader::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-deck-well);
+  border: 2px solid var(--color-deck-line);
+}
+.in-fader::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-deck-well);
+  border: 2px solid var(--color-deck-line);
+}
+.in-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 32px;
+  margin-top: -14px;
+  border-radius: 4px;
+  border: 2px solid #000;
+  background: linear-gradient(180deg, var(--color-you) 0 44%, #000 44% 56%, var(--color-you) 56%);
+}
+.in-fader::-moz-range-thumb {
+  width: 20px;
+  height: 32px;
+  border-radius: 4px;
+  border: 2px solid #000;
+  background: var(--color-you);
+}
+
+/* ------------------------------------------------------------ flip cover */
+
+/* A crisis tool under a hazard cover. Lifting the cover is the gesture. */
+.in-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: 2px solid #000;
+  background: var(--color-deck-well);
+  perspective: 300px;
+  overflow: hidden;
+}
+.in-cover::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(-45deg, var(--color-energy) 0 6px, var(--color-ink-black) 6px 12px);
+  transform-origin: top;
+  transition: transform 260ms var(--ease-spring);
+}
+.in-cover[data-open='true']::after { transform: rotateX(-160deg); }
+.in-cover[data-off='true']::after {
+  background: repeating-linear-gradient(-45deg, #3a3834 0 6px, #2a2926 6px 12px);
+}
+
+/* ------------------------------------------------------------ the sequencer */
+
+/* One lane of the projection: a column per meeting ahead; your path as solid
+   dots, doing nothing as a dashed ring drawn BIGGER than the dot, so that
+   where the two coincide the ring is still there, around yours. */
+.in-lane {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 9), minmax(0, 1fr));
+  min-height: 84px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--cols, 9) - 1px), rgba(28, 27, 25, 0.1) calc(100% / var(--cols, 9) - 1px) calc(100% / var(--cols, 9)));
+  overflow: hidden;
+}
+
+.in-lane-zone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.in-lane-zone > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--color-state-good);
+  border-bottom: 2px solid var(--color-state-good);
+  background: rgba(25, 211, 107, 0.16);
+}
+
+.in-lane-col {
+  position: relative;
+  min-width: 0;
+}
+
+/* A full-height carrier moved by a share of its own height. */
+.in-carrier {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 220ms var(--ease-out);
+}
+
+.in-dot,
+.in-ghost {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  border-radius: 50%;
+}
+
+.in-ghost {
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 2px dashed var(--color-ink-black);
+  background: transparent;
+}
+
+.in-dot {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2.5px solid var(--color-ink-black);
+  background: var(--lane-colour, var(--color-ink-black));
+}
+.in-lane-now .in-dot { background: var(--color-ink-black); }
+
+.in-stem {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  margin-left: -2px;
+  transform-origin: top;
+  background: var(--color-you);
+  transition: transform 220ms var(--ease-out);
+}
+
+.in-lane--slow .in-carrier,
+.in-lane--slow .in-stem { transition-duration: 700ms; }
+
+.in-key-you,
+.in-key-nothing {
+  display: inline-block;
+  border-radius: 50%;
+  vertical-align: -2px;
+  margin-right: 5px;
+}
+.in-key-you {
+  width: 11px;
+  height: 11px;
+  background: var(--color-ink-black);
+}
+.in-key-nothing {
+  width: 14px;
+  height: 14px;
+  border: 2px dashed var(--color-ink-black);
+}
+
+/* ------------------------------------------------------------ sheet */
+
+/* Detail behind a gesture. On a phone it is a drawer under the thumb; on a
+   desktop it is simply open. The lid always says its state in a word. */
+.in-sheet-handle {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 0 6px;
+  background: transparent;
+  border: 0;
+  color: var(--color-on-deck-soft);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  cursor: pointer;
+  touch-action: pan-x;
+}
+.in-sheet-handle::before {
+  content: '';
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-on-deck-soft);
+}
+.in-sheet-handle b { color: var(--color-on-deck); font-weight: 700; }
+
+.in-sheet-body { animation: rise-in 260ms var(--ease-out) both; }
+
+/* ================================================================= cockpit */
+
+.ck {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  background: var(--color-putty);
+  color: var(--color-ink-black);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'sit' 'proj' 'res' 'tools' 'detail';
+}
+
+.ck-sit { grid-area: sit; display: grid; gap: 8px; align-content: start; }
+.ck-detail { grid-area: detail; display: grid; gap: 8px; align-content: start; }
+.ck-detail [data-topic-tabs] [role='tablist'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ck-proj { grid-area: proj; }
+.ck-res { grid-area: res; }
+.ck-tools { grid-area: tools; }
+
+.ck-vitals {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(var(--vitals, 3), minmax(0, 1fr));
+}
+
+.ck-vital {
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ck-vital-name {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  padding-left: 6px;
+}
+.ck-vital-fig {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.ck-vital-big { font-size: 3.5rem; }
+.ck-vital--small .ck-vital-big { font-size: 2.5rem; }
+.ck-vital-unit {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  padding-bottom: 4px;
+}
+.ck-vital .in-arrow { margin-bottom: 4px; }
+
+.ck-news {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ck-news-line {
+  font-family: var(--font-display);
+  font-stretch: 105%;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+.ck-fold {
+  border-top: 2px solid var(--color-ink-black);
+}
+.ck-fold:first-child { border-top: 0; }
+.ck-fold > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.ck-fold > summary::-webkit-details-marker { display: none; }
+.ck-fold-title {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+}
+.ck-fold-state {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+.ck-fold-state::after {
+  content: ' ▾';
+}
+.ck-fold[open] > .ck-fold-title + .ck-fold-state::after,
+.ck-fold[open] .ck-fold-state::after { content: ' ▴'; }
+.ck-fold-body { padding: 0 12px 10px; }
+
+/* The projection plate. */
+.ck-proj { padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+.ck-proj-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 0 8px; }
+.ck-proj-title { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 1rem; }
+.ck-legend { margin-left: auto; display: flex; gap: 12px; font-size: 0.75rem; color: #4a463f; }
+
+.ck-lanes { display: grid; gap: 10px; }
+.ck-lane-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  grid-template-areas: 'name name' 'lane read';
+  column-gap: 10px;
+  row-gap: 2px;
+  align-items: center;
+}
+.ck-lane-row > .ck-lane-name { grid-area: name; padding-left: 4px; }
+.ck-lane-row > .in-lane { grid-area: lane; }
+.ck-lane-row > .ck-lane-read { grid-area: read; }
+.ck-lane-read { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ck-lane-name { font-size: 0.75rem; font-weight: 600; color: #4a463f; line-height: 1.15; }
+.ck-lane-big { font-size: 2rem; }
+.ck-lane-row--infl .ck-lane-big { color: var(--color-infl-ink); }
+.ck-lane-row--jobs .ck-lane-big { color: var(--color-jobs-ink); }
+.ck-lane-row--infl { --lane-colour: var(--color-infl); }
+.ck-lane-row--jobs { --lane-colour: var(--color-jobs); }
+.ck-delta {
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 800;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--color-you);
+  color: var(--color-ink-black);
+  white-space: nowrap;
+}
+.ck-delta--none { background: transparent; color: #4a463f; padding-left: 0; white-space: normal; }
+
+.ck-axis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 10px;
+  font-size: 0.6875rem;
+  color: #524d45;
+}
+.ck-axis > div { display: flex; justify-content: space-between; }
+
+/* Reserves. */
+.ck-res { padding: 12px 14px; display: grid; gap: 10px; }
+.ck-res-title { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 0.9375rem; padding-left: 6px; }
+.ck-res .in-meter { color: var(--color-on-deck); }
+.ck-res .in-meter-read { color: var(--color-on-deck); }
+.ck-ballots { display: grid; gap: 3px; margin-top: 4px; font-size: 0.75rem; color: var(--color-on-deck); }
+.ck-ballots li { display: flex; justify-content: space-between; gap: 8px; }
+.ck-ballots .is-against { color: #ffb4ad; }
+.ck-committee > summary { list-style: none; cursor: pointer; }
+.ck-figure + .ck-word::before { content: ' · '; }
+.ck-committee > summary::-webkit-details-marker { display: none; }
+
+/* The tools deck. */
+.ck-tools { padding: 12px; display: grid; gap: 12px; align-content: start; }
+.ck-rate { display: flex; align-items: center; gap: 14px; }
+.ck-rate-read { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ck-rate-name { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 0.9375rem; }
+.ck-rate-big { font-size: 2.5rem; color: var(--color-sheet); }
+.ck-rate-unit { font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; color: var(--color-on-deck-soft); margin-left: 4px; }
+.ck-rate-after { font-size: 0.75rem; color: var(--color-on-deck-soft); }
+.ck-steppers { display: flex; gap: 6px; }
+.ck-steppers .in-key { width: 48px; font-size: 1.25rem; padding: 4px 0; }
+
+.ck-toolkeys { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ck-toolkey {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 9px 8px;
+  border: 2px solid #000;
+  border-bottom-width: 5px;
+  border-radius: var(--radius-md);
+  background: var(--color-deck-raised);
+  color: var(--color-on-deck);
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+  min-width: 0;
+}
+.ck-toolkey:active { transform: translateY(3px); }
+.ck-toolkey:disabled { cursor: not-allowed; background: var(--color-deck); border-bottom-width: 2px; }
+.ck-toolkey-name { font-family: var(--font-display); font-stretch: 108%; font-weight: 800; font-size: 0.8125rem; line-height: 1.1; }
+.ck-toolkey-does { font-size: 0.6875rem; line-height: 1.2; color: var(--color-on-deck); }
+.ck-toolkey-cost { font-size: 0.6875rem; line-height: 1.2; color: var(--color-on-deck-soft); }
+.ck-toolkey .in-cover { height: 18px; margin-bottom: 4px; }
+
+.ck-deckfolds { border: 2px solid #000; border-radius: var(--radius-md); overflow: hidden; }
+
+.ck-commit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: stretch;
+}
+.ck-commit .in-key--you {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  text-align: left;
+}
+.ck-commit .in-key--you small {
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.ck-sheet-only { display: none; }
+
+/* ---------------------------------------------------------------- phone */
+
+@media (max-width: 767px) {
+  .ck { gap: 7px; padding: 7px 7px 0; }
+
+  .in-plate--screws::before,
+  .in-plate--screws::after { top: 4px; width: 5px; height: 5px; }
+  .in-plate--screws::before { left: 4px; }
+  .in-plate--screws::after { right: 4px; }
+
+  .ck-vitals { gap: 5px; }
+  .ck-vital { padding: 8px 7px 6px; gap: 3px; }
+  .ck-vital-name { font-size: 0.6875rem; padding-left: 3px; }
+  .ck-vital-big { font-size: 2.25rem; }
+  .ck-vital--small .ck-vital-big { font-size: 1.75rem; }
+  .ck-vital-unit { font-size: 0.8125rem; padding-bottom: 2px; }
+  .ck-vital .in-arrow { width: 16px; height: 16px; margin-bottom: 2px; }
+  .ck-vital .in-verdict { font-size: 0.6875rem; padding: 2px 5px 2px 4px; gap: 4px; border-width: 1.5px; align-self: flex-start; white-space: normal; }
+  .ck-vital .in-led { width: 8px; height: 8px; border-width: 1.5px; }
+  .ck-vital .in-gauge { height: 14px; }
+  .ck-vital .in-gauge-track { top: 5px; height: 4px; }
+  .ck-vital .in-gauge-zone { top: 1px; height: 12px; border-width: 1.5px; }
+  .ck-vital .in-gauge-needle::before { height: 14px; width: 3px; }
+
+  .in-hazard { min-height: 30px; gap: 8px; }
+  .in-hazard::before { width: 26px; }
+  .in-hazard-text { font-size: 0.8125rem; }
+
+  .ck-proj { padding: 9px 7px 7px; gap: 6px; }
+  .ck-proj-head { padding: 0 6px; gap: 8px; }
+  .ck-proj-title { font-size: 0.875rem; }
+  .ck-legend { font-size: 0.6875rem; gap: 8px; margin-left: 0; }
+  .ck-lane-row { grid-template-columns: minmax(0, 1fr) 92px; column-gap: 6px; }
+  .ck-axis { grid-template-columns: minmax(0, 1fr) 92px; gap: 6px; }
+  .in-lane { min-height: 50px; }
+  .ck-lanes { gap: 6px; }
+  .in-dot { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-width: 2px; }
+  .in-ghost { width: 19px; height: 19px; margin: -9.5px 0 0 -9.5px; }
+  .in-stem { width: 3px; margin-left: -1.5px; }
+  .ck-lane-big { font-size: 1.5rem; }
+  .ck-lane-name { font-size: 0.6875rem; }
+
+  .ck-res { padding: 8px 10px; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ck-res-title { display: none; }
+  .ck-res .ck-figure { display: none; }
+  .ck-res .in-meter { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'segs' 'read'; row-gap: 3px; }
+  .ck-res .in-meter-read { font-size: 0.6875rem; }
+  .ck-res .in-meter-name { font-size: 0.6875rem; }
+  .ck-res .in-meter-segs { height: 12px; }
+  .ck-word { font-size: 0.6875rem; }
+
+  .ck-tools {
+    margin: 0 -7px;
+    border-radius: 14px 14px 0 0;
+    border-bottom: 0;
+    padding: 4px 12px 12px;
+    gap: 10px;
+  }
+  .ck-rate { gap: 12px; }
+  .ck-rate-name { font-size: 0.75rem; }
+  .ck-commit .in-key--you { min-height: 54px; }
+  .in-knob { width: 112px; height: 112px; }
+  .in-knob-body { inset: 16px; }
+  .in-knob-body::after { height: 20px; top: 5px; }
+  .ck-rate-big { font-size: 1.875rem; white-space: nowrap; }
+  .ck-steppers .in-key { width: 44px; }
+  .ck-toolkeys { grid-template-columns: minmax(0, 1fr); }
+  .ck-sheet-only { display: block; }
+  /* Under the thumb: the knob and the commit key first, the drawer below. */
+  .ck-tools > .ck-rate { order: 1; }
+  .ck-tools > .ck-commit,
+  .ck-tools > [data-press-back],
+  .ck-tools > [data-press] { order: 2; }
+  .ck-tools > .in-sheet-handle { order: 3; }
+  .ck-tools > * { order: 4; }
+  .ck-tools { padding-top: 12px; }
+  .ck-sheet[data-open='false'] { display: none; }
+}
+
+/* ---------------------------------------------------------------- desktop */
+
+@media (min-width: 768px) {
+  .ck {
+    padding: 12px;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-areas:
+      'sit tools'
+      'proj tools'
+      'res tools'
+      'detail tools';
+    align-items: start;
+  }
+}
+
+@media (min-width: 1180px) {
+  .ck {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(320px, 0.9fr);
+    grid-template-areas:
+      'sit proj tools'
+      'detail res tools';
+    grid-template-rows: auto 1fr;
+  }
+  .ck-vitals { grid-template-columns: minmax(0, 1fr); }
+  .ck-vital { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name name' 'fig verdict' 'gauge gauge'; align-items: end; }
+  .ck-vital-name { grid-area: name; }
+  .ck-vital-fig { grid-area: fig; }
+  .ck-vital .in-verdict { grid-area: verdict; justify-self: end; margin-bottom: 6px; }
+  .ck-vital .in-gauge { grid-area: gauge; }
+}
+
+/* ---------------------------------------------------------------- order line */
+
+/* The instruction and the goal, on an ink strip across the top. The lamp on
+   the left edge is the severity. */
+.in-order {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px 10px;
+  background: var(--color-ink-black);
+  color: var(--color-sheet);
+  border-left: 8px solid var(--color-led-good);
+}
+.in-order[data-severity='watch'] { border-left-color: var(--color-led-watch); }
+.in-order[data-severity='urgent'] { border-left-color: var(--color-led-bad); }
+.in-order-command {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 900;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.in-order-detail { font-size: 0.8125rem; line-height: 1.35; color: var(--color-on-deck); }
+.in-order-goal { font-size: 0.8125rem; line-height: 1.35; color: var(--color-sheet); font-weight: 600; }
+.in-order-goal-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 900;
+  font-size: 0.75rem;
+}
+.in-order-list {
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--color-deck-line);
+  display: grid;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--color-on-deck);
+}
+.in-order-list--alarm { color: #ff7a70; font-weight: 600; }
+
+@media (min-width: 768px) {
+  .in-order-command { font-size: 1.5rem; }
+}
+
+/* ---------------------------------------------------------------- the effect */
+
+/* The full-screen moment at the next meeting: what your policy did. */
+.in-effect {
+  min-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px clamp(14px, 5vw, 72px) 28px;
+  background: var(--color-infl);
+  color: var(--color-ink-black);
+  animation: in-effect-in 320ms var(--ease-out) both;
+}
+@keyframes in-effect-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.in-effect-kicker { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 1rem; }
+.in-effect-big { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; font-size: clamp(5.5rem, 20vw, 13rem); }
+.in-effect-unit { font-family: var(--font-display); font-weight: 800; font-size: 0.3em; padding-bottom: 0.12em; }
+.in-effect-from { font-family: var(--font-display); font-weight: 800; font-size: 0.24em; padding-bottom: 0.2em; }
+.in-effect-plate {
+  background: var(--color-sheet);
+  border: 3px solid var(--color-ink-black);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px 10px;
+  max-width: 980px;
+  display: grid;
+  gap: 8px;
+}
+.in-effect-line {
+  font-family: var(--font-display);
+  font-stretch: 105%;
+  font-weight: 800;
+  font-size: clamp(1.375rem, 3vw, 2.25rem);
+  line-height: 1.12;
+  max-width: 28ch;
+  animation: rise-in 400ms 700ms both var(--ease-out);
+}
+.in-effect-pair { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; font-size: 0.8125rem; font-weight: 600; }
+.in-effect-track { position: relative; height: 26px; margin: 0 12px; overflow-x: clip; overflow-clip-margin: 14px; }
+.in-effect-track::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 2px; background: var(--color-rule); }
+.in-effect-track .in-carrier { inset: 0; transition-duration: 900ms; }
+.in-effect-track .in-dot,
+.in-effect-track .in-ghost { top: 13px; left: 0; }
+.in-effect-track .in-dot { background: var(--color-infl); }
+.in-effect-extra { max-width: 980px; }
+.in-effect-extra > details { border: 2px solid var(--color-ink-black); border-radius: var(--radius-md); background: var(--color-sheet); margin-top: 8px; }
+
+@media (max-width: 767px) {
+  .in-effect { padding-top: 16px; gap: 10px; }
+}

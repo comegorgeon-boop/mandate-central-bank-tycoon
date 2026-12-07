@@ -92,27 +92,23 @@ export function DoctrineMandatesPanel({
   }, [session])
   if (comparison === null) return null
 
+  // On the lid, in words: a figure there counts against the phone's cap.
+  const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
   const beaten =
-    comparison.beatenBy === 0
-      ? 'None of them finished ahead of you.'
-      : comparison.beatenBy === 1
-        ? 'One of them finished ahead of you.'
-        : `${comparison.beatenBy} of them finished ahead of you.`
+    comparison.beatenBy === 0 ? 'you beat all' : `${words[comparison.beatenBy] ?? 'many'} beat you`
 
   return (
-    <details data-fold="committee" className="mt-10" aria-labelledby="doctrines-heading">
+    <details data-fold="committee" className="ck-fold" aria-labelledby="doctrines-heading">
       {/* Folded, its result on the lid (phase 4: the result page was ~5,800
           px on a phone, every section laid out at full length). */}
-      <summary className="cursor-pointer">
-        <h2
-          id="doctrines-heading"
-          className="inline text-sm font-semibold uppercase tracking-wide text-ink-soft"
-        >
+      <summary>
+        <h2 id="doctrines-heading" className="ck-fold-title">
           The committee, in retrospect
         </h2>
-        <span className="ml-2 text-sm text-ink">{beaten}</span>
+        <span className="ck-fold-state">{beaten}</span>
       </summary>
-      <p className="mt-1 text-sm text-ink-soft">
+      <div className="ck-fold-body">
+      <p className="text-sm text-ink-soft">
         Each school played the same mandate from your opening state, with your
         seed and your shocks, every meeting decided by its own rule.
       </p>
@@ -125,7 +121,7 @@ export function DoctrineMandatesPanel({
             scored running the mandate itself.
           </caption>
           <thead>
-            <tr className="border-b border-edge text-xs uppercase tracking-wide text-ink-faint">
+            <tr className="border-b border-edge text-xs text-ink-faint">
               <th scope="col" className="py-2 pr-2 font-medium">
                 School
               </th>
@@ -218,6 +214,7 @@ export function DoctrineMandatesPanel({
         you want facing the next shock, which is the reason to know more than
         one of them.
       </p>
+      </div>
     </details>
   )
 }
