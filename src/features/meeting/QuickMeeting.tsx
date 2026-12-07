@@ -284,7 +284,10 @@ export function QuickMeeting({
   // When your path is doing nothing's all the way (a hold), say so once for
   // the whole plate: dots sitting in their rings read as "no policy" otherwise.
   const sameAsNothing = projection !== null && samePath(projection.inflation) && (!has('employment') || samePath(projection.jobs))
-  const expected = priced !== null && has('wager') ? Math.round(priced / range.increment) * range.increment : null
+  // The yellow tick sits at the exact priced move, between the knob's 25 bp
+  // steps if need be: rounded to a step it read +75 beside "markets expect
+  // +65 bp" (judges, winter 2026). The knob itself still turns in steps.
+  const expected = priced !== null && has('wager') ? priced : null
 
   return (
     <motion.section
@@ -473,7 +476,7 @@ export function QuickMeeting({
               onChange={turn}
               label={label}
               valueText={move === 0 ? 'hold' : `${move > 0 ? 'up' : 'down'} ${Math.abs(move)} basis points`}
-              marks={expected !== null ? [{ at: expected, label: 'priced' }] : []}
+              marks={expected !== null ? [{ at: Math.max(minBp, Math.min(range.max, expected)), label: 'priced' }] : []}
             />
             <div className="ck-rate-read">
               <span className="ck-rate-name">{label}</span>

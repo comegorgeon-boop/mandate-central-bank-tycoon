@@ -285,7 +285,7 @@ describe('the eras and the grand recap', () => {
     const ids = all('[data-lesson]').map((li) => li.getAttribute('data-lesson'))
     expect(ids.includes('triangle') && (ids.includes('realignments') || ids.includes('quartet'))).toBe(false)
     // One theory open, the rest folded under a header that says how many.
-    expect(q('[data-more-lessons] summary')?.textContent).toMatch(/(One|\d) more theor(y|ies) you lived/)
+    expect(q('[data-more-lessons] summary')?.textContent).toMatch(/^More theories you lived(One|Two|Three|Four|Five)$/)
     expect(q('[data-final-score]')?.getAttribute('data-gap')).toMatch(/^-?\d+$/)
     // The final names the choices that moved the score, each against history's at its stop.
     const movers = all('[data-mover]')
