@@ -2305,3 +2305,25 @@ An agent is running on each. Naive testers are on the live site, one for the man
 - Easy's "below 3.0" beside the banner's "at 2.0".
 - The digit roller's text for screen readers.
 - An unlabelled "More tools" row.
+
+**Build Europe tester, played in full** (medium, 1950 to 2024, plus two replays differing only at 2010).
+
+**Best moments:**
+- "Italy: 23 % jobless in your Europe. In history: 14 %."
+- The "Rejected" stamp, with the country list and the remedies.
+- History marked on every bar in 2008.
+
+**Worst, structural:**
+- The world forgets what you built: one money in 1970, then the lira is "forced out of the band" in 1996, and "who enters the euro?" in 1998.
+- The 2010 choice changes nothing: every forecast reads 13 %, and the scores are −387 against −389.
+- Britain vanishes from the vote lists, then "voted to leave".
+- Cards shown at "Passes: 0 %" still pass, because the vote is a draw.
+- The only 2020 card is hidden under the sticky bar.
+- Too many figures on a phone (2003).
+- The years fly by unreadably.
+- The snake mini-game is still in the old design.
+- −428 points with no scale.
+
+**Two agents launched:**
+- one on the interface layer (`src/features/campaign/europe/`, the snake, the end screen);
+- one on the euro engine and its texts (the world's memory, 2010, Britain, exclusive veto and majority, duplicate lines, and how much of the score's spread is luck).
