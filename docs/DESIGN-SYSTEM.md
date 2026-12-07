@@ -123,7 +123,9 @@ All in `instrument.css`; the React wrappers in `components/instrument/parts.tsx`
 | Sheet | `.in-sheet-handle`, `.in-sheet-body`, `.ck-sheet` | Drawer for the other tools on phone |
 | Fold | `FoldedPanel` (`.ck-fold`) | A collapsed panel shows its state in one word on the right |
 | Order strip | `OrderBanner` (`.in-order`) | Ink strip, severity lamp on the left edge, the command, the goal line |
-| Effect | `ReactionPanel` (`.in-effect`) | Full-screen orange moment between two meetings |
+| Effect | `ReactionPanel` (`.in-effect`) | Full-screen moment between two meetings, on putty. The big figure is in the inflation ink; a thin top band and a tag take the verdict's lamp colour ("closer to your goal", "further from your goal", "no clear change yet"). "The day after" lists the two biggest same-day market moves (`biggestMoves`, ranked against each market's typical move) and the vote; the full tape and the vote stay folded. Two columns on desktop, one on phone |
+| Same legend | `SameLegend` (`.ck-key-same`) | When your path equals doing nothing at every step: one glyph, your dot inside its ring, "with you = doing nothing, all the way" |
+| Priced tick | `.ck-expect-tick` | Small yellow tick on the knob at the move markets expect (rounded to the knob's 25 bp step), beside the readout "markets expect +65 bp" |
 
 ### The cockpit layout (`.ck`)
 
@@ -131,7 +133,7 @@ All in `instrument.css`; the React wrappers in `components/instrument/parts.tsx`
 | --- | --- |
 | < 768 (phone, 390x844) | `sit` / `proj` / `res` / `tools` / `detail`, stacked: situation band, projection, reserves, knob and commit key under the thumb, the rest below |
 | 768-1179 | two columns: `sit proj res detail` on the left, `tools` on the right |
-| ≥ 1180 | three columns: `sit` and `detail` / `proj` and `res` / `tools` |
+| ≥ 1180 | two stacked columns (`.ck-col`: `sit` and `detail` / `proj` and `res`) plus the deck (`tools`); no row ties the middle column to the left one. Below 1180 the `.ck-col` wrappers use `display: contents`, so phone and tablet are unchanged |
 
 ## 4. Motion
 
