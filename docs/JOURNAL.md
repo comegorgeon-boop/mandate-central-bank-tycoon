@@ -2351,3 +2351,15 @@ An agent is running on each. Naive testers are on the live site, one for the man
 **Effect:** putty ground, a verdict word ("closer to your goal"), "held" when the figure did not move, "The day after" with the two biggest market moves and the vote. **Meeting:** "markets expect +65 bp" with a tick on the knob, the anchor glossed, 52×48 steppers, two columns at 1180 px and above. **Result:** green and red gaps, your moves apart from the shocks, the biggest loss on the plate, "Replay the same economy". **Europe phone:** cards first, odds as figure and word, "now" against "by 2007 if you sign nothing".
 
 **Before/after page republished** with the new captures (version 1796665699-72e0). **Still weak:** the effect's verdict word can say "closer" beside "held"; "Market jitters +2.9" has no unit; the knob tick rounds to 25 bp while the readout is exact; DESIGN-SYSTEM.md still describes the effect as orange.
+
+## 75. The effect names what moved, Europe's last page at 8 figures, fonts before play (2026-12-07, night)
+
+**Deployed fb3459af, then 895992de.** Effect: the verdict tag names what moved ("jobs and all prices closer to target") with the lamp's own figures and threshold, so it no longer says "closer to your goal" beside "3.0 % held"; "Markets more nervous +2.9 pts"; the knob's priced tick at the exact +65 bp. Build Europe's final screen: 28 figures down to 8 on a phone, detail folded with one-word states, two columns on desktop. Contrast 1723 lines, 0 failures.
+
+**A request during play, found by reading the offline log:** Instrument Sans 700 was fetched the first time a bold text appeared, and check:offline printed it but called the run clean. Every bundled face now loads at start-up (`src/loadFaces.ts`), and the check fails on any request after load.
+
+## 76. Units on the effect, Europe's winning final, and a Europe without the euro told honestly (2026-12-07, late)
+
+**Deployed 3fd212c3.** Market nerves carry their calm level ("now 42.2, calm is about 11"); the exchange rate reads in per cent against trading partners. Build Europe's final screen seen on winning runs for the first time: "What made the difference" replaces an empty column; two columns from 768 px. A Europe that refused the euro read "Monetary union" and lived theories about euros: the drawn ladder (`ladderShown`) now stops below monetary union, and single-currency lessons read only euro years. `ladderPosition`, which feeds support, is unchanged; the roads are identical. Contrast 0 failures.
+
+The social and industrial options agent (step 3) stopped on the 5-hour limit and was resumed at 22:14.
