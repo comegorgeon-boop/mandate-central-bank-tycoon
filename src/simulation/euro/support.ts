@@ -211,6 +211,65 @@ const MONEY: Partial<Record<Lever, (level: number) => number>> = {
   fiscalRules: () => -2,
 }
 
+/**
+ * Public social spending, % of GDP, around 1990 (rounded, OECD SOCX; the
+ * East has no 1990 series and stands under 20 %, as the course gives it):
+ * where each people's welfare state stands against its partners' — the
+ * Nordic and continental models above, the liberal and Mediterranean below
+ * (Esping-Andersen).
+ */
+export const SOCIAL_SPENDING: Readonly<Record<PolityId, number>> = {
+  de: 21, fr: 25, it: 20, es: 20, nl: 25, be: 25, ie: 17, pt: 12, gr: 16, at: 23, fi: 24, dk: 25, uk: 16, east: 17,
+}
+
+/**
+ * A social chapter: common minimum standards at work (hours, health and
+ * safety, consultation, equal treatment), voted by majority — the 1989
+ * Charter, Maastricht's protocol without Britain, written into the treaty for
+ * all at Amsterdam (1997). Minimum harmonisation: the floor is the
+ * participants' average (weighted by population), it binds only those below
+ * it, and those above keep their own (non-regression).
+ *
+ *   - Below the floor, a people gives something up: a cost edge, and labour
+ *     law written in common, which a sovereigntist feels more.
+ *   - Above it, a people gains: a partner can no longer undercut its
+ *     standards (the race to the bottom, Sinn 2003).
+ *
+ * It moves support, not output: the standards are minima most members
+ * already met, and the model has no measured gain or loss in growth or jobs
+ * to give them (the course's own question: social Europe, a utopia?).
+ * `feel` is chosen, not estimated: support points per point of GDP of social
+ * spending between a people and the floor (QUESTIONS #56).
+ */
+export const SOCIAL = { feel: 0.25 } as const
+
+/** A social chapter put to the vote: who stays out of it in advance (Britain, 1992). */
+export interface SocialMove {
+  readonly out: readonly PolityId[]
+}
+
+/** Who takes part in a social chapter. */
+export function socialParticipants(state: PolityState, social: SocialMove): PolityId[] {
+  return state.members.filter((id) => !social.out.includes(id))
+}
+
+/** The floor a social chapter sets: its participants' social spending, weighted by population. */
+export function socialFloor(state: PolityState, social: SocialMove): number {
+  const who = socialParticipants(state, social)
+  const weight = weightOf(who)
+  return weight === 0 ? 0 : who.reduce((sum, id) => sum + polity(id).population * SOCIAL_SPENDING[id], 0) / weight
+}
+
+/** The support a country gives up for a social chapter (negative: it gains). */
+export function socialCost(state: PolityState, id: PolityId, social: SocialMove): number {
+  if (!socialParticipants(state, social).includes(id)) return 0
+  const below = socialFloor(state, social) - SOCIAL_SPENDING[id]
+  if (below <= 0) return SOCIAL.feel * below
+  const feel = 1 + SUPPORT.sovereignFeel * polity(id).temperament
+  const size = 1 + SUPPORT.sizeCost * Math.max(0, state.members.length - 6)
+  return SOCIAL.feel * below * feel * size
+}
+
 /** Levers that belong to the whole union, the single market's; the rest are the euro area's. */
 const UNION_LEVERS: readonly Lever[] = ['mobility', 'structuralFunds', 'wageFloor', 'politicalUnion', 'nationalCurrency']
 
@@ -269,6 +328,8 @@ export interface PolityState {
   readonly lowYears: Readonly<Partial<Record<PolityId, number>>>
   /** The year of each country's last exit referendum. */
   readonly exitVoted: Readonly<Partial<Record<PolityId, number>>>
+  /** The countries bound by a social chapter, once one is signed. */
+  readonly social?: readonly PolityId[]
 }
 
 const polity = (id: PolityId): Polity => {
@@ -431,9 +492,9 @@ export function isTreaty(from: Architecture, to: Architecture, adoptsMajority = 
 }
 
 /** Who has a say on a move: everyone for the union's levers, the euro's members for its own. */
-export function participants(state: PolityState, from: Architecture, to: Architecture, adoptsMajority = false): PolityId[] {
+export function participants(state: PolityState, from: Architecture, to: Architecture, adoptsMajority = false, social: SocialMove | null = null): PolityId[] {
   const moved = LEVERS.filter((lever) => from[lever] !== to[lever])
-  const unionWide = adoptsMajority || moved.some((lever) => UNION_LEVERS.includes(lever)) || to.nationalCurrency === 1
+  const unionWide = adoptsMajority || social !== null || moved.some((lever) => UNION_LEVERS.includes(lever)) || to.nationalCurrency === 1
   return state.members.filter((id) => unionWide || !hasOptOut(state, id, 'nationalCurrency'))
 }
 
@@ -459,14 +520,17 @@ export function ratificationOdds(
   adoptsMajority = false,
   guaranteed: readonly PolityId[] = [],
   parliamentary = false,
+  social: SocialMove | null = null,
 ): CountryOdds[] {
   const kind: VoteKind = { treaty: isTreaty(from, to, adoptsMajority), constitutional: isConstitutional(from, to, adoptsMajority), parliamentary }
-  const who = participants(state, from, to, adoptsMajority)
+  const who = participants(state, from, to, adoptsMajority, social)
   return oddsFor(
     state,
     who.map((id) => ({
       polity: id,
-      cost: reformCost(state, id, from, to, { window, size: state.members.length, guaranteed: guaranteed.includes(id) }, adoptsMajority),
+      cost:
+        reformCost(state, id, from, to, { window, size: state.members.length, guaranteed: guaranteed.includes(id) }, adoptsMajority) +
+        (social === null ? 0 : socialCost(state, id, social) * (guaranteed.includes(id) ? SUPPORT.guarantees : 1)),
     })),
     kind,
   )
@@ -527,11 +591,13 @@ export function ratify(
     readonly guaranteed?: readonly PolityId[]
     /** A modest treaty: governments that may choose ratify through parliament. */
     readonly parliamentary?: boolean
+    /** A social chapter in the package. */
+    readonly social?: SocialMove | null
   } = {},
 ): Ratification {
   const adoptsMajority = options.adoptsMajority ?? false
   const treaty = isTreaty(from, to, adoptsMajority)
-  const odds = ratificationOdds(state, from, to, window, adoptsMajority, options.guaranteed ?? [], options.parliamentary ?? false)
+  const odds = ratificationOdds(state, from, to, window, adoptsMajority, options.guaranteed ?? [], options.parliamentary ?? false, options.social ?? null)
   return voteOn(state, odds, treaty, seed, options.attempt ?? 0)
 }
 
@@ -577,6 +643,7 @@ export function signMove(
   result: Ratification,
   grantOptOuts: readonly PolityId[] = [],
   adoptsMajority = false,
+  social: SocialMove | null = null,
 ): PolityState {
   const levers = optOutLevers(from, to)
   const optOuts = [
@@ -587,12 +654,16 @@ export function signMove(
   const support = { ...state.support }
   for (const vote of result.votes) {
     if (grantOptOuts.includes(vote.polity)) continue
-    const cost = reformCost(withOptOuts, vote.polity, from, to, { window, size: state.members.length }, adoptsMajority)
+    // A country granted an opt-out after its no stays out of the social chapter too.
+    const chapter = social === null ? null : { out: [...social.out, ...grantOptOuts] }
+    const cost = reformCost(withOptOuts, vote.polity, from, to, { window, size: state.members.length }, adoptsMajority) +
+      (chapter === null ? 0 : socialCost(withOptOuts, vote.polity, chapter))
     support[vote.polity] = clamp((support[vote.polity] ?? 0) - cost - (vote.yes ? 0 : SUPPORT.outvoted))
   }
   // A government above the nations decides by majority: political union brings it (QUESTIONS #55).
   const federates = to.politicalUnion > from.politicalUnion
-  return { ...withOptOuts, support, qualifiedMajority: state.qualifiedMajority || adoptsMajority || federates }
+  const bound = social === null ? {} : { social: socialParticipants(state, { out: [...social.out, ...grantOptOuts] }) }
+  return { ...withOptOuts, ...bound, support, qualifiedMajority: state.qualifiedMajority || adoptsMajority || federates }
 }
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value))
@@ -819,6 +890,8 @@ export interface Proposal {
   readonly parliamentary?: boolean
   /** Opt-outs negotiated before the vote (the United Kingdom at Maastricht). */
   readonly optOuts?: readonly PolityId[]
+  /** A social chapter in the package, and who stays out of it in advance. */
+  readonly social?: SocialMove
   /** What to do if a country says no. */
   readonly onRefusal?: OnRefusal
 }
@@ -938,6 +1011,7 @@ export function playRoad(
           attempt,
           guaranteed,
           parliamentary: proposal.parliamentary ?? false,
+          social: proposal.social ?? null,
         })
         ratifications.push(result)
         let granted: PolityId[] = []
@@ -954,7 +1028,7 @@ export function playRoad(
           revotes.push({ proposal: { ...proposal, year: year + 1 }, index, guaranteed: [...result.blockers] })
         }
         if (passes) {
-          state = signMove(withAdvance, from, to, window, result, granted, adoptsMajority)
+          state = signMove(withAdvance, from, to, window, result, granted, adoptsMajority, proposal.social ?? null)
           standing = to
           // Never before what was signed earlier takes effect: a later
           // signature is never undone by an earlier one coming into force.

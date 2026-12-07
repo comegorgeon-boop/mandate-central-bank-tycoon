@@ -182,6 +182,10 @@ A separate yearly model for the decades that made the euro (CAMPAGNE-EUROPE step
 
 Mechanisms, one per theory: catching up (Solow, Ben-David), trade creation and diversion (Viner, Krugman, Cecchini — of the single market's gain, the competition share, 1.6 points of Cecchini's 4.3–6.4 %, needs a common competition policy: merger and state-aid control, 1989), the CAP's waste and transfers, the exchange rate absorbing asymmetric shocks (Mundell, Friedman), the inflation bias (Barro–Gordon) and imported credibility (Giavazzi–Pagano), the incompatible quartet (Padoa-Schioppa), the real-wage gap (Bruno–Sachs), hysteresis (Blanchard–Summers), and lost competitiveness inside a fixed rate.
 
+**Industrial policy** (QUESTIONS #56): European champions on Airbus's model, in place of the competition policy, lose that same competition share. They add no strategic-trade gain (Brander–Spencer), because Airbus's measured net gain to Europe is close to nil: a small loss once subsidies are counted (Baldwin and Krugman 1988), or a small gain that went mostly to travellers (Neven and Seabright 1995).
+
+**The social chapter** (QUESTIONS #56, `support.ts`) moves support, not output. Its price per country reads public social spending around 1990, % of GDP, rounded from OECD SOCX: Belgium, Denmark, France and the Netherlands 25; Finland 24; Austria 23; Germany 21; Italy and Spain 20; Ireland 17; Britain and Greece 16; Portugal 12. The East, with no 1990 series, is set at 17, under the 20 % the course gives for central and eastern Europe.
+
 **The record it is held to** (rounded; Maddison for growth per head, AMECO/OECD for prices and unemployment; `founding.test.ts` checks orders of magnitude, not decimals):
 
 | | 1950–73 growth per head | 1974–92 | inflation 1975 | 1980 | 1990 | unemployment 1960 | 1985 | 1993 |
