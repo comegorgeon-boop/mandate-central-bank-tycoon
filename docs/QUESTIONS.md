@@ -1958,6 +1958,86 @@ A tester played medium from 1950 (seed `2R98-Q6T5`, read back from the saved run
 - With the score to 2024 as the second reading, a card's line depends on nothing being signed afterwards. That is honest as a counterfactual, but it is not a forecast of the player's road.
 - The +142 of prices is the amplified era total, clamped at zero. The rows are now bank-anchored, but the totals still use #54's rule. Recomputing the totals from the rows would change every road's founding score and was not done.
 
+
+## 59. Build Europe: votes made honest — no free second vote, a treaty in two stages, odds that match (APPLIED — each reversible)
+
+BRIEF, priority 1, point 2: "an absurd measure, refused, passes almost automatically if one waits a year or asks again", and a reform at 0 % alone passed at 72 % inside a treaty (#55). Asked not to ask; the answers applied are below, each with how to reverse it. Every new parameter was chosen before measuring and has not been moved since. Harnesses: `npx tsx src/simulation/dev/absurd.ts [seeds]`, `npx tsx src/simulation/dev/calibration.ts [strategies] [seeds]`, `dev/sixRoads.ts`, `dev/europe.ts`. Tests: `src/simulation/euro/votes.test.ts`, and in `src/pages/campaign.test.tsx`.
+
+**1. A treaty passes in two stages; a law in one (closes #55).**
+- *Rule.* Every government first says yes or no in the Council, then each country ratifies by its own rule (parliament or referendum, `POLITIES`, unchanged). The government's word is known in advance (a negotiation, not a draw): it signs if the measure costs it nothing, if it pays its economy (`money < 0`, below), or if its support after the cost stays at `SUPPORT.council` (40, the bar laws already used). A government that refuses sinks a treaty before any parliament is reached. A law is the Council alone: unanimity, or qualified majority where it stands (65 % of population, unchanged).
+- *The package is bounded by its least acceptable part.* Each government weighs every part (one per card; a proposal given as a whole architecture, `roads.ts`, is split into one part per lever moved, plus majority voting and a social chapter) as well as the whole. A government that refuses a part refuses the package, unless it has an opt-out from it. So a reform at 0 % alone stays at 0 % in any treaty that holds it. Test: "a package is never likelier than its least acceptable part".
+- *Which question a people answers.* A country's ratification is asked on the part that asks most of it (its costliest part): that is what a referendum campaign is about.
+- *Mechanism named:* Moravcsik (1998, *The Choice for Europe*): governments bargain on national economic interest; Hooghe and Marks (2009): peoples vote on identity. Hence the `money < 0` disjunct: a government signs a package that pays its economy (cohesion funds, a market it gains from), whatever its people's mood; its people, at ratification, still weigh the whole cost. Without it, Britain's government refused the Single Act on 150 of 150 seeds from 1950; Thatcher signed it.
+- *Denmark* ratified Nice (2001) and Lisbon (2008) in the Folketing, Maastricht by referendum (constitution §20). Its rule was "always"; it is now "by choice": a modest treaty goes to its parliament, a constitutional one to its people.
+- *To reverse:* in `ratificationOdds`/`oddsFor` drop the `government` stage for treaties and the per-part loop (`partCosts`, `refusedPart`); in `acceptable` drop `money < 0`; set Denmark back to `'always'`; `partsOf` back to one part.
+
+**2. No free second vote.**
+- *A defeat costs support* (`SUPPORT.defeat`): −4 where the no won, −1 everywhere else, the year a vote fails and no opt-out saves it. Where the no won it becomes a cause its parties defend (Hooghe and Marks: from permissive consensus to constraining dissensus); elsewhere a union seen to fail loses some of the trust its results earn (Scharpf's output legitimacy). Chosen: a no at home weighs a little more than being outvoted (`outvoted`, 3).
+- *A people's mind is revealed.* Each country has one hidden lean per question (seeded: `hashUnit(seed, 'lean', country, question)`), the same at every vote, so the same question at the same support gets the same answer. A no tells that the lean lies above that day's odds; the odds after are conditioned on it ((raw − low)/(high − low): `learn`, `conditioned`). Before, each vote was a fresh draw: asking again was a second lottery ticket.
+- *A refused measure waits `SUPPORT.cooldown` (5) years*, one electoral cycle: a government elected after the no can reopen what the last one lost. Earlier only if something changed (`gateOf`):
+  - **a concession**: a smaller package that drops, or asks less of, the part its refusers objected to most (`objectionOf`: the part that cost them the most, together). The refused part put alone is *not* a concession;
+  - **an opt-out** for every country that said no;
+  - **a crisis** that the measure answers, not open at the no (the crisis windows that already halve costs);
+  - **support risen by `SUPPORT.reopening` (5)** in every refuser against the day of its no: more than one referendum spread (4), so a coin toss has become a likely yes, and the defeat's price has been earned back first.
+- *The second vote the year after* exists only as a concession: the package without the card objected to most; or, where the card says so (`modest`: the Constitution, then Lisbon), the same reforms as a modest treaty through the parliaments, if every no was a referendum held by choice. "Guarantees" (a ×0.7 discount on the cost, `SUPPORT.guarantees`) are removed: they made the same text cheaper by fiat. A one-card treaty refused has no second vote to offer.
+- *Opt-outs* are unchanged: a country under 10 % of the union may stay out; a big one cannot.
+- *To reverse:* set `defeat` to zeros, `cooldown` to 0 and drop `gateOf` in `playRoad`/`playFounding`; drop `leanOf` (a fresh draw per vote) and `learn`; restore `guarantees` and the old attempt-1 revote.
+
+**3. An absurd measure stays refused.** Political union alone, asked at every stop from 1950 with a second vote after every no (`dev/absurd.ts`, 100 seeds): before, 24/100 at the first ask, 80/100 by 1955, 100/100 by 1965. After, 36/100 at the first ask and never after (36/100 by 1990). On the tester's seed `2R98-Q6T5`: refused by France in 1950, not put in 1954 ("refused less than five years ago"), refused by France in 1957, 1962 and 1970, by France, Britain and Denmark in 1979 and 1986. Tests: "an absurd measure stays refused while support has not moved".
+
+**4. The odds shown match what happens** (`dev/calibration.ts`, 8 strategies × 150 seeds from 1950 and 1991: history, easy's adviser, six hashed rule-players). The odds are those the cards screen shows (`previewOf`); the vote is the first attempt at that stop.
+
+| shown | packages | mean shown | passed | | countries | mean shown | passed |
+|---|---|---|---|---|---|---|---|
+| 5–15 % | 606 | 10.6 % | 10.7 % | | 1,080 | 11.5 % | 12.5 % |
+| 15–25 % | 928 | 21.4 % | 17.9 % | | 982 | 19.9 % | 20.0 % |
+| 25–35 % | 927 | 31.9 % | 28.9 % | | 1,585 | 29.0 % | 27.9 % |
+| 35–45 % | 318 | 39.8 % | 36.8 % | | 1,435 | 39.8 % | 39.4 % |
+| 45–55 % | 96 | 51.6 % | 51.0 % | | 985 | 49.5 % | 51.5 % |
+| 55–65 % | 852 | 59.6 % | 59.6 % | | 1,447 | 60.0 % | 58.9 % |
+| 65–75 % | 424 | 72.2 % | 74.3 % | | 1,570 | 70.4 % | 70.4 % |
+| 75–85 % | 292 | 79.1 % | 81.2 % | | 2,261 | 80.7 % | 80.6 % |
+| 85–95 % | 1,638 | 91.7 % | 92.6 % | | 4,990 | 91.5 % | 90.6 % |
+
+26,688 package votes, mean squared gap by bucket 1.0 per 10,000; 270,061 country votes, 0.0; odds conditioned on an earlier no, 0.5; second votes, 0.4. Two bugs found by it and fixed: the founding preview omitted countries joining in the stop's own year (Spain and Portugal at the Single Act, 1986) and a second vote due that year; `viewAt` now opens the stop's year (`opening`) before showing it. The founding stops with a union card read 5–7 points over (Schuman 23.0 against 17.3, Rome 31.8/24.4, the army 32.9/26.7): one French lean, shared by the strategies of a seed, about 1.7 standard errors; not acted on.
+
+**5. History's votes that now fail, and what is missing** (150 seeds, history's package at each stop; "first" is the first vote, "end" after a second vote or an opt-out):
+- *Single Act*, from 1950: 99/150 first, 141/150 in the end; Britain's government refuses 40×. Without the Moravcsik rule, 0/150. Residual: from 1950 Britain's support is lower than history's, so even a market it gains from costs it above the bar on some seeds.
+- *Maastricht*, from 1950: 22/150 first (France's people say no 99×, Denmark's 78×); from 1991, 79/150. In the end it passes on every seed, but after France's no the second vote drops what France objected to most, the euro: history's road has the euro on 11 of 40 seeds from 1950. *Missing, named, not built:* France's 1992 yes (51 %) came after the late-1980s boom; the founding economy has no such boom (#48's miss), and France's support in 1992 reads about 58. That is the founding model's 1980s, not a coefficient to bend here.
+- *The Constitution*: from 1950, 12/110 first, 38/110 in the end (Britain's government refuses 70×); from 1991, 51/150 first, 108/150 in the end via Lisbon, which is the record (refused, then Lisbon). *Missing:* Britain's support on the long road, as for the Single Act.
+- *The 2022 energy package*: Britain's government refuses (87× from 1950, 50× from 1991), on seeds where Britain is still a member: the road's Brexit is a vote on support, and support does not carry the migration channel of 2016. *Missing, named:* the migration channel (Goodwin and Heath 2016), a cause of Brexit the model does not have.
+- *The pandemic fund* (from 1950: 116/150 first, 142/150 in the end): Denmark, France, Austria and Finland's governments refuse on the same 22 seeds, those where the long road left their support low.
+- None of these was fixed by a coefficient. The one mechanism implemented (Moravcsik) is named and sourced; the two missing ones (the late-1980s boom, the migration channel) are recorded here.
+
+**6. The six roads** (`dev/sixRoads.ts`, 40 seeds from 1950), before → after:
+
+| road | before | after | why |
+|---|---|---|---|
+| history | −73.0 | −51.2 (euro on 11/40) | France's no at Maastricht has no free second vote; the euro is dropped on most seeds |
+| mastermind (adviser) | −124.0 | −111.2 (euro on 15/40) | the same Maastricht; held cards are not advised |
+| federation 1954 | −114.1 | −91.9 | the army refused in 1954 is not put again in 1955 |
+| customs union | −66.5 | −66.5 | no vote it could lose |
+| bare euro | +37.3 (38/40 broke) | +20.4 (32/40 broke, euro on 32/40) | now with history's opt-outs (Britain's government refuses a currency it must share); where the euro is signed, it breaks |
+| everyone at once | −179.2 | −166.2 | as history and the adviser |
+
+Easy's adviser beats history on 40 of 40 seeds from 1950 (−111.2 against −51.2) and from 1991 (14.1 against 27.1). `dev/europe.ts` (proposal roads from 1991, 40 seeds): history 40.4 → 46.2, mastermind 13.4 → 22.2, no euro 44.1 → 44.1, bare euro 131.0 → 104.2, federation 48.2 → 104.2 (its 1999 union is refused on 40/40: Britain's government, too big to be left out).
+
+**7. Found on the way.**
+- A country kept out of the union in 1979 ("Greece later") entered the euro model in 2001 all the same; it now stays out of the currency too (`keptOut`, `support.ts`).
+- The tester's road of #58 is unreachable on its own seed: the army refused in 1954 has no free second vote, and Britain brought in at Rome has a government that never signs one money in 1970. `testerRound4.test.ts` and "round 4 again" keep the road's premises on seed `r4-6` (France says yes to both, Britain entering by the record).
+
+**8. The screens** (`BuildEurope.tsx`).
+- *Cards:* the note reads "A law goes to the Council. A treaty needs every government, then every country. A no costs support." A refused card not yet reopened is not pressable (dashed) and reads, for example, "Refused in 1950: waits until 1955, or sooner with an opt-out, a crisis or more support".
+- *Vote:* a treaty shows its two stages: "1. The governments. Every government signed." then "2. The countries. N of M countries ratified."; or "N governments refused to sign." then "Not reached." A row whose government refused reads "Government". A failed vote says "The defeat costs support: −4 where the no won, −1 everywhere else." The second vote is offered only where it is a concession, and says what it drops ("Without …: what the no objected to."); where none is offered: "No second vote: the same text would meet the same no. It can return in YEAR, or sooner with a crisis or support of N in COUNTRY."
+- *Effect:* "A second vote in YEAR, without …", or "The treaty is dropped. It can return in YEAR, or sooner if something changes.", and the defeat's cost.
+- *To reverse:* the `held` set and `heldLine`, `stages`, `closedLine`, `remedyLine`'s offer, and the effect lines.
+
+**Still weak.**
+- History's euro now passes on 11 of 40 seeds from 1950: the founding economy's missing late-1980s boom (above) now shows as a lost euro, not only as a lower France.
+- The concession drops the part the refusers objected to *most*; a real negotiation can find smaller changes (a protocol, a delay). The model has none except opt-outs and the modest route.
+- The hidden lean is per question, and the question is a country's costliest part: two packages whose costliest part differs ask different questions, so a no on one says nothing about the other.
+- Political union in 1950 passes at the first ask on 36/100 seeds (24/100 before): the support model's level for 1950, not moved here.
+
 ## 60. Agency in a mandate: tools on the cockpit when they matter, what each move did, and later what it is still doing (APPLIED — each part reversible)
 
 **The player's words** (BRIEF, priority 1, point 1): "on se sent limité… on ne peut pas faire grand-chose… je ne vois pas vraiment la conséquence de mes actions". The round-4 tester, Fed easy, seed DZGZ-D7BD: from meeting 5 the order is "Hold the rate" at most meetings while "Markets more nervous, now 48.6 … calm is about 11" rises, and nothing on the cockpit can be done about it (#57, "seen, not changed").

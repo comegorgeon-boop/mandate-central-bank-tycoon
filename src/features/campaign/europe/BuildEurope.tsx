@@ -22,6 +22,10 @@ import {
   previewOf,
   quietYears,
   remedies,
+  reopeningOf,
+  revoteOffer,
+  cardGate,
+  SUPPORT,
   roadVerdict,
   rodrik,
   rodrikLine,
@@ -44,6 +48,8 @@ import {
   type OnRefusal,
   type PolityId,
   type ReformCard,
+  type RoadStep,
+  type Gate,
   type WeighedChoice,
   type StopView,
   economicChain,
@@ -486,9 +492,12 @@ function ReformKey({
   advised,
   odds,
   projection,
+  held = false,
   onToggle,
 }: {
   readonly card: ReformCard
+  /** Refused, and nothing changed since: not put again before its time (QUESTIONS #59). */
+  readonly held?: boolean
   readonly chosen: boolean
   /** One of a group that excludes each other: a round lamp, not a square one. */
   readonly exclusive: boolean
@@ -499,7 +508,7 @@ function ReformKey({
   readonly onToggle: () => void
 }) {
   return (
-    <button type="button" data-option={card.id} data-exclusive={exclusive || undefined} aria-pressed={chosen} onClick={onToggle} className="eu-keycap">
+    <button type="button" data-option={card.id} data-exclusive={exclusive || undefined} data-held={held || undefined} aria-pressed={chosen} disabled={held} onClick={onToggle} className="eu-keycap">
       <span className={exclusive ? 'eu-keycap-led eu-keycap-led--round' : 'eu-keycap-led'} aria-hidden="true" />
       <span className="eu-keycap-name">{card.label}</span>
       {(card.history === true || advised) && (
@@ -565,6 +574,9 @@ function pollsOf(view: StopView, seed: string, ids: readonly string[]): number {
  */
 function cardOdds(view: StopView, seed: string, card: ReformCard, selected: readonly string[], difficulty: Difficulty): CardOdds {
   const ids = idsWith(selected, card.id)
+  // Refused, and nothing changed since: it is not put (QUESTIONS #59). The card says until when, and what would open it.
+  const gate = card.kind === 'nothing' ? null : cardGate(view, selected, card.id)
+  if (gate !== null) return { share: null, figure: heldLine(gate), word: '' }
   if (card.kind === 'nothing' || previewOf(view, ids).odds.length === 0) return { share: null, figure: 'No vote', word: '' }
   if (difficulty === 'hard') {
     const polls = pollsOf(view, seed, ids)
@@ -572,6 +584,16 @@ function cardOdds(view: StopView, seed: string, card: ReformCard, selected: read
   }
   const share = oddsWith(view, selected, card.id)
   return { share, figure: `Passes: ${oddsFigure(share)}`, word: oddsWords(share) }
+}
+
+/**
+ * A refused measure, held: refused in which year, put again when, and what
+ * would open it sooner (QUESTIONS #59).
+ */
+function heldLine(gate: Gate): string {
+  const year = gate.refusal?.year
+  const sooner = gate.needs.length === 0 ? '' : ', or sooner with an opt-out, a crisis or more support'
+  return `Refused${year === undefined ? '' : ` in ${year}`}: waits until ${gate.opens ?? '—'}${sooner}`
 }
 
 /** What signing nothing leaves: the worst slump to the horizon, and the score to 2024. */
@@ -675,6 +697,8 @@ function CardsScreen({
     [cards, view, run.seed, selected, difficulty],
   )
   const preview = useMemo(() => previewOf(view, selected), [view, selected])
+  // The cards a refusal holds back, each weighed alone (QUESTIONS #59).
+  const held = useMemo(() => new Set(cards.filter((card) => card.kind !== 'nothing' && cardGate(view, [], card.id) !== null).map((card) => card.id)), [cards, view])
   const debate = useMemo(() => {
     // The advisers argue about the euro's levers; before 1991, hard has the polls alone.
     if (difficulty !== 'hard' || view.founding !== null) return []
@@ -770,7 +794,11 @@ function CardsScreen({
             )
           }
         />
-        {!onlyNothing && <p className="eu-res-note">A law alone goes to the Council, where a government can say no; a treaty goes to every parliament.</p>}
+        {!onlyNothing && (
+          <p className="eu-res-note" data-stages-note>
+            A law goes to the Council. A treaty needs every government, then every country. A no costs support.
+          </p>
+        )}
         <ByCountry support={view.state.support} />
       </section>
 
@@ -813,6 +841,7 @@ function CardsScreen({
                   advised={advised.includes(card.id)}
                   odds={odds[card.id] ?? null}
                   projection={projections?.[card.id] ?? null}
+                  held={held.has(card.id)}
                   onToggle={() => onSelect(toggleCard(stop, selected, card.id))}
                 />
               ))}
@@ -844,20 +873,35 @@ function CardsScreen({
 
 const REMEDY: Readonly<Record<OnRefusal, { readonly label: string; readonly line: string }>> = {
   abandon: { label: 'Give up', line: 'The treaty is dropped. Nothing changes.' },
-  revote: { label: 'Vote again next year', line: 'With guarantees to those who said no.' },
+  revote: { label: 'Vote again next year', line: 'A smaller treaty.' },
   optOut: { label: 'Grant an opt-out', line: 'The treaty passes; those who said no stay out of it.' },
 }
 
 /**
- * The second vote's precedent, only once it exists: Denmark on Maastricht
- * (1992–93), Ireland on Nice (2001–02) and Lisbon (2008–09). "Ireland voted
- * twice" was offered in 1954 (test round 4).
+ * What the second vote puts (QUESTIONS #59): the package without the card
+ * its refusers objected to most, or the same treaty made modest and sent to
+ * the parliaments (the Constitution, then Lisbon). The same text again is
+ * never offered: the people who said no would say it again.
  */
-function remedyLine(id: OnRefusal, year: number): string {
+function remedyLine(id: OnRefusal, step: RoadStep, stop: EuropeStop): string {
   if (id !== 'revote') return REMEDY[id].line
-  if (year >= 2002) return 'With guarantees to those who said no — Ireland voted twice.'
-  if (year >= 1992) return 'With guarantees to those who said no — Denmark voted twice on Maastricht.'
-  return REMEDY.revote.line
+  const offer = revoteOffer(step)
+  if (offer === null) return REMEDY.revote.line
+  if (offer.dropped === null) return 'The same reforms as a modest treaty, through the parliaments.'
+  const card = cardsOf(stop).find((c) => c.id === offer.dropped)
+  return `Without ${card === undefined ? 'the part refused' : cardName(card.label)}: what the no objected to.`
+}
+
+const cardName = (text: string): string => (POLITIES.some((p) => text.startsWith(p.name)) ? text : text.charAt(0).toLowerCase() + text.slice(1))
+
+/**
+ * Why there is no second vote, and what would open one (QUESTIONS #59): the
+ * year it may be put again, an opt-out, and the support each refuser needs.
+ */
+function closedLine(step: RoadStep): string {
+  const { opens, needs } = reopeningOf(step)
+  const support = needs.length === 1 ? ` or support of ${Math.ceil(needs[0]!.support)} in ${PolityName(needs[0]!.polity)}` : needs.length > 1 ? ' or more support where it was refused' : ''
+  return `No second vote: the same text would meet the same no. It can return in ${opens}, or sooner with a crisis${support}.`
 }
 
 const METHOD: Readonly<Record<string, string>> = { parliament: 'Parliament', referendum: 'Referendum', council: 'Council' }
@@ -888,31 +932,59 @@ function VoteScreen({
   const why = typeof line === 'string' ? line : line.text
   const choosing = !passed && decided === undefined
   const yes = step.result.votes.filter((v) => v.yes).length
+  // A treaty's two stages (QUESTIONS #59): every government signs, then every country ratifies.
+  const refusedBy = step.result.votes.filter((v) => !v.government).length
+  const stages = step.result.treaty
+    ? refusedBy > 0
+      ? { council: `${refusedBy} government${refusedBy === 1 ? '' : 's'} refused to sign.`, ratification: 'Not reached.' }
+      : { council: 'Every government signed.', ratification: `${yes} of ${step.result.votes.length} countries ratified.` }
+    : null
+  const offersRevote = remedies(step).includes('revote')
   return (
     <section data-screen="vote" data-passed={passed} className="eu-screen">
       <Top year={String(stop.year)} kicker={step.result.treaty ? 'The ratification' : 'The Council votes'} line={why} />
       <section className="in-plate in-plate--screws eu-plate eu-vote-plate" aria-label={`${yes} of ${step.result.votes.length} said yes`}>
         <span className={passed ? 'eu-stamp eu-stamp--yes' : 'eu-stamp eu-stamp--no'}>{passed ? (step.result.treaty ? 'Ratified' : 'Passed') : 'Rejected'}</span>
+        {stages !== null && (
+          <ol data-stages className="eu-stages">
+            <li data-stage="council" data-ok={refusedBy === 0}>
+              <b>1. The governments.</b> {stages.council}
+            </li>
+            <li data-stage="ratification" data-ok={passed} data-reached={refusedBy === 0}>
+              <b>2. The countries.</b> {stages.ratification}
+            </li>
+          </ol>
+        )}
         <ul data-votes className="eu-votes">
           {step.result.votes.map((v) => (
             <li key={v.polity} data-vote={v.polity} data-yes={v.yes}>
               <span className="eu-vote-name">{rowName(PolityName(v.polity))}</span>
               <Led state={v.yes ? 'good' : 'bad'} />
               <span className={v.yes ? 'eu-vote-word text-good' : 'eu-vote-word text-bad'}>{v.yes ? 'Yes' : 'No'}</span>
-              <span className="eu-vote-how">{METHOD[v.method]}</span>
+              <span className="eu-vote-how">{step.result.treaty && !v.government ? 'Government' : METHOD[v.method]}</span>
             </li>
           ))}
         </ul>
       </section>
+      {!passed && (
+        <p data-defeat className="eu-defeat">
+          {`The defeat costs support: −${SUPPORT.defeat.refusers} where the no won, −${SUPPORT.defeat.everyone} everywhere else.`}
+        </p>
+      )}
       {choosing && (
         <div className="grid gap-2">
           {remedies(step).map((id) => (
             <button key={id} type="button" data-option={id} data-remedy={id} aria-pressed={remedy === id} onClick={() => setRemedy(id)} className="eu-choice">
               <Led state={remedy === id ? 'good' : 'watch'} />
               <span className="eu-choice-name">{REMEDY[id].label}</span>
-              <span className="eu-choice-line">{remedyLine(id, stop.year)}</span>
+              <span className="eu-choice-line">{remedyLine(id, step, stop)}</span>
             </button>
           ))}
+          {!offersRevote && (
+            <p data-revote-closed className="eu-defeat">
+              {closedLine(step)}
+            </p>
+          )}
         </div>
       )}
       <Primary onClick={() => onDecide(choosing ? remedy : null)} disabled={choosing && remedy === null}>
@@ -952,11 +1024,14 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
         gains.push({ id: card.id, when: card.label.includes(String(from)) ? card.label : from > stop.year + 1 ? `${card.label}, from ${from}` : `${card.label}, in force`, brings: card.brings })
       }
       for (const id of step.granted) lines.push(`${PolityName(id)} stays out of it.`)
-    } else if (decision?.onRefusal === 'revote') {
-      lines.push(`A second vote in ${stop.year + 1}, with guarantees.`)
+    } else if (decision?.onRefusal === 'revote' && revoteOffer(step) !== null) {
+      const offer = revoteOffer(step)!
+      const card = cardsOf(stop).find((c) => c.id === offer.dropped)
+      lines.push(card === undefined ? `A second vote in ${stop.year + 1}, as a modest treaty.` : `A second vote in ${stop.year + 1}, without ${cardName(card.label)}.`)
     } else {
-      lines.push('The treaty is dropped.')
+      lines.push(`The treaty is dropped. It can return in ${reopeningOf(step).opens}, or sooner if something changes.`)
     }
+    if (!step.passed) lines.push(`The defeat cost support: −${SUPPORT.defeat.refusers} where the no won, −${SUPPORT.defeat.everyone} elsewhere.`)
   }
   // A card that goes to no vote is decided as soon as it is signed: "Admit them in 2004", "A third
   // programme", "Let the British decide" were never acknowledged (test round 4).

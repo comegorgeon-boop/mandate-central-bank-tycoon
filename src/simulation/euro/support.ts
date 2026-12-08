@@ -27,11 +27,16 @@
  *     in 2010 and agreed in 2020 (QUESTIONS #42, the player's answer).
  *   - The more the union has already built, the less a political union asks
  *     of anyone (Monnet's concrete achievements first; Haas's spillover).
- *   - A big treaty is ratified country by country, by parliament or by
- *     referendum. When one says no: give up, vote again a year later with
- *     guarantees (Ireland, 2002 and 2009), or grant an opt-out (Denmark, the
- *     United Kingdom) — the treaty passes and that country stays out of it.
- *     A big country cannot be left out: a French no sinks the treaty.
+ *   - A treaty passes in two stages: every government signs in the Council
+ *     (each weighs every part, so a package is never likelier than its
+ *     least acceptable part), then each country ratifies, by parliament or
+ *     by referendum. A law is the Council alone, by unanimity or by
+ *     qualified majority. When one says no: give up, grant an opt-out
+ *     (Denmark, the United Kingdom) — the treaty passes and that country
+ *     stays out of it; a big country cannot be left out — or, only where
+ *     something changed, vote again. A defeat costs support, and a refused
+ *     measure waits five years unless a concession, an opt-out, a crisis or
+ *     risen support reopens it (QUESTIONS #59).
  *   - A people whose support collapses holds an exit referendum (2016).
  *
  * The countries here are the union's, not only the euro area's: the United
@@ -89,9 +94,13 @@ export interface Polity {
   readonly temperament: number
   /**
    * Puts a big treaty to its people: 'always' where the constitution requires
-   * it (Ireland, Denmark), 'by choice' where governments have chosen to
-   * (France in 1992 and 2005, the Netherlands in 2005) — and may choose not to
-   * for a modest treaty (Lisbon went through their parliaments).
+   * it (Ireland: every treaty change since the Crotty judgment of 1987),
+   * 'by choice' where governments have chosen to (France in 1992 and 2005,
+   * the Netherlands in 2005) — and may choose not to for a modest treaty
+   * (Lisbon went through their parliaments). Denmark is 'by choice' too
+   * (QUESTIONS #59): its constitution (§20) asks the people only when a
+   * transfer of sovereignty does not find five-sixths of the Folketing, so
+   * Maastricht went to the people and Nice (2001) and Lisbon (2008) did not.
    */
   readonly referendum: 'always' | 'by choice' | 'never'
   /**
@@ -113,7 +122,7 @@ export const POLITIES: readonly Polity[] = [
   { id: 'nl', name: 'the Netherlands', population: 16, joins: 1957, economy: 'nl', temperament: -0.1, referendum: 'by choice', payer: 0.9 },
   { id: 'be', name: 'Belgium', population: 10, joins: 1957, economy: 'rest', temperament: -0.7, referendum: 'never', payer: 0.3 },
   { id: 'uk', name: 'Britain', population: 59, joins: 1973, economy: null, temperament: 1, referendum: 'never', payer: 0.6 },
-  { id: 'dk', name: 'Denmark', population: 5, joins: 1973, economy: null, temperament: 0.8, referendum: 'always', payer: 0.5 },
+  { id: 'dk', name: 'Denmark', population: 5, joins: 1973, economy: null, temperament: 0.8, referendum: 'by choice', payer: 0.5 },
   { id: 'ie', name: 'Ireland', population: 4, joins: 1973, economy: 'rest', temperament: 0, referendum: 'always', payer: -0.6 },
   { id: 'gr', name: 'Greece', population: 11, joins: 1981, economy: 'gr', temperament: 0.1, referendum: 'never', payer: -1 },
   { id: 'es', name: 'Spain', population: 40, joins: 1986, economy: 'es', temperament: -0.4, referendum: 'never', payer: -0.6 },
@@ -178,8 +187,30 @@ export const SUPPORT = {
   window: 0.5,
   /** A country larger than this share of the union cannot be left out. */
   optOutCeiling: 0.1,
-  /** Guarantees before a second vote cut the blocker's cost this much. */
-  guarantees: 0.7,
+  /**
+   * The political price of a defeat (QUESTIONS #59), in support points, paid
+   * the year a vote fails and no opt-out saves it. Where the no won, it
+   * becomes a cause its parties defend (from permissive consensus to
+   * constraining dissensus: Hooghe and Marks 2009); everywhere else, a union
+   * seen to fail loses a little of the trust its results earn (Scharpf's
+   * output legitimacy). Chosen, not estimated: a no at home weighs a little
+   * more than being outvoted in Brussels (`outvoted`, 3).
+   */
+  defeat: { refusers: 4, everyone: 1 },
+  /**
+   * A refused measure waits this many years before it can be put again,
+   * unless something changed: one electoral cycle (parliaments sit four or
+   * five years in the members), so that a government elected after the no
+   * can reopen what the last one lost.
+   */
+  cooldown: 5,
+  /**
+   * Support risen this far in every country that said no, against the day of
+   * its no, reopens the measure early: more than one referendum spread
+   * (`referendum.spread`, 4), so a coin toss has become a likely yes, and the
+   * defeat's own price has been earned back first.
+   */
+  reopening: 5,
   /** Exit: below this for two years, a referendum; and where leaving is a coin toss. */
   exitTrigger: 36,
   exitEven: 32,
@@ -330,6 +361,51 @@ export interface PolityState {
   readonly exitVoted: Readonly<Partial<Record<PolityId, number>>>
   /** The countries bound by a social chapter, once one is signed. */
   readonly social?: readonly PolityId[]
+  /** Measures refused, most recent last: what a second vote must answer (QUESTIONS #59). */
+  readonly refusals?: readonly Refusal[]
+  /**
+   * What each country's votes have revealed of its mind on a question: its
+   * hidden lean lies in [lo, hi) (`leanOf`). A no at given odds says the lean
+   * was above them, so the same question at the same odds gets the same no.
+   */
+  readonly revealed?: Readonly<Partial<Record<PolityId, Readonly<Record<string, readonly [number, number]>>>>>
+}
+
+/**
+ * What a package asks, by measure: a lever (or 'majority', 'social', a
+ * founding policy) and how many steps it moves. Two packages share a measure
+ * when they share a key; one asks less when it asks no more of any key and
+ * strictly less of one.
+ */
+export type Asks = Readonly<Record<string, number>>
+
+/** A vote that failed, kept so that a second vote must answer it (QUESTIONS #59). */
+export interface Refusal {
+  readonly year: number
+  readonly asks: Asks
+  /** It went through the parliaments only (a modest treaty). */
+  readonly parliamentary: boolean
+  /** The countries whose government or people said no. */
+  readonly refusers: readonly PolityId[]
+  /** Each refuser's support the day of the vote, before the defeat's price. */
+  readonly supportBefore: Readonly<Partial<Record<PolityId, number>>>
+  /** The crises open that year. */
+  readonly crisis: readonly CrisisKind[]
+  /**
+   * What the countries saying no objected to: the part that cost them the
+   * most (`objectionOf`). A smaller package is a concession only if it drops
+   * this, or asks less of it: putting the refused part alone again is not.
+   */
+  readonly objection: Asks
+}
+
+/** The part of a refused package its refusers objected to most: the one that cost them the most, together. */
+export function objectionOf(result: Ratification, partAsks: readonly Asks[]): Asks {
+  const noes = result.votes.filter((v) => result.blockers.includes(v.polity))
+  if (partAsks.length === 0) return {}
+  if (partAsks.length === 1 || noes.length === 0) return partAsks[0] ?? {}
+  const weight = partAsks.map((_, i) => noes.reduce((sum, v) => sum + Math.max(0, v.partCosts[i] ?? 0), 0))
+  return partAsks[weight.indexOf(Math.max(...weight))] ?? {}
 }
 
 const polity = (id: PolityId): Polity => {
@@ -415,8 +491,6 @@ export interface CostContext {
   readonly window: CrisisWindow
   /** Countries in the union. */
   readonly size: number
-  /** Guarantees given before a second vote. */
-  readonly guaranteed?: boolean
 }
 
 /**
@@ -432,10 +506,27 @@ export function reformCost(
   context: CostContext,
   adoptsMajority = false,
 ): number {
+  return reformCosts(state, id, from, to, context, adoptsMajority).total
+}
+
+/**
+ * The same, with the money it moves on its own (negative: the country gains):
+ * what a government weighs in the Council, beside its people's mood
+ * (`oddsFor`, QUESTIONS #59).
+ */
+export function reformCosts(
+  state: PolityState,
+  id: PolityId,
+  from: Architecture,
+  to: Architecture,
+  context: CostContext,
+  adoptsMajority = false,
+): { readonly total: number; readonly money: number } {
   const p = polity(id)
   const feel = 1 + SUPPORT.sovereignFeel * p.temperament
   const size = 1 + SUPPORT.sizeCost * Math.max(0, context.size - 6)
   let total = 0
+  let moneyTotal = 0
   for (const lever of LEVERS) {
     if (!takesPart(state, id, lever, to)) continue
     // The euro is the step down from 1 to 0 on `nationalCurrency`.
@@ -460,12 +551,13 @@ export function reformCost(
       }
       const step = sovereignty + money
       total += after > before ? step : -0.5 * step
+      moneyTotal += after > before ? money : -0.5 * money
     }
   }
   if (adoptsMajority && !state.qualifiedMajority) {
     total += SUPPORT.pointsPerTenth * SUPPORT.majorityTenths * feel * size
   }
-  return context.guaranteed === true ? total * SUPPORT.guarantees : total
+  return { total, money: moneyTotal }
 }
 
 /**
@@ -500,13 +592,45 @@ export function participants(state: PolityState, from: Architecture, to: Archite
 
 export type Method = 'parliament' | 'referendum' | 'council'
 
+/**
+ * One part of a package: one reform card. Governments weigh each part as
+ * well as the whole, and a people answers on the part that asks most of it
+ * (QUESTIONS #59).
+ */
+export interface PartCost {
+  readonly cost: number
+  /** The money it moves for the country (negative: a gain), apart from sovereignty. */
+  readonly money?: number
+  /** The question it puts: its measures and where they end ("politicalUnion@1"). */
+  readonly question: string
+}
+
 export interface CountryOdds {
   readonly polity: PolityId
+  /** How the country ratifies once its government has signed: the Council alone for a law. */
   readonly method: Method
   readonly cost: number
   readonly supportAfter: number
-  /** Chance of a yes. A Council vote is known in advance: 0 or 1. */
+  /** Chance of a yes: the government's word (0 or 1), times the ratification's chance. */
   readonly odds: number
+  /**
+   * The government's word in the Council, known in advance: the vote itself
+   * for a law, the first stage for a treaty (every government signs before
+   * any country ratifies).
+   */
+  readonly government: boolean
+  /** The part a government refuses (its index in the package), or null. */
+  readonly refusedPart: number | null
+  /** Each part's cost to this country, in the package's order. */
+  readonly partCosts: readonly number[]
+  /** The ratification's chance once the government has signed, after what earlier votes revealed (1 for a law). */
+  readonly ratification: number
+  /** The same before what earlier votes revealed: what the vote is drawn against (`leanOf`). */
+  readonly rawRatification: number
+  /** The question this country answers in its ratification (with its method): the part that asks most of it. */
+  readonly question: string
+  /** Earlier votes on this question told something: the odds are conditioned on them. */
+  readonly revealed: boolean
 }
 
 const logistic = (x: number) => 1 / (1 + Math.exp(-x))
@@ -518,22 +642,53 @@ export function ratificationOdds(
   to: Architecture,
   window: CrisisWindow,
   adoptsMajority = false,
-  guaranteed: readonly PolityId[] = [],
+  parts: readonly ProposalPart[] | null = null,
   parliamentary = false,
   social: SocialMove | null = null,
 ): CountryOdds[] {
   const kind: VoteKind = { treaty: isTreaty(from, to, adoptsMajority), constitutional: isConstitutional(from, to, adoptsMajority), parliamentary }
   const who = participants(state, from, to, adoptsMajority, social)
+  const context = { window, size: state.members.length }
+  const whole: ProposalPart = { move: () => to, adoptsMajority, ...(social === null ? {} : { social }) }
+  const list = parts === null || parts.length === 0 ? [whole] : parts
   return oddsFor(
     state,
-    who.map((id) => ({
-      polity: id,
-      cost:
-        reformCost(state, id, from, to, { window, size: state.members.length, guaranteed: guaranteed.includes(id) }, adoptsMajority) +
-        (social === null ? 0 : socialCost(state, id, social) * (guaranteed.includes(id) ? SUPPORT.guarantees : 1)),
-    })),
+    who.map((id) => {
+      const all = reformCosts(state, id, from, to, context, adoptsMajority)
+      return {
+        polity: id,
+        cost: all.total + (social === null ? 0 : socialCost(state, id, social)),
+        money: all.money,
+        parts: list.map((part) => {
+          const after = part.move(from)
+          const own = reformCosts(state, id, from, after, context, part.adoptsMajority ?? false)
+          return {
+            cost: own.total + (part.social === undefined ? 0 : socialCost(state, id, part.social)),
+            money: own.money,
+            question: questionOf(from, after, part.adoptsMajority ?? false, part.social !== undefined),
+          }
+        }),
+      }
+    }),
     kind,
   )
+}
+
+/** The question a move puts: each measure it moves and where it ends, sorted ("federalBudget@1+majority@1"). */
+export function questionOf(from: Architecture, to: Architecture, adoptsMajority = false, social = false): string {
+  const keys = LEVERS.filter((lever) => from[lever] !== to[lever]).map((lever) => `${lever}@${to[lever]}`)
+  if (adoptsMajority) keys.push('majority@1')
+  if (social) keys.push('social@1')
+  return keys.sort().join('+') || 'none'
+}
+
+/** What a move asks, measure by measure (`Asks`). */
+export function asksOf(from: Architecture, to: Architecture, adoptsMajority = false, social = false): Record<string, number> {
+  const asks: Record<string, number> = {}
+  for (const lever of LEVERS) if (from[lever] !== to[lever]) asks[lever] = Math.abs(to[lever] - from[lever])
+  if (adoptsMajority) asks.majority = 1
+  if (social) asks.social = 1
+  return asks
 }
 
 /** What kind of vote a move goes to. */
@@ -546,16 +701,66 @@ export interface VoteKind {
   readonly parliamentary: boolean
 }
 
-/** The chances of a yes, country by country, for any move whose cost to each is known. */
-export function oddsFor(state: PolityState, costs: ReadonlyArray<{ readonly polity: PolityId; readonly cost: number }>, kind: VoteKind): CountryOdds[] {
+/**
+ * A people's hidden lean on a question, uniform in [0, 1), drawn once per
+ * seed: it says yes when the odds are above it. The odds are what the model
+ * cannot see of a people's mind; once it has voted, the vote has shown it.
+ * So asking the same question again at the same odds gets the same answer,
+ * and only a real change (support up, a smaller question) can turn a no.
+ */
+export function leanOf(seed: string, id: PolityId, question: string): number {
+  return hashUnit(seed, 'lean', id, question)
+}
+
+/** The odds of a yes given what earlier votes on the question revealed: the lean lies in [lo, hi). */
+function conditioned(raw: number, bounds: readonly [number, number] | undefined): number {
+  if (bounds === undefined) return raw
+  const [lo, hi] = bounds
+  if (hi - lo <= 1e-9) return raw >= hi ? 1 : 0
+  return Math.max(0, Math.min(1, (raw - lo) / (hi - lo)))
+}
+
+/**
+ * The Council's bar. A government signs what costs it nothing, or what its
+ * people's support can carry — and what pays its economy, whatever the
+ * sovereignty mood at home: governments bargain on their country's economic
+ * interest (Moravcsik 1998, the Single Act Thatcher signed for the market),
+ * while peoples vote their identity too (Hooghe and Marks 2009), which is
+ * what the ratification stage weighs (QUESTIONS #59).
+ */
+const acceptable = (support: number, cost: number, money = 0): boolean => cost <= 0 || money < 0 || support - cost >= SUPPORT.council
+
+/**
+ * The chances of a yes, country by country, for any move whose cost to each
+ * is known. Two stages for a treaty (QUESTIONS #59): every government first
+ * says yes in the Council, then each country ratifies, by parliament or by
+ * its people. A government votes on the whole and on each part: one that
+ * refuses a part refuses the package (unless it is given an opt-out), so a
+ * package is never likelier than its least acceptable part (QUESTIONS #55).
+ */
+export function oddsFor(
+  state: PolityState,
+  costs: ReadonlyArray<{ readonly polity: PolityId; readonly cost: number; readonly money?: number; readonly parts?: readonly PartCost[] }>,
+  kind: VoteKind,
+): CountryOdds[] {
   const { treaty, constitutional, parliamentary } = kind
-  return costs.map(({ polity: id, cost }) => {
-    const supportAfter = (state.support[id] ?? 0) - cost
+  return costs.map(({ polity: id, cost, money, parts }) => {
+    const support = state.support[id] ?? 0
+    const supportAfter = support - cost
+    const list: readonly PartCost[] = parts === undefined || parts.length === 0 ? [{ cost, ...(money === undefined ? {} : { money }), question: 'whole' }] : parts
+    let refusedPart: number | null = null
+    list.forEach((part, index) => {
+      if (!acceptable(support, part.cost, part.money) && (refusedPart === null || part.cost > list[refusedPart]!.cost)) refusedPart = index
+    })
+    // A government votes its interest: what costs it nothing, or pays its
+    // economy, it does not block, however sour its people are; the rest needs
+    // their support.
+    const government = refusedPart === null && acceptable(support, cost, money)
+    const partCosts = list.map((part) => part.cost)
+    // The part that asks most of this country is the question it answers.
+    const headline = list.reduce((best, part) => (part.cost > best.cost ? part : best), list[0]!)
     if (!treaty) {
-      // A government votes its interest: what costs it nothing it does not
-      // block, however sour its people are; the rest needs their support.
-      const yes = cost <= 0 || supportAfter >= SUPPORT.council
-      return { polity: id, method: 'council', cost, supportAfter, odds: yes ? 1 : 0 }
+      return { polity: id, method: 'council', cost, supportAfter, odds: government ? 1 : 0, government, refusedPart, partCosts, ratification: 1, rawRatification: 1, question: headline.question, revealed: false }
     }
     const asks = polity(id).referendum
     const method: Method =
@@ -563,7 +768,24 @@ export function oddsFor(state: PolityState, costs: ReadonlyArray<{ readonly poli
     const rule = method === 'referendum' ? SUPPORT.referendum : SUPPORT.parliament
     const odds = logistic((supportAfter - rule.threshold) / rule.spread)
     // A government whips its majority for a treaty that pays its country.
-    return { polity: id, method, cost, supportAfter, odds: method === 'parliament' && cost <= 0 ? Math.max(odds, 0.95) : odds }
+    const raw = method === 'parliament' && cost <= 0 ? Math.max(odds, 0.95) : odds
+    const question = `${headline.question}#${method}`
+    const bounds = state.revealed?.[id]?.[question]
+    const ratification = conditioned(raw, bounds)
+    return {
+      polity: id,
+      method,
+      cost,
+      supportAfter,
+      odds: government ? ratification : 0,
+      government,
+      refusedPart,
+      partCosts,
+      ratification,
+      rawRatification: raw,
+      question,
+      revealed: bounds !== undefined,
+    }
   })
 }
 
@@ -578,7 +800,7 @@ export interface Ratification {
 
 const weightOf = (ids: readonly PolityId[]) => ids.reduce((sum, id) => sum + polity(id).population, 0)
 
-/** Puts a move to the vote. `attempt` separates a second vote's draws from the first's. */
+/** Puts a move to the vote. */
 export function ratify(
   state: PolityState,
   from: Architecture,
@@ -587,8 +809,8 @@ export function ratify(
   seed: string,
   options: {
     readonly adoptsMajority?: boolean
-    readonly attempt?: number
-    readonly guaranteed?: readonly PolityId[]
+    /** The package's parts (one per card); the whole move when absent. */
+    readonly parts?: readonly ProposalPart[]
     /** A modest treaty: governments that may choose ratify through parliament. */
     readonly parliamentary?: boolean
     /** A social chapter in the package. */
@@ -597,19 +819,22 @@ export function ratify(
 ): Ratification {
   const adoptsMajority = options.adoptsMajority ?? false
   const treaty = isTreaty(from, to, adoptsMajority)
-  const odds = ratificationOdds(state, from, to, window, adoptsMajority, options.guaranteed ?? [], options.parliamentary ?? false, options.social ?? null)
-  return voteOn(state, odds, treaty, seed, options.attempt ?? 0)
+  const odds = ratificationOdds(state, from, to, window, adoptsMajority, options.parts ?? null, options.parliamentary ?? false, options.social ?? null)
+  return voteOn(state, odds, treaty, seed)
 }
 
 /** The share of the votes a law needs under majority voting. */
 export const QUALIFIED_SHARE = 0.65
 
-/** Draws the votes on chances already computed (seeded), and counts them. */
-export function voteOn(state: PolityState, odds: readonly CountryOdds[], treaty: boolean, seed: string, attempt = 0): Ratification {
-  const options = { attempt }
+/**
+ * Draws the votes on chances already computed, and counts them. A
+ * government's word is known; a ratification is a yes when the country's
+ * hidden lean on the question (`leanOf`, seeded) is under the raw odds.
+ */
+export function voteOn(state: PolityState, odds: readonly CountryOdds[], treaty: boolean, seed: string): Ratification {
   const votes = odds.map((o) => ({
     ...o,
-    yes: o.method === 'council' ? o.odds === 1 : hashUnit(seed, 'ratify', state.year, options.attempt ?? 0, o.polity) < o.odds,
+    yes: o.government && (o.method === 'council' || leanOf(seed, o.polity, o.question) < o.rawRatification),
   }))
   const noes = votes.filter((v) => !v.yes).map((v) => v.polity)
   if (!treaty && state.qualifiedMajority) {
@@ -618,6 +843,110 @@ export function voteOn(state: PolityState, odds: readonly CountryOdds[], treaty:
     return { year: state.year, treaty, votes, blockers: passed ? [] : noes, passed }
   }
   return { year: state.year, treaty, votes, blockers: noes, passed: noes.length === 0 }
+}
+
+/** What a vote revealed: each ratification bounds the lean of the country that cast it. */
+export function learn(state: PolityState, result: Ratification): PolityState {
+  const revealed: Partial<Record<PolityId, Record<string, readonly [number, number]>>> = { ...(state.revealed ?? {}) }
+  for (const v of result.votes) {
+    if (!v.government || v.method === 'council') continue
+    const known = { ...(revealed[v.polity] ?? {}) }
+    const [lo, hi] = known[v.question] ?? [0, 1]
+    known[v.question] = v.yes ? [lo, Math.min(hi, v.rawRatification)] : [Math.max(lo, v.rawRatification), hi]
+    revealed[v.polity] = known
+  }
+  return { ...state, revealed }
+}
+
+/**
+ * The political price of a defeat (`SUPPORT.defeat`), and the refusal kept
+ * for the second vote to answer (QUESTIONS #59).
+ */
+export function defeat(state: PolityState, result: Ratification, asks: Asks, parliamentary: boolean, window: CrisisWindow, objection: Asks = asks): PolityState {
+  const refusers = result.blockers.filter((id) => state.members.includes(id))
+  const support = { ...state.support }
+  const supportBefore: Partial<Record<PolityId, number>> = {}
+  for (const id of state.members) {
+    if (refusers.includes(id)) supportBefore[id] = support[id] ?? 0
+    support[id] = clamp((support[id] ?? 0) - (refusers.includes(id) ? SUPPORT.defeat.refusers : SUPPORT.defeat.everyone))
+  }
+  const refusal: Refusal = { year: state.year, asks, parliamentary, refusers, supportBefore, crisis: window.kinds, objection }
+  return { ...state, support, refusals: [...(state.refusals ?? []), refusal] }
+}
+
+/** Why a refused measure may be put again before its time (QUESTIONS #59). */
+export type Reopening = 'concession' | 'optOut' | 'crisis' | 'support'
+
+export interface Gate {
+  /** Whether the package may be put to the vote. */
+  readonly open: boolean
+  /** The refusal it must answer (the latest that shares a measure with it), or null. */
+  readonly refusal: Refusal | null
+  /** What changed, when a refusal is answered early. */
+  readonly reason: Reopening | null
+  /** The year it may be put again with nothing changed. */
+  readonly opens: number | null
+  /** Each refuser still in the union: the support that would reopen it there, and its support now. */
+  readonly needs: ReadonlyArray<{ readonly polity: PolityId; readonly support: number; readonly now: number }>
+}
+
+const OPEN: Gate = { open: true, refusal: null, reason: null, opens: null, needs: [] }
+
+/**
+ * Whether `asks` is a concession on a refusal: no more of any measure than
+ * the refused package, and less of what its refusers objected to (dropped,
+ * or a smaller step of it).
+ */
+export function asksLess(asks: Asks, before: Asks, objection: Asks = before): boolean {
+  const keys = Object.keys(asks)
+  if (keys.some((k) => before[k] === undefined || asks[k]! > before[k]!)) return false
+  const objected = Object.keys(objection)
+  return objected.some((k) => asks[k] === undefined || asks[k]! < objection[k]!)
+}
+
+/** The measures that answer a crisis, by key: the euro model's levers, and political union before 1991. */
+const answersOf = (key: string): readonly CrisisKind[] => (key in ANSWERS ? ANSWERS[key as Lever] : [])
+
+/**
+ * Whether a package may be put: a measure refused less than `cooldown` years
+ * ago comes back only if something really changed since its no.
+ *   - a concession: the package asks less than the refused one, or the same
+ *     through the parliaments where peoples said no (Lisbon, 2007);
+ *   - an opt-out: every country that said no stays out of it;
+ *   - a crisis that the measure answers, not open at the refusal (Ireland's
+ *     second vote on Lisbon came after 2008);
+ *   - support up `reopening` points in every country that said no.
+ */
+export function gateOf(
+  state: PolityState,
+  asks: Asks,
+  options: { readonly parliamentary?: boolean; readonly window?: CrisisWindow; readonly outOf?: (id: PolityId) => boolean } = {},
+): Gate {
+  const keys = Object.keys(asks)
+  const live = (state.refusals ?? []).filter((r) => state.year - r.year < SUPPORT.cooldown && keys.some((k) => r.asks[k] !== undefined))
+  const refusal = live.at(-1)
+  if (refusal === undefined) return OPEN
+  const shared = keys.filter((k) => refusal.asks[k] !== undefined)
+  const still = refusal.refusers.filter((id) => state.members.includes(id))
+  const needs = still.map((id) => ({ polity: id, support: (refusal.supportBefore[id] ?? 0) + SUPPORT.reopening, now: state.support[id] ?? 0 }))
+  const window = options.window ?? NO_CRISIS
+  const sameAsks = keys.length === Object.keys(refusal.asks).length && keys.every((k) => asks[k] === refusal.asks[k])
+  const reason: Reopening | null =
+    asksLess(asks, refusal.asks, refusal.objection) || (options.parliamentary === true && !refusal.parliamentary && sameAsks)
+      ? 'concession'
+      : still.every((id) => options.outOf?.(id) === true)
+        ? 'optOut'
+        : shared.some((k) => answersOf(k).some((kind) => window.kinds.includes(kind) && !refusal.crisis.includes(kind)))
+          ? 'crisis'
+          : needs.every((n) => n.now >= n.support - 1e-9)
+            ? 'support'
+            : null
+  if (reason === null) return { open: false, refusal, reason, opens: refusal.year + SUPPORT.cooldown, needs }
+  // An earlier refusal of another measure in the package must be answered too.
+  const earlier = live.slice(0, -1)
+  const rest = earlier.length === 0 ? OPEN : gateOf({ ...state, refusals: earlier }, asks, options)
+  if (!rest.open) return rest
+  return { open: true, refusal, reason, opens: refusal.year + SUPPORT.cooldown, needs }
 }
 
 /** Whether a country is small enough to be left out of a treaty rather than sink it. */
@@ -873,6 +1202,15 @@ export function crisisWindow(outcome: HistoryOutcome | null, year: number): Cris
 
 export type OnRefusal = 'abandon' | 'optOut' | 'revote'
 
+/** One part of a proposal: one reform card, weighed on its own by every government (QUESTIONS #59). */
+export interface ProposalPart {
+  /** The card it comes from, to name it on screen. */
+  readonly id?: string
+  readonly move: (standing: Architecture) => Architecture
+  readonly adoptsMajority?: boolean
+  readonly social?: SocialMove
+}
+
 export interface Proposal {
   /** The stop where it is put. */
   readonly year: number
@@ -883,17 +1221,75 @@ export interface Proposal {
    * add to what earlier ratifications actually left (`europe.ts`).
    */
   readonly move?: (standing: Architecture) => Architecture
+  /** Its parts, one per card; the whole move is one part when absent. */
+  readonly parts?: readonly ProposalPart[]
   /** When it takes effect (Maastricht's currency: 1999). Defaults to `year`. */
   readonly effective?: number
   readonly adoptsMajority?: boolean
   /** A modest treaty, ratified by parliament where the constitution allows. */
   readonly parliamentary?: boolean
+  /**
+   * The same reform exists as a modest treaty, through the parliaments: the
+   * Constitution's Lisbon (2007). Only then is that a concession after a no.
+   */
+  readonly modestRoute?: boolean
   /** Opt-outs negotiated before the vote (the United Kingdom at Maastricht). */
   readonly optOuts?: readonly PolityId[]
   /** A social chapter in the package, and who stays out of it in advance. */
   readonly social?: SocialMove
   /** What to do if a country says no. */
   readonly onRefusal?: OnRefusal
+}
+
+/**
+ * The parts of a proposal: its own (one per card), or, for a proposal given
+ * as a whole architecture (`roads.ts`), one per lever it moves, plus majority
+ * voting and a social chapter: every government weighs each (QUESTIONS #59).
+ */
+export function partsOf(proposal: Proposal, from: Architecture): readonly ProposalPart[] {
+  if (proposal.parts !== undefined && proposal.parts.length > 0) return proposal.parts
+  const target = proposal.move?.(from) ?? proposal.architecture
+  const parts: ProposalPart[] = LEVERS.filter((lever) => target[lever] !== from[lever]).map((lever) => ({
+    id: lever,
+    move: (standing: Architecture) => ({ ...standing, [lever]: target[lever] }),
+  }))
+  if (proposal.adoptsMajority === true) parts.push({ id: 'majority', move: (standing) => standing, adoptsMajority: true })
+  if (proposal.social !== undefined) parts.push({ id: 'social', move: (standing) => standing, social: proposal.social })
+  return parts
+}
+
+/** What the parts leave standing, from `from`. */
+export const composed = (parts: readonly ProposalPart[], from: Architecture): Architecture => parts.reduce((s, part) => part.move(s), from)
+
+/**
+ * The second vote a no allows at once, if any (QUESTIONS #59): a concession.
+ *   - A smaller package: the part that cost the countries that said no the
+ *     most is dropped (governments refuse a part, peoples answer on the part
+ *     that asks most of them).
+ *   - The same treaty as a modest one, through the parliaments, where the
+ *     stop offers that version and every no was a referendum a government
+ *     had chosen to hold (Lisbon after 2005). A treaty with no modest
+ *     version does not get one by going round its people: the European army
+ *     refused by France in 1954 does not pass in its parliament in 1955.
+ * A one-part package with no modest version has no concession: it waits
+ * (`gateOf`).
+ */
+export function concessionOf(
+  parts: readonly ProposalPart[],
+  result: Ratification,
+  modestRoute: boolean,
+  parliamentary: boolean,
+): { readonly drop: number | null; readonly parliamentary: boolean } | null {
+  const noes = result.votes.filter((v) => result.blockers.includes(v.polity))
+  if (noes.length === 0) return null
+  if (parts.length > 1) {
+    const weight = parts.map((_, i) => noes.reduce((sum, v) => sum + Math.max(0, v.partCosts[i] ?? 0), 0))
+    const drop = weight.indexOf(Math.max(...weight))
+    return { drop, parliamentary }
+  }
+  const byChoice = noes.every((v) => v.government && v.method === 'referendum' && POLITIES.find((p) => p.id === v.polity)?.referendum === 'by choice')
+  if (modestRoute && !parliamentary && byChoice) return { drop: null, parliamentary: true }
+  return null
 }
 
 /** What happened at one proposal: the state before, the vote, the state after. */
@@ -909,6 +1305,14 @@ export interface RoadStep {
   readonly granted: readonly PolityId[]
   readonly passed: boolean
   readonly after: PolityState
+  /** The parts put to the vote (card ids), in order. */
+  readonly parts?: readonly string[]
+  /** Parts not put, because a refused measure had not reopened (`gateOf`): the gate that held them. */
+  readonly barred?: Gate
+  /** The card ids held back by that gate. */
+  readonly barredParts?: readonly string[]
+  /** The second vote the no led to, next year: what it drops, or that it goes through the parliaments. */
+  readonly revote?: { readonly dropped: string | null; readonly parliamentary: boolean }
 }
 
 export interface RoadResult {
@@ -932,6 +1336,43 @@ const economyOf = (id: PolityId): HistoryMemberId | null => {
   return economy === 'rest' ? null : economy
 }
 
+/** What a set of parts asks, from `from`. */
+export function asksOfParts(parts: readonly ProposalPart[], from: Architecture): Record<string, number> {
+  return asksOf(from, composed(parts, from), parts.some((p) => p.adoptsMajority === true), parts.some((p) => p.social !== undefined))
+}
+
+/**
+ * The parts of a package that may be put this year (`gateOf`): where a
+ * refused measure has not reopened, the parts that ask it are held back.
+ */
+export function openParts(
+  state: PolityState,
+  parts: readonly ProposalPart[],
+  from: Architecture,
+  options: { readonly parliamentary?: boolean; readonly window?: CrisisWindow; readonly advance?: readonly PolityId[] } = {},
+): { readonly parts: readonly ProposalPart[]; readonly gate: Gate | null; readonly held: readonly ProposalPart[] } {
+  let kept = [...parts]
+  let first: Gate | null = null
+  const advance = options.advance ?? []
+  for (let guard = 0; guard <= parts.length; guard += 1) {
+    if (kept.length === 0) break
+    const to = composed(kept, from)
+    const levers = optOutLevers(from, to)
+    const outOf = (id: PolityId): boolean => advance.includes(id) || (levers.length > 0 && levers.every((lever) => hasOptOut(state, id, lever)))
+    const gate = gateOf(state, asksOfParts(kept, from), { ...(options.parliamentary === undefined ? {} : { parliamentary: options.parliamentary }), ...(options.window === undefined ? {} : { window: options.window }), outOf })
+    if (gate.open) break
+    first ??= gate
+    const keys = Object.keys(gate.refusal?.asks ?? {})
+    const next = kept.filter((part) => !Object.keys(asksOfParts([part], from)).some((k) => keys.includes(k)))
+    if (next.length === kept.length) {
+      kept = []
+      break
+    }
+    kept = next
+  }
+  return { parts: kept, gate: first, held: parts.filter((p) => !kept.includes(p)) }
+}
+
 /**
  * Plays proposals from `start` (1 January) to `lastYear`. Deterministic for a
  * seed. The economy is rerun from 1999 on what has passed so far, so a crisis
@@ -951,6 +1392,12 @@ export function playRoad(
     readonly departures?: ReadonlyArray<{ readonly member: HistoryMemberId; readonly year: number }>
     /** The union as the founding decades left it (`foundingRoad.ts`), instead of the record's. */
     readonly initialState?: PolityState
+    /**
+     * Open the year after `lastYear` as a stop sees it on 1 January: its
+     * entries made and the second votes due that year held, nothing new put
+     * and nothing lived (what the cards screen's odds are read on).
+     */
+    readonly opening?: boolean
   } = {},
 ): RoadResult {
   const start = options.start ?? 1991
@@ -960,14 +1407,17 @@ export function playRoad(
   let state = options.initialState === undefined ? initialPolity(start, refusedEntry) : { ...options.initialState, year: start }
   let standing = options.startArchitecture ?? BEFORE_MAASTRICHT
   let timeline: Array<{ from: number; architecture: Architecture }> = [{ from: start, architecture: standing }]
-  const refused = new Set<HistoryMemberId>(options.refusedEuro ?? [])
+  // A country kept out of the union is out of its currency too (Greece kept waiting in 1979 used to
+  // enter the euro model in 2001 all the same, and 2015 asked whether it should leave it).
+  const keptOut = refusedEntry.map(economyOf).filter((m): m is HistoryMemberId => m !== null)
+  const refused = new Set<HistoryMemberId>([...(options.refusedEuro ?? []), ...keptOut])
   const departures: Array<{ member: HistoryMemberId; year: number }> = [...(options.departures ?? [])]
   const steps: RoadStep[] = []
   const ratifications: Ratification[] = []
   const exits: ExitVote[] = []
   const support: Array<{ year: number; support: Partial<Record<PolityId, number>> }> = []
   const pending = proposals.map((proposal, index) => ({ proposal, index })).sort((a, b) => a.proposal.year - b.proposal.year)
-  const revotes: Array<{ proposal: Proposal; index: number; guaranteed: PolityId[] }> = []
+  const revotes: Array<{ proposal: Proposal; index: number }> = []
 
   const choices = (): HistoryChoices => ({
     refused: [...refused],
@@ -977,7 +1427,9 @@ export function playRoad(
   const economyThrough = (year: number): HistoryOutcome | null =>
     year < FIRST_YEAR ? null : runHistory(choices(), shocks, year)
 
-  for (let year = start; year <= lastYear; year += 1) {
+  const through = lastYear + (options.opening === true ? 1 : 0)
+  for (let year = start; year <= through; year += 1) {
+    const opening = year > lastYear
     // Entries by the record, unless refused.
     for (const p of POLITIES) {
       if (p.joins === year && !refusedEntry.includes(p.id) && !state.members.includes(p.id) && !state.left.includes(p.id)) {
@@ -990,45 +1442,62 @@ export function playRoad(
 
     const due = [
       ...revotes.splice(0).map((r) => ({ ...r, attempt: 1 })),
-      ...pending.filter((p) => p.proposal.year === year).map(({ proposal, index }) => ({ proposal, index, guaranteed: [] as PolityId[], attempt: 0 })),
+      ...(opening ? [] : pending.filter((p) => p.proposal.year === year).map(({ proposal, index }) => ({ proposal, index, attempt: 0 }))),
     ]
     if (due.length > 0) {
       // What this year's crisis does to your Europe, before the answer.
       const window = crisisWindow(economyThrough(year), year)
-      for (const { proposal, index, guaranteed, attempt } of due) {
+      for (const { proposal, index, attempt } of due) {
         const from = standing
-        const to = proposal.move?.(from) ?? proposal.architecture
-        const adoptsMajority = proposal.adoptsMajority ?? false
-        // Opt-outs negotiated in advance take effect before the vote.
         const opened = state
         const advance = proposal.optOuts ?? []
+        const parliamentary = proposal.parliamentary ?? false
+        // A refused measure comes back only if something changed (QUESTIONS #59).
+        const allowed = openParts(state, partsOf(proposal, from), from, { parliamentary, window, advance })
+        const parts = allowed.parts
+        const barred = allowed.gate === null ? {} : { barred: allowed.gate, barredParts: allowed.held.map((p) => p.id ?? 'whole') }
+        if (parts.length === 0) {
+          const result: Ratification = { year, treaty: false, votes: [], blockers: [], passed: false }
+          steps.push({ index, year, attempt, before: opened, from, to: from, window, result, granted: [], passed: false, after: state, parts: [], ...barred })
+          continue
+        }
+        const to = composed(parts, from)
+        const adoptsMajority = parts.some((p) => p.adoptsMajority === true)
+        const social = parts.find((p) => p.social !== undefined)?.social ?? null
+        // Opt-outs negotiated in advance take effect before the vote.
         const withAdvance: PolityState = {
           ...state,
           optOuts: [...state.optOuts, ...advance.flatMap((id) => optOutLevers(from, to).map((lever) => ({ polity: id, lever })))],
         }
-        const result = ratify(withAdvance, from, to, window, seed, {
-          adoptsMajority,
-          attempt,
-          guaranteed,
-          parliamentary: proposal.parliamentary ?? false,
-          social: proposal.social ?? null,
-        })
+        const result = ratify(withAdvance, from, to, window, seed, { adoptsMajority, parts, parliamentary, social })
         ratifications.push(result)
+        state = learn(state, result)
         let granted: PolityId[] = []
         let passes = result.passed
         // An opt-out asked for, or the guarantees of a second vote (Edinburgh,
         // 1992: Denmark's were opt-outs) for countries small enough to stay out.
         const smallBlockers = result.blockers.length > 0 && result.blockers.every((id) => canOptOut(withAdvance, id))
+        let revote: RoadStep['revote']
         if (!passes && smallBlockers && (proposal.onRefusal === 'optOut' || attempt === 1)) {
           granted = [...result.blockers]
           passes = true
-        } else if (!passes && (proposal.onRefusal === 'revote' || proposal.onRefusal === 'optOut') && attempt === 0) {
-          // A second vote; also what an opt-out falls back to when a blocker
-          // is too big to be left out (the screen only offers what is allowed).
-          revotes.push({ proposal: { ...proposal, year: year + 1 }, index, guaranteed: [...result.blockers] })
+        } else if (!passes) {
+          // The political price of a defeat, and the refusal a second vote must answer.
+          const partAsks = parts.map((part) => asksOf(from, part.move(from), part.adoptsMajority === true, part.social !== undefined))
+          state = defeat(state, result, asksOf(from, to, adoptsMajority, social !== null), parliamentary, window, objectionOf(result, partAsks))
+          const wants = proposal.onRefusal === 'revote' || proposal.onRefusal === 'optOut'
+          const concession = wants && attempt === 0 ? concessionOf(parts, result, proposal.modestRoute === true, parliamentary) : null
+          if (concession !== null) {
+            const left = concession.drop === null ? parts : parts.filter((_, i) => i !== concession.drop)
+            revote = { dropped: concession.drop === null ? null : (parts[concession.drop]?.id ?? null), parliamentary: concession.parliamentary }
+            revotes.push({
+              proposal: { ...proposal, year: year + 1, parts: left, parliamentary: concession.parliamentary },
+              index,
+            })
+          }
         }
         if (passes) {
-          state = signMove(withAdvance, from, to, window, result, granted, adoptsMajority, proposal.social ?? null)
+          state = signMove({ ...state, optOuts: withAdvance.optOuts }, from, to, window, result, granted, adoptsMajority, social)
           standing = to
           // Never before what was signed earlier takes effect: a later
           // signature is never undone by an earlier one coming into force.
@@ -1039,10 +1508,26 @@ export function playRoad(
             if (member !== null && from.nationalCurrency === 1 && to.nationalCurrency === 0) refused.add(member)
           }
         }
-        steps.push({ index, year, attempt, before: opened, from, to, window, result, granted, passed: passes, after: state })
+        steps.push({
+          index,
+          year,
+          attempt,
+          before: opened,
+          from,
+          to,
+          window,
+          result,
+          granted,
+          passed: passes,
+          after: state,
+          parts: parts.map((p) => p.id ?? 'whole'),
+          ...barred,
+          ...(revote === undefined ? {} : { revote }),
+        })
       }
     }
 
+    if (opening) break
     // The year is lived.
     const outcome = economyThrough(year)
     const lived = outcome?.years.find((y) => y.year === year)

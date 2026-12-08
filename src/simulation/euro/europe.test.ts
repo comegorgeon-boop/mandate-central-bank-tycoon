@@ -168,7 +168,9 @@ describe('the six roads of part 6, from 1950', () => {
   const customsUnion: Rule = (v) => ({ stop: v.stop.id, cards: v.stop.id === 'schuman' ? ['coal'] : v.stop.id === 'rome' ? ['common-market'] : ['nothing'] })
   const bareEuro: Rule = (v) => ({
     stop: v.stop.id,
-    cards: v.stop.id === 'maastricht' ? ['euro'] : v.stop.id === 'schuman' ? ['coal'] : v.stop.id === 'rome' ? ['common-market'] : v.stop.id === 'single-act' ? ['market'] : ['nothing'],
+    // With history's opt-outs for London and Copenhagen: governments sign first, and Britain's
+    // would refuse a currency it must share (QUESTIONS #59). Opt-outs are not shock absorbers.
+    cards: v.stop.id === 'maastricht' ? ['euro', 'opt-outs', 'opt-out-uk', 'opt-out-dk'] : v.stop.id === 'schuman' ? ['coal'] : v.stop.id === 'rome' ? ['common-market'] : v.stop.id === 'single-act' ? ['market'] : ['nothing'],
     onRefusal: 'optOut',
   })
   const mean = (rule: Rule) => seeds.reduce((s, seed) => s + scoreOfRun(playBy(seed, rule, 1950)), 0) / seeds.length
@@ -183,11 +185,13 @@ describe('the six roads of part 6, from 1950', () => {
     const mastermind = mean(adviserDecision)
     expect(mastermind).toBeLessThan(history - 10)
     expect(mean(customsUnion)).toBeGreaterThan(mastermind)
-    const broke = seeds.filter((seed) => {
-      const o = playEurope(playBy(seed, bareEuro, 1950)).outcome
-      return o.broken || o.exits.length > 0
-    }).length
-    expect(broke).toBeGreaterThanOrEqual(seeds.length - 1)
+    // France may say no to the currency in 1992, and since QUESTIONS #59 there is no free second
+    // vote: where the euro was signed, it breaks.
+    const played = seeds.map((seed) => playEurope(playBy(seed, bareEuro, 1950)))
+    const signed = played.filter((r) => r.choices.timeline.some((t) => t.architecture.nationalCurrency === 0))
+    expect(signed.length).toBeGreaterThanOrEqual(seeds.length / 2)
+    const broke = signed.filter((r) => r.outcome.broken || r.outcome.exits.length > 0).length
+    expect(broke).toBeGreaterThanOrEqual(signed.length - 1)
   }, 120_000)
 
   it('the customs union does better than the bare euro in 2010–12: the course’s lesson, not a bug', () => {

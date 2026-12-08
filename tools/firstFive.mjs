@@ -112,7 +112,7 @@ async function chooseCards() {
     for (let i = 0; i < count; i += 1) await advised.nth(i).click()
     return
   }
-  const history = page.locator('[data-option]:has([data-history-mark])')
+  const history = page.locator('[data-option]:not([disabled]):has([data-history-mark])')
   await ((await history.count()) > 0 ? history : page.locator('[data-option="nothing"]')).first().click()
 }
 
@@ -147,6 +147,8 @@ async function campaignWalk() {
     if (now === 'vote') {
       const remedy = page.locator('[data-remedy="optOut"], [data-remedy="revote"]')
       if ((await remedy.count()) > 0) await remedy.last().click()
+      // No opt-out and no second vote on offer (QUESTIONS #59): give up.
+      else if ((await page.locator('[data-remedy="abandon"]').count()) > 0) await page.locator('[data-remedy="abandon"]').click()
     }
     if (now === 'recap') {
       recaps += 1

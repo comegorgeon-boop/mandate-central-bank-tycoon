@@ -15,6 +15,7 @@ import {
   previewOf,
   scoreOfRun,
   toggleCard,
+  voteAt,
   type EuropeRun,
 } from './europe.ts'
 import { SOCIAL, SOCIAL_SPENDING, initialPolity, socialCost, socialFloor, type PolityId } from './support.ts'
@@ -71,8 +72,10 @@ describe('a social chapter: minimum harmonisation, priced country by country', (
   })
 
   it('moves support, not the economy: the euro years are the same with it or without it', () => {
-    const withIt = playEurope(run1997('soc-2', ['pact', 'social']))
-    const without = playEurope(run1997('soc-2', ['pact']))
+    // To the next stop's vote: from 2005 on, the support it moved can tip a later vote (the Council's
+    // bar, a defeat's price: QUESTIONS #59), and that is the support at work, not the economy.
+    const withIt = playEurope(run1997('soc-2', ['pact', 'social']), 2004)
+    const without = playEurope(run1997('soc-2', ['pact']), 2004)
     expect(withIt.choices).toEqual(without.choices)
     expect(withIt.support.find((s) => s.year === 1998)!.support).not.toEqual(without.support.find((s) => s.year === 1998)!.support)
   })
@@ -119,17 +122,24 @@ describe('European champions in place of a competition policy (Airbus’s road)'
   it('are not history’s choice, and cost a road from 1950 points against it', () => {
     expect(historyDecision(stop('single-act')).cards).toContain('competition')
     expect(historyDecision(stop('single-act')).cards).not.toContain('champions')
-    // On a seed where the single market is won (where it is lost, neither card has anything to police).
+    // On seeds where history wins the single market (where it is lost, neither card has anything to
+    // police, and the second vote a no allows drops another card: QUESTIONS #59). Without the
+    // competition gain, Britain's government finds nothing in the package for its economy and may
+    // refuse it: either way champions cost points.
     let worse = 0
-    for (const seed of ['p0', 'p1', 'p2']) {
+    let won = 0
+    for (const seed of Array.from({ length: 8 }, (_, i) => `p${i}`)) {
       const h = historyRun(seed, 1950)
       const swapped: EuropeRun = { ...h, decisions: h.decisions.map((d) => (d.stop === 'single-act' ? { ...d, cards: d.cards.map((c) => (c === 'competition' ? 'champions' : c)) } : d)) }
+      if (voteAt(h, 'single-act')?.step.passed !== true) continue
+      won += 1
       const delta = scoreOfRun(swapped) - scoreOfRun(h)
       expect(delta).toBeGreaterThanOrEqual(0)
       if (delta > 0) worse += 1
     }
+    expect(won).toBeGreaterThan(0)
     expect(worse).toBeGreaterThan(0)
-  }, 30_000)
+  }, 120_000)
 })
 
 describe('easy’s adviser still beats history with the new cards on the table', () => {
