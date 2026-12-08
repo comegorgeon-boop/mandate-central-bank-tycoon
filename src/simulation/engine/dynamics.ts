@@ -38,6 +38,7 @@ import {
   financialConditionsIndex,
   pricedPathFloor,
   purchaseEffectiveness,
+  anchorPrice,
   expostRealRateGap,
   feltRateGap,
   gripExtra,
@@ -282,9 +283,21 @@ export function advanceSubstep(
     latent.expectedInflationLong +
     EXPECTATIONS.longAdjustment * (longTarget - latent.expectedInflationLong) * dt
 
+  // The price the anchor is judged on: `anchorPrice`, the bank's own
+  // inflation plus the share of energy even anchored households carry.
+  //
+  // QUESTIONS #62. It read the headline in full, energy included, and that
+  // closed a loop no rate could reach: energy widened the miss, the anchor
+  // gave way, a looser anchor let more energy into one-year expectations
+  // (`energyPass` above), those lifted core, and core widened the miss again.
+  // Measured on medium (fed YCW8-E369), the anchor fell at every meeting
+  // under every policy, a 300 bp hike included, so "belief in the target"
+  // fell at each hike and a hiking chair watched core rise. Energy still
+  // reaches the anchor, through the expectations it lifts (the first term)
+  // and through core when it is let in — the channels the chair can answer.
   const rawMissPressure =
     Math.abs(latent.expectedInflationLong - target) +
-    0.5 * Math.abs(latent.inflationHeadline - target)
+    0.5 * Math.abs(anchorPrice(latent) - target)
   // Linear below the knee, compressed above it: see `anchoringMissKnee`.
   const missPressure =
     rawMissPressure <= EXPECTATIONS.anchoringMissKnee
@@ -304,10 +317,16 @@ export function advanceSubstep(
   // trap rather than a decision. Zero when the anchor is where it should be —
   // there is nothing to rebuild, and paying a premium to rebuild it would be
   // an error rather than a demonstration.
-  const anchorAdriftShare = clamp(
-    Math.abs(latent.expectedInflationLong - target) - 1,
-    0,
-    1,
+  //
+  // How far it has slipped is read off the anchor itself as well as off
+  // five-year expectations (QUESTIONS #62). Five-year expectations move at
+  // `longAdjustment` (0.45 a year) while a fragile anchor gives way within a
+  // year (`anchoringAdjustment` × fragility): read off them alone, the resolve
+  // could only start once the anchor was already gone, and a chair who leaned
+  // early on a fragile anchor bought nothing back.
+  const anchorAdriftShare = Math.max(
+    clamp(Math.abs(latent.expectedInflationLong - target) - 1, 0, 1),
+    1 - latent.anchoring,
   )
   const anchorResolve =
     EXPECTATIONS.anchoringResolve *
