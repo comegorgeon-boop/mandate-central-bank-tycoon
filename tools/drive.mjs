@@ -111,6 +111,21 @@ export async function open({
       else document.addEventListener('DOMContentLoaded', attach)
     })
   }
+  /**
+   * A visual theme to audit (`MANDATE_THEME=v1|v2|v3`), the same switch a
+   * player types: `?theme=` in the address, read once at start-up. Every
+   * document this context loads gets the parameter before the app's script
+   * runs, so a `page.goto` mid-walk does not drop back to the default.
+   */
+  const theme = process.env.MANDATE_THEME
+  if (theme) {
+    await context.addInitScript((wanted) => {
+      const url = new URL(window.location.href)
+      if (url.searchParams.get('theme') === wanted) return
+      url.searchParams.set('theme', wanted)
+      window.history.replaceState(window.history.state, '', url)
+    }, theme)
+  }
   await context.addInitScript(
     ([dir, play, priorRecord]) => {
       try {

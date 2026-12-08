@@ -186,3 +186,29 @@ Don't:
   them live faders on the cockpit is a follow-up.
 - "Public trust" is the third reserve (published `public_approval`).
   Political pressure is latent and may not be shown (`noLatentOnScreen`).
+
+## 7. Hidden themes (comparison, December 2026)
+
+The player found the instrument "a bit aggressive" and "a bit toy-like".
+Three themes re-dress it without touching a component, for comparison:
+
+| Address | Theme | Intent |
+| --- | --- | --- |
+| (none) | The instrument | Unchanged: no rule in `themes.css` applies without the attribute |
+| `?theme=v1` | Atelier | The instrument from a museum workshop: warm greys, hairlines, colour as a keyline, medium-weight figures |
+| `?theme=v2` | Night desk | The instrument on a trading desk at night: blue slate, luminous inks, slightly condensed figures |
+| `?theme=v3` | Intaglio | Not an instrument: a banknote. Security paper, intaglio green, Source Serif 4, fine-line rosettes, violet for your hand |
+
+- `src/theme.ts` reads `?theme=` once at start-up and sets `data-theme` on
+  `<html>`; nothing is stored. `loadFaces` asks for the theme's faces.
+- `src/styles/themes.css`: token overrides per theme, then shared part
+  overrides (hairlines instead of 2 px ink edges, no tilted tag, no screws,
+  variable plates as a keyline plus the variable's ink, a 2 px key foot), then
+  per-theme specifics.
+- Type is calmed by clamping, not by editing forty rules: each theme declares
+  its own family over the bundled files (Archivo, Instrument Sans, and for v3
+  `@fontsource-variable/source-serif-4`) with narrower `font-weight` and
+  `font-stretch` ranges, so a part asking for 900 at 125 % gets the theme's
+  ceiling.
+- Audit a theme with the same tools: `MANDATE_THEME=v1` makes `drive.mjs` add
+  the parameter to every page it opens (`node tools/contrast.mjs`, captures).

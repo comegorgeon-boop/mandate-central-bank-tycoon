@@ -1,0 +1,715 @@
+/*
+ * Three hidden visual themes, for comparison with the instrument
+ * (docs/DESIGN-SYSTEM.md, "Hidden themes").
+ *
+ * Switched by `?theme=v1|v2|v3` in the address (src/theme.ts), which puts
+ * `data-theme` on <html>. Without it NOTHING in this file applies: every rule
+ * is scoped under `html[data-theme=…]`, so the default renders exactly as
+ * before. No component changes; each theme is
+ *
+ *   1. token overrides (palette, semantic layer, radii, shadows, fonts), then
+ *   2. a few part-level overrides where a part names a raw colour, a 2 px ink
+ *      edge or a rotation that a token cannot reach.
+ *
+ *   v1  Atelier      the instrument, made by a museum workshop: warm greys,
+ *                    hairlines, colour only as a keyline, medium-weight figures
+ *   v2  Night desk   the instrument on a trading desk at night: blue slate,
+ *                    luminous inks, condensed figures, no edges brighter than
+ *                    the text
+ *   v3  Intaglio     not an instrument: a banknote. Security paper, intaglio
+ *                    green, a serif, fine-line rosettes, violet for your hand
+ *
+ * Fonts: the files already in the bundle (Archivo, Instrument Sans) under new
+ * family names whose @font-face ranges are narrower, so a part asking for
+ * weight 900 at width 125 % gets the theme's ceiling (CSS Fonts 4 clamps the
+ * used value to the face's range) without touching the forty rules that ask.
+ * v3 adds Source Serif 4 (fontsource, bundled, OFL). Nothing is fetched from
+ * another origin.
+ */
+
+/* ================================================================ faces */
+
+/* v1: Archivo at its natural width, never heavier than 600. */
+@font-face {
+  font-family: 'Archivo Atelier';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 500;
+  font-stretch: 98% 102%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Archivo Atelier';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 560 600;
+  font-stretch: 98% 102%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Archivo Atelier';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 600;
+  font-stretch: 98% 102%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* v2: Archivo a little condensed, the ceiling at 580. */
+@font-face {
+  font-family: 'Archivo Night';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 480;
+  font-stretch: 86% 94%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Archivo Night';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 540 580;
+  font-stretch: 86% 94%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Archivo Night';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 580;
+  font-stretch: 86% 94%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* v1 and v2 prose: Instrument Sans with 700 folded onto 600. */
+@font-face {
+  font-family: 'Instrument Atelier';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Atelier';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500 600;
+  src: url('@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Night';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Night';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500 600;
+  src: url('@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2') format('woff2');
+}
+
+/* v3: Source Serif 4 with its optical sizes, never heavier than 640. */
+@font-face {
+  font-family: 'Mandate Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 380 500;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Mandate Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 580 640;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Mandate Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 380 640;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ================================================================ v1 Atelier */
+
+html[data-theme='v1'] {
+  /* Materials: warm greys, no cream. */
+  --color-putty: #e2e0db;
+  --color-putty-deep: #d8d5cf;
+  --color-sheet: #f7f6f3;
+  --color-sheet-sunk: #efede9;
+  --color-sheet-raised: #f2f0ec;
+  --color-sheet-inset: #e7e4df;
+  --color-rule: #cdc9c2;
+  --color-ink-black: #262624;
+  --color-deck: #2e2e2c;
+  --color-deck-raised: #383835;
+  --color-deck-line: #484743;
+  --color-deck-well: #1f1f1e;
+  --color-on-deck: #ecebe7;
+  --color-on-deck-soft: #b3b1aa;
+
+  /* The same four hues, a step quieter. */
+  --color-infl: #e07d52;
+  --color-infl-ink: #a03d18;
+  --color-jobs: #4a68c4;
+  --color-jobs-ink: #2f4fb0;
+  --color-growth: #56aab0;
+  --color-growth-ink: #1c6468;
+  --color-energy: #e6c254;
+
+  --color-you: #e3689a;
+  --color-you-ink: #a02a5c;
+
+  --color-led-good: #4cb275;
+  --color-led-watch: #e2aa3e;
+  --color-led-bad: #e56d5f;
+  --color-state-good: #1c6339;
+  --color-state-watch: #775210;
+  --color-state-bad: #9b2d22;
+
+  --color-term-text-2: #4d4b46;
+  --color-term-text-3: #57544e;
+  --color-walnut-700: #57544e;
+  --color-walnut-600: #4d4b46;
+  --color-brass-600: #4d4b46;
+  --color-ink-700: #4d4b46;
+  --color-ink-500: #57544e;
+  --color-ink-450: #57544e;
+
+  --ink-secondary: #4d4b46;
+  --ink-muted: #57544e;
+  --onwood-secondary: #4d4b46;
+  --onwood-muted: #57544e;
+  --edge-room: #bdb9b1;
+  --good-surface: #dcefe2;
+  --bad-surface: #f6e1dd;
+  --on-accent-surface-soft: #4d4b46;
+
+  --font-display: 'Archivo Atelier', 'Archivo Variable', ui-sans-serif, sans-serif;
+  --font-mono: 'Archivo Atelier', 'Archivo Variable', ui-sans-serif, sans-serif;
+  --font-sans: 'Instrument Atelier', 'Instrument Sans', ui-sans-serif, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-panel: none;
+  --shadow-raised: 0 1px 0 rgba(38, 38, 36, 0.18);
+  --shadow-inset-rule: inset 0 1px 0 rgba(0, 0, 0, 0.06);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Read by the shared part overrides below. */
+  --edge-strong: #a9a59c;
+  --edge-accent: #a9a59c;
+  --theme-edge: #bdb9b1;
+  --theme-edge-deck: #1c1c1b;
+  --theme-on-you: #262624;
+  --theme-on-lamp: #262624;
+  --theme-strip: #2e2e2c;
+  --theme-on-strip: #ecebe7;
+  --theme-you-on-deck: #f2a0c2;
+  --theme-bad-on-deck: #f4a99f;
+  --theme-seg-off: #3f3e3b;
+  --theme-tick: #77756e;
+  --theme-tick-off: #43423e;
+  --theme-figure-wght: 470;
+  --theme-figure-wdth: 100;
+  --theme-label-wght: 600;
+  --theme-figure-track: -0.015em;
+}
+
+/* ================================================================ v2 Night desk */
+
+html[data-theme='v2'] {
+  color-scheme: dark;
+
+  /* Blue slate, plates a step lighter, the deck a step darker. */
+  --color-putty: #171d25;
+  --color-putty-deep: #1b222b;
+  --color-sheet: #1f2630;
+  --color-sheet-sunk: #1a2029;
+  --color-sheet-raised: #242c37;
+  --color-sheet-inset: #2b3440;
+  --color-rule: #364150;
+  /* "Ink" is the text, so here it is light. */
+  --color-ink-black: #e3e7ed;
+  --color-deck: #11161c;
+  --color-deck-raised: #1d242d;
+  --color-deck-line: #2d3743;
+  --color-deck-well: #0b0f13;
+  --color-on-deck: #e3e7ed;
+  --color-on-deck-soft: #9ea8b6;
+
+  /* Luminous inks: the fill and the text are near the same hue. */
+  --color-infl: #ec9468;
+  --color-infl-ink: #f3a985;
+  --color-jobs: #8aa3f2;
+  --color-jobs-ink: #a7baff;
+  --color-growth: #5dc3c4;
+  --color-growth-ink: #82d6d6;
+  --color-energy: #e2c15f;
+
+  --color-you: #f093b9;
+  --color-you-ink: #f6abca;
+
+  --color-led-good: #5ccf8e;
+  --color-led-watch: #e6b957;
+  --color-led-bad: #f07a6e;
+  --color-state-good: #7fd9a5;
+  --color-state-watch: #e8c472;
+  --color-state-bad: #ff9d93;
+
+  --color-term-text-2: #b1bac7;
+  --color-term-text-3: #a4aebc;
+  --color-up-900: #1d3a2c;
+  --color-down-900: #41252a;
+  --color-walnut-700: #a4aebc;
+  --color-walnut-600: #b1bac7;
+  --color-walnut-500: #8792a1;
+  --color-brass-600: #b1bac7;
+  --color-paper-400: #6c7787;
+  --color-ink-700: #b1bac7;
+  --color-ink-500: #a4aebc;
+  --color-ink-450: #a4aebc;
+  --color-ink-400: #8792a1;
+  --color-viridian-900: #1d3a2c;
+  --color-viridian-200: #1d3a2c;
+  --color-claret-900: #41252a;
+  --color-claret-200: #41252a;
+
+  --ink-secondary: #b1bac7;
+  --ink-muted: #a4aebc;
+  --onwood-secondary: #b1bac7;
+  --onwood-muted: #a4aebc;
+  --edge-room: #2d3743;
+  --good-surface: #1d3a2c;
+  --bad-surface: #41252a;
+  --on-accent: #11161c;
+  --on-accent-surface-soft: #b1bac7;
+  --scrim-wash: rgba(5, 8, 12, 0.7);
+
+  --font-display: 'Archivo Night', 'Archivo Variable', ui-sans-serif, sans-serif;
+  --font-mono: 'Archivo Night', 'Archivo Variable', ui-sans-serif, sans-serif;
+  --font-sans: 'Instrument Night', 'Instrument Sans', ui-sans-serif, sans-serif;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 7px;
+  --radius-xl: 10px;
+  --shadow-panel: none;
+  --shadow-raised: none;
+  --shadow-inset-rule: inset 0 1px 0 rgba(0, 0, 0, 0.3);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --edge-strong: #3d4958;
+  --edge-accent: #3d4958;
+  --theme-edge: #364150;
+  --theme-edge-deck: #2d3743;
+  --theme-on-you: #11161c;
+  --theme-on-lamp: #11161c;
+  --theme-strip: #11161c;
+  --theme-on-strip: #e3e7ed;
+  --theme-you-on-deck: #f6abca;
+  --theme-bad-on-deck: #ff9d93;
+  --theme-seg-off: #222a34;
+  --theme-tick: #5d6878;
+  --theme-tick-off: #27303b;
+  --theme-figure-wght: 420;
+  --theme-figure-wdth: 88;
+  --theme-label-wght: 560;
+  --theme-figure-track: 0em;
+}
+
+/* ================================================================ v3 Intaglio */
+
+html[data-theme='v3'] {
+  /* Security paper and intaglio inks. */
+  --color-putty: #e6eae1;
+  --color-putty-deep: #dce1d6;
+  --color-sheet: #f5f7f1;
+  --color-sheet-sunk: #ecefe6;
+  --color-sheet-raised: #f0f2eb;
+  --color-sheet-inset: #e1e6da;
+  --color-rule: #b3bcab;
+  --color-ink-black: #1a2d26;
+  /* No dark deck: the controls sit on the note's tinted panel, in ink. */
+  --color-deck: #dde6da;
+  --color-deck-raised: #eef2ea;
+  --color-deck-line: #a9b8a6;
+  --color-deck-well: #cbd6c7;
+  --color-on-deck: #1a2d26;
+  --color-on-deck-soft: #3a4e45;
+
+  /* Denomination inks. */
+  --color-infl: #b4532f;
+  --color-infl-ink: #973f1f;
+  --color-jobs: #2f5e8e;
+  --color-jobs-ink: #2a5584;
+  --color-growth: #2e7c70;
+  --color-growth-ink: #1f6056;
+  --color-energy: #c99a32;
+
+  /* Your hand: the colour-shifting ink of a banknote. */
+  --color-you: #5e3b8f;
+  --color-you-ink: #5e3b8f;
+
+  --color-led-good: #2b7a4b;
+  --color-led-watch: #c99a32;
+  --color-led-bad: #b8462f;
+  --color-state-good: #22603c;
+  --color-state-watch: #6b4d0d;
+  --color-state-bad: #8f2f1e;
+
+  --color-term-text-2: #3d5148;
+  --color-term-text-3: #44584e;
+  --color-up-900: #d8eadb;
+  --color-down-900: #f3dfd8;
+  --color-walnut-700: #44584e;
+  --color-walnut-600: #3d5148;
+  --color-walnut-500: #5d7066;
+  --color-brass-600: #3d5148;
+  --color-paper-400: #8b9a8f;
+  --color-ink-700: #3d5148;
+  --color-ink-500: #44584e;
+  --color-ink-450: #44584e;
+  --color-ink-400: #5d7066;
+
+  --ink-secondary: #3d5148;
+  --ink-muted: #44584e;
+  --onwood-secondary: #3d5148;
+  --onwood-muted: #44584e;
+  --edge-room: #b3bcab;
+  --good-surface: #d8eadb;
+  --bad-surface: #f3dfd8;
+  --on-accent: #f5f7f1;
+  --on-accent-surface-soft: #3d5148;
+
+  --font-display: 'Mandate Serif', Georgia, serif;
+  --font-mono: 'Mandate Serif', Georgia, serif;
+  --font-sans: 'Mandate Serif', Georgia, serif;
+
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --shadow-panel: none;
+  --shadow-raised: none;
+  --ease-spring: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  --edge-strong: #1a2d26;
+  --edge-accent: #1a2d26;
+  --theme-edge: #8e9a88;
+  --theme-edge-deck: #8e9a88;
+  --theme-on-you: #f5f7f1;
+  --theme-on-lamp: #f5f7f1;
+  --theme-strip: #1f3a2f;
+  --theme-on-strip: #eef1e9;
+  --theme-you-on-deck: #5e3b8f;
+  --theme-bad-on-deck: #8f2f1e;
+  --theme-seg-off: #c3cfbf;
+  --theme-tick: #5f7a6b;
+  --theme-tick-off: #c3cfbf;
+  --theme-figure-wght: 560;
+  --theme-figure-wdth: 100;
+  --theme-label-wght: 620;
+  --theme-figure-track: -0.01em;
+}
+
+/* ================================================================ shared parts
+ *
+ * The instrument draws its parts with 2 px ink edges, 5 px key bottoms, a
+ * tilted tag, screws and #000 on the deck. Every theme replaces those with
+ * hairlines. `:where()` keeps this sweep at (0,1,1), under any part that
+ * asks for a coloured edge with a state selector; those are restated below.
+ */
+
+html[data-theme] :where([class^='in-'], [class*=' in-'], [class^='ck-'], [class*=' ck-'], [class^='eu-'], [class*=' eu-'], [class^='rs-'], [class*=' rs-'], [class^='rm-'], [class*=' rm-'], [class^='bt-'], [class*=' bt-'], [class^='fr-'], [class*=' fr-']) {
+  border-color: var(--theme-edge);
+}
+
+/* Hairlines where the instrument had 2-3 px edges. Only the parts that draw
+   one: Tailwind's preflight gives every element a solid zero-width border, so
+   a blanket width would draw boxes everywhere. */
+html[data-theme] :is(.in-plate, .in-cover, .ck-deckfolds, .eu-step-num, .eu-keycap-led, .rs-actions, .rs-loss-label) {
+  border-width: 1px;
+}
+html[data-theme] :is(.ck-fold, .eu-commit, .eu-fold, .rs-score) { border-width: 1px 0 0; }
+
+/* Parts that sit on the deck take the deck's own line. */
+html[data-theme] :where(.in-key:not(.in-key--paper), .ck-toolkey, .eu-keycap, .eu-step-num, .rs-actions, .ck-deckfolds, .in-cover, .in-plate--deck, .eu-keycap-led) {
+  border-color: var(--theme-edge-deck);
+}
+
+html[data-theme] .in-plate { box-shadow: none; }
+html[data-theme] .in-plate--screws::before,
+html[data-theme] .in-plate--screws::after { display: none; }
+
+/* Type: the instrument's figures were wide and black. */
+html[data-theme] .in-num {
+  font-variation-settings: 'wght' var(--theme-figure-wght), 'wdth' var(--theme-figure-wdth);
+  letter-spacing: var(--theme-figure-track);
+}
+html[data-theme] :is(.in-label, .ck-vital-name, .ck-fold-title, .in-meter-name, .ck-lane-name) {
+  font-variation-settings: 'wght' var(--theme-label-wght);
+}
+
+/* The tag no longer tilts. */
+html[data-theme] .in-verdict {
+  transform: none;
+  border-radius: 999px;
+  padding: 3px 10px 3px 7px;
+  background: var(--color-sheet-raised);
+}
+html[data-theme] .in-led { border-width: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); }
+
+/* A variable is a keyline and an ink, not a slab of colour. */
+html[data-theme] :is(.in-plate--infl, .in-plate--jobs, .in-plate--growth) {
+  background: var(--color-sheet);
+  color: var(--color-ink-black);
+}
+html[data-theme] .in-plate--infl { box-shadow: inset 0 3px 0 var(--color-infl); }
+html[data-theme] .in-plate--jobs { box-shadow: inset 0 3px 0 var(--color-jobs); }
+html[data-theme] .in-plate--growth { box-shadow: inset 0 3px 0 var(--color-growth); }
+html[data-theme] .in-plate--infl .ck-vital-big { color: var(--color-infl-ink); }
+html[data-theme] .in-plate--jobs .ck-vital-big { color: var(--color-jobs-ink); }
+html[data-theme] .in-plate--growth .ck-vital-big { color: var(--color-growth-ink); }
+html[data-theme] .in-plate--infl .ck-vital-unit,
+html[data-theme] .in-plate--jobs .ck-vital-unit,
+html[data-theme] .in-plate--growth .ck-vital-unit { color: var(--color-ink-soft); }
+
+/* Gauge. */
+html[data-theme] .in-gauge-track { height: 2px; top: 10px; background: var(--color-rule); }
+html[data-theme] .in-gauge-zone { border-width: 1px; border-color: var(--color-state-good); background: color-mix(in srgb, var(--color-state-good) 16%, var(--color-sheet)); }
+html[data-theme] .in-gauge-needle::before { width: 2px; left: -1px; border-radius: 1px; box-shadow: none; }
+@media (max-width: 767px) {
+  html[data-theme] .ck-vital .in-gauge-track { top: 6px; height: 2px; }
+}
+
+/* Hazard: thinner stripes, still unmistakable. */
+html[data-theme] .in-hazard { color: #1c1b19; border-width: 1px; border-color: color-mix(in srgb, var(--color-energy) 60%, #000); }
+html[data-theme] .in-hazard::before {
+  width: 28px;
+  border-right: 1px solid color-mix(in srgb, var(--color-energy) 60%, #000);
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-energy) 45%, #000) 0 3px, var(--color-energy) 3px 9px);
+}
+html[data-theme] .in-hazard-text { color: #1c1b19; }
+
+/* Meters. */
+html[data-theme] .in-meter-segs { height: 8px; padding: 0; gap: 2px; background: transparent; border: 0; }
+html[data-theme] .in-seg { border-radius: 1px; background: var(--theme-seg-off); }
+html[data-theme] .in-seg.is-on { background: var(--seg-colour, var(--color-led-good)); }
+html[data-theme] .in-seg.is-risk { background: var(--color-you); animation: theme-breathe 1.6s ease-in-out infinite alternate; }
+@keyframes theme-breathe {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
+
+/* The knob: matte, its scale quieter. */
+html[data-theme] .in-knob-scale line[stroke='#8f897c'] { stroke: var(--theme-tick); }
+html[data-theme] .in-knob-scale line[stroke='#3a3834'] { stroke: var(--theme-tick-off); }
+html[data-theme] .in-knob-scale line[stroke='#fbfaf6'] { stroke: var(--color-on-deck); }
+html[data-theme] .in-knob-scale line[stroke='#ffc21a'] { stroke: var(--color-energy); }
+html[data-theme] .in-knob-scale path[stroke='#ff2d87'] { stroke: var(--color-you); stroke-width: 4; }
+html[data-theme] .in-knob-body::after { width: 4px; margin-left: -2px; }
+html[data-theme] .ck-expect-tick { background: var(--color-energy); }
+
+/* Keys: a hairline and a 2 px foot, no slab. */
+html[data-theme] :is(.in-key, .ck-toolkey, .eu-keycap, .eu-choice) { border-width: 1px; border-bottom-width: 2px; box-shadow: none; }
+html[data-theme] .in-key--you { border-width: 1px; border-bottom-width: 2px; color: var(--theme-on-you); }
+html[data-theme='v1'] .in-key--you:hover { background: #e87aa6; }
+html[data-theme='v2'] .in-key--you:hover { background: #f4a5c6; }
+html[data-theme] .in-key:disabled,
+html[data-theme] .ck-toolkey:disabled { border-bottom-width: 1px; }
+html[data-theme] :is(.in-key, .ck-toolkey, .eu-keycap, .eu-choice):active { transform: translateY(1px); }
+html[data-theme] .eu-keycap[aria-pressed='true'],
+html[data-theme] .eu-choice[aria-pressed='true'] { transform: none; border-bottom-width: 1px; }
+html[data-theme] :is(.ck-delta, .eu-delta) { color: var(--theme-on-you); }
+html[data-theme] .eu-keycap[aria-pressed='true'],
+html[data-theme] .eu-keycap[aria-pressed='true'] :is(.eu-keycap-cost, .eu-keycap-proj, .eu-keycap-odds, .eu-keycap-name, .eu-keycap-gain),
+html[data-theme] .eu-choice[aria-pressed='true'] { color: var(--theme-on-you); }
+html[data-theme] .eu-keycap-tag { border-width: 1px; color: var(--color-deck); background: var(--color-on-deck); border-color: var(--color-on-deck); }
+html[data-theme] .eu-keycap-tag--adviser { background: transparent; color: var(--color-on-deck); }
+html[data-theme] .eu-keycap[aria-pressed='true'] .eu-keycap-tag--adviser { color: var(--theme-on-you); border-color: var(--theme-on-you); }
+html[data-theme] .in-cover::after { inset: 2px; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-energy) 70%, var(--color-deck)) 0 3px, var(--color-deck-well) 3px 9px); }
+
+/* The lanes. */
+html[data-theme] .in-lane { background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--cols, 9) - 1px), color-mix(in srgb, var(--color-ink-black) 8%, transparent) calc(100% / var(--cols, 9) - 1px) calc(100% / var(--cols, 9))); }
+html[data-theme] .in-lane-zone > span { border-top: 1px solid var(--color-state-good); border-bottom: 1px solid var(--color-state-good); background: color-mix(in srgb, var(--color-led-good) 12%, transparent); }
+html[data-theme] .in-ghost { border: 1.5px dashed var(--color-ink-soft); }
+html[data-theme] .in-dot { border: 1.5px solid var(--color-ink-black); }
+html[data-theme] .in-stem { width: 2px; margin-left: -1px; }
+html[data-theme] :is(.in-key-nothing, .ck-key-same) { border: 1.5px dashed var(--color-ink-soft); }
+html[data-theme] .eu-bar-mark::before { border-left: 2px dashed var(--color-ink-soft); }
+html[data-theme] .eu-swatch--mark { border: 0; border-left: 2px dashed var(--color-ink-soft); }
+
+/* Inverse strips: the order line, kickers, the bulletin band. */
+html[data-theme] .in-order {
+  background: var(--theme-strip);
+  color: var(--theme-on-strip);
+  border: 0;
+  border-left: 4px solid var(--color-led-good);
+}
+html[data-theme] .in-order[data-severity='watch'] { border-left-color: var(--color-led-watch); }
+html[data-theme] .in-order[data-severity='urgent'] { border-left-color: var(--color-led-bad); }
+html[data-theme] .in-order-command { font-variation-settings: 'wght' var(--theme-label-wght); }
+html[data-theme] :is(.in-order-detail, .in-order-list, .in-order-goal) { color: var(--theme-on-strip); }
+html[data-theme] .in-order-goal-tag { background: var(--theme-on-strip); color: var(--theme-strip); }
+html[data-theme] .in-order-list { border-top-color: color-mix(in srgb, var(--theme-on-strip) 25%, transparent); }
+html[data-theme] .in-order-list--alarm { color: var(--theme-bad-on-deck); }
+html[data-theme] :is(.eu-kicker, .bt-bulletin-band) { background: var(--theme-strip); color: var(--theme-on-strip); }
+html[data-theme] .bt-bulletin-band { border-left: 4px solid var(--color-led-watch); }
+html[data-theme] .bt-bulletin-band[data-severity='urgent'] { border-left-color: var(--color-led-bad); }
+
+/* Light text on the deck that the instrument wrote as "paper". */
+html[data-theme] :is(.ck-rate-big, .eu-adviser b, .eu-debate b, .eu-stage-year, .eu-stage-say, .eu-band-fader strong, .bt-date) { color: var(--color-on-deck); }
+html[data-theme] .ck-ballots .is-against,
+html[data-theme] .rs-moment-swing--behind { color: var(--theme-bad-on-deck); }
+html[data-theme] .rs-moment-swing { color: var(--theme-you-on-deck); }
+
+/* Hard-coded inks in the cockpit. */
+html[data-theme] :is(.ck-legend, .ck-lane-name, .ck-delta--none) { color: var(--color-ink-soft); }
+html[data-theme] .ck-delta--none { background: transparent; }
+html[data-theme] .ck-legend[data-same-path] { color: var(--color-ink-black); }
+html[data-theme] .fr-sketch-foot .ck-legend { color: var(--color-on-deck); }
+html[data-theme] .ck-axis { color: var(--color-ink-faint); }
+html[data-theme] .ck-fold:first-child { border-top: 0; }
+
+/* The effect: a hairline band, a quiet plate. */
+html[data-theme] .in-effect-band { height: 3px; border-bottom: 0; }
+html[data-theme] .in-effect-plate { border-width: 1px; }
+html[data-theme] .in-effect-extra > details { border-width: 1px; }
+html[data-theme] .in-effect-track::before { height: 2px; top: 12px; }
+
+/* The result's lit plate becomes paper with the lamp as its keyline; the tag
+   still says the word. */
+html[data-theme] .rs-hero.rs-hero--good,
+html[data-theme] .rs-hero.rs-hero--watch,
+html[data-theme] .rs-hero.rs-hero--bad { background: var(--color-sheet); }
+html[data-theme] .rs-hero.rs-hero--good { box-shadow: inset 0 4px 0 var(--color-led-good); }
+html[data-theme] .rs-hero.rs-hero--watch { box-shadow: inset 0 4px 0 var(--color-led-watch); }
+html[data-theme] .rs-hero.rs-hero--bad { box-shadow: inset 0 4px 0 var(--color-led-bad); }
+html[data-theme] :is(.eu-stamp, .eu-revote-stamp) { color: var(--theme-on-lamp); }
+
+/* Bars by country. */
+html[data-theme] .eu-bar-fill { border-width: 0; border-radius: 2px; }
+html[data-theme] .eu-swatch { border-width: 0; }
+
+/* Motion: arrivals, no overshoot, no flourish. */
+html[data-theme] .rs-score-big { animation-timing-function: var(--ease-out); }
+
+/* ================================================================ v1 specifics */
+
+html[data-theme='v1'] .in-plate { border-radius: var(--radius-lg); }
+html[data-theme='v1'] .in-knob-body {
+  background:
+    radial-gradient(circle at 50% 50%, #3b3a37 0 56%, transparent 57%),
+    repeating-conic-gradient(#43423e 0 2deg, #34332f 2deg 4deg);
+  border: 1px solid #191918;
+  box-shadow: 0 2px 0 #191918;
+}
+html[data-theme='v1'] .in-knob-body::after { background: var(--color-you); top: 9px; height: 22px; }
+html[data-theme='v1'] .rs-title { font-variation-settings: 'wght' 560; letter-spacing: -0.02em; }
+
+/* ================================================================ v2 specifics */
+
+html[data-theme='v2'] .in-plate { border-radius: var(--radius-lg); }
+html[data-theme='v2'] .in-plate--deck { background: var(--color-deck); }
+html[data-theme='v2'] .in-knob-body {
+  background:
+    radial-gradient(circle at 50% 50%, #1b222b 0 56%, transparent 57%),
+    repeating-conic-gradient(#28313c 0 3deg, #161c23 3deg 6deg);
+  border: 1px solid #2d3743;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.25);
+}
+html[data-theme='v2'] .in-knob-body::after { background: var(--color-you); }
+html[data-theme='v2'] .in-key--paper { background: var(--color-sheet-raised); color: var(--color-ink-black); }
+html[data-theme='v2'] .in-key--paper:hover { background: var(--color-sheet-inset); }
+html[data-theme='v2'] .in-verdict { background: var(--color-sheet-inset); }
+/* A lamp on a dark plate needs no ring. */
+html[data-theme='v2'] .in-led { box-shadow: none; }
+html[data-theme='v2'] .in-gauge-needle::before { background: var(--color-ink-black); }
+html[data-theme='v2'] .in-dot { border-color: #0b0f13; }
+html[data-theme='v2'] .in-lane-now .in-dot { background: var(--color-ink-black); }
+html[data-theme='v2'] .in-key-you { background: var(--color-ink-black); }
+html[data-theme='v2'] .in-key.eu-primary:disabled { background: var(--color-sheet-inset); color: var(--color-ink-soft); }
+html[data-theme='v2'] .eu-choice > .in-led { background: var(--color-sheet-inset); }
+html[data-theme='v2'] .rs-title { font-variation-settings: 'wght' 520, 'wdth' 90; }
+
+/* ================================================================ v3 specifics
+ *
+ * The bold move: fine-line engraving. Plates are framed like a certificate
+ * (an ink rule, a gap, a hairline); the variables and the result carry a
+ * rosette of fine concentric lines in their ink, out in a corner, behind no
+ * text that matters; the knob is a guilloche dial.
+ */
+
+html[data-theme='v3'] body { font-feature-settings: 'lnum' 1; }
+html[data-theme='v3'] .in-num { font-variant-numeric: lining-nums tabular-nums; }
+html[data-theme='v3'] .in-plate {
+  border: 1px solid var(--color-ink-black);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 3px var(--color-sheet), inset 0 0 0 4px var(--color-rule);
+}
+html[data-theme='v3'] .in-plate--deck {
+  border-color: var(--color-ink-black);
+  box-shadow: inset 0 0 0 3px var(--color-deck), inset 0 0 0 4px var(--color-deck-line);
+}
+html[data-theme='v3'] :is(.in-plate--infl, .in-plate--jobs, .in-plate--growth) {
+  --rosette: var(--color-ink-black);
+  background:
+    repeating-radial-gradient(circle at 104% -8%, transparent 0 6px, color-mix(in srgb, var(--rosette) 22%, transparent) 6px 7px) right top / 46% 70% no-repeat,
+    var(--color-sheet);
+}
+html[data-theme='v3'] .in-plate--infl { --rosette: var(--color-infl); box-shadow: inset 0 0 0 3px var(--color-sheet), inset 0 0 0 4px var(--color-infl); }
+html[data-theme='v3'] .in-plate--jobs { --rosette: var(--color-jobs); box-shadow: inset 0 0 0 3px var(--color-sheet), inset 0 0 0 4px var(--color-jobs); }
+html[data-theme='v3'] .in-plate--growth { --rosette: var(--color-growth); box-shadow: inset 0 0 0 3px var(--color-sheet), inset 0 0 0 4px var(--color-growth); }
+html[data-theme='v3'] .in-verdict { border-radius: var(--radius-sm); border-color: var(--color-ink-black); background: var(--color-sheet); }
+html[data-theme='v3'] .in-led { box-shadow: 0 0 0 1px var(--color-ink-black); }
+html[data-theme='v3'] .in-gauge-needle::before { background: var(--color-ink-black); }
+
+html[data-theme='v3'] .in-knob-body {
+  background:
+    radial-gradient(circle at 50% 50%, var(--color-sheet) 0 24%, transparent 25%),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 2px, rgba(26, 45, 38, 0.32) 2px 2.6px),
+    repeating-conic-gradient(from 0deg, rgba(26, 45, 38, 0.16) 0 3deg, transparent 3deg 6deg),
+    var(--color-sheet-raised);
+  border: 1px solid var(--color-ink-black);
+  box-shadow: 0 0 0 3px var(--color-deck), 0 0 0 4px var(--color-ink-black);
+}
+html[data-theme='v3'] .in-knob-body::after { background: var(--color-you); width: 3px; margin-left: -1.5px; }
+html[data-theme='v3'] .in-key { font-variation-settings: 'wght' 600; }
+html[data-theme='v3'] .in-key--paper { border-color: var(--color-ink-black); }
+html[data-theme='v3'] .in-key--you { border-color: #3d2560; }
+html[data-theme='v3'] .in-key--you:hover { background: #6c48a0; }
+html[data-theme='v3'] .in-order {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 5px, rgba(238, 241, 233, 0.05) 5px 6px),
+    var(--theme-strip);
+}
+html[data-theme='v3'] .in-effect-plate { border-color: var(--color-ink-black); box-shadow: inset 0 0 0 3px var(--color-sheet), inset 0 0 0 4px var(--color-rule); }
+html[data-theme='v3'] .rs-hero.rs-hero--good,
+html[data-theme='v3'] .rs-hero.rs-hero--watch,
+html[data-theme='v3'] .rs-hero.rs-hero--bad {
+  --rosette: var(--color-state-good);
+  background:
+    repeating-radial-gradient(circle at 100% 100%, transparent 0 7px, color-mix(in srgb, var(--rosette) 20%, transparent) 7px 8px) right bottom / 60% 70% no-repeat,
+    var(--color-sheet);
+}
+html[data-theme='v3'] .rs-hero.rs-hero--watch { --rosette: var(--color-state-watch); }
+html[data-theme='v3'] .rs-hero.rs-hero--bad { --rosette: var(--color-state-bad); }
+html[data-theme='v3'] .rs-title { font-variation-settings: 'wght' 600; letter-spacing: -0.01em; }
+html[data-theme='v3'] .eu-keycap[aria-pressed='true'] .eu-keycap-led { background: var(--color-sheet); }
