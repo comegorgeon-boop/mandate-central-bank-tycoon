@@ -338,7 +338,8 @@ async function walk({
         const advised = page.locator('[data-option]:has([data-advised])')
         const count = await advised.count()
         if (count > 0) for (let k = 0; k < count; k += 1) await advised.nth(k).click()
-        else await page.locator('[data-option]').first().click()
+        // A card a refusal holds back is not pressable (QUESTIONS #59).
+        else await page.locator('[data-option]:not([disabled])').first().click()
       }
       if (!seen.has(now)) {
         seen.add(now)
@@ -350,6 +351,8 @@ async function walk({
         if (now === 'vote') {
           const remedy = page.locator('[data-remedy="optOut"], [data-remedy="revote"]')
           if ((await remedy.count()) > 0) await remedy.last().click()
+          // No opt-out and no second vote on offer (QUESTIONS #59): give up.
+          else if ((await page.locator('[data-remedy="abandon"]').count()) > 0) await page.locator('[data-remedy="abandon"]').click()
         }
         await page.locator('[data-primary]').click()
       }

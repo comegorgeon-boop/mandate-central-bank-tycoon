@@ -18,7 +18,10 @@ type Rule = (v: StopView) => EuropeDecision
 const customsUnion: Rule = (v) => ({ stop: v.stop.id, cards: v.stop.id === 'schuman' ? ['coal'] : v.stop.id === 'rome' ? ['common-market'] : ['nothing'] })
 const bareEuro: Rule = (v) => ({
   stop: v.stop.id,
-  cards: v.stop.id === 'maastricht' ? ['euro'] : v.stop.id === 'schuman' ? ['coal'] : v.stop.id === 'rome' ? ['common-market'] : v.stop.id === 'single-act' ? ['market'] : ['nothing'],
+  // The euro with the opt-outs history negotiated for London and Copenhagen (QUESTIONS #59): since
+  // governments sign first, Britain's would refuse a currency it must share, and no opt-out can be
+  // granted to a country that big after the vote. Opt-outs are not shock absorbers.
+  cards: v.stop.id === 'maastricht' ? ['euro', 'opt-outs', 'opt-out-uk', 'opt-out-dk'] : v.stop.id === 'schuman' ? ['coal'] : v.stop.id === 'rome' ? ['common-market'] : v.stop.id === 'single-act' ? ['market'] : ['nothing'],
   onRefusal: 'optOut',
 })
 const federation: Rule = (v) => (v.stop.id === 'edc' ? { stop: 'edc', cards: ['army'], onRefusal: 'optOut' } : adviserDecision(v))
@@ -41,17 +44,20 @@ for (const [name, road] of roads) {
   let total = 0
   let broke = 0
   let worst = 0
+  let euro = 0
   for (const seed of seeds) {
     const run = road(seed)
     const score = scoreOfRun(run)
     if (name.startsWith('1.')) historyScores.set(seed, score)
     total += score
-    const o = playEurope(run).outcome
+    const played = playEurope(run)
+    const o = played.outcome
+    if (played.choices.timeline.some((t) => t.architecture.nationalCurrency === 0)) euro += 1
     if (o.broken || o.exits.length > 0) broke += 1
     const ys = o.years.filter((y) => y.year >= 2010 && y.year <= 2012)
     worst += ys.reduce((t, y) => t + Math.max(...y.members.filter((m) => m.joined || y.currency === 'national').map((m) => m.unemployment)), 0) / ys.length
   }
-  console.log(`${name.padEnd(26)} ${(total / N).toFixed(1).padStart(7)}  broke ${broke}/${N}  worst unemployment 2010-12 ${(worst / N).toFixed(1)} %`)
+  console.log(`${name.padEnd(26)} ${(total / N).toFixed(1).padStart(7)}  broke ${broke}/${N}  euro ${euro}/${N}  worst unemployment 2010-12 ${(worst / N).toFixed(1)} %`)
 }
 
 for (const start of [1950, 1991] as const) {

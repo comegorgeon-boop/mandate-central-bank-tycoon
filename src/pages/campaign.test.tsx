@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import { cardAvailable, cardsOn, nextStop, voteAt, type EuropeDecision, type EuropeRun } from '../simulation/index.ts'
+import { EUROPE_STOPS, SUPPORT, cardAvailable, cardsOn, historyRun, nextStop, revoteOffer, voteAt, type EuropeDecision, type EuropeRun } from '../simulation/index.ts'
 import { openingLine } from '../features/meeting/mascotLine.ts'
 
 /**
@@ -183,22 +183,62 @@ describe('a stop, screen by screen (part 3)', () => {
     expect(q('[data-story-year]')?.textContent).toBe('1993')
   })
 
-  it('a no offers the ways out: give up, vote again, or an opt-out for a small country', () => {
+  it('a no to one card offers an opt-out for a small country, never the same vote again (QUESTIONS #59)', () => {
     const seed = Array.from({ length: 40 }, (_, i) => `no-${i}`).find((s) => {
-      const vote = voteAt({ seed: s, decisions: [{ stop: 'maastricht', cards: ['euro'] }] }, 'maastricht')
+      // With history's opt-outs for London: Britain's government would refuse the currency (QUESTIONS #59).
+      const vote = voteAt({ seed: s, decisions: [{ stop: 'maastricht', cards: ['euro', 'opt-outs'] }] }, 'maastricht')
       return vote !== null && !vote.step.passed && vote.step.result.blockers.every((id) => id === 'dk' || id === 'ie')
     })!
     toMaastricht(seed)
     click('[data-primary]')
     click('[data-option="euro"]')
+    click('[data-option="opt-outs"]')
     click('[data-primary]')
     expect(q('[data-screen="vote"]')?.getAttribute('data-passed')).toBe('false')
     expect(q('[data-story-line]')?.textContent).toMatch(/said no/)
-    expect(all('[data-remedy]').map((b) => b.getAttribute('data-remedy'))).toEqual(['abandon', 'revote', 'optOut'])
+    expect(all('[data-remedy]').map((b) => b.getAttribute('data-remedy'))).toEqual(['abandon', 'optOut'])
+    // Why there is no second vote, and what would open one; and what the defeat cost.
+    expect(q('[data-revote-closed]')?.textContent).toMatch(/^No second vote: the same text would meet the same no\. It can return in 1997/)
+    expect(q('[data-defeat]')?.textContent).toBe(`The defeat costs support: −${SUPPORT.defeat.refusers} where the no won, −${SUPPORT.defeat.everyone} everywhere else.`)
+    // A treaty's two stages: every government signed, then a country said no.
+    expect(q('[data-stage="council"]')?.textContent).toMatch(/Every government signed/)
+    expect(q('[data-stage="ratification"]')?.textContent).toMatch(/countries ratified/)
     expect(primary()).toBeDisabled()
     click('[data-remedy="optOut"]')
     click('[data-primary]')
     expect(q('[data-effects]')?.textContent).toMatch(/stays out of it/)
+  })
+
+  it('a no to a package offers a second vote without the card objected to', () => {
+    const seed = Array.from({ length: 60 }, (_, i) => `pk-${i}`).find((s) => {
+      const vote = voteAt({ seed: s, decisions: [{ stop: 'maastricht', cards: ['euro', 'budget'] }] }, 'maastricht')
+      return vote !== null && !vote.step.passed && revoteOffer(vote.step)?.dropped != null
+    })!
+    toMaastricht(seed)
+    click('[data-primary]')
+    click('[data-option="euro"]')
+    click('[data-option="budget"]')
+    click('[data-primary]')
+    expect(all('[data-remedy]').map((b) => b.getAttribute('data-remedy'))).toContain('revote')
+    expect(q('[data-remedy="revote"]')?.textContent).toMatch(/Without .*: what the no objected to\./)
+    expect(q('[data-revote-closed]')).toBeNull()
+    click('[data-remedy="revote"]')
+    click('[data-primary]')
+    expect(q('[data-effects]')?.textContent).toMatch(/A second vote in 1993, without/)
+  })
+
+  it('a government that refuses stops a treaty at the first stage', () => {
+    const seed = Array.from({ length: 60 }, (_, i) => `gv-${i}`).find((s) => {
+      const vote = voteAt({ seed: s, decisions: [{ stop: 'maastricht', cards: ['euro'] }] }, 'maastricht')
+      return vote !== null && vote.step.result.votes.some((v) => !v.government)
+    })!
+    toMaastricht(seed)
+    click('[data-primary]')
+    click('[data-option="euro"]')
+    click('[data-primary]')
+    expect(q('[data-stage="council"]')?.textContent).toMatch(/refused to sign/)
+    expect(q('[data-stage="ratification"]')?.textContent).toMatch(/Not reached/)
+    expect(all('[data-vote] .eu-vote-how').map((e) => e.textContent)).toContain('Government')
   })
 
   it('remembers where the player was', () => {
@@ -237,11 +277,13 @@ function playThrough(seed: string, difficulty: 'easy' | 'hard', start: 1950 | 19
     seen.push(now)
     if (now === 'cards') {
       const advised = all('[data-option]:has([data-advised])')
-      const picks = advised.length > 0 ? advised : all('[data-option]:has([data-history-mark])').slice(0, 1)
+      // Without an adviser, history's cards (all of them: the euro alone, without London's opt-out, meets
+      // Britain's government's no since QUESTIONS #59), the army history lost excepted.
+      const picks = (advised.length > 0 ? advised : all('[data-option]:has([data-history-mark=""])')).filter((b) => !(b as HTMLButtonElement).disabled)
       for (const card of picks.length > 0 ? picks : all('[data-option="nothing"]')) fireEvent.click(card)
       click('[data-primary]')
     } else if (now === 'vote') {
-      const remedy = q('[data-remedy="optOut"]') ?? q('[data-remedy="revote"]')
+      const remedy = q('[data-remedy="optOut"]') ?? q('[data-remedy="revote"]') ?? q('[data-remedy="abandon"]')
       if (remedy !== null) fireEvent.click(remedy)
       click('[data-primary]')
     } else if (now === 'run') click('[data-skip]')
@@ -327,9 +369,11 @@ describe('the eras and the grand recap', () => {
       if (now === 'cards') {
         const stop = q('[data-choice]')?.getAttribute('data-choice')
         click(stop === 'maastricht' ? '[data-option="euro"]' : '[data-option="nothing"]')
+        // With history's opt-outs: Britain's government would refuse a currency it must share (QUESTIONS #59).
+        if (stop === 'maastricht') click('[data-option="opt-outs"]')
         click('[data-primary]')
       } else if (now === 'vote') {
-        const remedy = q('[data-remedy="optOut"]') ?? q('[data-remedy="revote"]')
+        const remedy = q('[data-remedy="optOut"]') ?? q('[data-remedy="revote"]') ?? q('[data-remedy="abandon"]')
         if (remedy !== null) fireEvent.click(remedy)
         click('[data-primary]')
       } else if (now === 'run') click('[data-skip]')
@@ -354,7 +398,9 @@ describe('the eras and the grand recap', () => {
   })
 
   it('takes the chair on the Europe built, at the chosen difficulty', () => {
-    playThrough('chair', 'hard')
+    // A seed where history's Maastricht passes (France may say no, and there is then no euro to chair).
+    const seed = Array.from({ length: 20 }, (_, i) => `chair-${i}`).find((s) => voteAt(historyRun(s), 'maastricht')?.step.passed === true)!
+    playThrough(seed, 'hard')
     click('[data-take-chair]')
     expect(document.body.textContent).toContain(openingLine('hard'))
   }, 30_000)
@@ -400,7 +446,8 @@ function testerRun(seed: string, until: string | null = null): { run: EuropeRun;
     const vote = voteAt(run, view.stop.id)
     if (vote !== null && !vote.step.passed) {
       refused.push(view.stop.id)
-      run = { ...run, decisions: run.decisions.map((d, i) => (i === run.decisions.length - 1 ? { ...d, onRefusal: 'revote' as const } : d)) }
+      // A second vote only where one is offered (QUESTIONS #59).
+      if (revoteOffer(vote.step) !== null) run = { ...run, decisions: run.decisions.map((d, i) => (i === run.decisions.length - 1 ? { ...d, onRefusal: 'revote' as const } : d)) }
     }
   }
   return { run, onlyNothing: false, refused }
@@ -455,16 +502,23 @@ describe('round 4: what a naive tester tripped on', () => {
   })
 
   it('shows the second vote’s result, in the years that reach it', () => {
-    const seed = Array.from({ length: 60 }, (_, i) => `r4-${i}`).find((s) => testerRun(s).refused.includes('debt'))
+    // A second vote is offered only on a package (QUESTIONS #59): the first stop after 1992 where the
+    // tester's no was answered with one.
+    const yearOf = (id: string | undefined) => EUROPE_STOPS.find((s) => s.id === id)?.year ?? 0
+    // ...whose next stop is not the very next year, so the years between show the second vote.
+    const revoted = (run: EuropeRun) =>
+      run.decisions.findIndex((d, i) => d.onRefusal === 'revote' && yearOf(d.stop) >= 1992 && yearOf(run.decisions[i + 1]?.stop) > yearOf(d.stop) + 1)
+    const seed = Array.from({ length: 60 }, (_, i) => `r4-${i}`).find((s) => revoted(testerRun(s).run) !== -1)
     expect(seed).toBeDefined()
     const { run } = testerRun(seed!)
-    const upTo = run.decisions.findIndex((d) => d.stop === 'debt')
+    const upTo = revoted(run)
+    const year = EUROPE_STOPS.find((s) => s.id === run.decisions[upTo]!.stop)!.year
     globalThis.localStorage.setItem('mandate.campaign.difficulty', 'medium')
     stateAt('run', { ...run, decisions: run.decisions.slice(0, upTo + 1) }, ['founding', 'maastricht'])
     open()
     expect(q('[data-revote]')).toBeNull()
-    click('[data-next-year]') // 2010 → 2011, the second vote
-    expect(q('[data-revote]')?.textContent).toMatch(/2011, the second vote/)
+    click('[data-next-year]') // the year after the no: the second vote
+    expect(q('[data-revote]')?.textContent).toMatch(new RegExp(`${year + 1}, the second vote`))
   }, 60_000)
 
   it('the years hold each sentence long enough to read', () => {
@@ -496,7 +550,7 @@ describe('round 4: what a naive tester tripped on', () => {
 const ROUND4: readonly EuropeDecision[] = [
   { stop: 'schuman', cards: ['coal'] },
   { stop: 'edc', cards: ['army'], onRefusal: 'revote' },
-  { stop: 'rome', cards: ['common-market', 'with-britain'] },
+  { stop: 'rome', cards: ['common-market'] },
   { stop: 'cap', cards: ['aids'] },
   { stop: 'werner', cards: ['currency-bank'] },
   { stop: 'snake', cards: ['nothing'] },
@@ -506,7 +560,10 @@ const ROUND4: readonly EuropeDecision[] = [
   { stop: 'pact', cards: ['mobility', 'social'] },
   { stop: 'east', cards: ['widen', 'funds'] },
 ]
-const round4 = (through: string): EuropeRun => ({ seed: '2R98-Q6T5', start: 1950, decisions: ROUND4.slice(0, ROUND4.findIndex((d) => d.stop === through) + 1) })
+// On the tester's own seed (2R98-Q6T5) the army has no free second vote since QUESTIONS #59, and
+// Britain brought in at Rome has a government that refuses one money: the road is replayed on a seed
+// where France says yes to both, Britain entering by the record (as in testerRound4.test.ts).
+const round4 = (through: string): EuropeRun => ({ seed: 'r4-6', start: 1950, decisions: ROUND4.slice(0, ROUND4.findIndex((d) => d.stop === through) + 1) })
 
 describe('round 4 again: Build Europe after the fourth naive tester', () => {
   it('a reload remembers that the 1950–1990 recap was seen', () => {
@@ -540,10 +597,24 @@ describe('round 4 again: Build Europe after the fourth naive tester', () => {
   it('the support after a choice gives its net change since the last screen, and both parts', () => {
     stateAt('effect', round4('rome'), [])
     open()
-    // 1954's screen showed about 75; the second vote of 1955 and the years took it to 68, Rome added 2.
-    expect(q('[data-effect-line]')?.textContent).toMatch(/^Support falls by \d+ since 1954\.$/)
-    expect(q('[data-support-parts]')?.textContent).toMatch(/−\d+ over the years/)
-    expect(q('[data-support-parts]')?.textContent).toMatch(/\+2 by your choice/)
+    // The headline is the net change since 1954's screen; under it, the years' part and Rome's.
+    const line = q('[data-effect-line]')?.textContent ?? ''
+    expect(line).toMatch(/^Support (falls|rises) by \d+ since 1954\.$/)
+    const parts = q('[data-support-parts]')?.textContent ?? ''
+    const years = Number((/([−+])(\d+) over the years/.exec(parts) ?? [])[2] ?? NaN) * (parts.includes('−') && /−\d+ over/.test(parts) ? -1 : 1)
+    const mine = Number((/([−+])(\d+) by your choice/.exec(parts) ?? [])[2] ?? NaN) * (/−\d+ by/.test(parts) ? -1 : 1)
+    const net = Number((/by (\d+)/.exec(line) ?? [])[1]) * (line.includes('falls') ? -1 : 1)
+    expect(years + mine).toBe(net)
+  }, 30_000)
+
+  it('a measure refused in 1950 is not on offer in 1954: its key says until when, and what would open it sooner', () => {
+    const seed = Array.from({ length: 30 }, (_, i) => `held-${i}`).find((s) => voteAt({ seed: s, start: 1950, decisions: [{ stop: 'schuman', cards: ['union'] }] }, 'schuman')?.step.passed === false)!
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'medium')
+    stateAt('cards', { seed, start: 1950, decisions: [{ stop: 'schuman', cards: ['union'] }] }, [])
+    open()
+    const army = q('[data-option="army"]') as HTMLButtonElement
+    expect(army.disabled).toBe(true)
+    expect(army.querySelector('[data-card-odds]')?.textContent).toMatch(/^Refused in 1950: waits until 1955, or sooner with an opt-out, a crisis or more support/)
   }, 30_000)
 
   it('the army history lost is not marked as what history chose, and 1954 offers no Irish precedent', () => {

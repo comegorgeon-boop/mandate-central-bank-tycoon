@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { economicChain, refusalLink } from './causes.ts'
 import { playBy, playEurope, standingOf, type EuropeDecision, type StopView } from './europe.ts'
 
-const bareEuro = (v: StopView): EuropeDecision => ({ stop: v.stop.id, cards: v.stop.id === 'maastricht' ? ['euro'] : ['nothing'], onRefusal: 'optOut' })
+// With history's opt-outs: Britain's government would refuse a currency it must share (QUESTIONS #59).
+const bareEuro = (v: StopView): EuropeDecision => ({ stop: v.stop.id, cards: v.stop.id === 'maastricht' ? ['euro', 'opt-outs'] : ['nothing'], onRefusal: 'optOut' })
 
 describe('why a Europe failed (CAMPAGNE-EUROPE part 5)', () => {
   it('a bare euro: the shock, the panic, the exit — three links at most, each with its theory', () => {

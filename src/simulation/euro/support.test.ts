@@ -202,14 +202,6 @@ describe('ratification, country by country, and what to do with a no', () => {
     expect(signed.support.fr).toBeLessThan(state.support.fr ?? 0)
   })
 
-  it('a second vote with guarantees costs the blocker less (Ireland, 2002 and 2009)', () => {
-    const state = union1999()
-    const to = { ...L, federalBudget: 1 }
-    const first = reformCost(state, 'ie', L, to, { window: NO_CRISIS, size: 12 })
-    const second = reformCost(state, 'ie', L, to, { window: NO_CRISIS, size: 12, guaranteed: true })
-    expect(Math.abs(second)).toBeLessThan(Math.abs(first))
-  })
-
   it('the draws are seeded: one seed, one result', () => {
     const a = playRoad(PROPOSAL_ROADS.history!.proposals, 'same')
     const b = playRoad(PROPOSAL_ROADS.history!.proposals, 'same')

@@ -29,11 +29,14 @@ for (let i = 0; i < 160; i += 1) {
     const advised = page.locator('[data-option]:has([data-advised])')
     const count = await advised.count()
     if (count > 0) for (let k = 0; k < count; k += 1) await advised.nth(k).click()
-    else await page.locator('[data-option]:has([data-history-mark]), [data-option="nothing"]').first().click()
+    // A card a refusal holds back is not pressable (QUESTIONS #59).
+    else await page.locator('[data-option]:not([disabled]):has([data-history-mark]), [data-option="nothing"]').first().click()
   }
   if (phase === 'vote') {
     const remedy = page.locator('[data-remedy="optOut"], [data-remedy="revote"]')
     if ((await remedy.count()) > 0) await remedy.last().click()
+    // No opt-out and no second vote on offer (QUESTIONS #59): give up.
+    else if ((await page.locator('[data-remedy="abandon"]').count()) > 0) await page.click('[data-remedy="abandon"]')
   }
   await page.click('[data-primary]')
 }
