@@ -194,6 +194,10 @@ const KEYED: ReadonlySet<InstrumentId> = new Set<InstrumentId>([
   'targeted_refinancing',
   'transmission_protection',
   'forward_guidance',
+  // No key ever shows the runoff, so "Do it" never moves it: the round-5
+  // novice was told "Balance sheet runoff set 6 meetings ago" having never
+  // opened More tools (#62).
+  'balance_sheet_runoff',
 ])
 
 /**

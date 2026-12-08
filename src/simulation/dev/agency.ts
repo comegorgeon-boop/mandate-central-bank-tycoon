@@ -35,7 +35,7 @@ function decide(session: RunSession): PolicyPackage {
 }
 
 /** The instruments a key can carry: the screen's "Do it" moves them only where a key shows. */
-const KEYED = new Set(['discount_window', 'swap_lines', 'asset_purchases', 'targeted_refinancing', 'transmission_protection', 'forward_guidance'])
+const KEYED = new Set(['discount_window', 'swap_lines', 'asset_purchases', 'targeted_refinancing', 'transmission_protection', 'forward_guidance', 'balance_sheet_runoff'])
 
 function rateOf(pkg: PolicyPackage): number {
   return pkg.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0

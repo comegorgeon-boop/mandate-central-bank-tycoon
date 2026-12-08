@@ -6,6 +6,7 @@ import {
   pledgeOf,
   SCENARIOS,
   getInstitution,
+  getDifficulty,
   inflationTargetFor,
   isMajorEvent,
   isScheduledMajor,
@@ -370,8 +371,10 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
               </summary>
               <div className="ck-fold-body">
                 <p className="text-ink-soft">
-                  The true path of the economy, one point per meeting. During the run you saw only the published
-                  version of this: later, noisier and revised.
+                  The true path of the economy, one point per meeting.
+                  {getDifficulty(config.difficulty).observationNoiseScale > 0
+                    ? ' During the run you saw only the published version of this: later, noisier and revised.'
+                    : ' On this difficulty it is what you saw during the run.'}
                 </p>
                 <LineChart
                   title="Inflation"
