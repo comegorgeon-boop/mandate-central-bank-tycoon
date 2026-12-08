@@ -35,6 +35,7 @@ import {
   type LessonId,
   type PolityId,
   type PolityState,
+  type ScoreParts,
 } from '../../../simulation/index.ts'
 
 const MOST_SOVEREIGNTY = sovereigntyCost(
@@ -212,8 +213,22 @@ export function strikingLine(outcome: HistoryOutcome, record: HistoryOutcome, fr
 }
 
 /** The theory of an era, named after it (rule 4). */
-export function theoryOfEra(era: EraId, outcome: HistoryOutcome, standing: Architecture, named: ReadonlySet<LessonId> = new Set()): Lesson | { readonly id: string; readonly name: string; readonly line: string } | null {
+export function theoryOfEra(
+  era: EraId,
+  outcome: HistoryOutcome,
+  standing: Architecture,
+  named: ReadonlySet<LessonId> = new Set(),
+  /** One money signed before 1991: there was no 1992–93 crisis on this road (QUESTIONS #58). */
+  oneMoneyEarly = false,
+): Lesson | { readonly id: string; readonly name: string; readonly line: string } | null {
   if (era === 'maastricht') {
+    if (oneMoneyEarly) {
+      return {
+        id: 'triangle',
+        name: 'The incompatible quartet (Padoa-Schioppa)',
+        line: 'Free trade, free capital, fixed rates and national policies cannot last together. Your one money, shared since the 1970s, left no band to attack in 1992–93.',
+      }
+    }
     return standing.nationalCurrency === 0
       ? {
           id: 'triangle',
@@ -308,3 +323,57 @@ export function peakLine(rows: readonly PeakRow[], to: number, ticked: boolean):
     ? `Your reforms spare ${memberName(moved.id)} ${diff} ${diff === 1 ? 'point' : 'points'} of unemployment by ${to}.`
     : `Your reforms cost ${memberName(moved.id)} ${diff} ${diff === 1 ? 'point' : 'points'} of unemployment by ${to}.`
 }
+
+// ---------------------------------------------------------------- figures and reasons (QUESTIONS #58)
+
+/**
+ * A whole percentage with a true minus and a non-breaking space, never "-0 %":
+ * a rate of −0.3 rounds to 0 and reads "0 %" (test round 4 saw "-0 %").
+ */
+export function wholePct(value: number): string {
+  const n = Math.round(value)
+  return `${n < 0 ? '\u2212' : ''}${Math.abs(n)}\u00a0%`
+}
+
+const PART_GAIN: Readonly<Record<keyof ScoreParts, string>> = {
+  prices: 'it held prices down',
+  jobs: 'it saved jobs',
+  output: 'it spared output',
+  trade: 'it added trade',
+  other: 'it kept the union whole',
+}
+
+const PART_LOSS: Readonly<Record<keyof ScoreParts, string>> = {
+  prices: 'the inflation it let in',
+  jobs: 'the jobs it cost',
+  output: 'the output it lost',
+  trade: 'the trade it lost',
+  other: 'what it cost the union',
+}
+
+/**
+ * Why a choice moved the score, in words, from its parts: what it gained most,
+ * and what it cost most if that is worth naming. A choice credited with the
+ * whole score while it took Italy to 21 % jobless (test round 4) now says
+ * both: "It held prices down, worth more than the jobs it cost."
+ */
+export function moverReason(parts: ScoreParts, points: number): string {
+  const entries = (Object.keys(parts) as Array<keyof ScoreParts>).map((key) => ({ key, value: parts[key] }))
+  const gains = entries.filter((e) => e.value > 0).sort((a, b) => b.value - a.value)
+  const losses = entries.filter((e) => e.value < 0).sort((a, b) => a.value - b.value)
+  const up = points >= 0
+  const lead = up ? gains[0] : losses[0]
+  const against = up ? losses[0] : gains[0]
+  if (lead === undefined) return ''
+  const named = (key: keyof ScoreParts, gain: boolean): string => (gain ? PART_GAIN[key] : PART_LOSS[key])
+  // Below a tenth of the lead, the other side is not worth a clause.
+  const weighs = against !== undefined && Math.abs(against.value) >= Math.max(3, 0.1 * Math.abs(lead.value))
+  if (up) {
+    const head = named(lead.key, true)
+    return weighs ? `${capitalise(head)}, worth more than ${named(against!.key, false)}.` : `${capitalise(head)}.`
+  }
+  const cost = PART_LOSS[lead.key]
+  return weighs ? `${capitalise(cost)} outweighed ${PART_GAIN[against!.key].replace(/^it /, 'how it ')}.` : `${capitalise(cost)} weighed most.`
+}
+
+const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)

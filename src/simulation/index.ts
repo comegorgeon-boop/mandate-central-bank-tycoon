@@ -448,13 +448,15 @@ export {
   playBy,
   playEurope,
   previewOf,
+  quietYears,
   remedies,
   scoreOfRun,
+  scorePartsOf,
   standingOf,
   toggleCard,
   voteAt,
 } from './euro/europe.ts'
-export type { EraId, EuropeDecision, EuropeRun, EuropeStop, Preview, ReformCard, StopView, StoryFacts, WeighedChoice } from './euro/europe.ts'
+export type { EraId, EuropeDecision, EuropeRun, EuropeStop, Preview, ReformCard, ScoreParts, StopView, StoryFacts, WeighedChoice } from './euro/europe.ts'
 export {
   FOUNDING_MEMBERS,
   FOUNDING_FIRST_YEAR,
