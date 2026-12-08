@@ -183,7 +183,7 @@ describe('the objective moves once per episode', () => {
         )
         let last = -Infinity
         for (let meeting = 0; meeting < 40; meeting += 1) {
-          if (/objective has moved/.test(readTempo(session).because ?? '')) {
+          if (/no rate removes that cause/.test(readTempo(session).because ?? '')) {
             expect(meeting - last, `${institution} REGIME-${k} at ${meeting}`).toBeGreaterThan(REGIME_MEMORY)
             last = meeting
             fired += 1

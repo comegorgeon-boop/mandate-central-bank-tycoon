@@ -220,6 +220,8 @@
   white-space: nowrap;
 }
 .eu-delta--same { background: transparent; color: var(--color-ink-soft); padding: 1px 0; }
+/* The net change's two parts, side by side: the years' (soft ink) and your hand's (magenta). */
+.eu-parts { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.25rem; }
 
 .eu-proj-line {
   font-family: var(--font-display);

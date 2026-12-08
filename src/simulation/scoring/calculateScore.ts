@@ -380,11 +380,13 @@ export function calculateScore(
     label: string
     raw: number
     explanation: string
+    gist: string
   }[] = [
     {
       id: 'price_stability',
       label: 'Price stability',
       raw: priceRaw,
+      gist: `inflation ${priceRmse.toFixed(1)} pt from ${target.toFixed(1)} % on average`,
       explanation:
         `Inflation sat ${priceRmse.toFixed(2)} points from the ${target.toFixed(1)} % objective on average over the mandate, measured across headline and core.` +
         (supplyRegimeShare > 0.05
@@ -408,12 +410,14 @@ export function calculateScore(
       label: 'Employment and output',
       raw: employmentRaw,
       // A weighted root-mean-square: "a typical meeting" is the plain reading.
+      gist: `jobs and output ${employmentRmse.toFixed(1)} pt from sustainable on average`,
       explanation: `Jobs and output sat ${employmentRmse.toFixed(2)} points from what the economy can sustain, in a typical meeting.`,
     },
     {
       id: 'financial_stability',
       label: 'Financial stability',
       raw: financialRaw,
+      gist: stress < 0.05 ? 'banks and markets quiet throughout' : `stress ${stress.toFixed(1)} pt above quiet on average`,
       explanation:
         // Plain words: the penalty is an excess over quiet levels and has no ceiling.
         stress < 0.05
@@ -429,6 +433,7 @@ export function calculateScore(
       id: 'market_prosperity',
       label: 'Financial market prosperity',
       raw: prosperityRaw,
+      gist: dislocation < 0.5 ? 'valuations within their band' : `valuations ${dislocation.toFixed(1)} pt outside their band on average`,
       explanation:
         `The ${equitySeries?.label ?? 'equity index'} averaged ` +
         `${equityShortfall < 1 ? 'at or above' : `${equityShortfall.toFixed(0)} % below`} ` +
@@ -446,6 +451,7 @@ export function calculateScore(
       id: 'cohesion',
       label: 'Cohesion of the currency area',
       raw: cohesionRaw,
+      gist: `members ${cohesionPenalty.toFixed(1)} pt apart on average`,
       explanation:
         `Members' inflation, jobs and spreads sat ${cohesionPenalty.toFixed(2)} points apart on average` +
         (cohesionCharged < 0.05
@@ -457,12 +463,14 @@ export function calculateScore(
       id: 'anchoring',
       label: 'Expectations anchoring',
       raw: anchoringRaw,
+      gist: `long-run expectations ${anchoringRmse.toFixed(1)} pt from target on average`,
       explanation: `Long-run inflation expectations stayed ${anchoringRmse.toFixed(2)} points from target on average.`,
     },
     {
       id: 'credibility',
       label: 'Credibility and consistency',
       raw: credibilityRaw,
+      gist: `credibility ${averageCredibility.toFixed(0)} of 100 on average`,
       explanation:
         `Credibility averaged ${averageCredibility.toFixed(0)} out of 100` +
         (state.guidance.brokenPromises === 0
@@ -475,6 +483,7 @@ export function calculateScore(
       id: 'shock_response',
       label: 'Response to large shocks',
       raw: shock.raw,
+      gist: shock.episodes === 0 ? 'no big shock to answer' : `${shock.episodes === 1 ? 'one big shock' : `${shock.episodes} big shocks`}, ${shock.raw >= 0.75 ? 'met the textbook way' : shock.raw >= 0.5 ? 'partly met the textbook way' : 'mostly met against the textbook'}`,
       explanation:
         shock.episodes === 0
           ? 'No shock large enough to test the reaction function arrived during this mandate.'
@@ -484,6 +493,7 @@ export function calculateScore(
       id: 'policy_volatility',
       label: 'Policy steadiness',
       raw: volatilityRaw,
+      gist: `the rate moved ${churn.toFixed(1)} pt in all, ${reversals === 1 ? 'one reversal' : `${reversals} reversals`}`,
       explanation:
         `The rate moved ${churn.toFixed(2)} points in all and changed direction ` +
         `${reversals === 1 ? 'once' : `${reversals} times`}; up to ${allowance.toFixed(2)} points of movement cost nothing.`,
@@ -492,6 +502,7 @@ export function calculateScore(
       id: 'completion',
       label: 'Tenure',
       raw: completionRaw,
+      gist: `${state.meetingIndex} of ${state.config.meetingCount} meetings served`,
       explanation:
         outcome.triggered === 'objective_met'
           ? `The objective was reached and held, after ${state.meetingIndex} meetings.`
@@ -518,6 +529,7 @@ export function calculateScore(
         weight,
         contribution: raw * weight,
         explanation: definition.explanation,
+        gist: definition.gist,
       }
     })
 

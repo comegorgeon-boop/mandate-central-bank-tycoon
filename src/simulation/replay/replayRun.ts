@@ -18,6 +18,7 @@ import { readCheer, NO_STREAKS, type Cheer, type CheerStreaks } from '../explain
 import { readBulletin, type Bulletin } from '../explain/bulletin.ts'
 import type { CallOutcome } from '../policy/forecastCall.ts'
 import { evaluateEndConditions } from '../scoring/endConditions.ts'
+import { YEARS_PER_MEETING } from '../config/time.ts'
 import type { DecisionLog, DecisionLogEntry } from './decisionLog.ts'
 import { configFromLog } from './decisionLog.ts'
 
@@ -339,9 +340,24 @@ export function submitMeeting(
         steps,
         resolution.state.timeYears,
         session.state.config.institution,
+        firingTimes(advanced),
       ),
     },
   }
+}
+
+/**
+ * When each logged event fired, on the mandate's clock: the snapshot of the
+ * meeting it was resolved at. The interval wire uses it to tell a delayed
+ * consequence from the event itself (`observation/interval.ts`).
+ */
+function firingTimes(state: SimulationState): Record<string, number> {
+  const times: Record<string, number> = {}
+  for (const record of state.eventLog) {
+    const snapshot = state.history.find((entry) => entry.meetingIndex === record.meetingIndex)
+    times[record.eventId] = snapshot?.timeYears ?? record.meetingIndex * YEARS_PER_MEETING
+  }
+  return times
 }
 
 export type ReplayResult =

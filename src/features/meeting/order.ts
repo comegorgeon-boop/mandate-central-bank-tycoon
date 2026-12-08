@@ -72,7 +72,7 @@ export function tutorOrder(advice: TutorAdvice): MeetingOrder {
   const bp = advice.basisPoints
   const command =
     bp === 0 ? 'Hold the rate.' : `${bp > 0 ? 'Raise' : 'Cut'} the rate by ${Math.abs(bp)} bp.`
-  const goal = `inflation under ${advice.goal.inflationBelow.toFixed(1)} %, unemployment under ${advice.goal.unemploymentBelow.toFixed(1)} %`
+  const goal = `inflation with energy under ${advice.goal.inflationBelow.toFixed(1)} %, unemployment under ${advice.goal.unemploymentBelow.toFixed(1)} %`
   const when =
     advice.meetingsToGoal === null
       ? `It is the shortest road to the goal: ${goal}.`

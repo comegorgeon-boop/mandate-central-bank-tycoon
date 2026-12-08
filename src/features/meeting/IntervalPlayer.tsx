@@ -263,7 +263,14 @@ export function IntervalPlayer({
           arrived.map(({ dispatch, when }, position) => (
             <p key={`${dispatch.eventId}-${position}`} className="bt-wire-item">
               <span className="bt-wire-when">{when}</span>
-              <span>{dispatch.title}</span>
+              {/* A delayed consequence is named as one, dated to the event
+                  itself, so one event never reads as two (round-4 tester:
+                  the same collapse "in February and again in May"). */}
+              <span>
+                {dispatch.aftermath
+                  ? `Still landing: ${dispatch.title}${dispatch.firedAtYears === null ? '' : ` (${calendarLabel(dispatch.firedAtYears)})`}`
+                  : dispatch.title}
+              </span>
             </p>
           ))
         )}

@@ -2,7 +2,7 @@ import type { RunSession } from '../replay/replayRun.ts'
 import { THRESHOLDS } from '../config/thresholds.ts'
 import { promiseHorizon } from '../config/promiseHorizon.ts'
 import { politicalDemand } from '../politics/demands.ts'
-import { scenarioOf } from '../scenarios/scenarios.ts'
+import { inflationTargetFor, scenarioOf } from '../scenarios/scenarios.ts'
 
 /**
  * Not every meeting is a meeting.
@@ -184,9 +184,18 @@ export function readTempo(session: RunSession): TempoReading {
     state.latent.supplyShock > regimeBar &&
     !recent.some((entry) => entry.latent.supplyShock > regimeBar)
   ) {
+    // What moved, in plain words: "the objective has moved" was not
+    // understood (naive tester, round 4: which objective, and where to?).
+    // What actually moves is the weight of the mandate's review
+    // (`SUPPLY_REGIME`: price stability toward anchoring and shock response)
+    // and `objective.ts`'s displaced goal. The goal line at the top and easy's
+    // ending do not move, so the line must not say they do.
+    const target = inflationTargetFor(state.config).toFixed(1)
     return {
       tempo: 'full',
-      because: 'Costs are being pushed from outside demand; the objective has moved.',
+      because:
+        'Costs from outside are pushing prices up, and no rate removes that cause. ' +
+        `Keeping expectations near ${target} % now counts for more; the pace back is yours.`,
     }
   }
 

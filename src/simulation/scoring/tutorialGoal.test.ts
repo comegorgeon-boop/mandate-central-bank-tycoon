@@ -162,7 +162,7 @@ describe('the tutorial goal', () => {
     expect(outcome.status).toBe('completed')
     expect(outcome.triggered).toBe('objective_missed')
     // The summary has to say what was still wrong, not just that time ran out.
-    expect(outcome.summary).toMatch(/inflation at/)
+    expect(outcome.summary).toMatch(/inflation with energy at/)
   })
 
   it('lets a catastrophe outrank the objective', () => {

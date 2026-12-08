@@ -20,6 +20,7 @@ import {
   playBy,
   playEurope,
   previewOf,
+  quietYears,
   remedies,
   roadVerdict,
   rodrik,
@@ -72,6 +73,8 @@ import {
   refusalOfEra,
   signedPct,
   worstOf,
+  wholePct,
+  moverReason,
   type CountryNow,
   type PeakRow,
 } from './europeView.ts'
@@ -99,8 +102,8 @@ const DIFFICULTY_CARDS: readonly { readonly id: Difficulty; readonly name: strin
 
 const cols = (n: number): CSSProperties => ({ ['--cols' as string]: n })
 
-/** A whole percentage, its unit tied to it by a non-breaking space: a lone "%" never wraps. */
-const pct = (value: number): string => `${value.toFixed(0)}\u00a0%`
+/** A whole percentage, its unit tied to it by a non-breaking space: a lone "%" never wraps; never "-0 %". */
+const pct = wholePct
 
 /**
  * The chances of a vote, never 0 % or 100 %: the vote is a draw on them, so a
@@ -346,7 +349,18 @@ function PeakChart({
  * sentence in words, and the country-by-country chart behind a lid that says
  * in a word what the reforms do (the phone's figure cap, test round 4).
  */
-function ProjectionPlate({ rows, horizon, ticked }: { readonly rows: readonly PeakRow[]; readonly horizon: number; readonly ticked: boolean }) {
+function ProjectionPlate({
+  rows,
+  horizon,
+  ticked,
+  scoreGap,
+}: {
+  readonly rows: readonly PeakRow[]
+  readonly horizon: number
+  readonly ticked: boolean
+  /** The ticked reforms' score to 2024 against nothing (negative: better). */
+  readonly scoreGap: number
+}) {
   const worst = [...rows].sort((a, b) => b.yours - a.yours)[0]
   if (worst === undefined) return null
   const gaps = rows.map((r) => Math.round(r.yours - r.other))
@@ -356,7 +370,10 @@ function ProjectionPlate({ rows, horizon, ticked }: { readonly rows: readonly Pe
   const line = !ticked
     ? null
     : moved === undefined || Math.round(Math.abs(moved.yours - moved.other)) === 0
-      ? 'Your reforms do not change the worst slump.'
+      ? // The slump to the horizon is one measure; the run is judged to 2024 (test round 4).
+        Math.abs(scoreGap) < SCORE_STEP
+        ? 'Your reforms do not change the worst slump, nor your Europe by 2024.'
+        : `Your reforms do not change the worst slump, but your Europe does ${scoreGap < 0 ? 'better' : 'worse'} by 2024.`
       : moved.yours < moved.other
         ? `Your reforms spare ${memberName(moved.id)} the most.`
         : `Your reforms hurt ${memberName(moved.id)} the most.`
@@ -488,8 +505,9 @@ function ReformKey({
       {(card.history === true || advised) && (
         <span className="eu-keycap-tags">
           {card.history === true && (
-            <span data-history-mark className="eu-keycap-tag">
-              What history chose
+            // The mark means what history signed: the army history proposed and lost says so (QUESTIONS #58).
+            <span data-history-mark={card.failed === true ? 'failed' : ''} className="eu-keycap-tag">
+              {card.failed === true ? 'History tried it; it failed' : 'What history chose'}
             </span>
           )}
           {advised && (
@@ -556,20 +574,46 @@ function cardOdds(view: StopView, seed: string, card: ReformCard, selected: read
   return { share, figure: `Passes: ${oddsFigure(share)}`, word: oddsWords(share) }
 }
 
+/** What signing nothing leaves: the worst slump to the horizon, and the score to 2024. */
+interface NothingRoad {
+  readonly peak: number
+  readonly score: number
+}
+
+/** A score gap worth a word: the verdict's scale, where easy's adviser beats history by about 50 over a run. */
+const SCORE_STEP = 1
+
 /**
- * Medium's line under a key: what the card does to the worst slump against
- * signing nothing, in words, so five keys do not add five figures to the
- * phone (the odds above it carry the figure).
+ * Medium's line under a key: what the card does against signing nothing, in
+ * words, so five keys do not add five figures to the phone (the odds above it
+ * carry the figure). First the worst slump to the horizon; where that does not
+ * move, the score to 2024, which is what the run is judged on (rules and
+ * deposit insurance move it by 10 points and more and the slump not at all:
+ * every key used to read "as if you signed nothing", test round 4); where
+ * neither moves, what the card changes instead: the peoples' support.
  */
-function projectionLine(view: StopView, run: EuropeRun, card: ReformCard, nothing: number | null): string | null {
+function projectionLine(view: StopView, run: EuropeRun, card: ReformCard, nothing: NothingRoad | null): string | null {
   const to = Math.min(view.stop.year + 4, LAST_YEAR)
   if (to < 1999 || card.kind === 'nothing' || nothing === null) return null
-  const outcome = playEurope(decisionWith(run, { stop: view.stop.id, cards: [card.id] }), to).outcome
-  const worst = worstOf(outcome, Math.max(1999, view.stop.year), to).value
-  const diff = Math.round(worst - nothing)
-  if (diff === 0) return 'Worst slump: as if you signed nothing'
-  const much = Math.abs(diff) >= 3 ? 'much ' : ''
-  return `Worst slump: ${much}${diff < 0 ? 'lower' : 'higher'} than signing nothing`
+  const played = decisionWith(run, { stop: view.stop.id, cards: [card.id] })
+  const worst = worstOf(playEurope(played, to).outcome, Math.max(1999, view.stop.year), to).value
+  const diff = Math.round(worst - nothing.peak)
+  if (diff !== 0) {
+    const much = Math.abs(diff) >= 3 ? 'much ' : ''
+    return `Worst slump: ${much}${diff < 0 ? 'lower' : 'higher'} than signing nothing`
+  }
+  const score = roadVerdict(playEurope(played)) - nothing.score
+  if (Math.abs(score) >= SCORE_STEP) {
+    const much = Math.abs(score) >= 5 * SCORE_STEP ? 'much ' : ''
+    return `Same worst slump; by 2024, ${much}${score < 0 ? 'better' : 'worse'} than signing nothing`
+  }
+  const odds = previewOf(view, [card.id]).odds
+  const support = odds.length === 0 ? 0 : unionSupport({ ...view.state.support, ...Object.fromEntries(odds.map((o) => [o.polity, o.supportAfter])) }) - unionSupport(view.state.support)
+  if (support <= -1) return 'No change in the economy by 2024; it costs support'
+  if (support >= 1) return 'No change in the economy by 2024; it wins support'
+  // A social chapter: some peoples gain, others pay, and the union's average barely moves (QUESTIONS #56).
+  if (odds.some((o) => Math.abs(o.cost) >= 1)) return 'No change in the economy by 2024; it shifts support between peoples'
+  return 'No change the model sees by 2024'
 }
 
 function oddsState(share: number): string {
@@ -619,11 +663,13 @@ function CardsScreen({
     () => (projects ? playEurope(decisionWith(run, { stop: stop.id, cards: [nothingId] }), horizon).outcome : null),
     [projects, run, stop.id, nothingId, horizon],
   )
+  // The score to 2024 if nothing is signed here (and nothing after): what a key's line and the plate measure against.
+  const nothingScore = useMemo(() => (projects ? roadVerdict(playEurope(decisionWith(run, { stop: stop.id, cards: [nothingId] }))) : null), [projects, run, stop.id, nothingId])
   const projections = useMemo(() => {
     if (difficulty !== 'medium') return null
-    const nothing = nothingRoad === null ? null : worstOf(nothingRoad, Math.max(1999, stop.year), horizon).value
+    const nothing = nothingRoad === null || nothingScore === null ? null : { peak: worstOf(nothingRoad, Math.max(1999, stop.year), horizon).value, score: nothingScore }
     return Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card, nothing)]))
-  }, [difficulty, cards, view, run, nothingRoad, stop.year, horizon])
+  }, [difficulty, cards, view, run, nothingRoad, nothingScore, stop.year, horizon])
   const odds = useMemo(
     () => Object.fromEntries(cards.map((card) => [card.id, cardOdds(view, run.seed, card, selected, difficulty)])),
     [cards, view, run.seed, selected, difficulty],
@@ -665,6 +711,11 @@ function CardsScreen({
     () => (yoursRoad === null || nothingRoad === null ? [] : peakRows(yoursRoad, nothingRoad, Math.max(1999, stop.year), horizon, 4)),
     [yoursRoad, nothingRoad, stop.year, horizon],
   )
+  // The ticked reforms against nothing, on the score to 2024 (negative: better).
+  const scoreGap = useMemo(
+    () => (!projects || proposesNothing || nothingScore === null ? 0 : roadVerdict(playEurope(decisionWith(run, { stop: stop.id, cards: selected }))) - nothingScore),
+    [projects, proposesNothing, nothingScore, run, stop.id, selected],
+  )
   const moves = preview.odds.length > 0
   // "Propose nothing" is itself a card, so the empty key says so (judges, wave 3).
   const label = selected.length === 0 ? 'Pick a card, or Propose nothing' : proposesNothing ? 'Propose nothing' : !moves ? 'Confirm' : preview.treaty ? 'Propose the treaty' : 'Propose the law'
@@ -685,7 +736,9 @@ function CardsScreen({
   const shown = difficulty === 'hard' ? pollsOf(view, run.seed, selected) : preview.passes
   // Short: on a phone the reforms are the first thing to act on (judges, wave 3); "Pick one" says the rest.
   const topLine = onlyNothing
-    ? 'Nothing is left to sign: every reform on offer is already in force. Propose nothing, and the years go on.'
+    ? stop.crisis
+      ? 'Every answer on offer is already in force: your Europe meets this crisis with what it built.'
+      : 'Nothing is left to sign: every reform on offer is already in force. Propose nothing, and the years go on.'
     : exclusive.size > 0
       ? 'Sign one or more reforms; under “Pick one”, only one.'
       : 'Sign one or more reforms. Each costs support.'
@@ -696,7 +749,7 @@ function CardsScreen({
         <NowPlate outcome={view.road.outcome} year={stop.year - 1} folded />
       </div>
 
-      {peaks.length > 0 && <ProjectionPlate rows={peaks} horizon={horizon} ticked={!proposesNothing} />}
+      {peaks.length > 0 && <ProjectionPlate rows={peaks} horizon={horizon} ticked={!proposesNothing} scoreGap={scoreGap} />}
 
       <section className="in-plate in-plate--deck in-plate--screws ck-res eu-res" aria-label="Support and the vote" data-reserves="">
         <h2 className="ck-res-title">Support and the vote</h2>
@@ -791,8 +844,20 @@ function CardsScreen({
 
 const REMEDY: Readonly<Record<OnRefusal, { readonly label: string; readonly line: string }>> = {
   abandon: { label: 'Give up', line: 'The treaty is dropped. Nothing changes.' },
-  revote: { label: 'Vote again next year', line: 'With guarantees to those who said no — Ireland voted twice.' },
+  revote: { label: 'Vote again next year', line: 'With guarantees to those who said no.' },
   optOut: { label: 'Grant an opt-out', line: 'The treaty passes; those who said no stay out of it.' },
+}
+
+/**
+ * The second vote's precedent, only once it exists: Denmark on Maastricht
+ * (1992–93), Ireland on Nice (2001–02) and Lisbon (2008–09). "Ireland voted
+ * twice" was offered in 1954 (test round 4).
+ */
+function remedyLine(id: OnRefusal, year: number): string {
+  if (id !== 'revote') return REMEDY[id].line
+  if (year >= 2002) return 'With guarantees to those who said no — Ireland voted twice.'
+  if (year >= 1992) return 'With guarantees to those who said no — Denmark voted twice on Maastricht.'
+  return REMEDY.revote.line
 }
 
 const METHOD: Readonly<Record<string, string>> = { parliament: 'Parliament', referendum: 'Referendum', council: 'Council' }
@@ -845,7 +910,7 @@ function VoteScreen({
             <button key={id} type="button" data-option={id} data-remedy={id} aria-pressed={remedy === id} onClick={() => setRemedy(id)} className="eu-choice">
               <Led state={remedy === id ? 'good' : 'watch'} />
               <span className="eu-choice-name">{REMEDY[id].label}</span>
-              <span className="eu-choice-line">{REMEDY[id].line}</span>
+              <span className="eu-choice-line">{remedyLine(id, stop.year)}</span>
             </button>
           ))}
         </div>
@@ -859,18 +924,30 @@ function VoteScreen({
 
 // ---------------------------------------------------------------- 4. the immediate effect
 
+/** The support the effect screen of a stop reads: before the vote and after it (or the year's, without one). */
+function effectSupport(run: EuropeRun, stop: EuropeStop): { readonly before: number; readonly after: number } {
+  const step = voteAt(run, stop.id)?.step
+  const road = playEurope(run, stop.year)
+  const now = stop.year < 1991 ? (road.founding?.final ?? road.final) : road.final
+  return { before: unionSupport(step?.before.support ?? now.support), after: unionSupport(step?.after.support ?? now.support) }
+}
+
+/** "+2" or "−8": a signed whole number with a true minus. */
+const signedWhole = (n: number): string => `${n > 0 ? '+' : '−'}${Math.abs(n)}`
+
 function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readonly run: EuropeRun; readonly onNext: () => void }) {
   const decision = run.decisions.find((d) => d.stop === stop.id)
   const vote = useMemo(() => voteAt(run, stop.id), [run, stop.id])
   const road = useMemo(() => playEurope(run, stop.year), [run, stop.year])
-  const signed = cardsOf(stop).filter((card) => decision?.cards.includes(card.id) === true)
+  const signed = cardsOf(stop).filter((card) => decision?.cards.includes(card.id) === true && card.kind !== 'nothing')
   const lines: string[] = []
   /** What each signed reform brings, now that it is won: the reward comes first (BRIEF: an immediate reaction). */
   const gains: Array<{ readonly id: string; readonly when: string; readonly brings: string }> = []
   const step = vote?.step
+  const voted = (c: ReformCard): boolean => c.raise !== undefined || c.cap !== undefined || c.found !== undefined || c.adoptsMajority === true || c.social !== undefined
   if (step !== undefined) {
     if (step.passed) {
-      for (const card of signed.filter((c) => c.raise !== undefined || c.cap !== undefined || c.found !== undefined || c.adoptsMajority === true || c.social !== undefined)) {
+      for (const card of signed.filter(voted)) {
         const from = card.effective ?? stop.effective ?? stop.year
         gains.push({ id: card.id, when: card.label.includes(String(from)) ? card.label : from > stop.year + 1 ? `${card.label}, from ${from}` : `${card.label}, in force`, brings: card.brings })
       }
@@ -881,32 +958,48 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
       lines.push('The treaty is dropped.')
     }
   }
-  for (const card of signed) {
-    if (card.refuseEuro !== undefined || card.refuseEntry !== undefined || card.admitAt !== undefined || card.depart !== undefined) lines.push(`${card.label}.`)
-  }
-  if (lines.length === 0 && gains.length === 0) lines.push('Nothing new: Europe goes on as it is.')
-  const now = stop.year < 1991 ? (road.founding?.final ?? road.final) : road.final
-  const before = unionSupport(step?.before.support ?? now.support)
-  const after = unionSupport(step?.after.support ?? now.support)
+  // A card that goes to no vote is decided as soon as it is signed: "Admit them in 2004", "A third
+  // programme", "Let the British decide" were never acknowledged (test round 4).
+  for (const card of signed.filter((c) => !voted(c))) gains.push({ id: card.id, when: `${card.label}: decided`, brings: card.brings })
+  if (lines.length === 0 && gains.length === 0) lines.push('You proposed nothing: Europe meets what comes with what it has.')
+  const { before, after } = effectSupport(run, stop)
+  // What the player last saw: the previous stop's effect screen (the years and a second vote move support in between).
+  const index = run.decisions.findIndex((d) => d.stop === stop.id)
+  const previous = EUROPE_STOPS.find((s) => s.id === run.decisions[index - 1]?.stop)
+  const seen = previous === undefined ? before : effectSupport(run, previous).after
   const standing = standingOf(road)
   const founding = stop.year < 1991 ? (road.founding?.standing ?? null) : null
-  const delta = Math.round(after - before)
+  const mine = Math.round(after - before)
+  const net = Math.round(after - seen)
+  const years = net - mine
+  // The net change since the player last saw the figure, and its two parts (test round 4: "+2 by your choice" under a 75 that became 70).
+  const headline =
+    years === 0 || previous === undefined
+      ? mine === 0
+        ? 'Support holds.'
+        : mine < 0
+          ? `Support falls by ${-mine}.`
+          : `Support rises by ${mine}.`
+      : net === 0
+        ? `Support holds since ${previous.year}.`
+        : `Support ${net < 0 ? 'falls' : 'rises'} by ${Math.abs(net)} since ${previous.year}.`
   return (
     <section data-screen="effect" className="eu-screen">
-      <Top
-        year={String(stop.year)}
-        kicker="What changes now"
-        line={<span data-effect-line>{delta === 0 ? 'Support holds.' : delta < 0 ? `Support falls by ${-delta}.` : `Support rises by ${delta}.`}</span>}
-      />
+      <Top year={String(stop.year)} kicker="What changes now" line={<span data-effect-line>{headline}</span>} />
       <section className="in-plate in-plate--screws eu-plate" aria-label="The support of the peoples, now">
         <span className="in-label">Support of the peoples</span>
         <div className="eu-big">
           <span className="in-num">
-            <Odometer from={before} to={after} decimals={0} />
+            <Odometer from={previous === undefined ? before : seen} to={after} decimals={0} />
           </span>
-          {delta !== 0 && <span className="eu-delta">{`${delta > 0 ? '+' : '−'}${Math.abs(delta)} by your choice`}</span>}
           <Verdict state={after >= 55 ? 'good' : after >= 45 ? 'watch' : 'bad'} word={supportWord(after)} />
         </div>
+        {(mine !== 0 || (years !== 0 && previous !== undefined)) && (
+          <p data-support-parts className="eu-parts">
+            {years !== 0 && previous !== undefined && <span className="eu-delta eu-delta--same">{`${signedWhole(years)} over the years`}</span>}
+            {mine !== 0 && <span className="eu-delta">{`${signedWhole(mine)} by your choice`}</span>}
+          </p>
+        )}
       </section>
       <ul data-effects className="eu-effects">
         {gains.map((gain) => (
@@ -999,6 +1092,12 @@ function foundingName(id: string): string {
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
 
+/** The last year the founding economy is drawn: the founding era's end (QUESTIONS #58). */
+const FOUNDING_SHOWN_TO = 1990
+
+/** Borrowing cost over Germany's, basis points, from which the years' sentence names it (the lid's "nervous"). */
+const NERVOUS_BP = 200
+
 function RunScreen({
   road,
   run,
@@ -1028,15 +1127,23 @@ function RunScreen({
     return vote !== null && vote.year <= to ? vote : null
   }, [run, stopId, to])
 
-  /** One sentence for a year: the worst-hit member, against history. */
+  /** One sentence for a year: the worst-hit member, against history; and a member's borrowing cost when the markets are nervous. */
   const sayAt = (y: number): string => {
     const economy = road.outcome.years.find((e) => e.year === y)
     if (economy !== undefined) {
-      const worst = [...economy.members].filter((m) => m.inArea && m.id !== 'rest').sort((a, b) => b.unemployment - a.unemployment)[0]
+      const inside = economy.members.filter((m) => m.inArea && m.id !== 'rest')
+      const worst = [...inside].sort((a, b) => b.unemployment - a.unemployment)[0]
       const then = record.outcome.years.find((e) => e.year === y)?.members.find((m) => m.id === worst?.id)
-      return worst === undefined ? '' : `${capital(memberName(worst.id))}: ${pct(worst.unemployment)} jobless in your Europe.${then !== undefined ? ` In history: ${pct(then.unemployment)}.` : ''}`
+      const jobs = worst === undefined ? '' : `${capital(memberName(worst.id))}: ${pct(worst.unemployment)} jobless in your Europe.${then !== undefined ? ` In history: ${pct(then.unemployment)}.` : ''}`
+      // Borrowing costs live in words, with their unit, and only when they matter (test round 4: a bare "+0.1").
+      const dear = [...inside].sort((a, b) => b.spread - a.spread)[0]
+      const markets = dear !== undefined && dear.spread >= NERVOUS_BP ? ` ${capital(memberName(dear.id))} borrows at ${(dear.spread / 100).toFixed(1)} points over Germany.` : ''
+      return `${jobs}${markets}`
     }
-    const early = road.founding?.outcome.years.find((e) => e.year === y)
+    // The founding economy is shown to 1990, its calibrated span and the founding era's end: from
+    // 1991 the screen follows the peoples, as a run from Maastricht does, and the euro years' model
+    // takes over in 1999 from the record's positions (test round 4: Spain 1 % in 1998, 10 % in 1999).
+    const early = y <= FOUNDING_SHOWN_TO ? road.founding?.outcome.years.find((e) => e.year === y) : undefined
     if (early !== undefined) {
       const worst = [...early.members].filter((m) => m.member).sort((a, b) => b.unemployment - a.unemployment)[0]
       const then = record.founding?.years.find((e) => e.year === y)?.members.find((m) => m.id === worst?.id)
@@ -1060,11 +1167,17 @@ function RunScreen({
 
   const economy = road.outcome.years.find((y) => y.year === year)
   const past = record.outcome.years.find((y) => y.year === year)
-  // Before the euro, the founding economy: unemployment and inflation, member by member.
-  const early = economy === undefined && road.founding !== null ? road.founding.outcome.years.find((y) => y.year === year) : undefined
+  // Before the euro, the founding economy: unemployment and inflation, member by member (to 1990).
+  const early = economy === undefined && road.founding !== null && year <= FOUNDING_SHOWN_TO ? road.founding.outcome.years.find((y) => y.year === year) : undefined
   const earlyPast = early === undefined ? undefined : record.founding?.years.find((y) => y.year === year)
   const support = (year < 1991 && road.founding !== null ? road.founding.support : road.support).find((s) => s.year === year + 1)?.support ?? {}
-  const event = EUROPE_STOPS.filter((s) => s.year <= year && s.year > from).at(-1)
+  // What these years lived in place of the stops this road skipped. A skipped stop's own moment is
+  // history's: "The EMS crisis… the pound and the lira" where one money had run since 1972 (test round 4).
+  const quiet = useMemo(() => quietYears(run, from, to), [run, from, to])
+  const event = quiet.filter((q) => q.year <= year).at(-1)
+  // Britain inside your currency is not in the euro years' model: said, not silently dropped (test round 4).
+  const britainUnseen =
+    economy !== undefined && road.final.members.includes('uk') && standingOf(road).nationalCurrency === 0 && !road.final.optOuts.some((o) => o.polity === 'uk' && o.lever === 'nationalCurrency')
 
   return (
     <section data-screen="run" data-run-year={year} className="eu-wide">
@@ -1077,7 +1190,7 @@ function RunScreen({
             </span>
           </h1>
           <p data-story-line className="eu-stage-line">
-            {event !== undefined ? `${event.title}. ${event.moment}` : 'Your Europe, as you built it.'}
+            {event === undefined ? 'Your Europe, as you built it.' : event.year === year ? event.line : `${event.line.replace(/\.$/, '')} (${event.year}).`}
           </p>
         </header>
         <div className="in-plate eu-stage-plate">
@@ -1136,7 +1249,7 @@ function RunScreen({
                   <span className="eu-swatch eu-swatch--jobs" aria-hidden="true" /> Unemployment
                 </span>
                 <span>
-                  <span className="eu-swatch eu-swatch--borrow" aria-hidden="true" /> Borrowing cost
+                  <span className="eu-swatch eu-swatch--infl" aria-hidden="true" /> Inflation
                 </span>
                 {past !== undefined && (
                   <span>
@@ -1154,12 +1267,14 @@ function RunScreen({
                       <span className="eu-country">{rowName(profile.name)}</span>
                       <span className="eu-run-bars">
                         <Bar tone="jobs" value={m.unemployment} max={30} mark={then?.unemployment} text={pct(m.unemployment)} />
-                        <Bar thin tone="borrow" value={Math.max(0, m.spread) / 100} max={10} text={`+${(Math.max(0, m.spread) / 100).toFixed(1)}`} />
+                        {/* The same two readings as the founding years': the chart no longer swaps inflation for an unlabelled "+0.1". */}
+                        <Bar thin tone="infl" value={Math.max(0, m.inflation)} max={20} text={pct(m.inflation)} />
                       </span>
                     </li>
                   )
                 })}
               </ul>
+              {britainUnseen && <p className="eu-note">Britain shares your money, but the euro years’ model does not follow its economy.</p>}
             </>
           )}
         </div>
@@ -1233,19 +1348,22 @@ function RecapScreen({
     () => (founding === null ? null : foundingRecap(founding.outcome, historyOn(run.seed, 1950).founding ?? founding.outcome, founding.standing)),
     [founding, run.seed],
   )
+  // One money signed before 1991: the recaps after it follow that road, not the record's (QUESTIONS #58).
+  const oneMoneyEarly = road.founding?.standing.policy.money === 'single'
   const striking =
     early !== null
       ? early
       : era === 'maastricht'
       ? {
-          text:
-            standing.nationalCurrency === 0
+          text: oneMoneyEarly
+            ? `Your Europe enters 1999 with the one money it has shared since the 1970s, ${PEOPLES[supportWord(support)] ?? 'its peoples divided'}.`
+            : standing.nationalCurrency === 0
               ? `Your Europe enters 1999 with one money, ${PEOPLES[supportWord(support)] ?? 'its peoples divided'}.`
               : `Your Europe enters 1999 without one money, ${PEOPLES[supportWord(support)] ?? 'its peoples divided'}.`,
           good: support >= 55,
         }
       : strikingLine(road.outcome, record, from, to)
-  const later = useMemo(() => theoryOfEra(era, road.outcome, standing), [era, road.outcome, standing])
+  const later = useMemo(() => theoryOfEra(era, road.outcome, standing, new Set(), oneMoneyEarly), [era, road.outcome, standing, oneMoneyEarly])
   const theory = early?.theory ?? later
   // A failure says why: its chain of causes, each with the theory that predicted it.
   // A proposal finally refused says why too, and comes first.
@@ -1388,7 +1506,7 @@ function FinalScreen({
     // A mechanism the chain above already told, with its country and figure, is not told again (QUESTIONS #55).
     const named = new Set<LessonId>(lessonsInChain(why))
     for (const era of ['maastricht', 'euro', 'future'] as const) {
-      const theory = theoryOfEra(era, road.outcome, standing, named)
+      const theory = theoryOfEra(era, road.outcome, standing, named, road.founding?.standing.policy.money === 'single')
       if (theory === null || out.some((l) => l.id === theory.id)) continue
       // The trinity is named once: the founding era's realignments or attacks already did.
       if (theory.id === 'triangle' && out.some((l) => l.id === 'realignments' || l.id === 'quartet')) continue
@@ -1407,8 +1525,11 @@ function FinalScreen({
     return Math.max(1, Math.round(history.score - (roadVerdict(adviser) + (adviser.founding?.verdict ?? 0))))
   }, [run.seed, start, history.score])
   const scale = `0 is history’s road; easy’s adviser scores about +${adviserGap}.`
+  // "As good as the adviser" beside +130 against the adviser's +47 undersold the run (test round 4).
   const band =
-    gap >= adviserGap * 0.9
+    gap > adviserGap * 1.1
+      ? 'Better than the adviser'
+      : gap >= adviserGap * 0.9
       ? 'As good as the adviser'
       : gap >= 0
         ? 'Better than history'
@@ -1535,6 +1656,12 @@ function FinalScreen({
             <ul className="eu-lead">
               <Mover mover={leader} lead />
             </ul>
+            {/* What it gained, and what it cost: a choice credited with the whole score while Italy's jobless doubled said only the gain (test round 4). */}
+            {moverReason(leader.parts, leader.points) !== '' && (
+              <p data-mover-why className="text-sm text-ink">
+                {moverReason(leader.parts, leader.points)}
+              </p>
+            )}
             {others.length > 0 && (
               <details data-more-movers open={roomy || undefined} className="ck-fold eu-fold--inner text-sm">
                 <summary>

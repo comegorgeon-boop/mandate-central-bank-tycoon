@@ -26,6 +26,7 @@ import {
 import { LEVERS } from './architecture.ts'
 import type { MoneyRegime } from './founding.ts'
 import { HISTORY_1990 } from './foundingRoad.ts'
+import { admitted } from './strategies.ts'
 import { HISTORICAL_SHOCKS, LAST_YEAR, inForce, runHistory, type HistoryMemberId } from './history.ts'
 import {
   BEFORE_MAASTRICHT,
@@ -61,6 +62,12 @@ export interface ReformCard {
   readonly costs: string
   /** What history chose at this stop. */
   readonly history?: true
+  /**
+   * History proposed it and it failed (the defence community, 1954): the
+   * record still plays it, but the screen must not mark it as what history
+   * signed (QUESTIONS #58).
+   */
+  readonly failed?: true
   /** Levers raised to at least these levels. */
   readonly raise?: Partial<Record<Lever, number>>
   /** Levers brought down to at most these levels (the euro is `nationalCurrency: 0`). */
@@ -153,6 +160,13 @@ export interface EuropeStop {
   readonly when?: (facts: StoryFacts) => boolean
   /** The moment as this road lives it, where the record's would contradict the player's choices. */
   readonly momentOn?: (facts: StoryFacts) => string
+  /**
+   * When the stop is not played on this road, what this road lived instead
+   * that year, in one sentence (the years' screen says it), or null to say
+   * nothing. A skipped stop's own moment is history's, and false here: the
+   * EMS crisis where one money has run since 1972 (QUESTIONS #58).
+   */
+  readonly skippedOn?: (facts: StoryFacts) => string | null
   readonly cards: readonly ReformCard[]
   /** Easy's adviser: what to sign here (part 7). */
   readonly adviser: readonly string[]
@@ -235,8 +249,9 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     historyRefusal: 'abandon',
     // A government above the nations already signed in 1950: no army to propose.
     when: (f) => !f.political,
+    skippedOn: (f) => (f.political ? 'A European government already stands: there is no army to vote on.' : null),
     cards: [
-      { id: 'army', label: 'A European army and political community', brings: 'One army, one assembly, the start of a European government.', costs: 'The most sovereignty of all, nine years after the war.', history: true, found: { political: true }, kind: 'union' },
+      { id: 'army', label: 'A European army and political community', brings: 'One army, one assembly, the start of a European government.', costs: 'The most sovereignty of all, nine years after the war.', history: true, failed: true, found: { political: true }, kind: 'union' },
       { id: 'nato', label: 'Rearm Germany inside NATO', brings: 'Security from the Americans; no sovereignty given to Europe.', costs: 'Europe’s defence stays national, under an American umbrella.' },
     ],
     adviser: [],
@@ -287,6 +302,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     crisis: true,
     // Majority voting already stands (a government above the nations brings it): no veto left to fight over.
     when: (f) => !f.majority,
+    skippedOn: (f) => (f.majority ? 'Majority voting already stands: there is no veto left to fight over.' : null),
     cards: [
       { id: 'veto', label: 'Keep the veto', brings: 'France returns; no country is ever outvoted.', costs: 'Every decision needs all; the market stalls for twenty years.', history: true, group: 'voting' },
       { id: 'majority', label: 'Vote by majority, as the treaty says', brings: 'Ordinary laws pass without unanimity.', costs: 'A country can be outvoted on what it cares about.', adoptsMajority: true, found: { adoptsMajority: true }, group: 'voting' },
@@ -337,6 +353,13 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     year: 1979,
     title: 'The European Monetary System',
     moment: 'A second oil shock. Inflation is in double digits from Rome to London.',
+    // One money with its own central bank: no national inflation runs on its own; Britain may not be in.
+    momentOn: (f) =>
+      f.money === 'single'
+        ? 'A second oil shock. Prices jump in every member, and one central bank answers for all.'
+        : isIn(f, 'uk')
+          ? 'A second oil shock. Inflation is in double digits from Rome to London.'
+          : 'A second oil shock. Inflation is in double digits from Rome to Dublin.',
     record: 'History chose a band anchored, in fact, on the German mark, and let Greece in (1981).',
     era: 'founding',
     crisis: true,
@@ -361,7 +384,9 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     historyRefusal: 'revote',
     cards: [
       { id: 'market', label: 'The single market by 1993', brings: 'No more frontiers inside: Cecchini’s gains.', costs: 'Majority voting on the market’s laws.', history: true, found: { trade: 4, marketMajority: true }, parliamentary: true },
-      { id: 'capital', label: 'Free capital from 1990', brings: 'Savings go where they earn most.', costs: 'Fixed rates and free capital: the band can be attacked.', history: true, found: { capitalFree: true }, effective: 1990 },
+      { id: 'capital', label: 'Free capital from 1990', brings: 'Savings go where they earn most.', costs: 'Fixed rates and free capital: the band can be attacked.', history: true, found: { capitalFree: true }, effective: 1990, when: noMoneyYet },
+      // One money already: there is no band to attack, but savings can still run from a member in trouble.
+      { id: 'capital-one', label: 'Free capital from 1990', brings: 'Savings go where they earn most.', costs: 'Savings can flee a member that falters.', history: true, found: { capitalFree: true }, effective: 1990, when: (f) => !noMoneyYet(f) },
       { id: 'competition', label: 'Police competition from Brussels', brings: 'Mergers and state aid answer to the Commission: no national champion is shielded from the market.', costs: 'A government can no longer save its own firms.', history: true, found: { competition: true }, effective: 1990, group: 'industry' },
       // Airbus's road made the rule: governments keep their aid and build champions together (QUESTIONS #56).
       { id: 'champions', label: 'Build European champions', brings: 'Governments keep their aid and merge firms into giants, as they did for Airbus.', costs: 'Shielded champions: the market loses the gain that competition brings.', found: { champions: true }, effective: 1990, group: 'industry' },
@@ -402,6 +427,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     moment: 'The pound and the lira are forced out of the band. Speculators test the franc.',
     // One money signed before 1991: there is no band left to attack.
     when: (f) => f.money !== 'single',
+    skippedOn: (f) => (f.money === 'single' ? 'No band to attack: the members have shared one money since the 1970s.' : null),
     momentOn: (f) =>
       f.money === 'float'
         ? 'The currencies float, and speculators bet against the single-currency plan.'
@@ -456,6 +482,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
     requiresEuro: true,
     // One money since the 1970s: every member is already in it, nobody enters.
     when: noMoneyYet,
+    skippedOn: (f) =>
+      !noMoneyYet(f) ? 'Nobody has to enter: every member already shares the one money.' : !f.euro ? 'No single currency was signed: each country keeps its own money.' : null,
     cards: [
       { id: 'eleven', label: 'All eleven', brings: 'A large market with one money.', costs: 'Very different economies on one rate.', history: true, group: 'entry', when: (f) => isIn(f, 'es') && isIn(f, 'pt') },
       { id: 'all', label: 'Every candidate', brings: 'A large market with one money.', costs: 'Very different economies on one rate.', history: true, group: 'entry', when: (f) => !(isIn(f, 'es') && isIn(f, 'pt')) },
@@ -473,6 +501,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     // Greece kept waiting in 1979 never joined the union: it cannot ask for the euro.
     // With one money since the 1970s, Greece has shared it since it joined.
     when: (f) => isIn(f, 'gr') && noMoneyYet(f),
+    skippedOn: (f) => (!isIn(f, 'gr') ? 'Greece, kept out of the union, does not ask for the currency.' : null),
     record: 'History admitted Greece.',
     era: 'euro',
     crisis: false,
@@ -511,6 +540,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     crisis: false,
     // Its rules are majority voting: where it already stands, there is nothing left to put.
     when: (f) => !f.majority,
+    skippedOn: (f) => (f.majority ? 'Majority voting already stands: no Constitution is needed to bring it.' : null),
     cards: [
       { id: 'constitution', label: 'The Constitution', brings: 'Majority voting, a president, a foreign minister.', costs: 'It goes to the peoples, who may say no.', history: true, adoptsMajority: true, group: 'treaty' },
       { id: 'modest', label: 'A modest treaty', brings: 'The same voting rules, through the parliaments.', costs: 'Decided over the peoples’ heads.', adoptsMajority: true, parliamentary: true, group: 'treaty' },
@@ -585,6 +615,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     moment: 'Greece refuses the cuts in a referendum. Banks close.',
     // Only where Greece is in the euro: kept out in 2001, never admitted, or already gone, there is no Grexit to decide.
     when: (f) => f.inEuro.includes('gr'),
+    skippedOn: (f) => (f.euro && isIn(f, 'gr') && !f.inEuro.includes('gr') ? 'Greece is outside the currency: there is no Grexit to decide.' : null),
     record: 'History agreed a third programme; Greece stayed.',
     era: 'euro',
     crisis: true,
@@ -605,6 +636,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
     crisis: false,
     ukStrained: true,
     when: (f) => isIn(f, 'uk'),
+    // Played only where British support has collapsed: elsewhere, there is no referendum to call.
+    skippedOn: (f) => (isIn(f, 'uk') ? 'British support holds: London calls no referendum on leaving.' : null),
     cards: [
       { id: 'wait', label: 'Let the British decide', brings: 'No new demand on a sceptical people.', costs: 'The vote may go either way.', history: true },
     ],
@@ -623,6 +656,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
       { id: 'ngeu', label: 'A recovery fund', brings: 'Common borrowing, spent where the damage is worst.', costs: 'The first common debt: a precedent the North fears.', history: true, raise: { commonDebt: 1 } },
       { id: 'eurobonds', label: 'Permanent common debt', brings: 'A safe European bond for good.', costs: 'Each answers for the others’ debts, for good.', raise: { commonDebt: 2 } },
       { id: 'budget', label: 'A federal budget', brings: 'Money flows to the next slump on its own.', costs: 'A tax power in Brussels, asked of the peoples.', raise: { federalBudget: 1 } },
+      // The crisis's own answer where loans for jobs already stand: make them automatic (QUESTIONS #58).
+      { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'This slump and the next are cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 } },
     ],
     adviser: ['sure', 'ngeu'],
   },
@@ -950,6 +985,25 @@ function shown(view: StopView): boolean {
   return true
 }
 
+/**
+ * What the years between two decisions lived in place of the stops this road
+ * skipped (`EuropeStop.skippedOn`), in order: the years' screen says these,
+ * never a skipped stop's own moment, which is history's (QUESTIONS #58).
+ * Every stop between the last decision and the next stop was skipped.
+ */
+export function quietYears(run: EuropeRun, from: number, to: number): ReadonlyArray<{ readonly year: number; readonly title: string; readonly line: string }> {
+  const decided = new Set(run.decisions.map((d) => d.stop))
+  const out: Array<{ year: number; title: string; line: string }> = []
+  for (const stop of STOPS) {
+    if (stop.year <= from || stop.year > to || stop.year < startOf(run) || decided.has(stop.id) || stop.skippedOn === undefined) continue
+    const view = viewAt(run, stop)
+    if (shown(view)) continue
+    const line = stop.skippedOn(view.facts)
+    if (line !== null) out.push({ year: stop.year, title: stop.title, line })
+  }
+  return out
+}
+
 /** The next stop to decide, or null when every stop up to 2024 is behind. */
 export function nextStop(run: EuropeRun): StopView | null {
   const decided = new Set(run.decisions.map((d) => d.stop))
@@ -1013,7 +1067,9 @@ export function previewOf(view: StopView, ids: readonly string[]): Preview {
       view.state.members.map((id) => ({ polity: id, cost: foundingCost(view.state, id, view.founding!, move) })),
       { ...kind, parliamentary: cards.some((c) => c.parliamentary === true) },
     )
-    return { to, foundingTo: after, treaty: kind.treaty, odds, passes: odds.reduce((p, o) => p * o.odds, 1) }
+    // The same rule the vote counts with: under majority voting a law passes over a government's no.
+    // The product of the odds read "<5 %" on laws a federal Europe then passed (QUESTIONS #58).
+    return { to, foundingTo: after, treaty: kind.treaty, odds, passes: chanceOfPassing(view.state, odds, kind.treaty) }
   }
   const to = applyCards(view.standing, cards)
   const adoptsMajority = cards.some((c) => c.adoptsMajority === true)
@@ -1105,6 +1161,33 @@ export function scoreOfRun(run: EuropeRun): number {
   return roadVerdict(result) + (result.founding?.verdict ?? 0)
 }
 
+/** Where a run's score comes from, each part on the score's scale (lower is better). */
+export interface ScoreParts {
+  /** Output lost below potential. */
+  readonly output: number
+  /** Half the unemployment above each country's structural rate. */
+  readonly jobs: number
+  /** Half the inflation above target. */
+  readonly prices: number
+  /** Less what integration and the currency add in trade (and in new members). */
+  readonly trade: number
+  /** The rest: exits, a breakup, the sovereignty a road ends on. */
+  readonly other: number
+}
+
+/** The run's score taken apart: the parts add up to `scoreOfRun`. */
+export function scorePartsOf(run: EuropeRun): ScoreParts {
+  const result = playEurope(run)
+  const early = result.founding?.outcome
+  const euro = result.outcome
+  const output = (early?.outputLost ?? 0) + euro.outputLost
+  const jobs = 0.5 * ((early?.excessUnemployment ?? 0) + euro.excessUnemployment)
+  const prices = 0.5 * ((early?.inflationCost ?? 0) + euro.inflationCost)
+  const trade = -(early?.tradeGain ?? 0) - euro.tradeGain - admitted(euro)
+  const total = roadVerdict(result) + (result.founding?.verdict ?? 0)
+  return { output, jobs, prices, trade, other: total - output - jobs - prices - trade }
+}
+
 /** One of the player's choices, weighed against history's at the same stop. */
 export interface WeighedChoice {
   readonly stop: EuropeStop
@@ -1112,6 +1195,12 @@ export interface WeighedChoice {
   readonly cards: readonly ReformCard[]
   /** Points against history this choice earned (negative: it cost them), the rest of the run kept. */
   readonly points: number
+  /**
+   * The same points, part by part (positive: this choice did better there
+   * than history's would have). They add up to `points`: a choice that held
+   * prices down and cost jobs says both (QUESTIONS #58).
+   */
+  readonly parts: ScoreParts
 }
 
 const sameCards = (a: readonly string[], b: readonly string[]): boolean => {
@@ -1127,6 +1216,7 @@ const sameCards = (a: readonly string[], b: readonly string[]): boolean => {
  */
 export function weightiestChoices(run: EuropeRun, limit = 3): WeighedChoice[] {
   const mine = scoreOfRun(run)
+  const mineParts = scorePartsOf(run)
   const weighed: WeighedChoice[] = []
   run.decisions.forEach((decision, index) => {
     const stop = stopById(decision.stop)
@@ -1136,8 +1226,16 @@ export function weightiestChoices(run: EuropeRun, limit = 3): WeighedChoice[] {
     if (sameCards(decision.cards, record.cards)) return
     const swapped: EuropeRun = { ...run, decisions: run.decisions.map((d, j) => (j === index ? record : d)) }
     const points = scoreOfRun(swapped) - mine
+    const theirs = scorePartsOf(swapped)
+    const parts: ScoreParts = {
+      output: theirs.output - mineParts.output,
+      jobs: theirs.jobs - mineParts.jobs,
+      prices: theirs.prices - mineParts.prices,
+      trade: theirs.trade - mineParts.trade,
+      other: theirs.other - mineParts.other,
+    }
     const cards = picked(stop, decision.cards).filter((c) => c.kind !== 'nothing')
-    weighed.push({ stop, cards: cards.length === 0 ? [NOTHING] : cards, points })
+    weighed.push({ stop, cards: cards.length === 0 ? [NOTHING] : cards, points, parts })
   })
   return weighed
     .filter((w) => Math.abs(w.points) >= 0.5)

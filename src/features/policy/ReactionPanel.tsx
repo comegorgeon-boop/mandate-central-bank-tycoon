@@ -71,7 +71,12 @@ export function ReactionPanel({
   readonly onContinue: () => void
 }) {
   const reaction = useMemo(() => buildReaction(before, onTheDay), [before, onTheDay])
-  const verdict = useMemo(() => meetingVerdict(before, current, config), [before, current, config])
+  const toneWords = useMemo(() => verdictWords(before, current, config), [before, current, config])
+  // Both figures held inside their landing zones is a good meeting, not a
+  // mixed one: the tag says "both on target", and an amber lamp beside it
+  // would contradict it.
+  const judged = useMemo(() => meetingVerdict(before, current, config), [before, current, config])
+  const verdict: MeetingVerdict = judged === 'mixed' && toneWords.endsWith('on target') ? 'better' : judged
   const { moved, still } = splitTape(reaction.items)
   const coreBefore = before.indicators.core_inflation?.value ?? null
   const coreNow = current.indicators.core_inflation?.value ?? null
@@ -85,7 +90,6 @@ export function ReactionPanel({
 
   const held = coreNow !== null && coreBefore !== null && Math.abs(coreNow - coreBefore) < 0.05
   const tone = VERDICT[verdict]
-  const toneWords = useMemo(() => verdictWords(before, current, config), [before, current, config])
   const markets = useMemo(() => biggestMoves(before, onTheDay, config.institution), [before, onTheDay, config.institution])
   const voted = vote.ballots.length > 0 && vote.headline !== null
 
@@ -115,11 +119,17 @@ export function ReactionPanel({
           <p className="in-effect-line">
             {fork === null
               ? 'Prices and jobs answer over the next meetings.'
-              : marketsOnly || (figure === null && held)
-                ? 'Markets moved today. Prices and jobs take months to follow: that is the lag.'
-                : figure === null
-                  ? `${fork.headline}: that is the lag.`
-                  : `Your policy: ${figure.series} ${fmt(Math.abs(figure.value))} ${figure.unit} ${figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing.`}
+              : figure !== null
+                ? `Your policy: ${figure.series} ${fmt(Math.abs(figure.value))} ${figure.unit} ${figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing.`
+                : !held && coreNow !== null && coreBefore !== null
+                  ? // The big figure moved, but not because of you: the same
+                    // shocks replayed without your decisions moved it as much.
+                    // Say whose move it is rather than deny it (naive tester,
+                    // round 4: "4.0 % down from 4.6" then "prices have not yet").
+                    `That ${coreNow > coreBefore ? 'rise' : 'fall'} is the economy's own: ${fork.headline.charAt(0).toLowerCase()}${fork.headline.slice(1)}. That is the lag.`
+                  : marketsOnly
+                    ? 'Markets moved today. Prices and jobs take months to follow: that is the lag.'
+                    : `${fork.headline}: that is the lag.`}
           </p>
 
           {banked !== null && (

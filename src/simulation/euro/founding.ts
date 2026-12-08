@@ -361,23 +361,35 @@ export function runFounding(choices: FoundingChoices = HISTORICAL_FOUNDING, last
   const away = (r: number, yours: number): number => r + EFFECT_GAIN * (yours - r)
   return {
     ...raw,
-    years: raw.years.map((year, index) => ({
-      ...year,
-      members: year.members.map((m): FoundingMemberYear => {
-        const r = past.years[index]?.members.find((candidate) => candidate.id === m.id)
-        if (r === undefined) return m
-        return {
-          ...m,
-          income: Math.max(0.05, away(r.income, m.income)),
-          growth: away(r.growth, m.growth),
-          outputGap: away(r.outputGap, m.outputGap),
-          unemployment: jobless(away(r.unemployment, m.unemployment)),
-          inflation: away(r.inflation, m.inflation),
-          tradeGain: away(r.tradeGain, m.tradeGain),
-          transfer: away(r.transfer, m.transfer),
-        }
-      }),
-    })),
+    years: raw.years.map((year, index) => {
+      // Inside one money, prices are the common bank's, plus what each member's own wages add.
+      // The bank's departure from the record is the lever and is enlarged; a member's distance
+      // from it is the model's own, not doubled from a national rate it no longer has.
+      // (Doubled from Britain's 1970s inflation, one money with an independent bank read
+      // −7 % in Britain and −11 % in Greece: QUESTIONS #58.)
+      const shared = year.year >= 1972 && year.policy.money === 'single'
+      const bank = year.members.find((candidate) => candidate.id === 'de')
+      const bankPast = past.years[index]?.members.find((candidate) => candidate.id === 'de')
+      const commonPrices = shared && bank !== undefined && bankPast !== undefined ? away(bankPast.inflation, bank.inflation) : null
+      return {
+        ...year,
+        members: year.members.map((m): FoundingMemberYear => {
+          const r = past.years[index]?.members.find((candidate) => candidate.id === m.id)
+          if (r === undefined) return m
+          const inflation = commonPrices !== null && bank !== undefined && m.member ? commonPrices + (m.inflation - bank.inflation) : away(r.inflation, m.inflation)
+          return {
+            ...m,
+            income: Math.max(0.05, away(r.income, m.income)),
+            growth: away(r.growth, m.growth),
+            outputGap: away(r.outputGap, m.outputGap),
+            unemployment: jobless(away(r.unemployment, m.unemployment)),
+            inflation,
+            tradeGain: away(r.tradeGain, m.tradeGain),
+            transfer: away(r.transfer, m.transfer),
+          }
+        }),
+      }
+    }),
     outputLost: Math.max(0, away(past.outputLost, raw.outputLost)),
     excessUnemployment: Math.max(0, away(past.excessUnemployment, raw.excessUnemployment)),
     inflationCost: Math.max(0, away(past.inflationCost, raw.inflationCost)),

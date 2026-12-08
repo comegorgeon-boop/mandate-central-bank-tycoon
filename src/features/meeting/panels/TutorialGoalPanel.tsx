@@ -75,7 +75,7 @@ export function TutorialGoalPanel({
 
       <ul className="mt-2">
         <Row
-          label="Inflation"
+          label="Inflation with energy"
           value={progress.inflation}
           bar={progress.inflationBelow}
           unit="%"

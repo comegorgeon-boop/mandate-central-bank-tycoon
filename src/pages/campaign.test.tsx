@@ -412,10 +412,12 @@ function stateAt(phase: string, run: EuropeRun, recapped: readonly string[] = []
 
 describe('round 4: what a naive tester tripped on', () => {
   it('a stop with nothing left to sign says so, and its one key proposes nothing', () => {
-    const seed = Array.from({ length: 60 }, (_, i) => `r4-${i}`).find((s) => testerRun(s, 'pandemic').onlyNothing)
+    // 2024, not 2020: the pandemic now always has its own answer left, permanent reinsurance (QUESTIONS #58).
+    const seed = Array.from({ length: 60 }, (_, i) => `r4-${i}`).find((s) => testerRun(s, 'draghi').onlyNothing)
     expect(seed).toBeDefined()
+    expect(testerRun(seed!, 'pandemic').onlyNothing).toBe(false)
     globalThis.localStorage.setItem('mandate.campaign.difficulty', 'medium')
-    stateAt('cards', testerRun(seed!, 'pandemic').run, ['founding', 'maastricht'])
+    stateAt('cards', testerRun(seed!, 'draghi').run, ['founding', 'maastricht', 'euro', 'future'])
     open()
     expect(q('[data-only-nothing]')).not.toBeNull()
     expect(q('[data-story-line]')?.textContent).toMatch(/Nothing is left to sign/)
@@ -489,3 +491,69 @@ describe('round 4: what a naive tester tripped on', () => {
     expect(q('[data-stop]')?.getAttribute('data-stop')).toBe('schuman')
   }, 30_000)
 })
+
+/** The fourth naive tester's saved road (QUESTIONS #58), to the stop named. */
+const ROUND4: readonly EuropeDecision[] = [
+  { stop: 'schuman', cards: ['coal'] },
+  { stop: 'edc', cards: ['army'], onRefusal: 'revote' },
+  { stop: 'rome', cards: ['common-market', 'with-britain'] },
+  { stop: 'cap', cards: ['aids'] },
+  { stop: 'werner', cards: ['currency-bank'] },
+  { stop: 'snake', cards: ['nothing'] },
+  { stop: 'monetary-system', cards: ['nothing'] },
+  { stop: 'single-act', cards: ['capital', 'champions'] },
+  { stop: 'maastricht', cards: ['cohesion'] },
+  { stop: 'pact', cards: ['mobility', 'social'] },
+  { stop: 'east', cards: ['widen', 'funds'] },
+]
+const round4 = (through: string): EuropeRun => ({ seed: '2R98-Q6T5', start: 1950, decisions: ROUND4.slice(0, ROUND4.findIndex((d) => d.stop === through) + 1) })
+
+describe('round 4 again: Build Europe after the fourth naive tester', () => {
+  it('a reload remembers that the 1950–1990 recap was seen', () => {
+    stateAt('run', round4('pact'), ['founding', 'maastricht'])
+    open()
+    click('[data-skip]')
+    // Before, "founding" was dropped on load and the recap came back at nearly every "Next stop".
+    expect(phase()).toBe('moment')
+  }, 30_000)
+
+  it('the years after 1992 on a one-money road say what it lived, not the EMS crisis', () => {
+    stateAt('run', round4('maastricht'), ['founding'])
+    open()
+    let seen = ''
+    for (let guard = 0; guard < 10 && phase() === 'run'; guard += 1) {
+      seen += ` ${q('[data-story-line]')?.textContent ?? ''}`
+      if (q('[data-next-year]') === null) break
+      click('[data-next-year]')
+    }
+    expect(seen).not.toMatch(/pound|lira|forced out of the band/)
+    expect(seen).toMatch(/No band to attack/)
+  }, 30_000)
+
+  it('a card that goes to no vote is acknowledged on the next screen', () => {
+    stateAt('effect', round4('east'), ['founding', 'maastricht'])
+    open()
+    expect(q('[data-gain="widen"]')?.textContent).toMatch(/Admit them in 2004: decided/)
+    expect(document.body.textContent).not.toMatch(/Nothing new/)
+  }, 30_000)
+
+  it('the support after a choice gives its net change since the last screen, and both parts', () => {
+    stateAt('effect', round4('rome'), [])
+    open()
+    // 1954's screen showed about 75; the second vote of 1955 and the years took it to 68, Rome added 2.
+    expect(q('[data-effect-line]')?.textContent).toMatch(/^Support falls by \d+ since 1954\.$/)
+    expect(q('[data-support-parts]')?.textContent).toMatch(/−\d+ over the years/)
+    expect(q('[data-support-parts]')?.textContent).toMatch(/\+2 by your choice/)
+  }, 30_000)
+
+  it('the army history lost is not marked as what history chose, and 1954 offers no Irish precedent', () => {
+    globalThis.localStorage.setItem('mandate.campaign.difficulty', 'medium')
+    stateAt('cards', round4('schuman'), [])
+    open()
+    expect(q('[data-option="army"] [data-history-mark]')?.textContent).toBe('History tried it; it failed')
+    click('[data-option="army"]')
+    click('[data-primary]')
+    if (phase() === 'vote' && all('[data-remedy]').length > 0) expect(document.body.textContent).not.toMatch(/Ireland/)
+  }, 30_000)
+})
+

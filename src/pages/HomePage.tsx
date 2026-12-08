@@ -101,7 +101,7 @@ export default function HomePage() {
               <button type="button" onClick={carryOn} className="in-key in-key--you fr-door w-full">
                 <span className="fr-door-name">Carry on</span>
                 <span className="fr-door-line">
-                  {savedLabel} · seed {saved.seed} · {saved.meetingsServed} meeting
+                  {savedLabel} · <span className="whitespace-nowrap">seed {saved.seed}</span> · {saved.meetingsServed} meeting
                   {saved.meetingsServed === 1 ? '' : 's'} served
                 </span>
               </button>

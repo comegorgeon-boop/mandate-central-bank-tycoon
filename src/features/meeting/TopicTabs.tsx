@@ -72,7 +72,11 @@ export function topicState(topic: TopicId, observation: ObservationSet): string 
     case 'prices':
       return drift(observation, 'headline_inflation', 'rising', 'easing')
     case 'jobs':
-      return drift(observation, 'unemployment', 'worsening', 'improving')
+      // Which way the figure went, not a judgement: unemployment falling below
+      // its sustainable rate is not "improving", and the tab said so beside an
+      // effect tag reading "jobs further" from target (naive tester, round 4).
+      // Closer or further is the verdict tag's job, against the target.
+      return drift(observation, 'unemployment', 'unemployment up', 'unemployment down')
     case 'growth':
       return drift(observation, 'real_growth', 'quickening', 'slowing')
     case 'markets':
