@@ -47,6 +47,8 @@ export function ReactionPanel({
   pledge = null,
   meeting = null,
   banked = null,
+  yourMoves = [],
+  landing = null,
   onContinue,
 }: {
   readonly before: ObservationSet
@@ -68,6 +70,10 @@ export function ReactionPanel({
   readonly meeting?: number | null
   /** What the decision just taken banked. */
   readonly banked?: number | null
+  /** What this meeting's moves did at once, each against the same meeting without it (QUESTIONS #60). */
+  readonly yourMoves?: readonly string[]
+  /** An earlier move landing now, named (QUESTIONS #60). */
+  readonly landing?: string | null
   readonly onContinue: () => void
 }) {
   const reaction = useMemo(() => buildReaction(before, onTheDay), [before, onTheDay])
@@ -131,6 +137,23 @@ export function ReactionPanel({
                     ? 'Markets moved today. Prices and jobs take months to follow: that is the lag.'
                     : `${fork.headline}: that is the lag.`}
           </p>
+
+          {yourMoves.length > 0 && (
+            <ul className="in-effect-yours" aria-label="What your moves did">
+              {yourMoves.map((line) => (
+                <li key={line} data-your-move="">
+                  <span className="in-effect-tag in-effect-tag--you">You</span>
+                  <p>{line}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {landing !== null && (
+            <div className="in-effect-yours" data-landing="">
+              <span className="in-effect-tag">Landing</span>
+              <p>{landing}</p>
+            </div>
+          )}
 
           {banked !== null && (
             <span className={`in-num self-start rounded-sm px-2 py-1 text-lg ${banked >= 0 ? 'bg-panel text-good' : 'bg-panel text-bad'}`} data-banked="">

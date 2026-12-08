@@ -30,6 +30,7 @@ import {
 } from '../policy/instrumentLedger.ts'
 import { settledPromise } from '../policy/settledPromise.ts'
 import { advanceArms, openArms } from './counterfactualRun.ts'
+import { advanceLedger, EMPTY_LEDGER } from './moveLedger.ts'
 import { advanceScoreboard, openScoreboard } from './doctrineScoreboard.ts'
 import { makeRunId } from './seed.ts'
 import {
@@ -83,6 +84,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
       let scoreboard = openScoreboard()
       let ledger: ActiveRun['ledger'] = []
       let settled: ActiveRun['settled'] = null
+      let moves: ActiveRun['moves'] = EMPTY_LEDGER
 
       // Walk the log forward, keeping the derived structures in step. This is
       // the same loop `submit` runs, which is why it produces the same state.
@@ -100,6 +102,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
           maxMoveFor(step.state.config),
         )
         arms = advanceArms(arms, step, next, entry.package)
+        moves = advanceLedger(moves, step, next, entry.package)
         ledger = pruneLedger([...ledger, ...recorded], next.state.meetingIndex)
         settled = settledPromise(
           step.state.guidance,
@@ -114,7 +117,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
       // instrument range — and resuming into half of one would be worse than
       // refusing.
       if (step.state.meetingIndex !== log.decisions.length) return null
-      return { runId, session: step, ledger, settled, arms, scoreboard }
+      return { runId, session: step, ledger, settled, arms, scoreboard, moves }
     },
     [],
   )
@@ -157,6 +160,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
       settled: null,
       arms: openArms(session),
       scoreboard: openScoreboard(),
+      moves: EMPTY_LEDGER,
     })
     setFinished(null)
   }, [])
@@ -198,6 +202,9 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
         // Every school that disagreed with this decision is now on trial,
         // and the ones whose trials have come due are judged.
         scoreboard,
+        // Each notable move on its own arm: what it did, and later what it
+        // is still doing (QUESTIONS #60).
+        moves: advanceLedger(active.moves, active.session, session, pkg),
       })
 
       // The engine decides when a mandate is over; the score is computed once,

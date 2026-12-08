@@ -1957,3 +1957,76 @@ A tester played medium from 1950 (seed `2R98-Q6T5`, read back from the saved run
 - No British economy after 1998.
 - With the score to 2024 as the second reading, a card's line depends on nothing being signed afterwards. That is honest as a counterfactual, but it is not a forecast of the player's road.
 - The +142 of prices is the amplified era total, clamped at zero. The rows are now bank-anchored, but the totals still use #54's rule. Recomputing the totals from the rows would change every road's founding score and was not done.
+
+## 60. Agency in a mandate: tools on the cockpit when they matter, what each move did, and later what it is still doing (APPLIED — each part reversible)
+
+**The player's words** (BRIEF, priority 1, point 1): "on se sent limité… on ne peut pas faire grand-chose… je ne vois pas vraiment la conséquence de mes actions". The round-4 tester, Fed easy, seed DZGZ-D7BD: from meeting 5 the order is "Hold the rate" at most meetings while "Markets more nervous, now 48.6 … calm is about 11" rises, and nothing on the cockpit can be done about it (#57, "seen, not changed").
+
+**Diagnosis.** The engine models twelve instruments with distinct effects; the quick cockpit offers the rate knob, three generic keys that open the room, and (since round 2) one armed remedy when an ending is two meetings away. On DZGZ-D7BD played with the tutor, no ending is ever that close, so the cockpit offers nothing but the knob for all sixteen meetings, while market nerves sit at 30–52 (calm 11), bank stress at 35–51 and company borrowing costs climb from 1.9 to 3.6 pt.
+
+**Measured before deciding** (`npx tsx src/simulation/dev/agency.ts`, which replaces the throw-away probes): each tool, added to the tutor's package at a meeting of that mandate, against the same package without it, same shocks (`advanceArm`):
+
+| tool (Fed) | next meeting | four meetings | its price in the engine |
+|---|---|---|---|
+| swap lines, 2 | nerves −4.4 | nerves −12 to −14 | none while banks are strained; with calm banks, the "support without stress" contradiction (credibility) |
+| discount window, 3 | bank stress −4 | bank stress −12 | opened into calm banks it adds market nerves (`unjustifiedVolatility`) |
+| discount window closed (from 2) | bank stress +8 | bank stress +24 | — (it is the price of leaving it open that this offer removes) |
+| bond purchases, 3 % of GDP a year | company borrowing −1.5 pt | −3.3 pt, nerves −12 | asset prices +4.7 (a later bust feeds bank stress), the balance sheet grows; with a hike, credibility −27 in four meetings (the mixed-signal contradiction) |
+| guidance, a rate 1 pt higher a year out, as a conditional path | inflation people expect −0.36, inflation without energy −0.2 | −0.35 | credibility −4 when the path is not delivered (the promise ledger) |
+| ECB transmission protection, 2 | widest spread −35 to −48 bp | — | political pressure +1.5 a meeting |
+| ECB targeted refinancing, 3 | bank stress −2 | −6, spreads −20 bp | credit grows (inflation later) |
+
+Every tool has a distinct, real effect of a size a player can see; none needs more amplification than #54 already gives, so **`EFFECT_GAIN` is unchanged**. Guidance at +50 bp moved one-year expectations by −0.05 only; at the easy range's full ±100 bp it moves them by −0.3. So the guidance key offers ±100, not a smaller step.
+
+**Decided, in four parts.** Parameters chosen before the counts were taken, each borrowed from a bar the engine or a benchmark already uses:
+
+1. **Tool keys on the cockpit, only when their condition holds** (`src/simulation/policy/toolOffers.ts`, pure, no React). At most two, ranked by how far past its bar the reading is, beside the knob on the deck (on a phone above the "More tools" handle, so not in the closed sheet). Read on published figures only.
+   - *Market nerves* ≥ 2.5 × calm (27.5; the final score's own floor for volatility) → **Swap lines** to 2 (Fed); **Buy bonds** (3 % of GDP a year) at the ECB, which has no swap lines in the model.
+   - *Bank stress* ≥ 30 (the toolkit rule's stand-down bar) → **Lend to the banks**: discount window to 3 (Fed), targeted refinancing to 3 (ECB).
+   - *Banks calm* (stress < 18, the engine's own bar for "a backstop with no stress") with the window open → **Close the window** (Fed). Standing down is a decision too.
+   - *Company borrowing costs* ≥ 2.6 pt (the toolkit rule's squeeze bar) → **Buy bonds** (Fed).
+   - *Widest member spread* ≥ 200 bp (the toolkit rule's bar) → **Protect transmission** to 2, 3 past 300 (ECB).
+   - *Expectations drifting*: five-year expectations more than 0.3 from target (the order line's own bar), in the direction of a material miss (0.5), no path standing → **Promise the path**: guidance ±100 bp with a conditional path.
+   - Each key says what it does in one line, its price (only what the engine charges, worded from the preview: credibility, political pressure, asset prices, market nerves into calm banks, a later bill for credit), and its effect in six months as one figure ("Nerves −12 in six months"). The figure is the engine's: four meetings advanced from a copy of the state with and without the tool, the knob's move in both, no new shocks. A key whose own effect would not show at the display's precision (2 index points, 0.1 pt, 10 bp) is not offered. Nothing is greyed out: a key with a heavy price still arms.
+   - On easy, where the tutor's "Do it" already carries some of these tools silently, a key whose instrument the tutor's package sets is drawn armed, and un-arming it removes it from "Do it" as well: the hidden half of the tutor's package becomes visible. "Do it" and the commit key now carry the same armed keys.
+   - The three generic keys in the sheet stay, minus the one whose family is live as a key.
+2. **The immediate reaction, on the effect screen** (`features/game/moveLedger.ts`, `immediateEffect`). At each confirmed decision the provider replays that one meeting without the move (same shocks, `advanceArm`) and keeps the series that differs most in display steps; the effect screen says "Market nerves 44, not 52: your swap lines." (the published figure now, and that figure minus the exact difference). A tool's own series leads when it moved; a rate move names what moved most, the rates markets expect if nothing else did. Bar: two display steps.
+3. **Later consequences, tied back by name** (`moveLedger.ts`). A ledger of notable moves: a rate move of 50 bp or more, or 25 bp or more off what was priced; a tool armed from a key or set at the desk (the instruments of part 1); a decisive choice. Each opens its own arm: the meeting replayed without that move (for a decisive choice, with the alternative), then advanced in lockstep with the real packages and the real shocks, as `counterfactualRun.ts` does for the whole policy. From two meetings after the move, when a series differs by its bar — inflation without energy or unemployment 0.2 pt, bank stress or nerves 5, company borrowing 0.2 pt, member spreads 25 bp — the effect screen says so once per move and series: "Your +50 at meeting 3 is landing: inflation without energy 0.4 pt lower than without it." Costs are said too ("unemployment 0.3 pt higher"). At most four moves are followed, each for sixteen meetings; one line per meeting, the largest. Rebuilt on resume by the same walk as the other arms.
+4. **Decisive moments at crises** (`decisiveFork` in `toolOffers.ts`). At the meeting a bank failure, a property crash, a market panic or (ECB) a sovereign repricing lands, the keys give way to a fork of three: **Lend freely** (window 3 and swap lines 2; ECB targeted refinancing 6), **Buy bonds** (4 % of GDP a year) and **Let markets sort it out** (facilities to zero; ECB: protection to zero for a repricing, with **Protect transmission** at 3 in place of lending). Each shows the outcome in six months on the crisis's own reading (bank stress, nerves or the widest spread) and its price. None is preselected. The choice goes in the ledger with the strongest alternative as its arm ("Lending freely at meeting 1 is paying: bank stress 20 lower than letting it fail").
+
+**Budgets.** The keys' text lives in the deck's labels, as the generic keys' did; the word tool counts paragraphs only, so measured with the keys counted as prose too, on the meetings where they show (reported in JOURNAL). When keys show, the generic key of the same family is dropped. One figure per key, three on a fork.
+
+**Measure.** "A real choice beyond the rate" = the cockpit offers at least one non-rate action with a stated effect (a key, a fork, or the order line's armed remedy). Counted on DZGZ-D7BD Fed easy and other seeds, before and after, in JOURNAL and below.
+
+**To reverse:**
+- part 1: drop `toolOffers` from `QuickMeeting.tsx` and `MeetingScreen.tsx` (`offers`, `toolChoice`), and restore the full `TOOLKEYS` list;
+- part 2: drop `immediate` from `ActiveRun` and its line in `ReactionPanel.tsx`;
+- part 3: drop `moves` from `ActiveRun` (provider and rebuild) and the landing line in `ReactionPanel.tsx`;
+- part 4: drop `decisiveFork` from `QuickMeeting.tsx`.
+None of them changes the engine's rules, a coefficient or a random draw: a seed replays exactly as before, and a mandate played without touching a key is the same game.
+
+**As built, what changed from the plan above.**
+- *A key must help.* A key whose own reading would move the wrong way in the preview is not offered (seen live: ECB lending to banks the engine reads as calm previewed bank stress +9).
+- *Prices are each tool's own.* A first version read every difference in the preview and called "more credit" a price of the discount window; each tool is now read only for the costs the engine attaches to it (credibility for all, through the contradictions; political pressure for transmission protection; asset prices for bond buying; nerves for a window opened into calm banks; credit for targeted refinancing). Where none was charged, the key says the standing cost the engine applies later ("Left open once banks calm, it makes markets nervous", "Free while banks strain; open into calm, it costs credibility").
+- *"Do it" moves only the tools the screen shows* (`followWithKeys`). The tutor's package carried discount-window and bond-buying moves the screen never showed; in a browser walk it closed the window the player had just opened at a fork, and stopped bond buying armed from a key the meeting before. Its tool moves now reach the player as keys drawn armed, or not at all; the balance-sheet runoff, which has no key, is untouched. Measured on 40 seeds (`agency.ts 39 fed/easy,ecb/easy`), "Do it" as the screen builds it still reaches easy's goal on 40/40 Fed and 40/40 ECB mandates. DZGZ-D7BD Fed easy is now won at meeting 8 (16 before): the hidden window moves were slowing it. *Reverse:* call `withExtras` instead of `followWithKeys` in `MeetingScreen.tsx`.
+- *The phone's figure budget.* Two keys and a fork were measured over it (14 and 19 figures against 13, `scratchpad` budget walk, fed/medium DZGZ-D7BD). On a phone the second key waits in the sheet ("More tools · …"), and a fork's three outcomes are drawn as bars on one scale with a tick at today's level (the figure is in each bar's label; the title says the tick marks today's level; no figure). *Reverse:* drop `.ck-offer--second` from the phone block and put the figure back in `ForkKeys`.
+- *Words.* The keys' text is button labels, like the generic keys it replaces on the desktop (one generic key per live family); the word tool counts paragraphs only. Counted as prose anyway, one key adds about 22 words and a fork about 72 on the meetings where they show (reported in JOURNAL 79).
+
+**Measured** (`npx tsx src/simulation/dev/agency.ts`; a chair pressing "Do it", the tutor on easy and the toolkit rule elsewhere; DZGZ-D7BD plus `AGENCY-0…`). "A choice beyond the rate" counts meetings where the cockpit offers a non-rate action with a stated effect: before, only the order line's armed remedy existed.
+
+| bucket, seeds | meetings | rate held | choice beyond the rate, before → after | of the held meetings, before → after | forks (spread of the three outcomes) |
+|---|---|---|---|---|---|
+| fed/easy, 40 | 446 | 165 | 0 → 446 | 0 → 165 | 75 (28 index points) |
+| ecb/easy, 40 | 439 | 125 | 0 → 425 | 0 → 121 | 76 (23) |
+| fed/medium, 13 | 495 | 246 | 50 → 493 | 32 → 244 | 48 (22) |
+| ecb/medium, 13 | 650 | 381 | 50 → 605 | 33 → 348 | 82 (38) |
+
+DZGZ-D7BD Fed easy, the tester's mandate: 0 meetings out of 16 offered anything beyond the knob before; every meeting does now (keys at 15, a fork at the bank failure of meeting 1 and the property crash of meeting 10 or 11 depending on the road).
+
+**The keys are choices, not a free win.** Taking every key offered at every meeting: easy banks more (Fed 2078 against 1787 for "Do it", ECB 1985 against 1573; 39 of 40 won, one dismissed), while on medium the same mashing is dismissed on 13 of 13 seeds (Fed 4519 against 6337, ECB 3074 against 8322): promises piled up and broken, buying while hiking. The price on the key is real.
+
+**Weak, and left as it is.**
+- "Promise the path" is offered at most meetings of an easy mandate (406 of 446): easy opens with expectations 0.9 off target and they fall slowly, and the tutor's statement never binds a path, so the condition holds. It is a real lever (−0.2 pt on one-year expectations, −0.3 pt on inflation without energy in six months), but always there it risks reading as wallpaper.
+- The fork's outcome is the six-month level with the rate held and no new shocks; it is a model preview, not a forecast of the road.
+- The ledger follows four moves at a time; a busy mandate drops the oldest after four notable moves.
+- Forward guidance at +50 bp was too faint to show (−0.05 pt); the key offers the easy range's full ±100 rather than raising its gain.

@@ -15,6 +15,15 @@ import {
   arrivalOf,
   getDifficulty,
   POLICY_RATE_FLOOR,
+  toolOffers,
+  PREVIEW_MEETINGS,
+  decisiveFork,
+  type CommunicationChoice,
+  type DecisiveFork,
+  type ForkOptionId,
+  type InstrumentId,
+  type OfferId,
+  type ToolOffer,
   type OpeningElement,
   type ReadingId,
   type CallBand,
@@ -107,6 +116,8 @@ const OPENING_LESSONS: ReadonlySet<string> = new Set(['guide-0', 'guide-1', 'gui
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
 /** How far the projection looks, in words, from the engine's own calendar. */
 const YEARS = HORIZON / MEETINGS_PER_YEAR
+/** How far a key's effect looks, in words, from the engine's own calendar. */
+const AHEAD = `in ${WORDS[(12 * PREVIEW_MEETINGS) / MEETINGS_PER_YEAR] ?? String((12 * PREVIEW_MEETINGS) / MEETINGS_PER_YEAR)} months`
 const HORIZON_TITLE = `${(WORDS[YEARS] ?? String(YEARS)).replace(/^./, (c) => c.toUpperCase())} ${YEARS === 1 ? 'year' : 'years'} out`
 const counted = (n: number, one: string, many: string) => `${WORDS[n] ?? String(n)} ${n === 1 ? one : many}`
 
@@ -143,6 +154,71 @@ const TOOLKEYS: readonly {
   { id: 'crisis', name: 'Crisis tools', does: 'Lend when markets freeze.', cost: 'Used in calm, they alarm.', covered: true },
 ]
 
+/** Which generic key a live offer stands in for (QUESTIONS #60). */
+const FAMILY: Readonly<Record<OfferId, string>> = {
+  lend: 'crisis',
+  swap: 'crisis',
+  'close-window': 'crisis',
+  protect: 'crisis',
+  buy: 'balance',
+  guide: 'words',
+}
+
+/**
+ * What the cockpit's keys add to the package (QUESTIONS #60): the armed
+ * tools, the decisive choice, and the tutor's tools the player un-armed, so
+ * "Do it" and the commit key carry the same thing.
+ */
+export interface CockpitExtras {
+  readonly actions: readonly PolicyAction[]
+  readonly drop: readonly InstrumentId[]
+  readonly communication: CommunicationChoice | null
+  /** One word for the sheet's lid. */
+  readonly count: number
+  /** The instruments a key or the fork offers at this meeting. */
+  readonly offered: readonly InstrumentId[]
+}
+
+const NO_ACTIONS: readonly PolicyAction[] = []
+
+export const NO_EXTRAS: CockpitExtras = { actions: [], drop: [], communication: null, count: 0, offered: [] }
+
+/** The crisis tools and the promise: what a key can carry. */
+const KEYED: ReadonlySet<InstrumentId> = new Set<InstrumentId>([
+  'discount_window',
+  'swap_lines',
+  'asset_purchases',
+  'targeted_refinancing',
+  'transmission_protection',
+  'forward_guidance',
+])
+
+/**
+ * "Do it" on easy: the tutor's package, but only the tools the screen shows.
+ * A tool the tutor would move without a key on screen is left where it
+ * stands, so "Do it" never undoes, unseen, a tool the player chose (QUESTIONS
+ * #60): the tutor's own tool moves reach the player as armed keys or not at
+ * all.
+ */
+export function followWithKeys(follow: PolicyPackage, extras: CockpitExtras): PolicyPackage {
+  const shown = new Set(extras.offered)
+  const visible: PolicyPackage = {
+    ...follow,
+    actions: follow.actions.filter((action) => !KEYED.has(action.instrument) || shown.has(action.instrument)),
+  }
+  return withExtras(visible, extras)
+}
+
+/** A package with the cockpit's extras folded in: theirs win on a shared instrument. */
+export function withExtras(pkg: PolicyPackage, extras: CockpitExtras): PolicyPackage {
+  const replaced = new Set<InstrumentId>([...extras.drop, ...extras.actions.map((action) => action.instrument)])
+  return {
+    ...pkg,
+    actions: [...pkg.actions.filter((action) => !replaced.has(action.instrument)), ...extras.actions],
+    communication: extras.communication ?? pkg.communication,
+  }
+}
+
 export function QuickMeeting({
   session,
   onConfirm,
@@ -152,7 +228,13 @@ export function QuickMeeting({
   initialMove = 0,
   armed = [],
   armedLabel = null,
+  carried = NO_ACTIONS,
+  onExtras,
 }: {
+  /** The tutor's own tools (easy): their keys start armed. */
+  readonly carried?: readonly PolicyAction[]
+  /** Tells the order line what the keys add, so "Do it" carries it too. */
+  readonly onExtras?: (extras: CockpitExtras) => void
   /** Where the knob starts, in bp: the tutor's move on easy, else a hold. */
   readonly initialMove?: number
   readonly session: RunSession
@@ -178,6 +260,9 @@ export function QuickMeeting({
   const [callBand, setCallBand] = useState<CallBand>('even')
   const [sheet, setSheet] = useState(false)
   const [press, setPress] = useState<{ readonly question: PressQuestion; readonly pkg: PolicyPackage } | null>(null)
+  // The keys the player has armed or un-armed, by offer; the rest follow the tutor.
+  const [keyed, setKeyed] = useState<Partial<Record<OfferId, boolean>>>({})
+  const [forkChoice, setForkChoice] = useState<ForkOptionId | null>(null)
   const pressRef = useRef<HTMLElement>(null)
   useEffect(() => {
     if (press !== null) pressRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
@@ -218,6 +303,30 @@ export function QuickMeeting({
   const fullBoard = readMandate(seen, config)
   const readings = has('employment') ? fullBoard.readings : fullBoard.readings.filter((reading) => reading.id === 'inflation')
   const consequence = readConsequence(session, move)
+
+  /* ── The tools that matter now, and the decisive fork (QUESTIONS #60). ── */
+  const fork = useMemo(() => decisiveFork(session, move), [session, move])
+  const offers = useMemo(() => (fork === null ? toolOffers(session, move, carried) : []), [fork, session, move, carried])
+  const isArmed = (offer: ToolOffer): boolean =>
+    keyed[offer.id] ??
+    offer.actions.every((action) => carried.some((entry) => entry.instrument === action.instrument && Math.abs(entry.magnitude - action.magnitude) < 1e-9))
+  const chosenOption = fork?.options.find((option) => option.id === forkChoice) ?? null
+  const armedOffers = offers.filter(isArmed)
+  const extras: CockpitExtras = {
+    actions: [...armedOffers.flatMap((offer) => offer.actions), ...(chosenOption?.actions ?? [])],
+    drop: offers
+      .filter((offer) => !isArmed(offer))
+      .flatMap((offer) => offer.actions.map((action) => action.instrument))
+      .filter((instrument) => carried.some((entry) => entry.instrument === instrument)),
+    communication: armedOffers.find((offer) => offer.communication !== null)?.communication ?? null,
+    count: armedOffers.length + (chosenOption === null ? 0 : 1),
+    offered: [...offers.flatMap((offer) => offer.actions), ...(fork?.options.flatMap((option) => option.actions) ?? [])].map((action) => action.instrument),
+  }
+  const extrasKey = JSON.stringify(extras)
+  useEffect(() => {
+    onExtras?.(JSON.parse(extrasKey) as CockpitExtras)
+  }, [extrasKey, onExtras])
+  const live = new Set(offers.map((offer) => FAMILY[offer.id]))
 
   const before = session.previousObservation === null ? null : publishedView(session.state, session.previousObservation)
   const previous: Partial<Record<ReadingId, number>> =
@@ -267,7 +376,7 @@ export function QuickMeeting({
 
   const confirm = () => {
     const pkg: PolicyPackage = {
-      ...ratePackage(move, armed.filter((action) => action.instrument !== 'policy_rate')),
+      ...withExtras(ratePackage(move, armed.filter((action) => action.instrument !== 'policy_rate')), extras),
       call: callCentre === null ? null : { centre: callCentre, band: callBand },
     }
     const question = pledgeQuestion(session) ?? pressQuestion(session, move)
@@ -464,7 +573,8 @@ export function QuickMeeting({
             aria-controls="ck-sheet"
             onClick={() => setSheet((open) => !open)}
           >
-            {sheet ? 'Fewer tools' : 'More tools'} <b>{armedLabel !== null ? 'one armed' : 'rate only'}</b>
+            {sheet ? 'Fewer tools' : 'More tools'}{' '}
+            <b>{armedLabel !== null || extras.count > 0 ? `${counted((armedLabel !== null ? 1 : 0) + extras.count, 'armed', 'armed').replace(/ armed$/, '')} armed` : 'rate only'}</b>
           </button>
 
           <div className="ck-rate" data-guide="rate">
@@ -508,9 +618,24 @@ export function QuickMeeting({
           </div>
           {!touched && !has('desk') && <p className="in-caption text-on-deck-soft">Turn the knob, or press − and +.</p>}
 
+          {fork !== null ? (
+            <ForkKeys fork={fork} choice={forkChoice} onChoose={(id) => setForkChoice((now) => (now === id ? null : id))} />
+          ) : (
+            offers.length > 0 && (
+              <OfferKeys offers={offers} isArmed={isArmed} onToggle={(offer) => setKeyed((now) => ({ ...now, [offer.id]: !isArmed(offer) }))} />
+            )
+          )}
+
           <div id="ck-sheet" className="ck-sheet grid gap-3" data-open={sheet}>
+            {/* On a phone the second key waits in the sheet: one key beside the
+                knob keeps the screen inside its thirteen figures (QUESTIONS #60). */}
+            {fork === null && offers.length > 1 && (
+              <div className="ck-sheet-only">
+                <OfferKeys offers={offers.slice(1)} isArmed={isArmed} onToggle={(offer) => setKeyed((now) => ({ ...now, [offer.id]: !isArmed(offer) }))} />
+              </div>
+            )}
             <div className="ck-toolkeys">
-              {TOOLKEYS.map((tool) => {
+              {TOOLKEYS.filter((tool) => !live.has(tool.id)).map((tool) => {
                 const ready = has('desk') && has('advisers')
                 return (
                   <button
@@ -601,7 +726,17 @@ export function QuickMeeting({
             <PressConference
               ref={pressRef}
               question={press.question}
-              onAnswer={(answer) => submit({ ...press.pkg, communication: answer.communication, pledge: answer.pledge ?? null })}
+              // A promise armed from a key keeps its commitment: the answer sets the tone.
+              onAnswer={(answer) =>
+                submit({
+                  ...press.pkg,
+                  communication:
+                    extras.communication === null || answer.communication === null
+                      ? answer.communication
+                      : { ...answer.communication, commitment: extras.communication.commitment },
+                  pledge: answer.pledge ?? null,
+                })
+              }
             />
           )}
 
@@ -830,5 +965,120 @@ export function AnchorLine({ session }: { readonly session: RunSession }) {
       <span className={word === 'slipping' ? 'font-bold text-bad' : 'font-semibold text-ink'}>{word}</span>
       <span className="text-ink-soft">: people who expect inflation back on target</span>
     </p>
+  )
+}
+
+/** "−12", "−0.3 pt", "+45 bp": an effect as the key prints it. */
+function effectText(change: number, decimals: number, unit: string): string {
+  return `${fmt(change, { decimals, sign: true })}${unit === '' ? '' : ` ${unit}`}`
+}
+
+/**
+ * The tools that matter now (QUESTIONS #60): at most two keys beside the
+ * knob, each with what it does, its price and its effect in six months. A key
+ * arms onto the package the commit key (and "Do it") carries; nothing is ever
+ * greyed out, the price is shown instead.
+ */
+function OfferKeys({
+  offers,
+  isArmed,
+  onToggle,
+}: {
+  readonly offers: readonly ToolOffer[]
+  readonly isArmed: (offer: ToolOffer) => boolean
+  readonly onToggle: (offer: ToolOffer) => void
+}) {
+  return (
+    <div className="ck-offers" role="group" aria-label="Tools for this meeting" data-offers="">
+      {offers.map((offer, index) => {
+        const on = isArmed(offer)
+        return (
+          <button
+            key={offer.id}
+            type="button"
+            className={index > 0 ? 'ck-offer ck-offer--second' : 'ck-offer'}
+            aria-pressed={on}
+            data-offer={offer.id}
+            onClick={() => onToggle(offer)}
+          >
+            <span className="ck-offer-head">
+              <span className="ck-offer-name">{offer.name}</span>
+              <span className="ck-offer-state">{on ? 'armed' : 'arm'}</span>
+            </span>
+            <span className="ck-offer-does">{offer.does}</span>
+            <span className="ck-offer-effect">
+              {offer.effect.name} <b className="tabular-nums">{effectText(offer.effect.change, offer.effect.decimals, offer.effect.unit)}</b> {AHEAD}
+            </span>
+            <span className="ck-offer-price">{offer.price}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/**
+ * The decisive moment (QUESTIONS #60): a crisis has landed, and three answers
+ * the engine tells apart. One figure each, where the crisis's own reading
+ * stands in six months; the price beneath. None preselected.
+ */
+function ForkKeys({
+  fork,
+  choice,
+  onChoose,
+}: {
+  readonly fork: DecisiveFork
+  readonly choice: ForkOptionId | null
+  readonly onChoose: (id: ForkOptionId) => void
+}) {
+  // One scale for the three bars, from zero to the largest of them and now.
+  const top = Math.max(fork.now, ...fork.options.map((option) => option.outcome), 1)
+  // Every reading a fork is read on is a trouble: the highest bar is the worst answer.
+  const worst = Math.max(...fork.options.map((option) => option.outcome))
+  return (
+    <div className="ck-fork" role="radiogroup" aria-label={`Your answer to: ${fork.event}`} data-fork-keys="">
+      <span className="ck-fork-title">
+        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.
+      </span>
+      {fork.options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          role="radio"
+          aria-checked={choice === option.id}
+          className="ck-offer"
+          data-fork-option={option.id}
+          onClick={() => onChoose(option.id)}
+        >
+          <span className="ck-offer-head">
+            <span className="ck-offer-name">{option.name}</span>
+            <span className="ck-offer-state">{choice === option.id ? 'chosen' : 'choose'}</span>
+          </span>
+          <span className="ck-offer-does">{option.does}</span>
+          <span className="ck-offer-effect">
+            {fork.reading} {AHEAD}
+          </span>
+          <ForkBar value={option.outcome} now={fork.now} top={top} worst={option.outcome === worst} label={`${fork.reading} ${AHEAD}: ${fmt(option.outcome, { decimals: fork.decimals })}${fork.unit === '' ? '' : ` ${fork.unit}`}`} />
+          <span className="ck-offer-price">{option.price}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Where a fork's reading would stand, drawn: a bar on one scale for the three
+ * answers, with a tick at today's level. The figure is in the label; on a
+ * phone the shape is the reading (the figure budget counts drawings as one
+ * picture, `tools/figures.mjs`).
+ */
+function ForkBar({ value, now, top, worst, label }: { readonly value: number; readonly now: number; readonly top: number; readonly worst: boolean; readonly label: string }) {
+  const share = (x: number) => Math.max(0, Math.min(100, (x / top) * 100))
+  return (
+    <svg className="ck-fork-bar" role="img" aria-label={label} viewBox="0 0 100 10" preserveAspectRatio="none">
+      <rect x="0" y="2" width="100" height="6" className="ck-fork-bar-track" />
+      <rect x="0" y="2" width={share(value)} height="6" className={worst ? 'ck-fork-bar-fill is-worse' : 'ck-fork-bar-fill'} />
+      <rect x={Math.max(0, share(now) - 0.6)} y="0" width="1.2" height="10" className="ck-fork-bar-now" />
+    </svg>
   )
 }

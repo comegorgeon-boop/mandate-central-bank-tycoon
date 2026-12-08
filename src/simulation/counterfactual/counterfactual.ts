@@ -244,6 +244,10 @@ export interface SeriesAttribution {
 }
 
 /** Reads one series off a latent state through its own published definition. */
+export function readSeries(state: SimulationState, seriesId: SeriesId): number | null {
+  return read(state, seriesId)
+}
+
 function read(state: SimulationState, seriesId: SeriesId): number | null {
   const series = getSeries(seriesId)
   if (series === undefined) return null
