@@ -23,7 +23,9 @@ export interface EuropeState {
 
 const KEY = 'mandate.campaign.europe.v1'
 const PHASES: readonly EuropePhase[] = ['difficulty', 'arrival', 'moment', 'cards', 'vote', 'effect', 'run', 'recap', 'final']
-const ERA_IDS: readonly EraId[] = ['maastricht', 'euro', 'future']
+// 'founding' was missing: a reload forgot the 1950–1990 recap was seen, and it came back at
+// nearly every later "Next stop" (test round 4; QUESTIONS #58).
+const ERA_IDS: readonly EraId[] = ['founding', 'maastricht', 'euro', 'future']
 const REFUSALS = ['abandon', 'revote', 'optOut'] as const
 
 function validDecision(raw: unknown): EuropeDecision | null {

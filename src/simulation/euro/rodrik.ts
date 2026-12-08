@@ -31,8 +31,11 @@ export interface RodrikReading {
 
 export function rodrik(architecture: Architecture): RodrikReading {
   // A common purse voted in common: a federal budget with a real size, or
-  // common debt beside a federal budget.
-  const federal = architecture.federalBudget >= 2 || (architecture.federalBudget >= 1 && architecture.commonDebt >= 1)
+  // common debt beside a federal budget. A political union brings both
+  // (`inForce`): the final screen of a federal Europe read "the nations keep
+  // their budgets, but the bond markets decide" (QUESTIONS #58).
+  const federal =
+    architecture.politicalUnion === 1 || architecture.federalBudget >= 2 || (architecture.federalBudget >= 1 && architecture.commonDebt >= 1)
   if (federal) return { corner: 'federal', integration: true, sovereignty: false, democracy: true, bind: null }
   const bind = architecture.fiscalRules >= 1 ? 'rules' : architecture.lastResort >= 1 ? 'programmes' : 'markets'
   return { corner: 'straitjacket', integration: true, sovereignty: true, democracy: false, bind }

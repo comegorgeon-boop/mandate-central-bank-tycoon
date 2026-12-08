@@ -503,9 +503,17 @@ export const FOUNDING_MAX_TENTHS = foundingTenths({
   political: false,
 }) + FOUNDING_TENTHS.independent
 
-/** The rung of Balassa's ladder the founding union stands on (-1: national markets). */
+/**
+ * The rung of Balassa's ladder the founding union stands on (-1: national
+ * markets). Balassa's ladder is economic: each rung presupposes the ones below
+ * it, and its top is political union over a fiscal and monetary one. A
+ * European government signed over coal and steel (the defence community's
+ * road) climbs no economic rung: before 1991 the founding economy has no
+ * federal budget, so the ladder stops at monetary union. It used to read
+ * "Political union" after coal and steel and the army (QUESTIONS #58). The
+ * sovereignty gauge carries the government's price.
+ */
 export function foundingRung(standing: FoundingStanding): number {
-  if (standing.political) return 5
   if (standing.policy.money === 'single') return 3
   return [-1, -0.5, 0, 2, 2.3][standing.policy.trade] ?? -1
 }
