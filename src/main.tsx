@@ -9,8 +9,10 @@ import '@fontsource/instrument-sans/600.css'
 import '@fontsource/instrument-sans/700.css'
 import './index.css'
 import { loadFaces } from './loadFaces.ts'
+import { applyThemeFromAddress } from './theme.ts'
 
-loadFaces()
+// `?theme=v1|v2|v3`: a hidden comparison switch, read once. Without it, nothing changes.
+loadFaces(applyThemeFromAddress())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
