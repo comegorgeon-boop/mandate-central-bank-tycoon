@@ -345,6 +345,14 @@ async function walk({
         seen.add(now)
         await audit(page, `${direction}:page:campaign:${now}`)
       }
+      // The parts a phase shows only on some stops (QUESTIONS #61): a crisis fork, a consequence
+      // named on the effect screen, on the years' deck, on a crisis moment. Each audited once.
+      for (const [part, selector] of [['fork', '[data-fork]'], ['immediate', '[data-immediate] [data-tied]'], ['tied-back', '[data-tied-back]'], ['moment-tie', '[data-moment-tie]']]) {
+        const key = `${now}:${part}`
+        if (seen.has(key) || (await page.locator(selector).count()) === 0) continue
+        seen.add(key)
+        await audit(page, `${direction}:page:campaign:${key}`)
+      }
       if (now === 'final') break
       if (now === 'run') await page.locator('[data-skip]').click()
       else {

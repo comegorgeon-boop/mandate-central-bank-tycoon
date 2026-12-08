@@ -54,6 +54,13 @@ import {
   type StopView,
   economicChain,
   lessonsInChain,
+  crisisFork,
+  immediateLines,
+  ledgerOf,
+  momentTieBack,
+  priceOf,
+  tiedBackLines,
+  type CrisisFork,
   oddsWith,
   refusalLink,
   foundingLessons,
@@ -424,11 +431,14 @@ const PROLOGUE: Readonly<Record<string, { readonly chapter: 'snake' | 'ems'; rea
 
 function MomentScreen({
   view,
+  run,
   seed,
   secondVote,
   onNext,
 }: {
   readonly view: StopView
+  /** The run as decided so far: what the player's earlier choices do in the crisis ahead. */
+  readonly run: EuropeRun
   readonly seed: string
   /** The last stop's second vote, when it falls in this stop's year (the years before did not reach it). */
   readonly secondVote: SecondVote | null
@@ -442,6 +452,8 @@ function MomentScreen({
     return shockRows(yours, historyOn(seed).outcome, stop.year, to).map((row) => ({ id: row.member, yours: row.yours, other: row.record }))
   }, [stop, view.road, seed, to])
   const worst = rows[0]
+  // At a crisis from 1999: what an earlier choice of yours does in the years ahead (QUESTIONS #61).
+  const tie = useMemo(() => momentTieBack(run, view), [run, view])
   return (
     <section data-screen="moment" data-stop={stop.id} className="eu-screen">
       <Top year={String(stop.year)} kicker={stop.title} line={momentOf(view)} />
@@ -456,6 +468,11 @@ function MomentScreen({
             tick="history"
             chip={false}
           />
+          {tie !== null && (
+            <div data-moment-tie>
+              <TiedRow lead={tie.lead} text={tie.text} good={tie.good} />
+            </div>
+          )}
         </section>
       ) : (
         <NowPlate outcome={view.road.outcome} year={stop.year - 1} />
@@ -492,10 +509,13 @@ function ReformKey({
   advised,
   odds,
   projection,
+  price = null,
   held = false,
   onToggle,
 }: {
   readonly card: ReformCard
+  /** The support it costs, in words (QUESTIONS #61): a bold card shows its price, it is never greyed. */
+  readonly price?: string | null
   /** Refused, and nothing changed since: not put again before its time (QUESTIONS #59). */
   readonly held?: boolean
   readonly chosen: boolean
@@ -528,6 +548,11 @@ function ReformKey({
       )}
       <span className="eu-keycap-gain">+ {card.brings}</span>
       <span className="eu-keycap-cost">− {card.costs}</span>
+      {price !== null && (
+        <span data-price className="eu-keycap-price">
+          {price}
+        </span>
+      )}
       {odds !== null && (
         <span data-card-odds className="eu-keycap-odds">
           {odds.share !== null && <Led state={oddsLamp(odds.share)} />}
@@ -638,6 +663,62 @@ function projectionLine(view: StopView, run: EuropeRun, card: ReformCard, nothin
   return 'No change the model sees by 2024'
 }
 
+/** What a fork's answer does by 2024 against signing nothing, in words: what its one bar cannot show. */
+function laterWord(score: number, nothing: boolean): string {
+  if (nothing) return 'The road as it stands'
+  if (Math.abs(score) < SCORE_STEP) return 'Long run: about the same as nothing'
+  const much = Math.abs(score) >= 5 * SCORE_STEP ? 'much ' : ''
+  return `Long run: ${much}${score < 0 ? 'better' : 'worse'} than nothing`
+}
+
+/**
+ * The decisive moment at a crisis (QUESTIONS #61): each answer on the table,
+ * alone, on one scale, the worst jobless rate of the member the answers
+ * move most, if it passes; the worst in red, a tick at signing nothing. The
+ * figure is in each bar's label (on a phone the shape is the reading, as the
+ * mandate's fork, #60); its later price in words beneath. A row presses the
+ * same card as its key.
+ */
+function ForkPlate({ fork, selected, onToggle }: { readonly fork: CrisisFork; readonly selected: readonly string[]; readonly onToggle: (id: string) => void }) {
+  const nothing = fork.options.find((o) => o.id === 'nothing')?.outcome ?? 0
+  const top = Math.max(nothing, ...fork.options.map((o) => o.outcome), 1)
+  const worst = Math.max(...fork.options.map((o) => o.outcome))
+  const share = (x: number): number => Math.max(0, Math.min(100, (x / top) * 100))
+  return (
+    <section className="in-plate eu-plate eu-fork" aria-label={`Your call: ${fork.who}’s worst jobless rate to ${fork.horizon}, answer by answer`} data-fork="">
+      <h2 className="eu-plate-title">
+        Your call: {fork.who}’s worst jobless rate to {fork.horizon}
+      </h2>
+      <p className="eu-fork-note">Each answer alone, if it passes. Red: the worst. The tick: signing nothing. The long run is your score to the last stop.</p>
+      <div className="eu-fork-rows">
+        {fork.options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            data-fork-option={option.id}
+            aria-pressed={selected.includes(option.id)}
+            onClick={() => onToggle(option.id)}
+            className="eu-fork-row"
+          >
+            <span className="eu-fork-name">{option.label}</span>
+            <span className="eu-fork-fig" aria-hidden="true">
+              {pct(option.outcome)}
+            </span>
+            <svg className="eu-fork-bar" role="img" aria-label={`${option.label}: ${pct(option.outcome)} jobless in ${fork.who}`} viewBox="0 0 100 10" preserveAspectRatio="none">
+              <rect x="0" y="2" width="100" height="6" className="eu-fork-track" />
+              <rect x="0" y="2" width={share(option.outcome)} height="6" className={option.outcome === worst ? 'eu-fork-fill is-worse' : 'eu-fork-fill'} />
+              <rect x={Math.max(0, share(nothing) - 0.6)} y="0" width="1.2" height="10" className="eu-fork-now" />
+            </svg>
+            <span className="eu-fork-later" data-fork-later>
+              {laterWord(option.score, option.id === 'nothing')}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function oddsState(share: number): string {
   return share >= 0.7 ? 'var(--color-led-good)' : share >= 0.4 ? 'var(--color-led-watch)' : 'var(--color-led-bad)'
 }
@@ -687,16 +768,22 @@ function CardsScreen({
   )
   // The score to 2024 if nothing is signed here (and nothing after): what a key's line and the plate measure against.
   const nothingScore = useMemo(() => (projects ? roadVerdict(playEurope(decisionWith(run, { stop: stop.id, cards: [nothingId] }))) : null), [projects, run, stop.id, nothingId])
+  // The decisive moment at a crisis: each answer alone on one scale (QUESTIONS #61). Hard reads polls, not projections.
+  const fork = useMemo(() => (difficulty === 'hard' ? null : crisisFork(view, run)), [difficulty, view, run])
   const projections = useMemo(() => {
-    if (difficulty !== 'medium') return null
+    // Where a fork is drawn, it says what each card does, if it passes: the key's line played the vote
+    // and read "no change" on a card the fork showed much better (QUESTIONS #61).
+    if (difficulty !== 'medium' || fork !== null) return null
     const nothing = nothingRoad === null || nothingScore === null ? null : { peak: worstOf(nothingRoad, Math.max(1999, stop.year), horizon).value, score: nothingScore }
     return Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card, nothing)]))
-  }, [difficulty, cards, view, run, nothingRoad, nothingScore, stop.year, horizon])
+  }, [difficulty, fork, cards, view, run, nothingRoad, nothingScore, stop.year, horizon])
   const odds = useMemo(
     () => Object.fromEntries(cards.map((card) => [card.id, cardOdds(view, run.seed, card, selected, difficulty)])),
     [cards, view, run.seed, selected, difficulty],
   )
   const preview = useMemo(() => previewOf(view, selected), [view, selected])
+  // Each key's price in support, in words, from the same preview as its odds (QUESTIONS #61).
+  const prices = useMemo(() => Object.fromEntries(cards.map((card) => [card.id, card.kind === 'nothing' ? null : priceOf(view, card.id)])), [cards, view])
   // The cards a refusal holds back, each weighed alone (QUESTIONS #59).
   const held = useMemo(() => new Set(cards.filter((card) => card.kind !== 'nothing' && cardGate(view, [], card.id) !== null).map((card) => card.id)), [cards, view])
   const debate = useMemo(() => {
@@ -773,7 +860,11 @@ function CardsScreen({
         <NowPlate outcome={view.road.outcome} year={stop.year - 1} folded />
       </div>
 
-      {peaks.length > 0 && <ProjectionPlate rows={peaks} horizon={horizon} ticked={!proposesNothing} scoreGap={scoreGap} />}
+      {fork !== null ? (
+        <ForkPlate fork={fork} selected={selected} onToggle={(id) => onSelect(toggleCard(stop, selected, id))} />
+      ) : (
+        peaks.length > 0 && <ProjectionPlate rows={peaks} horizon={horizon} ticked={!proposesNothing} scoreGap={scoreGap} />
+      )}
 
       <section className="in-plate in-plate--deck in-plate--screws ck-res eu-res" aria-label="Support and the vote" data-reserves="">
         <h2 className="ck-res-title">Support and the vote</h2>
@@ -841,6 +932,7 @@ function CardsScreen({
                   advised={advised.includes(card.id)}
                   odds={odds[card.id] ?? null}
                   projection={projections?.[card.id] ?? null}
+                  price={prices[card.id] ?? null}
                   held={held.has(card.id)}
                   onToggle={() => onSelect(toggleCard(stop, selected, card.id))}
                 />
@@ -994,6 +1086,27 @@ function VoteScreen({
   )
 }
 
+// ---------------------------------------------------------------- consequences, named (QUESTIONS #61)
+
+/**
+ * One consequence tied to the choice that made it: a lamp and its word, the
+ * choice by name, then what moved against the same road without it.
+ */
+function TiedRow({ lead, text, good, deck = false }: { readonly lead: string; readonly text: string; readonly good: boolean; readonly deck?: boolean }) {
+  return (
+    <p data-tied={good ? 'good' : 'bad'} className={deck ? 'eu-tied eu-tied--deck' : 'eu-tied'}>
+      <span className="eu-tied-state">
+        <Led state={good ? 'good' : 'bad'} />
+        <span className={deck ? 'eu-tied-word' : good ? 'eu-tied-word text-good' : 'eu-tied-word text-bad'}>{good ? 'Better' : 'Worse'}</span>
+      </span>
+      <span>
+        <b className="eu-tied-lead">{lead}.</b> {text}
+      </span>
+    </p>
+  )
+}
+
+
 // ---------------------------------------------------------------- 4. the immediate effect
 
 /** The support the effect screen of a stop reads: before the vote and after it (or the year's, without one). */
@@ -1037,6 +1150,9 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
   // programme", "Let the British decide" were never acknowledged (test round 4).
   for (const card of signed.filter((c) => !voted(c))) gains.push({ id: card.id, when: `${card.label}: decided`, brings: card.brings })
   if (lines.length === 0 && gains.length === 0) lines.push('You proposed nothing: Europe meets what comes with what it has.')
+  // What each choice made here moved, against the same road without it (QUESTIONS #61).
+  const tied = useMemo(() => immediateLines(run, stop.id), [run, stop.id])
+  const chose = useMemo(() => ledgerOf(run, stop.id).length > 0, [run, stop.id])
   const { before, after } = effectSupport(run, stop)
   // What the player last saw: the previous stop's effect screen (the years and a second vote move support in between).
   const index = run.decisions.findIndex((d) => d.stop === stop.id)
@@ -1086,6 +1202,29 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
           <li key={line}>{line}</li>
         ))}
       </ul>
+      {chose && (
+        <section data-immediate className="in-plate eu-plate eu-because" aria-label="What your choice changed">
+          <h2 className="eu-plate-title">
+            Because of your choice <span className="eu-because-against">against the same road without it</span>
+          </h2>
+          {tied[0] === undefined ? (
+            <p className="eu-note">No change the model sees, at once or by 2024.</p>
+          ) : (
+            <TiedRow lead={tied[0].lead} text={tied[0].text} good={tied[0].good} />
+          )}
+          {tied[1] !== undefined && (
+            <details className="ck-fold eu-fold--inner">
+              <summary>
+                <span className="ck-fold-title">And another choice</span>
+                <span className="ck-fold-state">{tied[1].good ? 'better' : 'worse'}</span>
+              </summary>
+              <div className="ck-fold-body">
+                <TiedRow lead={tied[1].lead} text={tied[1].text} good={tied[1].good} />
+              </div>
+            </details>
+          )}
+        </section>
+      )}
       <div className="in-plate eu-plate">
         <SovereigntyGauge architecture={standing} founding={founding} />
         <BalassaGauge architecture={standing} founding={founding} />
@@ -1228,10 +1367,15 @@ function RunScreen({
     return value > 0 ? `The peoples’ support: ${supportWord(value).toLowerCase()}.` : ''
   }
   const say = sayAt(year)
+  // Later consequences, each named after the choice that made it, as the years reach them (QUESTIONS #61).
+  const tied = useMemo(() => tiedBackLines(run, from, to), [run, from, to])
+  const tiedNow = tied.filter((line) => still || line.gap.year <= year)
+  const fresh = tied.filter((line) => line.gap.year === year)
   // How long this year stays: a new sentence or the second vote holds for its reading time, and so does the last year.
   let hold = YEAR_MS
   if (year === from || gist(say) !== gist(sayAt(year - 1))) hold = Math.max(hold, readingMs(say))
   if (second?.year === year) hold = Math.max(hold, readingMs(secondVoteLine(second)) + 600)
+  for (const line of fresh) hold = Math.max(hold, readingMs(`${line.lead} ${line.text}`) + 600)
   if (year >= to) hold = Math.max(hold, LAST_MS)
   useEffect(() => {
     if (still) return
@@ -1359,6 +1503,13 @@ function RunScreen({
           </p>
         )}
         {second !== null && second.year <= year && <SecondVoteNote vote={second} deck />}
+        {tiedNow.length > 0 && (
+          <div data-tied-back className="eu-stage-tied" aria-live="polite">
+            {tiedNow.map((line) => (
+              <TiedRow key={`${line.lead}-${line.gap.who}`} lead={line.lead} text={line.text} good={line.good} deck />
+            ))}
+          </div>
+        )}
         <div className="eu-stage-keys">
           {!still && year < to && (
             <button type="button" data-next-year onClick={step} className="in-key">
@@ -1936,6 +2087,7 @@ export function BuildEurope({
         ) : (
           <MomentScreen
             view={view}
+            run={run}
             seed={run.seed}
             secondVote={momentVote !== null && momentVote.year >= view.stop.year ? momentVote : null}
             onNext={() => move({ ...state, phase: 'cards', selected: [] })}
