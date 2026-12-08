@@ -18,6 +18,8 @@ import {
   toolOffers,
   PREVIEW_MEETINGS,
   decisiveFork,
+  hearingOutlook,
+  councilStrain,
   type CommunicationChoice,
   type DecisiveFork,
   type ForkOptionId,
@@ -34,6 +36,7 @@ import {
   type RunSession,
 } from '../../simulation/index.ts'
 import { pricedMoveBp, surpriseStake } from './surprise.ts'
+import { countInWords } from '../result/firstScreen.ts'
 import { pledgeQuestion, pressQuestion, type PressQuestion } from './pressConference.ts'
 import { CallPanel } from './CallPanel.tsx'
 import { FoldedPanel } from '../../components/terminal/FoldedPanel.tsx'
@@ -358,6 +361,10 @@ export function QuickMeeting({
   const vote = likelyVote(session, move)
   const credibility = session.observation.indicators.credibility_index?.value ?? null
   const trust = session.observation.indicators.public_approval?.value ?? null
+  // What ends a mandate, before it ends it (#62): the hearing's bar against
+  // credibility, the pressure that raises it, and the Council's strain.
+  const hearing = hearingOutlook(session.state)
+  const council = councilStrain(session.state)
   const voters = vote.inFavour + vote.against
 
   const submit = (pkg: PolicyPackage) => {
@@ -529,7 +536,7 @@ export function QuickMeeting({
                 name="Credibility"
                 value={credibility}
                 risk={vote.credibilityCost}
-                colour="var(--color-led-good)"
+                colour={reserveColour(credibility)}
                 read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : reserveWord(credibility)} />}
               />
             )}
@@ -558,7 +565,33 @@ export function QuickMeeting({
               </details>
             )}
             {trust !== null && (
-              <Meter name="Public trust" value={trust} colour="var(--color-led-good)" read={<Reading figure={String(Math.round(trust))} word={reserveWord(trust)} />} />
+              <Meter name="Public trust" value={trust} colour={reserveColour(trust)} read={<Reading figure={String(Math.round(trust))} word={reserveWord(trust)} />} />
+            )}
+            {hearing !== null && credibility !== null && (
+              <Meter
+                name={hearing.meetingsLeft <= 1 ? 'Hearing next' : 'Reappointment'}
+                value={credibility}
+                colour={credibility >= hearing.bar ? 'var(--color-led-good)' : 'var(--color-led-bad)'}
+                read={<Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={credibility >= hearing.bar ? 'credibility clears the bar' : 'credibility below the bar'} />}
+              />
+            )}
+            {hearing !== null && (
+              <Meter
+                name="Political pressure"
+                value={hearing.pressure}
+                colour={hearing.pressure < 30 ? 'var(--color-led-good)' : hearing.pressure < 70 ? 'var(--color-led-watch)' : 'var(--color-led-bad)'}
+                read={<Reading figure={String(Math.round(hearing.pressure))} word={pressureWord(hearing.pressure)} />}
+              />
+            )}
+            {council !== null && council.held > 0 && (
+              <Meter
+                name="Council against you"
+                value={council.held}
+                of={council.toFail}
+                segments={council.toFail}
+                colour="var(--color-led-bad)"
+                read={<Reading figure={`${council.held} of ${council.toFail}`} word={`${countInWords(council.held)} meeting${council.held === 1 ? '' : 's'} running · ${countInWords(council.toFail)} ends it`} />}
+              />
             )}
           </section>
         )}
@@ -789,6 +822,19 @@ function SameLegend() {
   )
 }
 
+/** A reserve's colour follows its word: green segments under "critical" contradicted it (round 5). */
+function reserveColour(value: number): string {
+  return value >= 45 ? 'var(--color-led-good)' : value >= 25 ? 'var(--color-led-watch)' : 'var(--color-led-bad)'
+}
+
+/** Political pressure in a word: what the hearing's bar is being raised by. */
+function pressureWord(value: number): string {
+  if (value < 30) return 'calm'
+  if (value < 55) return 'rising'
+  if (value < 80) return 'heavy'
+  return 'at its peak'
+}
+
 /** A meter's reading: the figure where there is room, the word always. */
 function Reading({ figure, word }: { readonly figure: string; readonly word: string }) {
   return (
@@ -893,7 +939,13 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
         ) : (
           // After the "Your policy" label: what *your* decisions have reached,
           // never a claim that prices and jobs have not moved (round 4).
-          <p className="text-xs text-ink-soft">{counterfactual?.marketsMoved === true ? 'moved markets, not yet prices and jobs: the lag.' : 'not in prices or jobs yet: the lag.'}</p>
+          <p className="text-xs text-ink-soft">
+            {counterfactual?.nothingEnded !== undefined
+              ? `doing nothing would have ended your mandate at meeting ${counterfactual.nothingEnded.meeting}.`
+              : counterfactual?.marketsMoved === true
+                ? 'moved markets, not yet prices and jobs: the lag.'
+                : 'not in prices or jobs yet: the lag.'}
+          </p>
         )}
       </div>
       {year !== null && (

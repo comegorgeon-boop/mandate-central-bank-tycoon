@@ -94,8 +94,18 @@ export function DoctrineMandatesPanel({
 
   // On the lid, in words: a figure there counts against the phone's cap.
   const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+  // Out-banking every school is not being right where they differed: a hawk
+  // "25 of 25 right" sat under "you beat all" (round 5). Both halves, then.
+  const rightMoreOften = comparison.mandates.filter((entry) => {
+    const record = board.records[entry.doctrine.id]
+    return record.tested > 0 && record.right * 2 > record.tested
+  }).length
   const beaten =
-    comparison.beatenBy === 0 ? 'you beat all' : `${words[comparison.beatenBy] ?? 'many'} beat you`
+    comparison.beatenBy === 0
+      ? rightMoreOften === 0
+        ? 'you out-banked all'
+        : `you out-banked all · ${words[rightMoreOften] ?? 'many'} right more often than not`
+      : `${words[comparison.beatenBy] ?? 'many'} out-banked you`
 
   return (
     <details data-fold="committee" className="ck-fold" aria-labelledby="doctrines-heading">
@@ -113,8 +123,10 @@ export function DoctrineMandatesPanel({
         seed and your shocks, every meeting decided by its own rule.
       </p>
 
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[26rem] border-collapse text-left text-sm">
+      {/* No minimum width: on a phone the table was wider than the screen
+          and its last column read "Its c" (round 5). It wraps instead. */}
+      <div className="mt-4">
+        <table className="w-full border-collapse text-left text-sm [overflow-wrap:anywhere]">
           <caption className="sr-only">
             For each school of thought: how often it was right when it
             disagreed with you during your mandate, and what it would have

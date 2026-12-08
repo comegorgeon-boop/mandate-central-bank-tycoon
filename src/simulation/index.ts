@@ -496,3 +496,4 @@ export {
 export type { FoundingMove, FoundingRoad, FoundingStanding } from './euro/foundingRoad.ts'
 export { FOUNDING_STOPS, startOf } from './euro/europe.ts'
 export type { EuropeResult } from './euro/europe.ts'
+export { hearingOutlook, councilStrain, type HearingOutlook, type CouncilStrain } from './explain/hearing.ts'

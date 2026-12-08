@@ -483,11 +483,11 @@ export function calculateScore(
       id: 'shock_response',
       label: 'Response to large shocks',
       raw: shock.raw,
-      gist: shock.episodes === 0 ? 'no big shock to answer' : `${shock.episodes === 1 ? 'one big shock' : `${shock.episodes} big shocks`}, ${shock.raw >= 0.75 ? 'met the textbook way' : shock.raw >= 0.5 ? 'partly met the textbook way' : 'mostly met against the textbook'}`,
+      gist: shock.episodes === 0 ? 'no big shock to answer' : `${shock.episodes === 1 ? 'one meeting' : `${shock.episodes} meetings`} under a big shock, ${shock.raw >= 0.75 ? 'met the textbook way' : shock.raw >= 0.5 ? 'partly met the textbook way' : 'mostly met against the textbook'}`,
       explanation:
         shock.episodes === 0
           ? 'No shock large enough to test the reaction function arrived during this mandate.'
-          : `${shock.episodes === 1 ? 'One big shock' : `${shock.episodes} big shocks`}: a demand shock is met by moving the rate against it; a supply shock is mostly looked through, keeping expectations in place without crushing output.`,
+          : `${shock.episodes === 1 ? 'One meeting' : `${shock.episodes} meetings`} under a big shock: a demand shock is met by moving the rate against it; a supply shock is mostly looked through, keeping expectations in place without crushing output.`,
     },
     {
       id: 'policy_volatility',

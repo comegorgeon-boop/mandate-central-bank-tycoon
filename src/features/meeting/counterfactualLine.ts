@@ -42,6 +42,11 @@ export interface CounterfactualLine {
   /** Not arrived, but the market path has moved: the lag, at its first step. */
   readonly marketsMoved?: boolean
   /**
+   * Doing nothing would already have ended the mandate (QUESTIONS #62): from
+   * then on there is no economy to compare with, only that ending.
+   */
+  readonly nothingEnded?: { readonly meeting: number; readonly label: string }
+  /**
    * The recap in one figure (BRIEF 2d): the difference your decisions have
    * made to the series they moved most, and what that series is. Null when
    * nothing has arrived — the recap then says so in words, because "the lag"
@@ -56,6 +61,20 @@ export interface CounterfactualLine {
     readonly actual: number
     readonly counterfactual: number
   } | null
+}
+
+/** The line once doing nothing would already have ended the mandate (#62). */
+export function endedLine(ended: { readonly meeting: number; readonly label: string }): CounterfactualLine {
+  const label = ended.label.charAt(0).toLowerCase() + ended.label.slice(1)
+  return {
+    arrived: true,
+    figure: null,
+    nothingEnded: ended,
+    headline: `Doing nothing would have ended your mandate at meeting ${ended.meeting}`,
+    detail:
+      `Replayed without your decisions, the same shocks end it there: ${label}. ` +
+      'From that meeting there is no economy left to compare yours with.',
+  }
 }
 
 function signed(value: number, decimals: number): string {

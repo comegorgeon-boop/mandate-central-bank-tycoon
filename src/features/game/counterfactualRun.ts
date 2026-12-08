@@ -1,6 +1,7 @@
 import {
   advanceArm,
   attribute,
+  evaluateEndConditions,
   withoutGroup,
   type FrozenSet,
   type PolicyPackage,
@@ -72,6 +73,7 @@ export function advanceArms(
   before: RunSession,
   after: RunSession,
   pkg: PolicyPackage,
+  watch: NothingWatch = OPEN_WATCH,
 ): CounterfactualArms {
   // The records this meeting appended, not every record stamped with its
   // index: at meeting 0 the opener is already in the log (and in every arm's
@@ -82,6 +84,11 @@ export function advanceArms(
   for (const frozen of ARMS) {
     const state = arms[frozen]
     if (state === undefined) continue
+    // Doing nothing stops where its own mandate would have ended (#62).
+    if (frozen === 'everything' && watch.ended !== null) {
+      next[frozen] = state
+      continue
+    }
     // The observation the real committee voted on. Without it the arm skips
     // the credibility charge and drifts — 0.03 points of inflation by the
     // twelfth meeting, in the one component whose promise is exactness.
@@ -101,4 +108,44 @@ export function readAttribution(
   arms: CounterfactualArms,
 ): readonly SeriesAttribution[] {
   return attribute(session.state, arms, ATTRIBUTED)
+}
+
+/**
+ * Where doing nothing would have ended the mandate (QUESTIONS #62).
+ *
+ * The "everything held still" arm is a chair who never moves the rate, and
+ * the same rules that end the player's mandate end that one: a spiral, a
+ * crisis, a lost Council, a failed hearing. Before, the arm ran on past its
+ * own ending — a nominal rate frozen under rising inflation is a stimulus
+ * that feeds itself — so the cockpit printed "doing nothing 18.6", and a
+ * mandate wrecked on purpose banked thousands of points "more than doing
+ * nothing" because doing nothing was charged for forty meetings of a ruin
+ * nobody would have been left in office to preside over. From its ending the
+ * arm is frozen, and the screens say that it ended, and when.
+ */
+export interface NothingEnding {
+  /** The meeting doing nothing would have ended on, counted from 1. */
+  readonly meeting: number
+  /** The ending, as the result screen names it. */
+  readonly label: string
+}
+
+export interface NothingWatch {
+  readonly counters: Readonly<Record<string, number>>
+  readonly ended: NothingEnding | null
+}
+
+export const OPEN_WATCH: NothingWatch = { counters: {}, ended: null }
+
+/** One meeting of the doing-nothing arm judged by the mandate's own rules. */
+export function watchNothing(watch: NothingWatch, arm: SimulationState | undefined): NothingWatch {
+  if (watch.ended !== null || arm === undefined) return watch
+  const outcome = evaluateEndConditions(arm, watch.counters)
+  return {
+    counters: outcome.breachCounters,
+    ended:
+      outcome.status === 'failed'
+        ? { meeting: arm.meetingIndex, label: outcome.label ?? 'the mandate ended' }
+        : null,
+  }
 }

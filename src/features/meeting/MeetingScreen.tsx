@@ -438,6 +438,11 @@ export function MeetingScreen({
             pledge={pledgeMoment(session)}
             yourMoves={moves.immediate.map((entry) => immediateLine(entry, session.observation.indicators[entry.series]?.value ?? null))}
             landing={moves.landing === null ? null : landingLine(moves.landing)}
+            hearing={
+              session.outcome.triggered === 'reappointed' && session.outcome.label !== null && session.outcome.summary !== null
+                ? { label: session.outcome.label, summary: session.outcome.summary }
+                : null
+            }
             onContinue={() => setShowReaction(false)}
           />
         </div>

@@ -137,22 +137,39 @@ const CANDIDATES: readonly Candidate[] = [
     // The institutional one: not a policy ask, a threat to the mandate.
     id: 'independence_review',
     when: (latent) => latent.politicalPressure > FORMAL_ABOVE && latent.publicTrust < 48,
-    build: (institution) => ({
-      from:
-        institution === 'fed'
-          ? 'A committee of the legislature'
-          : 'A committee of the Parliament',
-      title: 'The mandate itself is on the order paper',
-      body:
-        'A bill has been introduced to review how this committee is ' +
-        'appointed and what it is required to take into account. The ' +
-        'hearing has been scheduled. Nothing in the bill compels a rate, and ' +
-        'that is not what it is for: it is an invitation to arrive at the ' +
-        'hearing with the policy already adjusted, so that the bill can be ' +
-        'withdrawn without anybody having had to insist.',
-      yieldLabel: 'Arrive at the hearing with the policy already adjusted',
-      resistLabel: 'Attend the hearing, defend the mandate, and change nothing',
-    }),
+    build: (institution) =>
+      institution === 'fed'
+        ? {
+            from: 'A committee of the legislature',
+            title: 'The mandate itself is on the order paper',
+            body:
+              'A bill has been introduced to review how this committee is ' +
+              'appointed and what it is required to take into account. The ' +
+              'hearing has been scheduled. Nothing in the bill compels a rate, and ' +
+              'that is not what it is for: it is an invitation to arrive at the ' +
+              'hearing with the policy already adjusted, so that the bill can be ' +
+              'withdrawn without anybody having had to insist.',
+            yieldLabel: 'Arrive at the hearing with the policy already adjusted',
+            resistLabel: 'Attend the hearing, defend the mandate, and change nothing',
+          }
+        : {
+            // No parliament can rewrite the ECB's mandate: it is in the Treaty,
+            // and only all the member states together can change it (round 5,
+            // the student). What a parliament can do is summon the President;
+            // what governments can do is say in public that the bank has lost
+            // its way. That is the pressure, and it is real.
+            from: "The European Parliament's economic committee",
+            title: 'Summoned to explain the policy',
+            body:
+              'The Treaty sets this mandate and no parliament can rewrite it, ' +
+              'but the committee has called an extraordinary hearing, and ' +
+              'several governments are briefing that the bank has lost its way. ' +
+              'Nothing compels a rate: the hearing is an invitation to arrive ' +
+              'with the policy already adjusted, so that the briefing can stop ' +
+              'without anybody having had to insist.',
+            yieldLabel: 'Arrive at the hearing with the policy already adjusted',
+            resistLabel: 'Attend the hearing, defend the mandate, and change nothing',
+          },
   },
 ]
 

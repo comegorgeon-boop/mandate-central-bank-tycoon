@@ -332,10 +332,13 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
             {outcome.causalChain.length > 0 && (
               <details data-fold="cause" className="ck-fold" aria-labelledby="cause-heading">
                 <summary>
+                  {/* "Why", and the first cause as a cause: "How it ended ·
+                      fragmentation" under "The Council was lost" read as a
+                      second, different ending (round 5). */}
                   <h2 id="cause-heading" className="ck-fold-title">
-                    How it ended
+                    Why it ended
                   </h2>
-                  <span className="ck-fold-state">{outcome.causalChain[0].label.toLowerCase()}</span>
+                  <span className="ck-fold-state">mostly {outcome.causalChain[0].label.charAt(0).toLowerCase()}{outcome.causalChain[0].label.slice(1)}</span>
                 </summary>
                 <div className="ck-fold-body">
                   <p className="text-ink-soft">Several factors contributed, in this order of weight.</p>
@@ -453,8 +456,11 @@ function StandardFold({ session, standard }: { readonly session: RunSession; rea
  * further is also said in words, under the lanes.
  */
 function Versus({ against, session }: { readonly against: AgainstNothing; readonly session: RunSession }) {
-  const { gain, youBanked, nothingBanked, nothing } = against
+  const { gain, youBanked, nothingBanked, nothing, nothingEnded, outlasted } = against
   const behind = gain < 0
+  // A mandate lost while doing nothing was still in office claims no lead
+  // over it (#62): a wreck banked "+6,615 points more than doing nothing".
+  const noLead = outlasted && gain > 0
 
   const columns = 10
   const path = (state: SimulationState, read: (s: SimulationState['history'][number]) => number) =>
@@ -475,10 +481,21 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
   }
   const iScale = scale([inflation.withYou, inflation.without], target - 0.5, target + 0.5)
   const jScale = scale([jobs.withYou, jobs.without], natural - 0.5, natural + 0.5)
-  const ending = endingLine([
+  const compared = endingLine([
     { name: 'Inflation', ...inflation, centre: target },
     { name: 'Unemployment', ...jobs, centre: natural },
   ])
+  // Once doing nothing would have ended the mandate there is no last reading
+  // of it to compare with: the ending is the comparison (#62).
+  const ending =
+    nothingEnded !== null
+      ? {
+          tone: nothingEnded.meeting < session.state.meetingIndex ? ('closer' as const) : ('level' as const),
+          text: `Doing nothing would have ended the mandate at meeting ${nothingEnded.meeting}: ${nothingEnded.label.charAt(0).toLowerCase()}${nothingEnded.label.slice(1)}.`,
+        }
+      : outlasted
+        ? { tone: 'further' as const, text: 'Doing nothing would still have been in office when your mandate ended.' }
+        : compared
 
   return (
     <section aria-labelledby="versus-heading" className="rs-versus in-plate" data-against-nothing={gain}>
@@ -486,13 +503,21 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
         You against doing nothing
       </h2>
       <div className="rs-gain">
-        <span className={behind ? 'in-num rs-gain-big rs-gain-big--behind' : 'in-num rs-gain-big'}>
-          {gain > 0 ? '+' : gain < 0 ? '−' : ''}
-          {Math.abs(gain).toLocaleString('en-US')}
-        </span>
-        <span className="rs-gain-word">
-          {gain > 0 ? 'points more than doing nothing' : gain < 0 ? 'points below doing nothing' : 'the same as doing nothing'}
-        </span>
+        {noLead ? (
+          <span className="rs-gain-word" data-no-lead="">
+            No lead: doing nothing would have outlasted you.
+          </span>
+        ) : (
+          <>
+            <span className={behind ? 'in-num rs-gain-big rs-gain-big--behind' : 'in-num rs-gain-big'}>
+              {gain > 0 ? '+' : gain < 0 ? '−' : ''}
+              {Math.abs(gain).toLocaleString('en-US')}
+            </span>
+            <span className="rs-gain-word">
+              {gain > 0 ? 'points more than doing nothing' : gain < 0 ? 'points below doing nothing' : 'the same as doing nothing'}
+            </span>
+          </>
+        )}
       </div>
       <p className="sr-only">
         With you, {youBanked} points banked. Doing nothing, on the same shocks, {nothingBanked}.
