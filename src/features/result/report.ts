@@ -1,3 +1,4 @@
+import { seenAtMeeting } from './eventMeeting.ts'
 import {
   settlePledge,
   type Pledge,
@@ -39,9 +40,6 @@ const WELL_THRESHOLD = 0.62
 const WRONG_THRESHOLD = 0.55
 const MAX_HIGHLIGHTED = 2
 
-function meetingLabel(meetingIndex: number): string {
-  return `meeting ${meetingIndex + 1}`
-}
 
 /**
  * The majors a mandate had to answer, procedural and scripted alike.
@@ -53,6 +51,11 @@ function meetingLabel(meetingIndex: number): string {
  * the Greek programme, the Irish banking collapse, the Italian spread, the
  * three-year refinancing operations and the announcement of September 2012.
  */
+/** The meeting whose desk first carried the event (`eventMeeting.ts`). */
+function seenLabel(state: SimulationState, record: ResolvedEventRecord): string {
+  return `meeting ${seenAtMeeting(state, record)}`
+}
+
 function majorEventsIn(state: SimulationState): ResolvedEventRecord[] {
   return state.eventLog
     .filter(
@@ -95,13 +98,13 @@ function describeWhatHappened(
       // collapses overnight"): set after a colon, never inside a clause,
       // where they read "at the first meeting, A major…" and "…seize up
       // nationwide followed." The newswire repeated the title; it is gone.
-      first.meetingIndex === 0
+      seenAtMeeting(state, first) === 1
         ? `The mandate opened already in motion. The first meeting: ${stop(first.title)}`
-        : `${capital(meetingLabel(first.meetingIndex))}: ${stop(first.title)}`,
+        : `${capital(seenLabel(state, first))}: ${stop(first.title)}`,
     )
     if (rest.length > 0) {
       paragraphs.push(
-        rest.map((record) => `${capital(meetingLabel(record.meetingIndex))}: ${stop(record.title)}`).join(' '),
+        rest.map((record) => `${capital(seenLabel(state, record))}: ${stop(record.title)}`).join(' '),
       )
     }
   }
@@ -228,6 +231,12 @@ function describeWhyThisScore(
     }
     if (state.guidance.brokenPromises > 0) {
       reasons.push(`${state.guidance.brokenPromises} guidance promise(s) were broken`)
+    }
+    // The gate's third term, churn, has no counter on the state: when it was
+    // the cause the list came out empty ("…to the economy: . Erratic…",
+    // round 5).
+    if (reasons.length === 0) {
+      reasons.push('the rate was moved further and more often than the economy called for')
     }
     paragraphs.push(
       `Most of what this mandate lost went to conduct rather than to the economy: ` +

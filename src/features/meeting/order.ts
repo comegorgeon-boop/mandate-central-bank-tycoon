@@ -7,7 +7,27 @@ import {
   type TutorAdvice,
   type PolicyPackage,
   remedyFor,
+  projectSeries,
 } from '../../simulation/index.ts'
+
+/**
+ * How far ahead the order looks, in meetings: half a year, chosen before
+ * measuring (#62). A rate move lands hardest four to eight meetings out; the
+ * order has to see at least the near half of that, or it reads a recovery
+ * already under way as slack to fill and a slump already under way as calm.
+ */
+const AHEAD = 4
+
+/** Where a hold takes core inflation and unemployment, as changes from today. */
+function holdingDrift(session: RunSession): { readonly core: number; readonly jobs: number } {
+  const series = projectSeries(session.state, { actions: [], communication: null }, ['core_inflation', 'unemployment'], AHEAD)
+  const core = series?.find((entry) => entry.seriesId === 'core_inflation')
+  const jobs = series?.find((entry) => entry.seriesId === 'unemployment')
+  return {
+    core: core === undefined ? 0 : core.holding - core.now,
+    jobs: jobs === undefined ? 0 : jobs.holding - jobs.now,
+  }
+}
 
 /**
  * The order: what to do at this meeting, in the imperative, with a number.
@@ -117,8 +137,20 @@ export function readOrder(session: RunSession): MeetingOrder {
         ? 'watch'
         : 'calm'
 
+  // Where a hold takes both, half a year out (#62). Round 5 was told "Put
+  // people back to work." at a 0 % rate with growth at 8.7 %, and "Hold the
+  // line." at 14 % with growth at −16.7 %: the order read today's gap and
+  // nothing about where it was going.
+  const drift = holdingDrift(session)
+  const priceAhead = priceMiss + drift.core
+  const jobsAhead = jobsGap + drift.jobs
+  // The ECB's mandate is price stability first (Treaty, Art. 127): it is
+  // told about jobs only when prices are within the zone (round 5: "Put
+  // people back to work." with core inflation rising).
+  const ecb = config.institution === 'ecb'
+
   /* ── Inflation is the problem ─────────────────────────────────────────── */
-  if (priceUrgency >= jobsUrgency && absPrice > MATERIAL) {
+  if ((priceUrgency >= jobsUrgency || ecb) && absPrice > MATERIAL) {
     const rising = priceMiss > 0
     const command = rising
       ? 'Bring inflation back down.'
@@ -137,10 +169,10 @@ export function readOrder(session: RunSession): MeetingOrder {
 
     // The cost of inaction, from the engine's own persistence: an unanchored
     // anchor is what turns a miss into a spiral, so that is what is quoted.
-    const drift = Math.abs(latent.expectedInflationLong - target)
-    if (drift > 0.3) {
+    const anchorDrift = Math.abs(latent.expectedInflationLong - target)
+    if (anchorDrift > 0.3) {
       parts.push(
-        `Expectations are already ${drift.toFixed(1)} off. Left alone, that is where the next meetings start from.`,
+        `Expectations are already ${anchorDrift.toFixed(1)} off. Left alone, that is where the next meetings start from.`,
       )
     } else if (rising && absPrice > 1.5) {
       parts.push('Left alone, this is the meeting the anchor starts to move.')
@@ -150,8 +182,14 @@ export function readOrder(session: RunSession): MeetingOrder {
   }
 
   /* ── Unemployment is the problem ──────────────────────────────────────── */
-  if (jobsSeen && absJobs > MATERIAL) {
-    const slack = jobsGap > 0
+  // Only while a hold leaves it a problem half a year out, and never toward
+  // easing while inflation is heading above target: that is the order asking
+  // for the thing that makes the next one.
+  const slackNow = jobsGap > 0
+  const stillThere = Math.abs(jobsAhead) > MATERIAL && jobsAhead > 0 === slackNow
+  const easingIntoInflation = slackNow && priceAhead > MATERIAL
+  if (jobsSeen && absJobs > MATERIAL && stillThere && !easingIntoInflation) {
+    const slack = slackNow
     return {
       command: slack
         ? 'Put people back to work.'
@@ -165,12 +203,36 @@ export function readOrder(session: RunSession): MeetingOrder {
     }
   }
 
+  /* ── Far out ahead, if not yet today ──────────────────────────────────── */
+  // A hold that walks into a miss is not "Hold the line": today's figure,
+  // then where a hold takes it.
+  const priceAheadUrgency = Math.abs(priceAhead)
+  const jobsAheadUrgency = jobsSeen ? Math.abs(jobsAhead) * 0.8 : 0
+  if (priceAheadUrgency > MATERIAL && (priceAheadUrgency >= jobsAheadUrgency || ecb)) {
+    const rising = priceAhead > 0
+    return {
+      command: rising ? 'Bring inflation back down.' : 'Get inflation back up to target.',
+      detail: `Without energy, ${absPrice.toFixed(1)} points ${priceMiss > 0 ? 'above' : 'below'} the ${target.toFixed(1)} % objective; ${priceAheadUrgency.toFixed(1)} ${rising ? 'above' : 'below'} in half a year if you hold.`,
+      severity: 'watch',
+    }
+  }
+  if (jobsAheadUrgency > MATERIAL && !(jobsAhead > 0 && priceAhead > MATERIAL)) {
+    const slack = jobsAhead > 0
+    return {
+      command: slack ? 'Put people back to work.' : 'Take the heat out of the labour market.',
+      detail: `${absJobs.toFixed(1)} points ${jobsGap > 0 ? 'above' : 'below'} the sustainable rate; ${Math.abs(jobsAhead).toFixed(1)} ${slack ? 'above' : 'below'} in half a year if you hold.`,
+      severity: 'watch',
+    }
+  }
+
   /* ── Nothing is far out: the order is to hold, and to say why ─────────── */
   const fragility = latent.fragility
   return {
     command: 'Hold the line.',
     detail:
-      (jobsSeen
+      (jobsSeen && absJobs > MATERIAL
+        ? `Unemployment ${absJobs.toFixed(1)} from sustainable, and closing on its own at this rate. `
+        : jobsSeen
         ? `Inflation ${absPrice.toFixed(1)} from target, unemployment ${absJobs.toFixed(1)} from sustainable. `
         : `Inflation ${absPrice.toFixed(1)} from target — inside the zone. `) +
       (fragility > 45

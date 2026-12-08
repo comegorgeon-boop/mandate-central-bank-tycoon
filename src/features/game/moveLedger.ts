@@ -1,6 +1,7 @@
 import {
   advanceArm,
   decisiveFork,
+  decisiveMeetingOf,
   readSeries,
   type InstrumentId,
   type PolicyAction,
@@ -10,6 +11,11 @@ import {
   type SimulationState,
 } from '../../simulation/index.ts'
 import { pricedMoveBp } from '../meeting/surprise.ts'
+import { inflationTargetFor } from '../../simulation/index.ts'
+
+function inflationTargetOf(session: RunSession): number {
+  return inflationTargetFor(session.state.config)
+}
 
 /**
  * What each move did at once, and what it is still doing (QUESTIONS #60).
@@ -89,7 +95,7 @@ const OWN: Readonly<Partial<Record<InstrumentId, SeriesId>>> = {
   forward_guidance: 'inflation_expectations_1y',
 }
 
-type Kind = 'rate' | 'tool' | 'fork'
+type Kind = 'rate' | 'tool' | 'fork' | 'decisive'
 
 const GERUND: Readonly<Record<'lend' | 'buy' | 'let' | 'protect', string>> = {
   lend: 'lending freely',
@@ -231,8 +237,34 @@ export function movesOf(before: RunSession, pkg: PolicyPackage): readonly Part[]
     })
   }
 
+  // The decisive meeting promised "you will be shown afterwards what the
+  // other way would have produced" and never showed it (round 5, meeting
+  // 23). Its rate decision is followed against the other way: holding, if
+  // you moved; if you held, the move the market had priced, or half a point
+  // toward the objective where it priced none (#62).
+  if (before.state.meetingIndex === decisiveMeetingOf(before)) {
+    const priced = pricedMoveBp(before)
+    const otherWay =
+      move !== 0
+        ? 0
+        : priced !== null && Math.abs(priced) >= 25
+          ? Math.round(priced / 25) * 25
+          : (before.observation.indicators.core_inflation?.value ?? 0) > inflationTargetOf(before)
+            ? 50
+            : -50
+    handled.add('policy_rate')
+    parts.push({
+      kind: 'decisive',
+      label: `The ${move === 0 ? 'hold' : `${move > 0 ? '+' : '−'}${Math.abs(move)}`} you chose at meeting ${meeting}`,
+      against: otherWay === 0 ? 'the other way, holding' : `the other way, ${otherWay > 0 ? '+' : '−'}${Math.abs(otherWay)}`,
+      own: 'core_inflation',
+      follow: true,
+      without: replace(pkg, new Set<InstrumentId>(['policy_rate']), otherWay === 0 ? [] : [{ instrument: 'policy_rate', magnitude: otherWay }]),
+    })
+  }
+
   // The rate.
-  if (move !== 0) {
+  if (move !== 0 && !handled.has('policy_rate')) {
     const priced = pricedMoveBp(before)
     const notable = Math.abs(move) >= 50 || (priced !== null && Math.abs(move - priced) >= 25)
     parts.push({
@@ -320,7 +352,8 @@ export function advanceLedger(ledger: MoveLedger, before: RunSession, after: Run
     if (meeting - move.meeting < LANDS_FROM) continue
     const found = strongest(after.state, move.arm, (face) => face.landing, move.claimed)
     if (found === null) continue
-    const ratio = Math.abs(found.delta) / found.face.landing
+    // The decisive meeting's comparison was promised: it leads when it has one.
+    const ratio = Math.abs(found.delta) / found.face.landing + (move.kind === 'decisive' ? 1e6 : 0)
     if (ratio > best) {
       best = ratio
       owner = index
@@ -341,7 +374,7 @@ export function advanceLedger(ledger: MoveLedger, before: RunSession, after: Run
 }
 
 function order(kind: Kind): number {
-  return kind === 'fork' ? 0 : kind === 'tool' ? 1 : 2
+  return kind === 'decisive' || kind === 'fork' ? 0 : kind === 'tool' ? 1 : 2
 }
 
 /** The figure a line shows, rounded as the screen rounds it. */
@@ -369,6 +402,6 @@ export function immediateLine(entry: MoveEffect, now: number | null): string {
 
 /** "Your +50 at meeting 3 is landing now: inflation without energy 0.4 pt lower than without it." */
 export function landingLine(entry: MoveEffect): string {
-  const verb = entry.kind === 'rate' ? 'is landing now' : entry.against === 'without them' ? 'are still at work' : 'is still at work'
+  const verb = entry.kind === 'rate' || entry.kind === 'decisive' ? 'is landing now' : entry.against === 'without them' ? 'are still at work' : 'is still at work'
   return `${entry.label} ${verb}: ${entry.name} ${shown(Math.abs(entry.delta), entry.decimals)}${entry.unit} ${entry.delta > 0 ? 'higher' : 'lower'} than ${entry.against}.`
 }

@@ -56,13 +56,18 @@ export function biggestMoves(before: ObservationSet, onTheDay: ObservationSet, i
       market.kind === 'pt'
         ? `${fmt(change, { decimals: 2, sign: true })} pt`
         : market.kind === 'stress'
-          ? `${fmt(change, { sign: true })} pts`
+          ? // Both ends, not "+4.5 pts": the change is from the reading the
+            // committee voted on, and printed alone it read as a rise beside
+            // a level lower than the one the player remembered (round 5:
+            // "+4.5 pts" while the level went 54.4 to 50.4 between screens).
+            `${fmt(then)} → ${fmt(now)}`
           : `${fmt(change, { sign: true })} %`
     // Rounded to nothing is not a move.
     if (/^[+−-]?[0.]+( pts?| %)?$/.test(text)) continue
+    if (market.kind === 'stress' && fmt(then) === fmt(now)) continue
     const reference =
       market.kind === 'stress'
-        ? `now ${fmt(now)}, calm is about ${VOLATILITY.base}`
+        ? `on the day, against ${VOLATILITY.base} when calm`
         : market.kind === 'currency'
           ? 'against its trading partners'
           : null

@@ -2173,3 +2173,111 @@ Phone captures (390×844, seed `ag2` from 1991, medium): `scratchpad/judges/euro
 - A failed vote names nothing: "had it passed" would need a forced pass of a drawn vote, which the engine does not offer. The effect screen keeps the defeat's cost and the way back.
 - The ledger replays every arm on every screen; on a long road from 1950 the years' screen takes about half a second on a desktop to open (measured 513 ms with the whole ledger), more on a slow phone.
 - The amplifier still prints large departures (Italy borrowing 22 points over Germany); the filter refuses only what passes the record's widest.
+
+## 62. Round 5, Mandate mode: an anchor that answers the bank, a "doing nothing" that can end, what ends a mandate on the cockpit, an order line that looks ahead (APPLIED — each part reversible)
+
+**Source.** The four round-5 reports (novice Fed easy R4NV-TQKL, student ECB medium 7JPU-PRKM, strategist Fed medium YCW8-E369, designer Fed medium W4WX-6XBD). Each fix was reproduced in the engine before it was made. No coefficient was changed to force a result; the new parameters (the order's horizon, the colour bands) were chosen before measuring.
+
+### 1. Agency: the anchor was judged on energy and could not be rebuilt (engine)
+
+**Measured first** (`npx tsx src/simulation/dev/response.ts`: per seed, hold for ever against +200 bp or −200 bp at meeting 1 and then hold; 20 seeds per bucket). The transmission itself works: a sustained +200 bp moves inflation without energy by about −1.1 and unemployment by about +1.0 at 8 meetings on easy and medium, and by −3 and +2.5 at 16. What did not answer the rate was the **anchor**. On medium and hard, `anchoring` fell under every policy, a hike included. On fragile YCW8-E369, a decisive hike plus lending took core from 3.4 to 8.8.
+
+**The broken mechanism, named.** Three things fed one loop:
+- the anchor's miss pressure read *headline* inflation, so energy, which the rate cannot touch, eroded it;
+- the "resolve" that rebuilds it measured restrictiveness against headline too;
+- the resolve only switched on once five-year expectations had drifted a full point. Five-year expectations move about 0.45 a year, while a fragile anchor gives way within a year. So the anchor was gone before the bank could earn it back.
+
+**Fix** (commit ec7f94b): the anchor is judged on, and rebuilt against, the **bank's own inflation**. That is `anchorPrice` = core plus the share of energy an anchored economy passes through (`EXPECTATIONS.energyPassAnchored`, an existing parameter). The resolve's share is the larger of the old expectations-drift share and `1 − anchoring`.
+
+**After.** Core and unemployment responses are unchanged, as intended. The anchor now answers the rate. Its response to +200 at 16 meetings:
+
+| bucket | before | after |
+|---|---|---|
+| Fed easy | +0.07 | +0.17 |
+| ECB easy | +0.16 | +0.23 |
+| Fed medium | +0.06 | +0.21 |
+
+On fragile seeds, anchors under "lean" went from 0.21 to 0.61. On YCW8-E369, the same hike plus lending now takes core from 3.4 to 1.0. Energy-lever bank totals (Fed medium, 30 seeds, 24 meetings):
+
+| policy | before | after | note |
+|---|---|---|---|
+| hold | 2502 | 2709 | endings 15 → 9 |
+| look through | 3863 | 4175 | |
+| lean | 3585 | 3956 | |
+| staff | 4038 | 4287 | |
+| hawk | 1266 | 1250 | |
+
+Hard's rate response at 8 meetings stays small (−0.15 core). That is hard's lag by design: the kernel peaks at 7 meetings (`LAG_KERNEL.hard`). At 16 meetings it is −0.77. `guidanceValue.test.ts` is restated as an ordering: speaking loses fewer meetings before the horizon than staying silent. Measured: Fed 59.2 against 57.6; ECB 64.0, at the ceiling, against 63.0. `SIMULATION_VERSION` is not bumped (#52's precedent); a saved run from the old build replays on the new rules.
+
+*Reverse:* revert `anchorPrice` and its uses in `engine/indices.ts` and `engine/dynamics.ts` (commit ec7f94b).
+
+### 2. "Doing nothing" is judged by the same end conditions
+
+**Cause.** The doing-nothing arm ran on after its own mandate would have ended, banking large negative totals in a spiral. A wreck then scored "+6,615 more than doing nothing", and a disaster could "beat" it.
+
+**Fix.** The arm is watched with `evaluateEndConditions` (`watchNothing`, `counterfactualRun.ts`). Where it would have ended, it stops, and the screens say "Doing nothing would have ended your mandate at meeting N" rather than print a figure. On the result:
+- if you ended while doing nothing was still in office, the lead reads "No lead: doing nothing would have outlasted you";
+- the ending line names the meeting and cause at which doing nothing would have ended.
+
+The doctrines panel no longer says "you beat all" alone. It says "you out-banked all", and adds how many schools were right more often than not. Its table no longer has a minimum width, so the phone stops clipping it.
+
+*Reverse:* pass `OPEN_WATCH` everywhere (`RunProvider`, `againstNothing.ts`), and restore the lid in `DoctrineMandatesPanel.tsx`.
+
+### 3. What ends a mandate, visible during play
+
+- **Fed: the hearing on the cockpit** (`explain/hearing.ts`, `QuickMeeting.tsx`). A "Reappointment" meter shows published credibility against the hearing's bar (`hearingBar`, the rule that decides). It turns "Hearing next" at the last meeting. A "Political pressure" meter has a word: calm, rising, heavy, at its peak. Pressure is shown as the engine keeps it. It is not a survey, but it is what the government and the press are saying, which a chair reads. Not shown in the last term (it ends on the horizon) or on easy (it has its own goal).
+- **The reappointment said.** The designer's Fed medium had no visible hearing at meeting 32: it was passed silently (`reappointed`, status active). The effect screen of the meeting after now says it.
+- **ECB: the Council** gets a meter from the first meeting a bloc dissents ("N of 6 · six ends it"). The existing warning still takes over the order line two meetings before the end.
+- Reserve meters take the colour of their word: no green bars under "critical".
+- The ECB is no longer threatened with a parliamentary bill on its mandate. The Treaty sets it, so the demand is a summons to the Parliament's committee.
+
+*Reverse:* drop the three meters and the `hearing` prop in `ReactionPanel`, restore the `independence_review` copy.
+
+### 4. The order line reads where the economy is going
+
+**Cause.** `readOrder` read today's gap only, which produced:
+- "Put people back to work." in a recovery already under way;
+- "Hold the line." in a slump not yet in the unemployment figure;
+- at the ECB, jobs ahead of rising core inflation.
+
+**Fix.** The order looks `AHEAD` = 4 meetings (half a year, chosen before measuring) along the hold projection (`projectSeries`, the cockpit's own staff projection):
+- a jobs order needs the gap still there in half a year, and never asks for easing while inflation is heading above target;
+- "Hold the line" gives way to the order for the miss a hold walks into, with today's figure first and the projection second;
+- the ECB takes prices first whenever the price miss is material (Art. 127).
+
+**Measured** (45 runs per bucket, toolkit, hold and cut-to-zero policies, 40 meetings):
+
+| case | before | after |
+|---|---|---|
+| "Put people back to work" with growth ≥ 4 %, Fed medium | 34 | 16 |
+| same, ECB medium | 18 | 2 |
+| ECB jobs order with core more than 0.5 above target | 62 | 0 |
+
+The remaining 16 are recoveries in which unemployment is still well above sustainable half a year out. The order-only reader still serves 40/40 Fed easy and 40/40 ECB easy mandates.
+
+*Reverse:* set `AHEAD` to 0 and drop the `ecb` primacy in `order.ts`.
+
+### 5. Contradictions fixed
+
+- Market nerves print both ends ("54.4 → 50.4", "on the day"), not a "+X" against a different moment.
+- A vote the chair carries against the room says so. A tie reads "a tie, and the chair's vote carries it"; a loss reads "Outvoted X–Y: the decision stands on the chair's authority alone".
+- Shock "episodes" are counted as meetings under a big shock.
+- Shocks are dated at the meeting they were seen (`eventMeeting.ts`), not one early.
+- The gate's empty reason no longer leaves "…to the economy: ." with a hole.
+- "How it ended" is renamed "Why it ended".
+- The decisive meeting's other way is followed and shown, as its banner promised (meeting 23). If you moved, the comparison is holding; if you held, it is the priced move or 50 bp toward the objective.
+- "Do it" no longer moves the balance-sheet runoff, which no key shows (novice: "set 6 meetings ago" never touched). Easy still 40/40 Fed and ECB (`agency.ts 39`).
+- The brief's "late, with error, and revised" and the result's "later, noisier and revised" are said only on hard. Easy and medium do show the true figures, as the setup card says.
+
+*Reverse:* each in its file, named above.
+
+### Not done
+
+These round-5 items are still open:
+- the repeated newswire and press question;
+- "Do it" committing before a crisis fork is chosen (novice, easy);
+- the two lag stories ("about 1 meeting" against "set 8 meetings ago");
+- the promise counted as delivered and then broken;
+- "Belief 0 % holding";
+- a red 2.4 beside "both on target";
+- the committee meter against the real vote: no mismatch reproduced in 3 seeds × 40 meetings. The headline wording is fixed; the reported case is not reproduced.

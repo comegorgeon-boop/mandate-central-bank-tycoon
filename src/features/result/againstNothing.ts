@@ -10,6 +10,8 @@ import {
   type RunSession,
   type SimulationState,
 } from '../../simulation/index.ts'
+import { seenAtMeeting } from './eventMeeting.ts'
+import { OPEN_WATCH, watchNothing, type NothingEnding } from '../game/counterfactualRun.ts'
 
 /**
  * You against doing nothing, for the whole mandate.
@@ -51,6 +53,17 @@ export interface AgainstNothing {
   readonly nothingBanked: number
   /** `youBanked − nothingBanked`. */
   readonly gain: number
+  /**
+   * Where doing nothing would have ended the mandate, if it would have
+   * (QUESTIONS #62). Its banked total stops there, as yours does at yours.
+   */
+  readonly nothingEnded: NothingEnding | null
+  /**
+   * Your mandate ended in failure while doing nothing was still in office:
+   * then no banked lead is claimed over it (#62), however many points the
+   * meetings before the fall banked.
+   */
+  readonly outlasted: boolean
   /** The two to three moments that mattered, in the order they happened. */
   readonly moments: readonly Moment[]
 }
@@ -91,7 +104,7 @@ export function findMoments(
   for (const record of state.eventLog) {
     if (!isMajorEvent(record.eventId) && !isScheduledMajor(state, record.eventId)) continue
     candidates.push({
-      meeting: record.meetingIndex + 1,
+      meeting: seenAtMeeting(state, record),
       kind: 'shock',
       title: stop(record.title),
       swing: swingAfter(you, nothing, record.meetingIndex),
@@ -146,6 +159,7 @@ export function findMoments(
 export function buildAgainstNothing(session: RunSession): AgainstNothing | null {
   let step = startRun(session.state.config)
   let arm = step.state
+  let watch = OPEN_WATCH
   for (const entry of session.decisions) {
     const result = submitMeeting(step, entry.package)
     if (!result.ok) return null
@@ -155,7 +169,11 @@ export function buildAgainstNothing(session: RunSession): AgainstNothing | null 
     // state already carries at meeting 0 and so applied it to the arm twice
     // (a do-nothing mandate came out 5 points behind doing nothing).
     const events = next.state.eventLog.slice(step.state.eventLog.length)
-    arm = advanceArm(arm, withoutGroup(entry.package, 'everything'), events, step.observation)
+    // Doing nothing stops where its own mandate would have ended (#62).
+    if (watch.ended === null) {
+      arm = advanceArm(arm, withoutGroup(entry.package, 'everything'), events, step.observation)
+      watch = watchNothing(watch, arm)
+    }
     step = next
   }
   // The log must replay to the run it came from, or the comparison is with
@@ -166,11 +184,14 @@ export function buildAgainstNothing(session: RunSession): AgainstNothing | null 
   const nothing = bankLedger(arm)
   const youBanked = Math.round(you.at(-1)?.running ?? 0)
   const nothingBanked = Math.round(nothing.at(-1)?.running ?? 0)
+  const outlasted = session.outcome.status === 'failed' && watch.ended === null
   return {
     nothing: arm,
     youBanked,
     nothingBanked,
     gain: youBanked - nothingBanked,
+    nothingEnded: watch.ended,
+    outlasted,
     moments: findMoments(session, you, nothing),
   }
 }

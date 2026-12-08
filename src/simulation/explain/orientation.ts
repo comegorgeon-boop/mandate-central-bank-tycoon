@@ -3,6 +3,7 @@ import { getInstitution } from '../config/institutions.ts'
 import { SUBSTEPS_PER_MEETING } from '../config/time.ts'
 import { buildLagKernel } from '../engine/lags.ts'
 import { tenureSentence } from './tenureCopy.ts'
+import { getDifficulty } from '../config/difficulty.ts'
 
 /**
  * What the player is trying to do, in five lines.
@@ -146,11 +147,18 @@ export function orientation(config: RunConfig): readonly OrientationPoint[] {
        * `observation/` exists to produce it.
        */
       title: 'And the hard part',
+      // Only hard measures with error (round 5: four testers read "the true
+      // figures" on the setup card and "late, with error" here, on medium).
       body:
-        'You will never see the economy as it is, only as it was measured: ' +
-        'late, with error, and revised after you have acted on it. Every ' +
-        'decision here is taken on a figure that is already out of date. That ' +
-        'is not a simulation artefact — it is the problem the job consists of.',
+        getDifficulty(config.difficulty).observationNoiseScale > 0
+          ? 'You will never see the economy as it is, only as it was measured: ' +
+            'late, with error, and revised after you have acted on it. Every ' +
+            'decision here is taken on a figure that is already out of date. That ' +
+            'is not a simulation artefact — it is the problem the job consists of.'
+          : 'On this difficulty the figures are the true ones, published at once. ' +
+            'What you cannot see is what comes next: the shocks, and the last few ' +
+            'decisions still on their way. On hard the figures themselves arrive ' +
+            'late, with error, and revised.',
     },
   ]
 }

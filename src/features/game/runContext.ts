@@ -10,7 +10,7 @@ import type {
 import type { Architecture, ScenarioId } from '../../simulation/index.ts'
 import type { LedgerEntry } from '../policy/instrumentLedger.ts'
 import type { SettledPromise } from '../policy/settledPromise.ts'
-import type { CounterfactualArms } from './counterfactualRun.ts'
+import type { CounterfactualArms, NothingWatch } from './counterfactualRun.ts'
 import type { MoveLedger } from './moveLedger.ts'
 import type { Scoreboard } from './doctrineScoreboard.ts'
 import type { RecordEntry } from '../records/storage.ts'
@@ -47,6 +47,8 @@ export interface ActiveRun {
    * statement rather than an estimate. See `counterfactualRun.ts`.
    */
   readonly arms: CounterfactualArms
+  /** Where doing nothing would have ended the mandate, if it has (#62). */
+  readonly nothing: NothingWatch
   /**
    * Which school has been right, and how often.
    *

@@ -1,7 +1,7 @@
 import { Navigate, useParams } from 'react-router-dom'
 import { useRun } from '../features/game/runContext.ts'
 import { readAttribution } from '../features/game/counterfactualRun.ts'
-import { counterfactualLine } from '../features/meeting/counterfactualLine.ts'
+import { counterfactualLine, endedLine } from '../features/meeting/counterfactualLine.ts'
 import { MeetingScreen } from '../features/meeting/MeetingScreen.tsx'
 
 /**
@@ -31,7 +31,9 @@ export default function MeetingPage() {
   const counterfactual =
     active.session.state.meetingIndex === 0
       ? null
-      : counterfactualLine(
+      : active.nothing.ended !== null
+        ? endedLine(active.nothing.ended)
+        : counterfactualLine(
           readAttribution(active.session, active.arms),
           active.session.state.meetingIndex,
         )

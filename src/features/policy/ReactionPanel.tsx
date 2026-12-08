@@ -49,6 +49,7 @@ export function ReactionPanel({
   banked = null,
   yourMoves = [],
   landing = null,
+  hearing = null,
   onContinue,
 }: {
   readonly before: ObservationSet
@@ -74,6 +75,8 @@ export function ReactionPanel({
   readonly yourMoves?: readonly string[]
   /** An earlier move landing now, named (QUESTIONS #60). */
   readonly landing?: string | null
+  /** The hearing just passed, said on the meeting after it (#62). */
+  readonly hearing?: { readonly label: string; readonly summary: string } | null
   readonly onContinue: () => void
 }) {
   const reaction = useMemo(() => buildReaction(before, onTheDay), [before, onTheDay])
@@ -93,8 +96,16 @@ export function ReactionPanel({
   const leadFigure = fork?.figure ?? null
   const marketsOnly = leadFigure !== null && leadFigure.series !== 'inflation without energy' && leadFigure.series !== 'unemployment rate'
   const figure = marketsOnly ? null : leadFigure
+  const publishedLead =
+    figure === null
+      ? null
+      : figure.series === 'inflation without energy'
+        ? coreNow
+        : (current.indicators.unemployment?.value ?? null)
 
-  const held = coreNow !== null && coreBefore !== null && Math.abs(coreNow - coreBefore) < 0.05
+  // Held when the two figures print the same: "1.9 % up from 1.9" and
+  // "3.4 % down from 3.4" compared the unrounded values (round 5).
+  const held = coreNow !== null && coreBefore !== null && fmt(coreNow) === fmt(coreBefore)
   const tone = VERDICT[verdict]
   const markets = useMemo(() => biggestMoves(before, onTheDay, config.institution), [before, onTheDay, config.institution])
   const voted = vote.ballots.length > 0 && vote.headline !== null
@@ -125,7 +136,9 @@ export function ReactionPanel({
           <p className="in-effect-line">
             {fork === null
               ? 'Prices and jobs answer over the next meetings.'
-              : figure !== null
+              : fork.nothingEnded !== undefined
+                ? `${fork.headline}.`
+                : figure !== null
                 ? `Your policy: ${figure.series} ${fmt(Math.abs(figure.value))} ${figure.unit} ${figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing.`
                 : !held && coreNow !== null && coreBefore !== null
                   ? // The big figure moved, but not because of you: the same
@@ -162,6 +175,11 @@ export function ReactionPanel({
             </span>
           )}
 
+          {hearing !== null && (
+            <p data-hearing="" className="rounded-md border-2 border-edge-strong bg-good-surface px-3 py-2 text-base font-semibold text-good">
+              {hearing.label}. {hearing.summary}
+            </p>
+          )}
           {pledge !== null && (
             <p data-pledge={pledge.kept ? 'kept' : 'missed'} className={`rounded-md border-2 border-edge-strong px-3 py-2 text-base font-semibold ${pledge.kept ? 'bg-good-surface text-good' : 'bg-bad-surface text-bad'}`}>
               {pledge.line}
@@ -201,7 +219,12 @@ export function ReactionPanel({
                 {figure.series[0]?.toUpperCase()}
                 {figure.series.slice(1)}
               </span>
-              <Versus actual={figure.actual} without={figure.counterfactual} />
+              {/* The published figure, and that figure minus the exact
+                  difference: the plate printed the true state beside the
+                  measured big figure ("3.3 % up from 2.9" over "with you
+                  3.2", round 5), the same move read on two different
+                  numbers. */}
+              <Versus actual={publishedLead ?? figure.actual} without={(publishedLead ?? figure.actual) - figure.value} />
             </div>
           ) : null}
 

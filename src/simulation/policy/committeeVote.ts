@@ -171,9 +171,14 @@ function headlineFor(inFavour: number, against: number): string | null {
   // The chair's decision still stands — see the note at the top of this file —
   // but a chair carrying a minority of their own committee is the worst
   // reading the record can produce, and the line says so plainly.
+  if (inFavour === against) {
+    return `Decision taken ${inFavour}–${against}: a tie, and the chair's vote carries it.`
+  }
+  // Outvoted: one vote does not "carry" three (round 5, "voted 1–3" and the
+  // decision passed). It stands on the chair's authority, and says so.
   return (
-    `Decision taken ${inFavour}–${against}, against the balance of the ` +
-    `committee. The chair's vote carries it.`
+    `Outvoted ${inFavour}–${against}: the decision stands on the chair's ` +
+    `authority alone, against most of the committee.`
   )
 }
 

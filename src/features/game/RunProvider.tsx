@@ -29,7 +29,7 @@ import {
   recordInstruments,
 } from '../policy/instrumentLedger.ts'
 import { settledPromise } from '../policy/settledPromise.ts'
-import { advanceArms, openArms } from './counterfactualRun.ts'
+import { advanceArms, openArms, OPEN_WATCH, watchNothing } from './counterfactualRun.ts'
 import { advanceLedger, EMPTY_LEDGER } from './moveLedger.ts'
 import { advanceScoreboard, openScoreboard } from './doctrineScoreboard.ts'
 import { makeRunId } from './seed.ts'
@@ -81,6 +81,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
   const rebuild = useCallback(
     (runId: string, log: DecisionLog): ActiveRun | null => {
       let arms = openArms(startRun(configFromLog(log)))
+      let nothing = OPEN_WATCH
       let scoreboard = openScoreboard()
       let ledger: ActiveRun['ledger'] = []
       let settled: ActiveRun['settled'] = null
@@ -101,7 +102,8 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
           entry.package,
           maxMoveFor(step.state.config),
         )
-        arms = advanceArms(arms, step, next, entry.package)
+        arms = advanceArms(arms, step, next, entry.package, nothing)
+        nothing = watchNothing(nothing, arms.everything)
         moves = advanceLedger(moves, step, next, entry.package)
         ledger = pruneLedger([...ledger, ...recorded], next.state.meetingIndex)
         settled = settledPromise(
@@ -117,7 +119,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
       // instrument range — and resuming into half of one would be worse than
       // refusing.
       if (step.state.meetingIndex !== log.decisions.length) return null
-      return { runId, session: step, ledger, settled, arms, scoreboard, moves }
+      return { runId, session: step, ledger, settled, arms, nothing, scoreboard, moves }
     },
     [],
   )
@@ -159,6 +161,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
       ledger: [],
       settled: null,
       arms: openArms(session),
+      nothing: OPEN_WATCH,
       scoreboard: openScoreboard(),
       moves: EMPTY_LEDGER,
     })
@@ -184,6 +187,7 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
         pkg,
         maxMoveFor(active.session.state.config),
       )
+      const arms = advanceArms(active.arms, active.session, session, pkg, active.nothing)
       setActive({
         runId: active.runId,
         session,
@@ -198,7 +202,8 @@ export function RunProvider({ children }: { readonly children: ReactNode }) {
         ),
         // The same meeting, played again with each lever held still and the
         // same shocks applied verbatim. Exact, not estimated.
-        arms: advanceArms(active.arms, active.session, session, pkg),
+        arms,
+        nothing: watchNothing(active.nothing, arms.everything),
         // Every school that disagreed with this decision is now on trial,
         // and the ones whose trials have come due are judged.
         scoreboard,
