@@ -680,7 +680,7 @@ export function evaluateEndConditions(
         triggered: 'objective_met',
         label: 'Objective met',
         summary:
-          `Inflation was brought below ${tutorial.inflationBelow.toFixed(1)} % and ` +
+          `Inflation with energy was brought below ${tutorial.inflationBelow.toFixed(1)} % and ` +
           `unemployment below ${tutorial.unemploymentBelow.toFixed(1)} %, and held ` +
           `there for ${tutorial.meetingsNeeded} consecutive meetings. That is the ` +
           'whole job, done.',
@@ -696,7 +696,7 @@ export function evaluateEndConditions(
         label: 'Objective not reached',
         summary:
           `After ${tutorial.meetingsPlayed} meetings the economy was still short of ` +
-          `the objective: inflation at ${tutorial.inflation.toFixed(2)} % against ` +
+          `the objective: inflation with energy at ${tutorial.inflation.toFixed(2)} % against ` +
           `${tutorial.inflationBelow.toFixed(1)} %, unemployment at ` +
           `${tutorial.unemployment.toFixed(2)} % against ` +
           `${tutorial.unemploymentBelow.toFixed(1)} %. Nothing collapsed; it simply ` +

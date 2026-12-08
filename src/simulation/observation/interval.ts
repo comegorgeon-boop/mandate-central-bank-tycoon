@@ -47,6 +47,17 @@ export interface IntervalDispatch {
   readonly eventId: string
   readonly title: string
   readonly newswire: string
+  /**
+   * True when what landed is the delayed consequence of an event that did not
+   * happen in this interval (or already had its line in it). Every landing
+   * used to carry the event's own headline, so an opening crisis whose effects
+   * arrived over two quarters read as "A major regional lender collapses
+   * overnight" in February and again in May (naive tester, round 4): one
+   * event, told as two.
+   */
+  readonly aftermath: boolean
+  /** When the event itself happened, on the mandate's clock, where known. */
+  readonly firedAtYears: number | null
 }
 
 export interface IntervalFrame {
@@ -72,8 +83,16 @@ export function buildIntervalFrames(
   steps: readonly IntervalStep[],
   startTimeYears: number,
   institution: Institution,
+  /**
+   * When each event in the log fired, on the mandate's clock (the latest
+   * firing per id). A landing of an event fired before `startTimeYears` is
+   * the aftermath of one already told; so is a second landing of the same
+   * event inside one interval. An event missing here counts as earlier.
+   */
+  firedAt: Readonly<Record<string, number>> = {},
 ): readonly IntervalFrame[] {
   const perStep = YEARS_PER_MEETING / SUBSTEPS_PER_MEETING
+  const told = new Set<string>()
 
   return steps.map((step, index) => {
     const markets: Partial<Record<SeriesId, number>> = {}
@@ -88,10 +107,17 @@ export function buildIntervalFrames(
     for (const eventId of step.landedEventIds) {
       const definition = EVENTS_BY_ID.get(eventId)
       if (definition === undefined) continue
+      // One line per event per interval: a second landing of the same
+      // consequence adds nothing the first did not say.
+      if (told.has(eventId)) continue
+      told.add(eventId)
+      const fired = firedAt[eventId]
       dispatches.push({
         eventId,
         title: definition.title,
         newswire: definition.newswire,
+        aftermath: fired === undefined || fired < startTimeYears - 1e-9,
+        firedAtYears: fired ?? null,
       })
     }
 

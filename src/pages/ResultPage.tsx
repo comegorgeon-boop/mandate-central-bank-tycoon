@@ -179,8 +179,14 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
           <Verdict state={state} word={word} />
           {loss !== null && (
             <p className="rs-loss" data-biggest-loss={loss.id}>
-              <span className="rs-loss-label">Biggest loss</span>
-              {loss.label}, {Math.round(loss.raw * 100)} % met
+              {/* After a win the ending is met, so what cost the most points
+                  is something averaged over the whole mandate: said as such,
+                  in the component's own units. "Biggest loss: price
+                  stability, 23 % met" beside "Objective met" read as a
+                  contradiction (naive tester, round 4). */}
+              <span className="rs-loss-label">{met ? 'Weakest along the way' : 'Biggest loss'}</span>
+              {/* A figure keeps its unit on its line ("2.0 / %" wrapped). */}
+              {loss.label}: {loss.gist.replace(/ (%|pt)(?=\s|$)/g, '\u00a0$1')}
             </p>
           )}
           <div className="rs-score">

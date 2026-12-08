@@ -1,4 +1,5 @@
 import {
+  TOLERANCE,
   inflationTargetFor,
   sustainableRateFor,
   type ObservationSet,
@@ -62,9 +63,12 @@ export function meetingVerdict(
   const jobsBefore = miss(value(before, 'unemployment'), sustainable)
   const jobsAfter = miss(value(after, 'unemployment'), sustainable)
 
+  // A move that stays inside the landing zone is "on target" both times, not
+  // a move toward or away from it (`verdictWords` reads the same rule).
+  const counts = (then: number, now: number, band: number): boolean => !(then <= band && now <= band)
   const moves: number[] = []
-  if (priceBefore !== null && priceAfter !== null) moves.push(priceBefore - priceAfter)
-  if (jobsBefore !== null && jobsAfter !== null) moves.push(jobsBefore - jobsAfter)
+  if (priceBefore !== null && priceAfter !== null && counts(priceBefore, priceAfter, TOLERANCE.inflation)) moves.push(priceBefore - priceAfter)
+  if (jobsBefore !== null && jobsAfter !== null && counts(jobsBefore, jobsAfter, TOLERANCE.unemployment)) moves.push(jobsBefore - jobsAfter)
 
   // Nothing published to compare is not a bad meeting. It is no verdict.
   const real = moves.filter((move) => Math.abs(move) > NOISE)

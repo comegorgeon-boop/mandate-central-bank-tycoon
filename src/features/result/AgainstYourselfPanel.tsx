@@ -73,7 +73,7 @@ export function AgainstYourselfPanel({
               <>
                 Your best for {bucketLabel} is{' '}
                 <span className="font-semibold tabular-nums text-ink">{previousBest.score.toLocaleString()}</span>,{' '}
-                {Math.abs(difference).toLocaleString()} above this one — set on seed {previousBest.seed}.
+                {Math.abs(difference).toLocaleString()} above this one — set on <span className="whitespace-nowrap">seed {previousBest.seed}</span>.
               </>
             )}
           </p>

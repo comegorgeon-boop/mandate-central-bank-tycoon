@@ -19,6 +19,7 @@ import type { CallBand } from '../policy/forecastCall.ts'
 import type { DemandResponse } from '../politics/demands.ts'
 import type { OperatingProcedure, ScenarioId } from '../types/scenario.ts'
 import { tenureHorizon } from '../config/tenure.ts'
+import { getDifficulty } from '../config/difficulty.ts'
 import { getInstrument } from '../config/instruments.ts'
 import { SCENARIOS } from '../scenarios/scenarios.ts'
 import { createRunConfig } from '../engine/initialState.ts'
@@ -500,7 +501,12 @@ export function configFromLog(log: DecisionLog): RunConfig {
     // The horizon, matching `createRunConfig`. A log that rebuilt a different
     // horizon from the one the run was played under would replay a different
     // game — which is the one thing this module exists to make impossible.
-    meetingCount: tenureHorizon(log.institution),
+    //
+    // A tutorial keeps its own cap there (easy: 36), and so must it here: a
+    // resumed easy mandate used to rebuild with the tenure horizon (64), so
+    // every share-of-horizon term (the event generator's, the integrator's,
+    // the tenure score) replayed a different game from the one played.
+    meetingCount: getDifficulty(log.difficulty).tutorialGoal?.maxMeetings ?? tenureHorizon(log.institution),
     scenario: null,
     ...(log.opening === false ? { opening: false as const } : {}),
     ...(log.architecture === undefined ? {} : { architecture: log.architecture }),
