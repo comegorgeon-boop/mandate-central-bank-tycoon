@@ -44,7 +44,8 @@ for (let i = 0; i < 400; i += 1) {
     else await page.click('[data-option="nothing"]')
     await page.click('[data-primary]')
   } else if (phase === 'vote') {
-    const remedy = (await page.$('[data-remedy="optOut"]')) ?? (await page.$('[data-remedy="revote"]'))
+    // Give up where no opt-out and no second vote is on offer (QUESTIONS #59).
+    const remedy = (await page.$('[data-remedy="optOut"]')) ?? (await page.$('[data-remedy="revote"]')) ?? (await page.$('[data-remedy="abandon"]'))
     if (remedy !== null) await remedy.click()
     await page.click('[data-primary]')
   } else if (phase === 'run') await page.click('[data-skip]')

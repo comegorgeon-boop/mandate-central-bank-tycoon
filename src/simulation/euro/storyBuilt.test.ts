@@ -61,7 +61,7 @@ describe('a political union already holds what the later cards offer', () => {
 
   it('2010 on a federal road: only the cards that still change something are offered, and each moves the forecast', () => {
     let federal = 0
-    for (let i = 0; i < 12 && federal < 2; i += 1) {
+    for (let i = 0; i < 40 && federal < 2; i += 1) {
       const r = road(`fed-${i}`, 1950, FEDERAL_MONEY)
       const debt = r.at('debt')
       if (debt === undefined || !debt.facts.political) continue
@@ -81,7 +81,7 @@ describe('a political union already holds what the later cards offer', () => {
 
   it('a government above the nations decides by majority: the empty chair and the Constitution are not put again', () => {
     let federal = 0
-    for (let i = 0; i < 12; i += 1) {
+    for (let i = 0; i < 40 && federal < 3; i += 1) {
       const r = road(`fed-${i}`, 1950, FEDERAL_MONEY)
       const rome = r.at('rome')
       if (rome === undefined || !rome.facts.political) continue
@@ -170,7 +170,7 @@ describe('the odds shown are the vote’s', () => {
 describe('an exit is an event the player sees', () => {
   it('Britain voting itself out is told at the next stop, and Britain has one name', () => {
     let told = 0
-    for (let i = 0; i < 12 && told < 2; i += 1) {
+    for (let i = 0; i < 40 && told < 2; i += 1) {
       const r = road(`fed-${i}`, 1950, { ...FEDERAL_MONEY, rome: { cards: ['common-market', 'with-britain'] } })
       const exit = r.views.findIndex((v, j) => j > 0 && r.views[j - 1]!.facts.members.includes('uk') && !v.facts.members.includes('uk'))
       if (exit === -1) continue

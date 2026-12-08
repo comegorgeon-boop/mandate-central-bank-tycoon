@@ -16,15 +16,19 @@ import {
 } from './europe.ts'
 
 /**
- * The fourth naive tester's road (QUESTIONS #58), replayed exactly from the
- * saved run: medium from 1950, the army passed on a second vote, Britain in at
- * Rome, one money with an independent bank in 1970.
+ * The fourth naive tester's road (QUESTIONS #58): medium from 1950, the army,
+ * one money with an independent bank in 1970. On the tester's own seed
+ * (2R98-Q6T5) that road no longer exists since QUESTIONS #59: the army, refused
+ * by France in 1954, has no free second vote, and Britain brought in at Rome
+ * has a government that never signs one money in 1970. These tests keep the
+ * road's premises (a government above the nations, one money since 1972) on
+ * a seed where France says yes to both, Britain entering by the record.
  */
-const SEED = '2R98-Q6T5'
+const SEED = 'r4-6'
 const DECISIONS: readonly EuropeDecision[] = [
   { stop: 'schuman', cards: ['coal'] },
   { stop: 'edc', cards: ['army'], onRefusal: 'revote' },
-  { stop: 'rome', cards: ['common-market', 'with-britain'] },
+  { stop: 'rome', cards: ['common-market'] },
   { stop: 'cap', cards: ['aids'] },
   { stop: 'werner', cards: ['currency-bank'] },
   { stop: 'snake', cards: ['nothing'] },
@@ -37,7 +41,6 @@ const DECISIONS: readonly EuropeDecision[] = [
   { stop: 'debt', cards: ['reinsurance'] },
   { stop: 'whatever', cards: ['deposits'] },
   { stop: 'greece-again', cards: ['programme'] },
-  { stop: 'brexit', cards: ['wait'] },
   { stop: 'pandemic', cards: ['nothing'] },
   { stop: 'energy', cards: ['wage', 'reinsurance'] },
   { stop: 'draghi', cards: ['nothing'] },

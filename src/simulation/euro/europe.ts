@@ -14,9 +14,11 @@
 import type { Architecture, Lever } from './architecture.ts'
 import {
   applyMove,
-  foundingCost,
+  foundingCosts,
   foundingDepth,
   foundingKind,
+  foundingQuestion,
+  openFoundingParts,
   playFounding,
   type FoundingMove,
   type FoundingProposal,
@@ -36,14 +38,18 @@ import {
   SUPPORT,
   oddsFor,
   canOptOut,
+  concessionOf,
   crisisWindow,
   isTreaty,
   optOutLevers,
   playRoad,
   ratificationOdds,
   roadVerdict,
+  openParts,
   type CountryOdds,
   type CrisisWindow,
+  type Gate,
+  type ProposalPart,
   type OnRefusal,
   type PolityId,
   type PolityState,
@@ -75,6 +81,8 @@ export interface ReformCard {
   readonly adoptsMajority?: true
   /** A modest treaty: ratified by parliament where the constitution allows. */
   readonly parliamentary?: true
+  /** The card that is this reform as a modest treaty (the Constitution's Lisbon): a concession after a no. */
+  readonly modest?: string
   /** Opt-outs negotiated before the vote. */
   readonly optOuts?: readonly PolityId[]
   /** Members kept out of the currency. */
@@ -542,7 +550,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     when: (f) => !f.majority,
     skippedOn: (f) => (f.majority ? 'Majority voting already stands: no Constitution is needed to bring it.' : null),
     cards: [
-      { id: 'constitution', label: 'The Constitution', brings: 'Majority voting, a president, a foreign minister.', costs: 'It goes to the peoples, who may say no.', history: true, adoptsMajority: true, group: 'treaty' },
+      { id: 'constitution', label: 'The Constitution', brings: 'Majority voting, a president, a foreign minister.', costs: 'It goes to the peoples, who may say no.', history: true, adoptsMajority: true, group: 'treaty', modest: 'modest' },
       { id: 'modest', label: 'A modest treaty', brings: 'The same voting rules, through the parliaments.', costs: 'Decided over the peoples’ heads.', adoptsMajority: true, parliamentary: true, group: 'treaty' },
     ],
     adviser: ['modest'],
@@ -695,6 +703,9 @@ const LATER_STOPS: readonly EuropeStop[] = [
 ]
 
 export const STOPS: readonly EuropeStop[] = [...FOUNDING_STOPS, ...LATER_STOPS]
+
+/** The cards that have a modest version (`ReformCard.modest`). */
+const EUROPE_CARDS_MODEST = new Set(STOPS.flatMap((stop) => stop.cards.filter((c) => c.modest !== undefined).map((c) => c.id)))
 
 /** Every country of the model in the union: the record's 2005 (Twenty-five). */
 const POLITY_COUNT = 14
@@ -851,6 +862,7 @@ export function proposalsOf(decisions: readonly EuropeDecision[]): {
       founding.push({
         year: stop.year,
         move,
+        parts: moving.map((c) => ({ id: c.id, move: c.found! })),
         ...(stop.effective === undefined ? {} : { effective: stop.effective }),
         ...(stages.length === 0 ? {} : { stages }),
         ...(cards.some((c) => c.parliamentary === true) ? { parliamentary: true } : {}),
@@ -875,9 +887,11 @@ export function proposalsOf(decisions: readonly EuropeDecision[]): {
       year: stop.year,
       architecture: BEFORE_MAASTRICHT,
       move: (standing) => applyCards(standing, cards),
+      parts: partsOfCards(cards),
       ...(stop.effective === undefined ? {} : { effective: stop.effective }),
       ...(cards.some((c) => c.adoptsMajority === true) ? { adoptsMajority: true } : {}),
       ...(cards.some((c) => c.parliamentary === true) ? { parliamentary: true } : {}),
+      ...(cards.some((c) => c.modest !== undefined) ? { modestRoute: true } : {}),
       optOuts: cards.flatMap((c) => c.optOuts ?? []),
       ...(social === undefined ? {} : { social }),
       onRefusal: decision.onRefusal ?? 'abandon',
@@ -902,12 +916,13 @@ function handedOn(early: FoundingRoad): PolityState {
 }
 
 /** Plays a run's decisions to `lastYear`, from 1950 or from Maastricht. */
-export function playEurope(run: EuropeRun, lastYear: number = LAST_YEAR): EuropeResult {
+export function playEurope(run: EuropeRun, lastYear: number = LAST_YEAR, opening = false): EuropeResult {
   const { proposals, refusedEuro, refusedEntry, departures, founding, admitAt } = proposalsOf(run.decisions)
   if (startOf(run) === 1991) {
-    return { ...playRoad(proposals, run.seed, { start: 1991, lastYear, refusedEuro, refusedEntry, departures }), founding: null }
+    return { ...playRoad(proposals, run.seed, { start: 1991, lastYear, refusedEuro, refusedEntry, departures, opening }), founding: null }
   }
-  const early = playFounding(founding, run.seed, { lastYear: Math.min(lastYear, 1990), refusedEntry, admitAt })
+  // `opening` opens the year after `lastYear` on whichever road plays it.
+  const early = playFounding(founding, run.seed, { lastYear: Math.min(lastYear, 1990), refusedEntry, admitAt, opening: opening && lastYear < 1990 })
   const road = playRoad(lastYear < 1991 ? [] : proposals, run.seed, {
     start: 1991,
     lastYear: Math.max(lastYear, 1990),
@@ -916,6 +931,7 @@ export function playEurope(run: EuropeRun, lastYear: number = LAST_YEAR): Europe
     departures,
     initialState: handedOn(early),
     startArchitecture: early.architecture,
+    opening: opening && lastYear >= 1990,
   })
   return { ...road, founding: early }
 }
@@ -959,8 +975,14 @@ function factsOf(run: EuropeRun, road: EuropeResult, state: PolityState, standin
   }
 }
 
+/**
+ * The stop as it opens: the road through the year before, then the stop's
+ * year opened (its entries made, the second votes due that year held), so
+ * the odds the cards show are the odds the vote is drawn on (QUESTIONS #59:
+ * Spain and Portugal join in 1986 before the Single Act is voted).
+ */
 function viewAt(run: EuropeRun, stop: EuropeStop): StopView {
-  const road = playEurope(run, stop.year - 1)
+  const road = playEurope(run, stop.year - 1, true)
   const standing = standingOf(road)
   if (stop.year < 1991) {
     // The union on 1 January: the founding road's state, before the year is lived.
@@ -1025,6 +1047,10 @@ export interface Preview {
   readonly odds: readonly CountryOdds[]
   /** Chance that every country says yes. */
   readonly passes: number
+  /** The selection asks a refused measure that has not reopened: it cannot be put this year (QUESTIONS #59). */
+  readonly gate: Gate | null
+  /** The cards that gate holds back. */
+  readonly held: readonly string[]
 }
 
 /**
@@ -1033,7 +1059,7 @@ export interface Preview {
  * the governments for it (known in advance) weigh 65 % of the votes. This
  * used to read 1 for any law under majority voting, which then failed.
  */
-function chanceOfPassing(state: PolityState, odds: readonly CountryOdds[], treaty: boolean): number {
+export function chanceOfPassing(state: PolityState, odds: readonly CountryOdds[], treaty: boolean): number {
   if (treaty || !state.qualifiedMajority) return odds.reduce((p, o) => p * o.odds, 1)
   const weight = (list: readonly CountryOdds[]) => list.reduce((sum, o) => sum + (POLITIES.find((p) => p.id === o.polity)?.population ?? 0), 0)
   return weight(odds.filter((o) => o.odds === 1)) >= QUALIFIED_SHARE * weight(odds) - 1e-9 ? 1 : 0
@@ -1041,40 +1067,69 @@ function chanceOfPassing(state: PolityState, odds: readonly CountryOdds[], treat
 
 /**
  * The chance the selection passes with one more card in it: what pressing
- * that card would do to the package's odds. A card alone can go to a
- * different vote than the package (a law to the Council, where each
- * government needs its people's support over 40; inside a treaty, to the
- * parliaments, with a bar at 25), so its odds alone say little about the
- * package's (QUESTIONS #55).
+ * that card would do to the package's odds. Every government weighs each
+ * card as well as the package, so a card a government refuses alone it
+ * refuses inside a treaty too (QUESTIONS #55, #59).
  */
 export function oddsWith(view: StopView, selected: readonly string[], id: string): number {
   const ids = selected.includes(id) ? selected : [...selected.filter((s) => s !== 'nothing'), id]
   return previewOf(view, ids).passes
 }
 
+/** A card's part of a package: what it moves, on its own. */
+export function partsOfCards(cards: readonly ReformCard[]): ProposalPart[] {
+  return cards
+    .filter((c) => c.raise !== undefined || c.cap !== undefined || c.adoptsMajority === true || c.social !== undefined)
+    .map((c) => ({
+      id: c.id,
+      move: (standing: Architecture) => applyCards(standing, [c]),
+      ...(c.adoptsMajority === true ? { adoptsMajority: true } : {}),
+      ...(c.social === undefined ? {} : { social: c.social }),
+    }))
+}
+
 /** What a selection would ask of each country, before it is put. */
 export function previewOf(view: StopView, ids: readonly string[]): Preview {
-  const cards = picked(view.stop, ids)
+  const all = picked(view.stop, ids)
+  const parliamentary = all.some((c) => c.parliamentary === true)
+  const advance = all.flatMap((c) => c.optOuts ?? [])
   if (view.founding !== null) {
-    const moving = cards.filter((c) => c.found !== undefined)
-    if (moving.length === 0) return { to: view.standing, treaty: false, odds: [], passes: 1 }
-    const move = moving.reduce<FoundingMove>((acc, c) => ({ ...acc, ...c.found }), {})
-    const after = applyMove(view.founding, move)
+    const founding = view.founding
+    const moving = all.filter((c) => c.found !== undefined)
+    const allowed = openFoundingParts(view.state, moving.map((c) => ({ id: c.id, move: c.found! })), founding, parliamentary, advance)
+    const held = allowed.held.map((p) => p.id ?? '')
+    const gate = allowed.gate
+    if (allowed.parts.length === 0) return { to: view.standing, treaty: false, odds: [], passes: moving.length === 0 ? 1 : 0, gate, held }
+    const move = allowed.parts.reduce<FoundingMove>((acc, p) => ({ ...acc, ...p.move }), {})
+    const after = applyMove(founding, move)
     const to: Architecture = { ...view.standing, nationalCurrency: after.policy.money === 'single' ? 0 : view.standing.nationalCurrency, politicalUnion: after.political ? 1 : view.standing.politicalUnion }
-    const kind = foundingKind(view.founding, move)
+    const kind = foundingKind(founding, move)
     const odds = oddsFor(
       view.state,
-      view.state.members.map((id) => ({ polity: id, cost: foundingCost(view.state, id, view.founding!, move) })),
-      { ...kind, parliamentary: cards.some((c) => c.parliamentary === true) },
+      view.state.members.map((id) => {
+        const all = foundingCosts(view.state, id, founding, move)
+        return {
+          polity: id,
+          cost: all.total,
+          money: all.money,
+          parts: allowed.parts.map((p) => {
+            const own = foundingCosts(view.state, id, founding, p.move)
+            return { cost: own.total, money: own.money, question: foundingQuestion(founding, p.move) }
+          }),
+        }
+      }),
+      { ...kind, parliamentary },
     )
     // The same rule the vote counts with: under majority voting a law passes over a government's no.
     // The product of the odds read "<5 %" on laws a federal Europe then passed (QUESTIONS #58).
-    return { to, foundingTo: after, treaty: kind.treaty, odds, passes: chanceOfPassing(view.state, odds, kind.treaty) }
+    return { to, foundingTo: after, treaty: kind.treaty, odds, passes: chanceOfPassing(view.state, odds, kind.treaty), gate, held }
   }
+  const allowed = openParts(view.state, partsOfCards(all), view.standing, { parliamentary, window: view.window, advance })
+  const held = allowed.held.map((p) => p.id ?? '')
+  const gate = allowed.gate
+  const cards = all.filter((c) => !held.includes(c.id))
   const to = applyCards(view.standing, cards)
   const adoptsMajority = cards.some((c) => c.adoptsMajority === true)
-  const parliamentary = cards.some((c) => c.parliamentary === true)
-  const advance = cards.flatMap((c) => c.optOuts ?? [])
   const state: PolityState = {
     ...view.state,
     optOuts: [
@@ -1084,10 +1139,21 @@ export function previewOf(view: StopView, ids: readonly string[]): Preview {
   }
   const social = cards.find((c) => c.social !== undefined)?.social ?? null
   const unchanged = LEVERS.every((lever) => to[lever] === view.standing[lever]) && !adoptsMajority && social === null
-  if (unchanged) return { to, treaty: false, odds: [], passes: 1 }
-  const odds = ratificationOdds(state, view.standing, to, view.window, adoptsMajority, [], parliamentary, social)
+  if (unchanged) return { to, treaty: false, odds: [], passes: held.length > 0 ? 0 : 1, gate, held }
+  const odds = ratificationOdds(state, view.standing, to, view.window, adoptsMajority, allowed.parts, parliamentary, social)
   const treaty = isTreaty(view.standing, to, adoptsMajority)
-  return { to, treaty, odds, passes: chanceOfPassing(state, odds, treaty) }
+  return { to, treaty, odds, passes: chanceOfPassing(state, odds, treaty), gate, held }
+}
+
+/**
+ * Whether a card may be put with the selection this year: a measure refused
+ * less than five years ago comes back only if something changed (QUESTIONS
+ * #59). The gate says what held it, and what would open it.
+ */
+export function cardGate(view: StopView, selected: readonly string[], id: string): Gate | null {
+  const ids = selected.includes(id) ? selected : [...selected.filter((s) => s !== 'nothing'), id]
+  const preview = previewOf(view, ids)
+  return preview.held.includes(id) ? preview.gate : null
 }
 
 /** The vote at a stop just decided, if anything was put to it. */
@@ -1108,7 +1174,7 @@ export function voteAt(run: EuropeRun, stopId: string): { readonly step: RoadSte
       politicalUnion: f.political ? 1 : 0,
     })
     return {
-      step: { index: step.index, year: step.year, attempt: step.attempt, before: step.before, from: asArchitecture(step.from), to: asArchitecture(step.to), window: NO_CRISIS, result: step.result, granted: step.granted, passed: step.passed, after: step.after },
+      step: { index: step.index, year: step.year, attempt: step.attempt, before: step.before, from: asArchitecture(step.from), to: asArchitecture(step.to), window: NO_CRISIS, result: step.result, granted: step.granted, passed: step.passed, after: step.after, ...(step.parts === undefined ? {} : { parts: step.parts }), ...(step.barred === undefined ? {} : { barred: step.barred, barredParts: step.barredParts ?? [] }), ...(step.revote === undefined ? {} : { revote: step.revote }) },
       road,
       depth: foundingDepth(step.from.policy),
     }
@@ -1120,10 +1186,50 @@ export function voteAt(run: EuropeRun, stopId: string): { readonly step: RoadSte
   return step === undefined ? null : { step, road, depth: 1 }
 }
 
-/** The ways out of a no (part 3): an opt-out only where every blocker is small enough. */
+/**
+ * The second vote a no allows next year, if any (QUESTIONS #59): a smaller
+ * package (the card that cost the countries saying no the most is dropped),
+ * or the same treaty through the parliaments where every no was a referendum
+ * a government chose to hold (Lisbon). Null when nothing would change.
+ */
+export function revoteOffer(step: RoadStep): { readonly dropped: string | null; readonly parliamentary: boolean } | null {
+  if (step.passed || step.result.votes.length === 0) return null
+  const count = step.result.votes[0]?.partCosts.length ?? 1
+  const ids = step.parts !== undefined && step.parts.length === count ? step.parts : Array.from({ length: count }, (_, i) => `part-${i}`)
+  const parts = ids.map((id) => ({ id, move: (standing: Architecture) => standing }))
+  const modest = step.parts?.some((id) => EUROPE_CARDS_MODEST.has(id)) === true
+  const concession = concessionOf(parts, step.result, modest, false)
+  if (concession === null) return null
+  return { dropped: concession.drop === null ? null : (ids[concession.drop] ?? null), parliamentary: concession.parliamentary }
+}
+
+/**
+ * What would reopen a refused measure before its time, for the screen: the
+ * year it reopens anyway, whether an opt-out could, and the support each
+ * country that said no would need (`SUPPORT.reopening` over its support the
+ * day of the vote).
+ */
+export function reopeningOf(step: RoadStep): {
+  readonly opens: number
+  readonly optOut: boolean
+  readonly needs: ReadonlyArray<{ readonly polity: PolityId; readonly support: number }>
+} {
+  const refusers = step.result.blockers.filter((id) => step.before.members.includes(id))
+  return {
+    opens: step.year + SUPPORT.cooldown,
+    optOut: refusers.length > 0 && refusers.every((id) => canOptOut(step.before, id)),
+    needs: refusers.map((id) => ({ polity: id, support: (step.before.support[id] ?? 0) + SUPPORT.reopening })),
+  }
+}
+
+/**
+ * The ways out of a no (part 3): an opt-out only where every blocker is
+ * small enough; a second vote only where something changes (QUESTIONS #59).
+ */
 export function remedies(step: RoadStep): readonly OnRefusal[] {
   const optOut = step.result.blockers.length > 0 && step.result.blockers.every((id) => canOptOut(step.before, id))
-  return optOut ? ['abandon', 'revote', 'optOut'] : ['abandon', 'revote']
+  const revote = revoteOffer(step) !== null
+  return ['abandon', ...(revote ? (['revote'] as const) : []), ...(optOut ? (['optOut'] as const) : [])]
 }
 
 /** History's card at each stop (on a road, those whose premise holds), and how history answered a no. */
@@ -1135,7 +1241,10 @@ export function historyDecision(stop: EuropeStop, facts: StoryFacts | null = nul
 /** Easy's adviser at each stop, answering a no with a second vote or an opt-out. */
 export function adviserDecision(view: StopView): EuropeDecision {
   const available = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding, view.state)).map((c) => c.id)
-  const cards = view.stop.adviser.filter((id) => available.includes(id))
+  const wanted = view.stop.adviser.filter((id) => available.includes(id))
+  // A measure refused and not yet reopened is not advised (QUESTIONS #59).
+  const held = previewOf(view, wanted).held
+  const cards = wanted.filter((id) => !held.includes(id))
   return { stop: view.stop.id, cards: cards.length === 0 ? ['nothing'] : cards, onRefusal: 'optOut' }
 }
 

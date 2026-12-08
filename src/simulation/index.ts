@@ -420,6 +420,7 @@ export {
 } from './euro/support.ts'
 export type {
   CountryOdds,
+  Gate,
   CrisisKind,
   CrisisWindow,
   OnRefusal,
@@ -450,6 +451,9 @@ export {
   previewOf,
   quietYears,
   remedies,
+  cardGate,
+  reopeningOf,
+  revoteOffer,
   scoreOfRun,
   scorePartsOf,
   standingOf,
