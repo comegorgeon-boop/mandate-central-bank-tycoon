@@ -17,15 +17,15 @@
 
 BRIEF's absolute priority 1 is now **the player's and a friend's feedback** (8 Dec). The sprint is over. Steady pace; the player is back **Friday 11 Dec**; **make the week's limit (from Tue 9:00) last until Saturday** — few agents at a time, only where parallel work really saves time. No questions to the player before Friday.
 
-The plan, in order:
-1. **Merge the two round-4 fix agents** (below), finish line, deploy.
-2. **Votes in Build Europe made honest** (priority 1, point 2): a failed vote costs support; a revote only if something changed (concession, opt-out, crisis, support up), else wait several years; an absurd measure stays refused; a treaty = each government yes in Council, then its parliament or people ratify (closes QUESTIONS #55's 0 % law that passes at 72 % in a treaty); shown odds match outcomes (measure it). New QUESTIONS entry.
-3. **Agency, both modes** (point 1): an immediate visible reaction to each decision, later consequences tied back to it by name; bold options shown with price and risk, not greyed; more distinct tools and decisive moments (mandate: meetings 8–13 on easy are "Hold" eight times); amplification raised if still too faint (#54). Design each change in QUESTIONS first.
-4. **Interface variants** (point 3): two calmer, more premium takes on direction D and one truly different direction, on the same screens; publish a comparison page, notify the player; keep D meanwhile.
-5. **Tester rounds** by `docs/TESTERS.md` (four fresh profiles, marks defined in advance, exact words in JOURNAL) until every tester gives 9/10 on the interface AND on agency.
+The plan, in order (JOURNAL 79 for what is done):
+1. ~~Merge the round-4 fixes~~ — **deployed bc6452a5** (QUESTIONS #57, #58).
+2. **Votes in Build Europe made honest** (priority 1, point 2) — NEXT: a failed vote costs support; a revote only if something changed (concession, opt-out, crisis, support up), else wait several years; an absurd measure stays refused; a treaty = each government yes in Council, then its parliament or people ratify (closes QUESTIONS #55's 0 % law that passes at 72 % in a treaty); shown odds match outcomes (measure it). New QUESTIONS entry.
+3. **Agency, both modes** (point 1): an immediate visible reaction to each decision, later consequences tied back to it by name; bold options shown with price and risk, not greyed; more distinct tools and decisive moments (mandate: meetings 8–13 on easy are "Hold" many times, market nerves rise with nothing to do); amplification raised if still too faint (#54). Design each change in QUESTIONS first.
+4. ~~Interface variants~~ — **deployed 05cb06b9**, `?theme=v1|v2|v3`; comparison page https://claude.ai/artifact/4LUaZRinY5bryVNnRtYAp2, player notified. Keep the default until the player chooses.
+5. **Tester rounds** by `docs/TESTERS.md` (four fresh profiles, marks defined in advance, exact words in JOURNAL) until every tester gives 9/10 on the interface AND on agency. Run the first after 2 and 3.
 6. **Friday's page** (thirty seconds): what changed, the variants to compare, the decisions waiting.
 
-- **Running (JOURNAL 78):** two fix agents from the naive tester's round 4 (`scratchpad/testers/r4/REPORT.md`): mandate contradictions (#57, port 4338) and Build Europe consistency (#58, port 4339). Merge one by one, finish line, deploy. Then: the mid-mandate "Hold" streak on easy (a real decision in meetings 8–13).
+- **Live: 05cb06b9** (round-4 fixes + hidden themes). Open for the player: QUESTIONS #55 (superseded by plan item 2), #57 (one inflation for easy's ending).
 - **Deployed 60ece0ba** (JOURNAL 77, QUESTIONS #56): Build Europe step 3's social and industrial options. Step 3 left: calibration from 1950 (the two misses of #50 stay documented, not bent), the explanations chain, finish. Check the SOCX figures of #56 against a source when online research is allowed.
 - **Earlier, deployed 895992de (main 55ea520 + font fix):** the judges' fix round, the effect's verdict naming what moved, Build Europe's final screen at 8 figures, every font face loaded at start-up. Full finish line green; offline: 0 requests after load on the live site (JOURNAL 74, 75).
 - **Before/after page** (republished after the judges' round, the player notified): https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (slug 81fe6558-a65e-4d25-9222-2c7e60899d48, version 1796665699-72e0, files in `scratchpad/beforeafter/`).
