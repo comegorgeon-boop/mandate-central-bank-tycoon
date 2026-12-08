@@ -82,7 +82,7 @@ export function tenureSentence(config: RunConfig): string {
   const goal = getDifficulty(difficulty).tutorialGoal
   if (goal !== null) {
     return (
-      `This one ends when you have done the job: inflation below ` +
+      `This one ends when you have done the job: inflation with energy below ` +
       `${(getInstitution(institution).inflationTarget + goal.inflationAboveTargetBy).toFixed(1)} % ` +
       `and unemployment within reach of its sustainable rate, both held for ` +
       `${goal.heldForMeetings} consecutive meetings. There is no clock to run out, ` +

@@ -155,11 +155,25 @@ export function MeetingScreen({
   const { order, follow, early } = leadingOrder(session, tutor)
   // The goal line, always at the top: the objective of each target the
   // board shows, in figures. Published readings only.
-  const goal = readMandate(publishedView(session.state, session.observation), session.state.config)
-    .readings.filter((reading) => reading.kind === 'target')
-    .filter((reading) => reading.id !== 'unemployment' || hasArrived('employment', session.state.config, session.state.meetingIndex))
-    .map((reading) => `${reading.id === 'inflation' ? 'inflation without energy at' : `${reading.label.toLowerCase()} near`} ${reading.objective.toFixed(1)} %`)
-    .join(', ')
+  //
+  // On easy the mandate ends on its own goal (`scoring/tutorialGoal.ts`),
+  // read on inflation *with* energy, so that goal is the line. It used to
+  // show "inflation without energy at 2.0 %" while the ending waited on
+  // headline under 3.0 %: a tester read 4.0 on the gauge, 4.8 in the room and
+  // "4.78 · target below 3.00" in the goal panel, and could not tell which
+  // inflation counted (naive tester, round 4).
+  const ending = tutorialProgress(session.state)
+  const goal =
+    ending !== null
+      ? `inflation with energy under ${ending.inflationBelow.toFixed(1)} %` +
+        (hasArrived('employment', session.state.config, session.state.meetingIndex)
+          ? `, unemployment under ${ending.unemploymentBelow.toFixed(1)} %`
+          : '')
+      : readMandate(publishedView(session.state, session.observation), session.state.config)
+          .readings.filter((reading) => reading.kind === 'target')
+          .filter((reading) => reading.id !== 'unemployment' || hasArrived('employment', session.state.config, session.state.meetingIndex))
+          .map((reading) => `${reading.id === 'inflation' ? 'inflation without energy at' : `${reading.label.toLowerCase()} near`} ${reading.objective.toFixed(1)} %`)
+          .join(', ')
 
   /*
    * The bulletin that takes the screen: a major event, or something critical
@@ -357,8 +371,8 @@ export function MeetingScreen({
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
             <p className="text-2xs text-onwood-faint">
               {institution.name} ·{' '}
-              {dated === null ? config.difficulty : 'historical'} · seed{' '}
-              {config.seed}
+              {dated === null ? config.difficulty : 'historical'} ·{' '}
+              <span className="whitespace-nowrap">seed {config.seed}</span>
             </p>
             <h1 className="font-display text-sm font-extrabold text-onwood">
               {/*

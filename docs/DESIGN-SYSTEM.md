@@ -70,7 +70,7 @@ alone.
 
 `you` `#ff2d87` (fill) and `you-ink` `#a3004f` (text on paper, 7.5:1).
 Magenta is reserved for what the player sets or changed: the knob's pointer,
-the commit key, "+0.2 by you", the recap figure, the focus ring. Nothing else
+the commit key, "+0.2 vs doing nothing", the recap figure, the focus ring. Nothing else
 is magenta. It is `bg-accent`; `text-on-accent` is ink.
 
 ### Legacy names

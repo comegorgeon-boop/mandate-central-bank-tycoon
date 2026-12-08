@@ -158,7 +158,7 @@ export function StandingPanel({
                 footnote. */}
             <span className="group-open:hidden">
               {standing.concerns.length > 0
-                ? `Watching: ${standing.concerns.length === 1 ? 'one thing' : `${standing.concerns.length} things`}`
+                ? `Watching: ${standing.concernNames.join(', ')}`
                 : 'The record so far'}
             </span>
             <span className="hidden group-open:inline">Close</span>

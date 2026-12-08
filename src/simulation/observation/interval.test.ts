@@ -166,6 +166,36 @@ describe('what the player may watch', () => {
   })
 })
 
+describe('a delayed consequence is told as one, not as the event again', () => {
+  it('marks every landing of the opening crisis as its aftermath, dated to the event', () => {
+    // Round 4: "A major regional lender collapses overnight" in February and
+    // again in May, one event told as two.
+    let session = startRun(
+      createRunConfig({ institution: 'fed', difficulty: 'easy', seed: 'DZGZ-D7BD', simulationVersion: SIMULATION_VERSION }),
+    )
+    const opener = session.state.eventLog[0]
+    expect(opener).toBeDefined()
+    if (opener === undefined) return
+    const landings: { readonly aftermath: boolean; readonly firedAtYears: number | null }[] = []
+    for (let meeting = 0; meeting < 6; meeting += 1) {
+      const result = submitMeeting(session, { actions: [], communication: null })
+      if (!result.ok) break
+      session = result.session
+      const ids = session.interval.flatMap((frame) => frame.dispatches.map((dispatch) => dispatch.eventId))
+      // One line per event per interval.
+      expect(new Set(ids).size).toBe(ids.length)
+      for (const frame of session.interval) {
+        for (const dispatch of frame.dispatches) if (dispatch.eventId === opener.eventId) landings.push(dispatch)
+      }
+    }
+    expect(landings.length).toBeGreaterThan(0)
+    for (const landing of landings) {
+      expect(landing.aftermath).toBe(true)
+      expect(landing.firedAtYears).toBe(0)
+    }
+  })
+})
+
 describe('the mandate calendar', () => {
   it('counts from the mandate opening rather than naming a real year', () => {
     // A fictional simulation pinned to a real year invites being read as a

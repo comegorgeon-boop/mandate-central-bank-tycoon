@@ -118,8 +118,11 @@ export default function RecordsPage() {
                             tenure horizon, so "15 of 64" read as a mandate
                             that had skipped forty-nine appointments. */}
                         <span className="font-semibold text-ink">{entry.outcomeLabel}</span>, {entry.meetingsServed}{' '}
-                        meeting{entry.meetingsServed === 1 ? '' : 's'}, seed {entry.seed}
-                        <span className="ml-2">{when(entry.finishedAt)}</span>
+                        meeting{entry.meetingsServed === 1 ? '' : 's'},{' '}
+                        {/* A seed is one token to copy: never broken at its
+                            hyphen ("DZGZ- / D7BD" on a phone, round 4). */}
+                        <span className="whitespace-nowrap">seed {entry.seed}</span>
+                        <span className="ml-2 whitespace-nowrap">{when(entry.finishedAt)}</span>
                       </span>
                       <span className="in-num rs-record-score">{entry.score}</span>
                     </li>

@@ -20,6 +20,13 @@ export interface ScoreComponent {
   readonly contribution: number
   /** Plain-English explanation shown in the postmortem. */
   readonly explanation: string
+  /**
+   * What was measured, in the component's own units and a few words
+   * ("inflation 1.4 pt from 2.0 % on average"), for a line that has room for
+   * one fact. `raw` is a normalised mark, and printed as "23 % met" it read as
+   * a share of meetings on target (naive tester, round 4).
+   */
+  readonly gist: string
 }
 
 export interface ScoreBreakdown {

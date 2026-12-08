@@ -39,6 +39,8 @@ export interface CounterfactualLine {
   readonly detail: string
   /** True when the policy has visibly done something. */
   readonly arrived: boolean
+  /** Not arrived, but the market path has moved: the lag, at its first step. */
+  readonly marketsMoved?: boolean
   /**
    * The recap in one figure (BRIEF 2d): the difference your decisions have
    * made to the series they moved most, and what that series is. Null when
@@ -107,12 +109,17 @@ export function counterfactualLine(
   if (Math.abs(lead.total) < ARRIVED || lead.seriesId === 'market_expected_rate') {
     return {
       arrived: false,
+      marketsMoved,
       figure: null,
+      // Said of *your policy*, never of prices and jobs: those may well have
+      // moved on their own, and "prices and jobs have not moved yet" under
+      // "4.0 %, down from 4.6" denied what the screen showed (naive tester,
+      // round 4). What has not arrived is your share of the move.
       headline: marketsMoved
-        ? 'Markets have moved; prices and jobs have not yet'
+        ? 'Your policy has moved markets, not yet prices and jobs'
         : meetingIndex < 3
-          ? 'Nothing you have done has arrived yet'
-          : 'Your policy is not moving the economy yet',
+          ? 'Nothing you have done has reached prices or jobs yet'
+          : 'Your policy is not moving prices or jobs yet',
       detail:
         'Replayed without your decisions, this economy is where it already ' +
         'is. That is the lag, not a failure of the instrument: a rate change ' +

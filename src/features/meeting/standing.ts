@@ -38,6 +38,12 @@ export interface StandingReading {
   readonly achievements: readonly string[]
   /** What is specifically going wrong. */
   readonly concerns: readonly string[]
+  /**
+   * Each concern in two or three words, in the same order, for a closed
+   * panel's lid. "Watching: 2 things" under "The mandate is under strain"
+   * gave the verdict without the reason (naive tester, round 4).
+   */
+  readonly concernNames: readonly string[]
 }
 
 function value(observation: ObservationSet, id: SeriesId): number | null {
@@ -83,6 +89,11 @@ export function readStanding(
   const target = objective ?? getInstitution(institution).inflationTarget
   const achievements: string[] = []
   const concerns: string[] = []
+  const concernNames: string[] = []
+  const concern = (name: string, line: string): void => {
+    concernNames.push(name)
+    concerns.push(line)
+  }
 
   const headline = value(observation, 'headline_inflation')
   if (headline !== null) {
@@ -93,9 +104,12 @@ export function readStanding(
           `${target.toFixed(1)} % objective.`,
       )
     } else if (Math.abs(gap) > 1.5) {
-      concerns.push(
-        `Inflation is ${Math.abs(gap).toFixed(2)} pp ${gap > 0 ? 'above' : 'below'} ` +
-          'the objective.',
+      // Headline, energy included: named as such, the pair of the gauge's
+      // "inflation without energy", so it is not read as the gauge's figure.
+      concern(
+        `inflation with energy ${gap > 0 ? 'too high' : 'too low'}`,
+        `Inflation with energy is ${Math.abs(gap).toFixed(2)} pp ` +
+          `${gap > 0 ? 'above' : 'below'} the objective.`,
       )
     }
   }
@@ -110,9 +124,7 @@ export function readStanding(
           'economy can sustain.',
       )
     } else if (gap > 1.5) {
-      concerns.push(
-        `Unemployment is ${gap.toFixed(2)} pp above its sustainable rate.`,
-      )
+      concern('unemployment', `Unemployment is ${gap.toFixed(2)} pp above its sustainable rate.`)
     }
   }
 
@@ -124,9 +136,7 @@ export function readStanding(
           'else happens, people still believe the objective.',
       )
     } else if (Math.abs(expectations - target) > 1) {
-      concerns.push(
-        `Five-year expectations have drifted to ${expectations.toFixed(2)} %.`,
-      )
+      concern('expectations', `Five-year expectations have drifted to ${expectations.toFixed(2)} %.`)
     }
   }
 
@@ -137,7 +147,7 @@ export function readStanding(
         `Banking stress reads ${stress.toFixed(1)}, comfortably below supervisory concern.`,
       )
     } else if (stress > THRESHOLDS.bankingCrisis.watchStress) {
-      concerns.push(`Banking stress reads ${stress.toFixed(1)} and supervisors are watching.`)
+      concern('banks', `Banking stress reads ${stress.toFixed(1)} and supervisors are watching.`)
     }
   }
 
@@ -150,7 +160,7 @@ export function readStanding(
         `Public trust rose to ${approval.toFixed(0)}. People are noticing.`,
       )
     } else if (change <= -3) {
-      concerns.push(`Public trust fell to ${approval.toFixed(0)}.`)
+      concern('public trust', `Public trust fell to ${approval.toFixed(0)}.`)
     }
   }
 
@@ -166,5 +176,5 @@ export function readStanding(
         ? 'thriving'
         : 'steady'
 
-  return { tone, headline: HEADLINE[tone], achievements, concerns }
+  return { tone, headline: HEADLINE[tone], achievements, concerns, concernNames }
 }

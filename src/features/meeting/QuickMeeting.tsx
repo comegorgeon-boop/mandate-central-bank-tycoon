@@ -310,7 +310,7 @@ export function QuickMeeting({
               <VitalPlate key={reading.id} reading={reading} before={previous[reading.id]} />
             ))}
           </div>
-          <EnergyLine seen={seen} />
+          <EnergyLine seen={seen} total={getDifficulty(session.state.config.difficulty).tutorialGoal !== null} />
         </div>
 
         {/* The detail: what is happening, by topic. Under the tools on a phone. */}
@@ -715,9 +715,15 @@ function LaneRow({
           </span>
           <span className="ck-vital-unit"> %</span>
         </span>
+        {/* Against doing nothing, said: "+0.6 by you" on an unemployment
+            line drawn going down read as "you raised it" from where it is
+            now (naive tester, round 4). The figure is the gap to the ring;
+            its reference sits under it, since the column is too narrow for
+            both on one line. */}
         <span className={same ? 'ck-delta ck-delta--none' : 'ck-delta'}>
-          <Roll text={same ? '= doing nothing' : `${fmt(delta, { sign: true })} by you`} />
+          <Roll text={same ? '= doing nothing' : fmt(delta, { sign: true })} />
         </span>
+        {!same && <span className="ck-delta ck-delta--none">vs doing nothing</span>}
       </div>
     </div>
   )
@@ -750,7 +756,9 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
             </p>
           </>
         ) : (
-          <p className="text-xs text-ink-soft">{counterfactual?.headline.startsWith('Markets') === true ? 'Markets moved; prices and jobs not yet: the lag.' : 'Nothing arrived yet: the lag.'}</p>
+          // After the "Your policy" label: what *your* decisions have reached,
+          // never a claim that prices and jobs have not moved (round 4).
+          <p className="text-xs text-ink-soft">{counterfactual?.marketsMoved === true ? 'moved markets, not yet prices and jobs: the lag.' : 'not in prices or jobs yet: the lag.'}</p>
         )}
       </div>
       {year !== null && (
@@ -773,13 +781,32 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
  * adds on top of the gauge, and that no rate reaches it. Absent below half a
  * point, when there is nothing to set apart.
  */
-export function EnergyLine({ seen }: { readonly seen: { readonly inflationHeadline: number; readonly inflationCore: number } }) {
+export function EnergyLine({
+  seen,
+  total = false,
+}: {
+  readonly seen: { readonly inflationHeadline: number; readonly inflationCore: number }
+  /**
+   * Also print inflation with energy. On easy the ending reads that figure
+   * (`scoring/tutorialGoal.ts`) and the goal line names it, so the screen
+   * that states the goal shows the number it is judged on (round-4 tester:
+   * "which inflation counts?").
+   */
+  readonly total?: boolean
+}) {
   const energy = seen.inflationHeadline - seen.inflationCore
   if (!Number.isFinite(energy) || Math.abs(energy) < 0.5) return null
   return (
     <div className="in-hazard" role="note">
       <p data-energy-line="" className="in-hazard-text">
-        Energy {energy > 0 ? 'adds' : 'takes off'} <b className="tabular-nums">{fmt(Math.abs(energy))} pt</b>: out of your reach
+        Energy {energy > 0 ? 'adds' : 'takes off'} <b className="tabular-nums">{fmt(Math.abs(energy))} pt</b>
+        {total && (
+          <>
+            {' '}
+            (<b className="tabular-nums">{fmt(seen.inflationHeadline)} %</b> with energy)
+          </>
+        )}
+        : out of your reach
       </p>
     </div>
   )

@@ -10,6 +10,7 @@ import {
   encodeDecisionLog,
 } from './decisionLog.ts'
 import { testConfig } from '../testing/harness.ts'
+import { createRunConfig } from '../engine/initialState.ts'
 
 /**
  * The decision log is untrusted input.
@@ -95,6 +96,18 @@ describe('round trip', () => {
     // different horizon from the one the run was played under would replay a
     // different game.
     expect(config.meetingCount).toBe(tenureHorizon('ecb'))
+  })
+
+  it('rebuilds exactly the configuration a fresh run starts with, at every difficulty', () => {
+    // Easy keeps its tutorial cap: a resumed easy mandate once rebuilt with
+    // the tenure horizon and replayed a different game (round 4).
+    for (const institution of ['fed', 'ecb'] as const) {
+      for (const difficulty of ['easy', 'medium', 'hard'] as const) {
+        const fresh = createRunConfig({ institution, difficulty, seed: 'S', simulationVersion: SIMULATION_VERSION })
+        const rebuilt = configFromLog({ ...SAMPLE, institution, difficulty, seed: 'S', simulationVersion: SIMULATION_VERSION, mode: fresh.mode })
+        expect(rebuilt, `${institution}/${difficulty}`).toEqual(fresh)
+      }
+    }
   })
 })
 
