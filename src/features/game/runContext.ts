@@ -11,6 +11,7 @@ import type { Architecture, ScenarioId } from '../../simulation/index.ts'
 import type { LedgerEntry } from '../policy/instrumentLedger.ts'
 import type { SettledPromise } from '../policy/settledPromise.ts'
 import type { CounterfactualArms } from './counterfactualRun.ts'
+import type { MoveLedger } from './moveLedger.ts'
 import type { Scoreboard } from './doctrineScoreboard.ts'
 import type { RecordEntry } from '../records/storage.ts'
 
@@ -59,6 +60,11 @@ export interface ActiveRun {
    * were (BRIEF 2d) exactly once.
    */
   readonly resumed?: true
+  /**
+   * Each notable move followed on its own arm: what it did at once, and what
+   * an earlier one is doing now. See `moveLedger.ts` (QUESTIONS #60).
+   */
+  readonly moves: MoveLedger
 }
 
 /** A run that has reached its end state, with its score already computed. */

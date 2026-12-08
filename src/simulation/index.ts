@@ -382,6 +382,18 @@ export type { TutorAdvice } from './policy/tutor.ts'
 export { promiseHorizon } from './config/promiseHorizon.ts'
 export { remedyFor, type Remedy } from './policy/remedy.ts'
 export {
+  toolOffers,
+  decisiveFork,
+  PREVIEW_MEETINGS,
+  type ToolOffer,
+  type ToolEffect,
+  type OfferId,
+  type DecisiveFork,
+  type ForkOption,
+  type ForkOptionId,
+} from './policy/toolOffers.ts'
+export { readSeries } from './counterfactual/counterfactual.ts'
+export {
   BAND_CHAPTERS,
   FORCED_PENALTY,
   SUSTAINABLE_UNEMPLOYMENT,

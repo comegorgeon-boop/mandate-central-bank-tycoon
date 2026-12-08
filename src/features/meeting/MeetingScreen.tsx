@@ -36,7 +36,7 @@ import { PublicFinancesPanel } from './panels/PublicFinancesPanel.tsx'
 import { LaborPanel } from './panels/LaborPanel.tsx'
 import { MarketsPanel } from './panels/MarketsPanel.tsx'
 import { MandateChartPanel } from './panels/MandateChartPanel.tsx'
-import { QuickMeeting } from './QuickMeeting.tsx'
+import { NO_EXTRAS, QuickMeeting, followWithKeys, type CockpitExtras } from './QuickMeeting.tsx'
 import { DecisiveBanner } from './DecisiveBanner.tsx'
 import { readTempo } from '../../simulation/meeting/tempo.ts'
 import { useNarrowScreen } from '../../components/useNarrowScreen.ts'
@@ -46,6 +46,7 @@ import { ObjectivePanel } from './panels/ObjectivePanel.tsx'
 import { StandingPanel } from './panels/StandingPanel.tsx'
 import { OrderBanner } from '../../components/terminal/Explain.tsx'
 import { leadingOrder } from './order.ts'
+import { EMPTY_LEDGER, immediateLine, landingLine, type MoveLedger } from '../game/moveLedger.ts'
 import { AimDisclosure } from './AimDisclosure.tsx'
 import { BulletinFlash } from './BulletinFlash.tsx'
 import { TutorialGoalPanel } from './panels/TutorialGoalPanel.tsx'
@@ -114,6 +115,7 @@ export function MeetingScreen({
   scoreboard,
   onConfirm,
   resumed = false,
+  moves = EMPTY_LEDGER,
 }: {
   readonly session: RunSession
   /** Projections due to be checked against what happened. See `runContext`. */
@@ -127,6 +129,8 @@ export function MeetingScreen({
   readonly onConfirm: (pkg: PolicyPackage) => MeetingResult
   /** Just rebuilt from a save: greet the player with where they were. */
   readonly resumed?: boolean
+  /** What each move did at once, and an earlier one landing now (QUESTIONS #60). */
+  readonly moves?: MoveLedger
 }) {
   const [panel, setPanel] = useState<PanelId>('press')
   // Phone width puts the tab the player came for above the context. See the
@@ -211,6 +215,11 @@ export function MeetingScreen({
   // A remedy armed from the order line rides on the quick surface's package
   // rather than committing the meeting (round-2 tester, December 2026).
   const [armed, setArmed] = useState<{ readonly line: string; readonly actions: readonly PolicyAction[] } | null>(null)
+  // What the cockpit's tool keys add (QUESTIONS #60): "Do it" carries it too.
+  const [extras, setExtras] = useState<CockpitExtras>(NO_EXTRAS)
+  // Keyed on its content: `follow` is rebuilt at every render.
+  const carriedKey = JSON.stringify(follow === null ? [] : follow.actions.filter((action) => action.instrument !== 'policy_rate'))
+  const carried = useMemo(() => JSON.parse(carriedKey) as readonly PolicyAction[], [carriedKey])
 
   const { config } = session.state
   const institution = getInstitution(config.institution)
@@ -427,6 +436,8 @@ export function MeetingScreen({
             banked={bankLedger(session.state).at(-1)?.points ?? null}
             press={pressEcho(session.decisions.at(-1)?.package)}
             pledge={pledgeMoment(session)}
+            yourMoves={moves.immediate.map((entry) => immediateLine(entry, session.observation.indicators[entry.series]?.value ?? null))}
+            landing={moves.landing === null ? null : landingLine(moves.landing)}
             onContinue={() => setShowReaction(false)}
           />
         </div>
@@ -501,7 +512,7 @@ export function MeetingScreen({
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
             goal={goal}
-            {...(follow === null ? {} : { onFollow: () => onConfirm(follow) })}
+            {...(follow === null ? {} : { onFollow: () => onConfirm(quick ? followWithKeys(follow, extras) : follow) })}
             warnings={severeWarnings.map((warning) => warning.message)}
             early={early.map((entry) =>
               quick
@@ -601,6 +612,8 @@ export function MeetingScreen({
               initialMove={tutor?.basisPoints ?? 0}
               armed={armed?.actions ?? []}
               armedLabel={armed === null ? null : armed.line.replace(/^Risk:\s*/, '').split('.')[0] ?? null}
+              carried={carried}
+              onExtras={setExtras}
             />
           ) : narrow ? (
             <>
