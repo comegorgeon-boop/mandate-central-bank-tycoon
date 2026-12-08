@@ -576,7 +576,7 @@ export function QuickMeeting({
                 name={hearing.meetingsLeft <= 1 ? 'Hearing next' : 'Reappointment'}
                 value={credibility}
                 colour={credibility >= hearing.bar ? 'var(--color-led-good)' : 'var(--color-led-bad)'}
-                read={<Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={credibility >= hearing.bar ? 'credibility clears the bar' : 'credibility below the bar'} />}
+                read={<Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={credibility >= hearing.bar ? 'clears the bar' : 'below the bar'} />}
               />
             )}
             {hearing !== null && (
@@ -836,7 +836,7 @@ function pressureWord(value: number): string {
   if (value < 30) return 'calm'
   if (value < 55) return 'rising'
   if (value < 80) return 'heavy'
-  return 'at its peak'
+  return 'peak'
 }
 
 /** A meter's reading: the figure where there is room, the word always. */

@@ -924,7 +924,7 @@
   .ck-res-title { display: none; }
   .ck-res .ck-figure { display: none; }
   .ck-res .in-meter { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'segs' 'read'; row-gap: 3px; }
-  .ck-res .in-meter-read { font-size: 0.6875rem; }
+  .ck-res .in-meter-read { font-size: 0.6875rem; min-width: 0; overflow-wrap: anywhere; }
   .ck-res .in-meter-name { font-size: 0.6875rem; }
   .ck-res .in-meter-segs { height: 12px; }
   .ck-word { font-size: 0.6875rem; }
