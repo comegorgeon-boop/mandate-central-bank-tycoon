@@ -109,10 +109,10 @@ describe('round 4: the ladder and the score', () => {
 
   it('a choice’s points come apart into parts that add up to them', () => {
     const parts = scorePartsOf(whole)
-    expect(parts.output + parts.jobs + parts.prices + parts.trade + parts.other).toBeCloseTo(scoreOfRun(whole), 6)
+    expect(parts.output + parts.jobs + parts.prices + parts.trade + parts.other + parts.future).toBeCloseTo(scoreOfRun(whole), 6)
     const [lead] = weightiestChoices(whole, 1)
     expect(lead?.stop.id).toBe('werner')
-    const sum = lead!.parts.output + lead!.parts.jobs + lead!.parts.prices + lead!.parts.trade + lead!.parts.other
+    const sum = lead!.parts.output + lead!.parts.jobs + lead!.parts.prices + lead!.parts.trade + lead!.parts.other + lead!.parts.future
     expect(sum).toBeCloseTo(lead!.points, 6)
     // One money held prices down and cost jobs: both are in the parts.
     expect(lead!.parts.prices).toBeGreaterThan(0)

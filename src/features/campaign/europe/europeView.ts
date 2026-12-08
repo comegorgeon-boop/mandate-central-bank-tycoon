@@ -15,7 +15,7 @@ import {
   LEVER_MAX,
   POLITIES,
   lessonsOf,
-  playEurope,
+  historyRecord,
   historyRun,
   scoreOfRun,
   foundingTenths,
@@ -103,6 +103,15 @@ export function polityName(id: PolityId): string {
   return POLITIES.find((p) => p.id === id)?.name ?? id
 }
 
+/**
+ * How many countries a people of the model stands for at the table: Belgium
+ * carries Luxembourg (tester round 5: no Luxembourg in 1950), and the East is
+ * the ten members of 2004, who vote as one ("12 of 12 ratified" after 2004).
+ */
+export function seatsOf(id: PolityId): number {
+  return id === 'east' ? 10 : id === 'be' ? 2 : 1
+}
+
 /** Capitalised, for the start of a sentence. */
 export function PolityName(id: PolityId): string {
   const name = polityName(id)
@@ -172,9 +181,11 @@ export function historyOn(seed: string, start: 1950 | 1991 = 1991): HistoryOnSee
   const key = `${start}:${seed}`
   const cached = historyCache.get(key)
   if (cached !== undefined) return cached
-  const run = historyRun(seed, start)
-  const played = playEurope(run)
-  const value = { outcome: played.outcome, score: scoreOfRun(run), founding: played.founding?.outcome ?? null }
+  // The figures every screen calls "history" are what happened (the model on the reforms actually
+  // made, at their dates); the score a run is held against is history's cards on this seed, the
+  // same luck at the polls (QUESTIONS #63).
+  const record = historyRecord(start)
+  const value = { outcome: record.outcome, score: scoreOfRun(historyRun(seed, start)), founding: record.founding }
   historyCache.set(key, value)
   return value
 }
@@ -220,6 +231,8 @@ export function theoryOfEra(
   named: ReadonlySet<LessonId> = new Set(),
   /** One money signed before 1991: there was no 1992–93 crisis on this road (QUESTIONS #58). */
   oneMoneyEarly = false,
+  /** The currencies floated from 1979: no band, no 1992–93 crisis either (tester round 5). */
+  floated = false,
 ): Lesson | { readonly id: string; readonly name: string; readonly line: string } | null {
   if (era === 'maastricht') {
     if (oneMoneyEarly) {
@@ -233,7 +246,9 @@ export function theoryOfEra(
       ? {
           id: 'triangle',
           name: 'The incompatible quartet (Padoa-Schioppa)',
-          line: 'Free trade, free capital, fixed rates and national policies cannot last together: 1992–93 proved it, and one money was the way out.',
+          line: floated
+            ? 'Free trade, free capital, fixed rates and national policies cannot last together. Your currencies floated instead, and one money ended the exchange risk.'
+            : 'Free trade, free capital, fixed rates and national policies cannot last together: 1992–93 proved it, and one money was the way out.',
         }
       : {
           id: 'triangle',
@@ -341,6 +356,7 @@ const PART_GAIN: Readonly<Record<keyof ScoreParts, string>> = {
   output: 'it spared output',
   trade: 'it added trade',
   other: 'it kept the union whole',
+  future: 'it braced Europe for the shocks after 2024',
 }
 
 const PART_LOSS: Readonly<Record<keyof ScoreParts, string>> = {
@@ -349,6 +365,7 @@ const PART_LOSS: Readonly<Record<keyof ScoreParts, string>> = {
   output: 'the output it lost',
   trade: 'the trade it lost',
   other: 'what it cost the union',
+  future: 'what the shocks after 2024 cost it',
 }
 
 /**

@@ -5,6 +5,9 @@ import {
   bandAdvice,
   bandHelp,
   bandScore,
+  cornersOf,
+  pressureParts,
+  REALIGNMENT,
   isBandOver,
   startBand,
   stepBand,
@@ -205,6 +208,17 @@ function useMemoAdviser(chapter: BandChapter): number {
   }, [chapter])
 }
 
+function realignedLine(state: BandState): string {
+  const parts = pressureParts(state)
+  const why =
+    parts.slump >= parts.doubt && parts.slump >= parts.overvaluation
+      ? `with ${fmt(state.unemployment)}\u00a0% jobless, the market doubts you will keep paying for the band`
+      : parts.doubt >= parts.overvaluation
+        ? 'a band moved once can move again, and the market bets it will'
+        : 'prices still outrun the anchor’s, and the gap is building again'
+  return `Realigned ${REALIGNMENT}\u00a0% lower, and the selling goes on: ${why}.`
+}
+
 function describeMove(decision: BandDecision, state: BandState, chapter: BandChapter): string {
   const anchor = chapter.anchorRate[state.period] ?? 0
   if (!state.inBand) return `Set your rate at ${fmt(anchor + decision.premium)}\u00a0%.`
@@ -232,6 +246,9 @@ function Play({ chapter }: { readonly chapter: BandChapter }) {
 
   const event = chapter.events[state.period]
   const rate = anchor + premium
+  // A realignment that did not end the attack says why (tester round 5: "6 % lower" and the band still fell).
+  const before = states[states.length - 2]
+  const realignedWhy = before !== undefined && state.realignments > before.realignments && state.inBand && state.pressure > 0.5 ? realignedLine(state) : null
   return (
     <section data-band-period={chapter.periods[state.period]} className="eu-screen">
       <div className="in-plate eu-plate">
@@ -244,6 +261,11 @@ function Play({ chapter }: { readonly chapter: BandChapter }) {
             {event}
           </p>
         )}
+        {realignedWhy !== null && (
+          <p data-band-realigned className="text-sm text-ink">
+            {realignedWhy}
+          </p>
+        )}
         {state.ended !== null && (
           <p data-band-broke className="text-sm font-semibold text-bad">
             {state.ended === 'forced'
@@ -253,7 +275,7 @@ function Play({ chapter }: { readonly chapter: BandChapter }) {
         )}
       </div>
       <Figures state={state} />
-      <Triangle corners={state.corners} />
+      <Triangle corners={cornersOf(chapter, state.inBand, controls)} />
 
       <div className="in-plate in-plate--deck eu-band-deck">
         <label className="eu-band-fader">
