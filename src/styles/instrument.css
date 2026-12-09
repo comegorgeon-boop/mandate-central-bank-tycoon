@@ -555,6 +555,28 @@
   border: 2px dashed var(--color-ink-black);
 }
 
+/* The projection's usual miss (QUESTIONS #65): a soft bar behind your dot,
+   in the lane's own colour, carrying no text. */
+.in-band {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  margin-left: -7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--lane-colour, var(--color-ink-black)) 24%, transparent);
+  pointer-events: none;
+  transition: top 220ms var(--ease-out), height 220ms var(--ease-out);
+}
+.in-key-band {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-ink-black) 24%, transparent);
+}
+
 /* ------------------------------------------------------------ sheet */
 
 /* Detail behind a gesture. On a phone it is a drawer under the thumb; on a
@@ -761,6 +783,7 @@
 .ck-ballots { display: grid; gap: 3px; margin-top: 4px; font-size: 0.75rem; color: var(--color-on-deck); }
 .ck-ballots li { display: flex; justify-content: space-between; gap: 8px; }
 .ck-ballots .is-against { color: #ffb4ad; }
+.ck-pressure-why { margin-top: 4px; font-size: 0.75rem; line-height: 1.4; color: var(--color-on-deck); }
 .ck-committee > summary { list-style: none; cursor: pointer; }
 .ck-figure + .ck-word::before { content: ' · '; }
 .ck-committee > summary::-webkit-details-marker { display: none; }
@@ -1078,6 +1101,25 @@
 .in-effect-main,
 .in-effect-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .in-effect-kicker { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 1rem; }
+/* The reappointment, stamped (QUESTIONS #65). Scale only: no opacity on text. */
+.in-hearing { display: grid; justify-items: start; gap: 8px; padding: 10px 12px; border: 2px solid var(--color-ink-black); border-radius: 6px; background: var(--color-good-surface); }
+.in-hearing-stamp {
+  padding: 4px 14px;
+  border: 3px solid var(--color-ink-black);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 900;
+  font-size: 1.375rem;
+  color: var(--color-ink-black);
+  background: var(--color-led-good);
+  transform: rotate(-3deg);
+  animation: in-hearing-stamp 360ms 200ms both var(--ease-spring);
+}
+@keyframes in-hearing-stamp {
+  from { transform: rotate(-3deg) scale(1.4); }
+  to { transform: rotate(-3deg) scale(1); }
+}
 .in-effect-big { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; font-size: clamp(5.5rem, 20vw, 13rem); color: var(--color-infl-ink); line-height: 0.9; }
 .in-effect-unit { font-family: var(--font-display); font-weight: 800; font-size: 0.3em; padding-bottom: 0.12em; }
 .in-effect-from { font-family: var(--font-display); font-weight: 800; font-size: 0.24em; padding-bottom: 0.2em; color: var(--color-ink-black); }

@@ -538,6 +538,7 @@
 .eu-revote-stamp--yes { background: var(--color-led-good); }
 .eu-revote-stamp--no { background: var(--color-led-bad); }
 
+.eu-stage-note { font-size: 0.875rem; line-height: 1.4; color: var(--color-on-deck); max-width: 46rem; }
 .eu-stage-keys { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* The final's other mode, under the replay key. */
@@ -693,6 +694,8 @@ main:has(.eu-wide) .eu-home {
 /* A key's price in support, in words, under what it costs. */
 .eu-keycap-price { font-family: var(--font-display); font-stretch: 106%; font-weight: 700; font-size: 0.75rem; line-height: 1.3; color: var(--color-on-deck); }
 .eu-keycap[aria-pressed='true'] .eu-keycap-price { color: var(--color-ink-black); }
+.eu-keycap-risk { font-family: var(--font-display); font-stretch: 106%; font-weight: 700; font-size: 0.75rem; line-height: 1.3; color: var(--color-on-deck); }
+.eu-keycap[aria-pressed='true'] .eu-keycap-risk { color: var(--color-ink-black); }
 
 /* One consequence: a lamp and its word, then the choice by name in your ink, then what moved. */
 .eu-tied { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: baseline; font-size: 0.9375rem; line-height: 1.35; }
@@ -725,7 +728,7 @@ main:has(.eu-wide) .eu-home {
 .eu-fork-row[aria-pressed='true'] { background: var(--color-you); }
 .eu-fork-row:focus-visible { outline: 3px solid var(--color-you-ink); outline-offset: 2px; }
 .eu-fork-name { font-family: var(--font-display); font-stretch: 106%; font-weight: 800; font-size: 0.875rem; line-height: 1.2; }
-.eu-fork-fig { display: none; font-family: var(--font-display); font-weight: 800; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.eu-fork-fig { display: inline; font-family: var(--font-display); font-weight: 800; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .eu-fork-bar { grid-column: 1 / -1; display: block; width: 100%; height: 12px; }
 .eu-fork-track { fill: var(--color-sheet-inset); }
 .eu-fork-fill { fill: var(--color-jobs); }
@@ -733,7 +736,4 @@ main:has(.eu-wide) .eu-home {
 .eu-fork-now { fill: var(--color-ink-black); }
 .eu-fork-later { grid-column: 1 / -1; font-size: 0.75rem; line-height: 1.3; color: var(--color-ink-soft); }
 .eu-fork-row[aria-pressed='true'] .eu-fork-later { color: var(--color-ink-black); }
-/* On a phone the bar is the reading (the figure budget); from a tablet up, the figure beside the name. */
-@media (min-width: 768px) {
-  .eu-fork-fig { display: inline; }
-}
+/* The figure beside the name on a phone too: five near-full bars without numbers read as nothing (tester round 6). */

@@ -2396,3 +2396,155 @@ B. Figures, words, votes
 - Not shown yet: a 1987 second vote with no stop after it, and a 2016 exit referendum Britain stays through (only departures are news).
 - Not reproduced: "accession by 13 of 14". The engine has no accession vote; this is most likely a Council law passed by qualified majority.
 - The final list may drop a heavier choice to show a decisive one. That trade is chosen.
+
+## 64. Build Europe after tester round 6: one comparison and one sign everywhere, a total whose parts add up, risks on the keys, what happened shown when it happens (APPLIED — each part reversible)
+
+**The complaint** (tester round 6, novice, designer, student, then the strategist; marks interface 7/7/6/7, able to act 5/5/4/5). "Your Europe" sat on history's marks 1952–1972 after an army, income aids and one money; a card read "much better" and its line after read "Worse"; the final screen said +141 in all and +536 for the customs union, history's own choice, and never named the worst choice; late keys said "No change the model sees by 2040"; a band "light in Britain" left Italy 26 % poorer with no warning; a second vote, Denmark's exit and Britain's entry were never shown; fixed headlines ignored the road.
+
+**Rule kept.** No coefficient, cost or effect was added or moved. The engine changed in two places only, both named below (a preview flag that changes no played road, and the 1950 treaty). Harnesses: `npx tsx src/simulation/dev/agencyEurope6.ts [seeds] [history|random|adviser]` (this entry's measures, each taken by the old rule and the new on the same runs), `dev/roadProbe.ts [student|odd|history] [seed]` (one road, every screen's numbers), and #63's `agencyEurope.ts`, `sixRoads.ts`, `calibration.ts`.
+
+**A. "Your Europe looks like history" — cause and fix.**
+- *Cause, measured.* Not a display bug: in the founding model (`founding.ts`) a jobless rate or a price moves only with a shock one member feels more than another (the oil shocks from 1974, reunification) or a disinflation. Before 1974 there is none, so a money regime cannot show; an army or a political community has no economic channel at all; income aids instead of guaranteed prices move 0.2 % of output (the CAP's waste, 0.3 against 0.1). Trade, the CAP and enlargement move *levels of output*, and the chart drew only unemployment and inflation. On the student's road (`roadProbe.ts student`), every member's bars equal the marker to the decimal from 1952 to 1972; output per head 0 % apart. Across 20 seeds × the random road, 81 % of the founding years showed some bar apart from the marker; on history's road 49 %.
+- *Fix.* The founding years' chart draws a third bar per member, output per head against the frontier, with history's mark on it and its distance from history ("+2 %"); and where nothing on the chart parts from history although the road did, the sentence says why: "Jobs, prices and output as in history so far: your choices change who decides, or wait for a shock to show." Measured: years apart from the marker 81 % → 87 % (random), 49 % → 51 % (history). The student's road stays level with history before 1974: that is the model, now said.
+- *The recap's "9 % vs 8 %"* compares the market's gain only, the same rungs as history's; the per-choice "+25 %" is that choice against no customs union at all. Both true, different comparisons: every line about a choice history also made now says so ("“A customs union and common market”, 1957, as history did"), so the player knows it cannot count against history (`LedgerEntry.shared`).
+- *Reverse:* drop the third `Bar` and the `departed` sentence in `RunScreen`; `shared` in `ledgerOf`/`leadOf`.
+
+**B. One comparison, one sign.**
+- *Causes.* (1) A line's word (Better/Worse) was the sign of one country's gap, the card's word the sign of the score: "A smaller core" much better on the score, "Worse" because Greece, outside the core, borrowed dearer. (2) The key's word compared the card *alone* with signing nothing, the line after compared it with *your package without it* (or, for a card chosen over history's, with history's card): "Tighter rules" alone was better than nothing, inside a package with the banking union it was worse by 22. (3) The medium key line *played the vote*: a long shot that failed in the draw read "No change in the economy by 2040" (political union, a fiscal union).
+- *Fix, one arm.* `outlookOf(view, run, selected, card)` (consequences.ts) weighs a card before the vote on the arm its line will use after: your other picks without it (signing nothing if it is your only one); the card history chose in the same "Pick one" if you chose its rival; the road not taken for a card that only keeps the road ("Admit them in 2004" against "Deepen first"). "If it passes" is now the played road with the vote held but passing unanimously (`EuropeDecision.forced` → `Proposal.forced`/`FoundingProposal.forced`, `unanimous()` in support.ts): support moves and exits follow as in play, nobody is outvoted, and no draw leaks. Preview only; no game road sets it. The keys (medium), the fork's long-run words and the warnings all read it.
+- The line's word is the score's (`signedGap`): the gap quoted agrees with the score where one passes its bar; where only gaps against it pass, the strongest is still said, as its price ("Better … its price: Greece borrows at 10.9 points…") or, for a loss, its one gain.
+- A gap dated past the next stop says "if nothing more is signed": the 1950 screen's "Germany 5 % higher in 1962" and the 1962 screen's "3 %" are two roads, the second with the CAP.
+- Words: "by 2040, much better on the score" → "long run, much better"; the fork note says once what the long run is (the score to 2040, the years after the last stop included). "No change the model sees" is gone: "No economic effect; it costs support", "Neither the economy nor support moves".
+- *Measured* (`agencyEurope6.ts`, 20 seeds from 1950): preview and line agree in sign, old rule 79 % (random) and 81 % (history) → new rule 100 % and 98 % (the rest: votes that granted opt-outs, which "if it passes" does not). Keys from 2003 saying no change: 58 % → 16 % (random), 60 % → 17 % (history).
+- *Found on the way:* a card that keeps the road, weighed against an alternative already ticked beside it, toggled that alternative off ("National rescues, much better than Banking union now" with the banking union ticked). Both the ledger and the outlook now skip an alternative already signed.
+- *Reverse:* `projectionLine`/`laterWord` back to the card alone against nothing; `signedGap` back to `strongestGap` and `good: gap.good`; drop `forced`.
+
+**C. The final screen adds up.**
+- *Cause.* Each listed choice was weighed against "the same road without it", a different arm per choice; the total is the run against history's road. The customs union against no customs union is +536; against history's (the same card) it is 0.
+- *Fix* (`departuresFromHistory`): walk from history's road to the run one stop at a time, road k being the run's first k decisions and history's choices after. Each step changes one stop; its points are that choice against history's there, earlier choices yours, later ones history's. The steps telescope: they sum to the total exactly (measured: largest gap 0.000000 over 40 runs). A stop where you chose as history did is worth nothing and is not listed. The rows are rounded by largest remainder so the integers on screen add to the integer total (`roundedParts`); "Era by era" is the same rows summed by era, all four eras (1991–1998 included).
+- The win names the best and the worst choice; the loss's fold lists all, worst first. Old rule: a listed choice outweighed the total in 70 % (random) and 100 % (history) of runs; the worst choice was named in 75 % and 45 %. New: 0 % and 100 %.
+- *Trade-off, chosen:* the final's figure for a choice is against history's choice with history continuing after, not the effect screen's "without it, the rest of your road kept". They answer two questions (what did this card do; where did my total come from) and the final says which it answers.
+- *Reverse:* `countedChoices` again in `FinalScreen`, the old eras.
+
+**D. Late stops.** The cause was B's (3) and the "keeps the road" cards weighed against themselves; fixed there. A table whose every card is held by a recent refusal now says why, like an empty one. Not done: new cards for 2024. The model's late channels are what they are (#61: the 2022 cards move under a point); the keys now say what they move.
+
+**E. Risk on the key.** `riskLine`: the strongest gap *against* the card on the outlook's arm, past twice its bar (output 4 %, jobs 6 points, borrowing 3 points, an exit, a breakup), to 2024, said beside the price on easy and medium: "Risk: lower output per head in Italy by 1991", "Risk: far more jobless in Spain by 2008". Measured: choices whose line after quoted such a gap and whose key had warned, 0 % → 100 % (random), 90 % (history; the rest are package or opt-out effects the single card does not carry). *Reverse:* drop `risks` in `CardsScreen`.
+
+**F. Shown when it happens.** The years' screen says each exit voted in its year ("1988: Denmark votes to leave the union") and each entry ("1973: Britain joins"). "Skip" lands on the last year of the segment, with every note of the years skipped on it, before going on: a second vote in 1987 was never seen by a player who skipped to 1992. Not done: a 2016 referendum Britain stays through (the engine records departures only).
+
+**G. Texts that contradicted the run.** 2015 reads the record ("refuses the cuts… banks close") only where Greece borrowed 5 points over Germany or stood at 15 % jobless the year before (`StoryFacts.greeceStrained`); 2012's "spreads at records" only where some member borrowed 4 points over (`spreadsHigh`). 1979 on one money: "the price of oil doubles, and one central bank answers for every member". The founding recap is "From coal and steel to the common market" where the single market was never signed; Maastricht's lesson on a road that kept capital controlled says the band was realigned, not attacked. The fragility lesson, with a lender of last resort in force, says the panic was capped and the debt was not. The fork's red bar with a better long run reads "Deepest slump, yet long run: much better".
+
+**H. Smaller ones.**
+- *1950 is a treaty* (engine): the first rung founds the institutions, and the Treaty of Paris was ratified by the six parliaments (1951–52); `foundingKind` makes any move from no union a treaty. No road measured changed (history −27.8, adviser −95.7, `sixRoads.ts`). *Reverse:* drop `founds`.
+- A card whose odds fall in a package says so and who: "alone 84 %; Britain's government refuses the package". The rule is #59's (a government weighs the package's whole cost against its support; two parts it accepts one by one can cost too much together): honest, now said. Pressing a "Pick one" card replaces its rival in the odds shown, as the key does (it used to show a package with both). "66 %" reads "more likely than not", not "a coin toss".
+- An opt-out written into the treaty is not offered again as a remedy. The tally adds "(a row can stand for several)". "Most" sovereignty from 60 % of the bar, not 35 %. The fork's figures show on a phone. "Hardest hit now" → "last year" (the fork reads the years ahead). The EMS chapter (set in 1992) is offered at the 1993 stop, not in 1979, and never on a road with one money. Support "−5 over the years" names the people who moved most. Jargon: plain words first ("How far integration goes", "Four goals that cannot all hold (Padoa-Schioppa)", "A central bank nobody believes cannot hold prices (Barro and Gordon)", "One rate for all is too low where prices rise fastest (Walters)", the single market's "cheaper goods, larger firms, fiercer competition").
+- 1986 says "Spain and Portugal join this year" where they vote.
+
+**I. The history marker: decided, model kept, named as such.** The repo holds the record only as benchmark years (docs/EURO.md: inflation 1975/1980/1990, unemployment 1960/1985/1993, rounded; 1999 positions in `history.ts`), not annual series. Drawing "the record" every year would mean interpolating, that is inventing data; reading the sources' text is not allowed in code. So the marker stays the model fed history's choices (#63), and the legend now says it: "history's choices, in the model". The known misses are #63's and docs/EURO.md's (Germany's jobless near 3 % instead of 7–8 % in the 1980s; Britain's too low). *To do it properly:* an annual series file (AMECO unemployment and inflation, 8 economies, 1960–2024), entered from the source and checked, then "your Europe" drawn as the record plus the model's difference. Not done here. *Reverse:* the legend's words.
+
+**From the strategist's report, the rest.** The 1999 handover is now said where it happens ("From 1999 the euro years are told from 1999's real starting point: your earlier decades carry over their members, money and institutions, not their jobless rates"); carrying the founding economy's jobless rates into the euro model is not done (it is a model change: the euro model's 1999 positions are the record's). Cards offered again after 1999 ("The ECB buys the debt" after a lender of last resort, full portability after portable rights, permanent reinsurance) are higher levels of the same lever, not repeats; their words were not changed.
+
+**Measured before → after** (`agencyEurope6.ts`, 20 seeds from 1950; "before" is the old rule on the same runs):
+
+| measure | random road | history's road |
+|---|---|---|
+| founding years whose bars part from the marker | 81 % → 87 % | 49 % → 51 % |
+| key and line after agree in sign | 79 % → 100 % | 81 % → 98 % |
+| a listed choice outweighs the total | 70 % → 0 % | 100 % → 0 % |
+| worst choice named on the final screen | 75 % → 100 % | 45 % → 100 % |
+| keys from 2003 saying "no change" | 58 % → 16 % | 60 % → 17 % |
+| big adverse gaps warned on the key | 0 % → 100 % | 0 % → 90 % |
+
+#63's measures are unchanged within a line (`agencyEurope.ts` 40 seeds from 1950: named immediate line 92/89/82 %, visible economic effect 59/53/48 %, "nothing changed" 8/11/18 % for adviser/history/random); `sixRoads.ts` identical; `calibration.ts` within 1–10 per 10,000 in every table (packages 9.5).
+
+**Still weak.**
+- The student's road is still level with history before 1974: the model has no early shock to show a money regime, nor any economic channel for an army.
+- The founding economy's effects do not survive 1999 (said, not modelled).
+- "If it passes" is unanimous: a package that would pass with opt-outs is weighed without them.
+- The outlook replays two roads per key; on a phone a cards screen with seven keys takes longer to open.
+- Not done: Britain brought in "from the start" in 1957 is still absent from the 1957 vote (it joins in 1958, when the treaty takes effect); a 2016 referendum that Britain survives; new 2024 cards.
+
+## 65. Tester round 6, Mandate mode: one "doing nothing", a forecast that can miss, a finished mandate is still owed its last year, energy out of the score, a pressure with a cause (APPLIED — each part reversible)
+
+The round-6 reports said the same things in four voices. "Doing nothing" meant two things. A move was worth 0.1 pt. The forecast was exact and then wrong. A slow easy win outscored a fast one. Energy was "out of your reach" but scored. Political pressure had no cause and no lever. The decisive meeting promised a comparison it never showed. Each decision below says how to reverse it.
+
+**1. One "doing nothing", and rounding that cannot contradict itself.**
+- "Doing nothing" now means one thing everywhere: the rate you found at meeting 1, never moved, no tools (the result screen and the after-meeting report).
+- The cockpit's ring is a different arm, so it is now named **"if you hold"**: holding from today.
+- The report's caption says what doing nothing is, once (`data-nothing-means`).
+- Every comparison is made on the printed figures. If both sides print the same figure, the line says "under a tenth of a point: that is the lag" and never "+0.0".
+- *Reverse:* `ReactionPanel.tsx` (`shownGap`), `QuickMeeting.tsx` `LaneRow`/`SameLegend`, and the `Projection` label.
+
+**2. What policy buys, measured** (`npx tsx src/simulation/dev/whatPolicyBuys.ts`; 8 seeds each, banked score).
+
+| bucket | nothing (before → after) | sensible (before → after) | history (before → after) |
+|---|---|---|---|
+| fed/easy | 3,392 → 3,718 | tutor 1,918 → 5,980 | – |
+| ecb/easy | – → 1,957 | – → 5,542 | – |
+| fed/medium | 3,733 → 3,733 | 11,872 → 13,366 | – |
+| ecb/medium | 1,579 → 1,579 | 11,138 → 12,589 | – |
+| transitory ECB 2021 | 3,850 → 4,512 | – → 5,408 | 3,995 → 5,459 |
+| transitory Fed 2021 | 1,893 → 1,868 | 2,894 → 4,246 | 2,302 → 3,625 |
+| Volcker 1979 | 1,569 → 1,446 | 773 → 1,130 | 1,002 → 986 |
+
+Two causes flattened the moves; neither was a coefficient.
+- **(a) Easy paid slowness.** It ended on held goals but banked only the meetings served, so the tutor (a win in 8–12 meetings) banked less than a chair who never repaired anything. **Decision:** an early win hands the rest of the term over at the closing meeting's rate (`TermCredit kind: 'term'`, `banked.ts`). On the result screen it reads "Won early: the N meetings left bank X each".
+- **(b) A historical period stops before its last year lands.** A held move keeps building for about two years. On the ECB's 2021–23 the real hikes banked about the same as holding at zero. A year later, on the same model with no new shock, core sits at 1.8 % on the one and 3.6 % on the other. **Decision:** a mandate served to its scheduled end banks one more year: `HANDOVER_MEETINGS = 8` meetings of hold, no new shock, scored by the same rule as every meeting (`kind: 'handover'`). Doing nothing gets its own hand-over year if it was still in office. A mandate ended early hands over nothing. On the result screen it reads "Served to the end: the year after it … banks +X", and the Versus panel says where core would sit a year on.
+- *Reverse:* make `termCredit` return null. Each half can be dropped alone (`servedToEnd`, `creditFor`).
+- **Not fixed, said honestly: Volcker.** Doing nothing still out-banks disinflation (1,446 vs 1,130). Disinflation from 13 % costs 10 % unemployment and banking stress inside the window, and the score's −0.4 floor caps how much 13 % inflation can cost. Changing the floor would bend the score to a result, so it was not done.
+- A trial was also made and **reverted**: the market's Taylor benchmark on core, which helped ECB transitory long rates. On Fed medium it cost the sensible chair 700 points. With no clean reason, it stays on headline.
+
+**3. A forecast that can visibly be wrong.**
+- The projection was the engine run forward, so it was exact on the hold and then wrong when shocks arrived.
+- It now carries a **usual-miss band**: the p68 miss of that projection against what actually happened, measured per difficulty, at 2–16 meetings ahead (`config/forecastBand.ts`, measured by `dev/forecastError.ts`). A year out, core misses by ±0.2 on easy and ±0.6 on medium/hard.
+- The horizon is now two years (16 meetings, a point every 2). At 8 meetings a +75 move shows −0.45 on Fed medium; at 16 it shows −1.14.
+- *Reverse:* `HORIZON`/`STEP` in `cockpit/readings.ts`. Without a band prop, `Lane` draws no band.
+
+**4. Energy: scored as shown.**
+- The cockpit said energy was "out of your reach" while the price-stability score used headline inflation.
+- The score (price RMSE in `calculateScore`), easy's goal and ending (`tutorialGoal.ts`), the tutor, the standing line, the verdicts, the bulletin, the briefing and the end summaries now all use **inflation without energy**.
+- **What the player can still decide on Friday:** whether easy's goal should be read on headline after all, which is closer to what a real mandate states. Reverse by going back to `inflationHeadline` in `tutorialGoal.ts` and `calculateScore.ts`, and the strings that name it.
+
+**5. Political pressure: a cause, a lever, a warning.**
+- Its target terms are now named (`politics/pressure.ts`), with the same sums in the same order. The engine's output is unchanged except for floating-point noise.
+- The cockpit names the term that raises it most ("high: jobs") and, folded, what eases it. It also says how pressure raises the credibility bar at the hearing.
+- The hearing has a three-word gauge: "Reappointment", then "Hearing soon", then "Hearing next", read with rounded margins that agree with the result.
+- The reappointment is a stamp at the top of the report.
+- If a meeting publishes no credibility or trust figure, the previous one stays on screen.
+- *Reverse:* `QuickMeeting.tsx` `details[data-pressure]`, `hearing.ts` `hearingWord`/`hearingName`, and `ReactionPanel` `data-hearing`.
+
+**6. "THE MEETING" promise: kept.**
+- The decisive comparison is now forced into the report as the landing line, on core, `DECISIVE_SHOWN_AT = 4` meetings later, if no other line has claimed it. If the gap rounds to zero, the line says so ("so far … is where the other way would have put it").
+- The banner says when to look.
+- *Reverse:* set the constant to `Infinity`.
+
+**7. Crisis fork, the cap, parliament, the lags.**
+- If no answer is chosen at a fork, that choice is followed as "Leaving your tools as they were", against the first option.
+- −/+ grey out at the largest move a meeting allows.
+- "Markets expect" says when they price more than a meeting can move.
+- The parliament's demand reads "eased", not "cut".
+- The lag sentence says a move starts reaching prices at the kernel's peak and keeps building while held. It no longer says "lands hardest at 1 meeting".
+
+**8. Contradictions (B).**
+- The tools handle reads "none armed" or "N on from before", not "rate only", while tools stand.
+- The 'vs holding' reference says closer or further.
+- "Market nerves now 15, not 17".
+- The jobs tab says "jobless up/down".
+- The result says "marked N out of 100" instead of "% of the objectives met".
+- When both endings match, the result says "Doing nothing would have ended the same way, at the same meeting".
+- The Standard compares inflation without energy at the end.
+- The brief's footer says the events are real and the headlines' wording is the game's.
+
+**9. ECB 2021–23 figures (C).**
+- The model's headline peaks at 12.0 % in July 2022; the record in `docs/SCENARIOS.md` is 10.6 % in October. It ends at −0.1 % against 5.3 %.
+- The repo has **no core series** for that period. The student's 5.7 % core is outside the repo's data and was not typed in.
+- Scripted events fire inside a meeting's step and are seen a meeting later.
+- This is calibration (energy pass-through and its decay), not display. It is not re-estimated here.
+
+**Still weak / not done:**
+- Volcker (above).
+- ECB 2021–23 calibration.
+- Press questions can repeat, and "Backs your decision" can follow opposite answers.
+- Interval dates are not taken from the scenario calendar.
+- The "first rise in eleven years" dispatch can repeat after rises.
+- The ECB vote still counts camps, not the 25-member Council.

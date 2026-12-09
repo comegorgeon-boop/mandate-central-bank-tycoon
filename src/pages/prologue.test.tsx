@@ -36,9 +36,11 @@ describe('the prologue', () => {
   })
 
   it('is reached from the campaign', () => {
-    // From the 1979 stop, where the EMS is chosen, as one discreet link (CAMPAGNE-EUROPE part 8).
+    // From the 1993 stop that follows the year the chapter is set in, as one discreet link (tester round 6:
+    // it was offered in 1979, for a game set in 1992).
     globalThis.localStorage.setItem('mandate.campaign.difficulty', 'easy')
-    const before = ['schuman', 'edc', 'rome', 'cap', 'empty-chair', 'werner', 'snake'].map((stop) => ({ stop, cards: ['nothing'] }))
+    const history: Record<string, string[]> = { schuman: ['coal'], rome: ['common-market'], snake: ['band'], 'monetary-system': ['anchored'], 'single-act': ['market', 'capital'], maastricht: ['euro', 'opt-outs'] }
+    const before = ['schuman', 'edc', 'rome', 'cap', 'empty-chair', 'werner', 'snake', 'monetary-system', 'single-act', 'maastricht'].map((stop) => ({ stop, cards: history[stop] ?? ['nothing'], onRefusal: 'optOut' }))
     globalThis.localStorage.setItem('mandate.campaign.europe.v1', JSON.stringify({ phase: 'moment', run: { seed: 'p', start: 1950, decisions: before }, selected: [], recapped: [] }))
     open('/campaign')
     fireEvent.click(document.querySelector('[data-play-prologue="ems"]') as HTMLElement)

@@ -146,7 +146,7 @@ describe('the playable loop', () => {
     for (const fold of ['why', 'points', 'charts']) {
       const details = document.querySelector(`[data-fold="${fold}"]`) as HTMLDetailsElement
       expect(details.open, fold).toBe(false)
-      expect(details.querySelector('summary')?.textContent, fold).toMatch(/penalty|% of the objectives met|inflation ended at/)
+      expect(details.querySelector('summary')?.textContent, fold).toMatch(/penalty|% of the objectives met|marked \d+ out of 100|inflation ended at/)
     }
     expect(screen.getByRole('row', { name: /Price stability/ })).toBeInTheDocument()
     expect(screen.getByRole('row', { name: /Tenure/ })).toBeInTheDocument()
@@ -156,6 +156,12 @@ describe('the playable loop', () => {
     expect(screen.getByRole('img', { name: /^Unemployment\./ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /^Policy rate\./ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /^Output gap\./ })).toBeInTheDocument()
+
+    // "Replay the same economy" opens the same seed's briefing, not the setup
+    // with a fresh seed (tester round 6 caught it landing on the setup).
+    fireEvent.click(screen.getByRole('button', { name: 'Replay the same economy' }))
+    expect(screen.queryByText('Set up your mandate')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enter the first meeting' })).toBeInTheDocument()
     // Fifteen seconds, not the default five. This renders a whole mandate
     // through React and both halves of it grew: more meetings open the full
     // apparatus now, and the decision screen animates its figures. The

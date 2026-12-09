@@ -15,8 +15,8 @@ import {
   cardAvailable,
   cardsOf,
   cardsOn,
+  historyDecision,
   momentOf,
-  countedChoices,
   scoreOfRun,
   scoreOfResult,
   hashGaussian,
@@ -53,17 +53,22 @@ import {
   type ReformCard,
   type RoadStep,
   type Gate,
-  type WeighedChoice,
+  type ScoreParts,
   type StopView,
   economicChain,
   lessonsInChain,
   crisisFork,
+  departuresFromHistory,
+  outlookOf,
+  riskLine,
+  roundedParts,
   immediateLines,
   ledgerOf,
   momentTieBack,
   priceOf,
   tiedBackLines,
   type CrisisFork,
+  type Outlook,
   oddsWith,
   refusalLink,
   foundingLessons,
@@ -77,19 +82,14 @@ import {
   countriesIn,
   historyOn,
   memberName,
-  peakOf,
   peakRows,
   polityName,
   foundingRecap,
-  integrationGain,
-  sameGain,
   shockRows,
   strikingLine,
   theoryOfEra,
   unionSupport,
   refusalOfEra,
-  signedPct,
-  worstOf,
   wholePct,
   moverReason,
   type CountryNow,
@@ -136,6 +136,8 @@ function oddsFigure(share: number): string {
 function oddsWords(share: number): string {
   if (share > 0.95) return 'almost sure'
   if (share >= 0.7) return 'likely'
+  // "66 % · a coin toss" read wrong (tester round 6).
+  if (share >= 0.6) return 'more likely than not'
   if (share >= 0.4) return 'a coin toss'
   if (share >= 0.05) return 'unlikely'
   return 'almost no chance'
@@ -267,7 +269,7 @@ function NowPlate({ outcome, year, folded = false }: { readonly outcome: History
       <details className="in-plate ck-fold eu-fold--plate" aria-label={`Your Europe in ${year}`} data-now="">
         <summary>
           {/* "now", against the projection's "by 2007": side by side, two names read as a contradiction (judges, wave 3). */}
-          <span className="ck-fold-title">Hardest hit now</span>
+          <span className="ck-fold-title">Hardest hit last year</span>
           <span className="ck-fold-state">{worst === undefined ? 'none' : barName(worst.id)}</span>
         </summary>
         <div className="ck-fold-body grid gap-2">
@@ -389,8 +391,8 @@ function ProjectionPlate({
     : moved === undefined || Math.round(Math.abs(moved.yours - moved.other)) === 0
       ? // The slump to the horizon is one measure; the run is judged to 2024 (test round 4).
         Math.abs(scoreGap) < SCORE_STEP
-        ? 'Your reforms do not change the worst slump, nor your Europe by 2040.'
-        : `Your reforms do not change the worst slump, but your Europe does ${scoreGap < 0 ? 'better' : 'worse'} by 2040.`
+        ? 'Your reforms change neither the worst slump nor the long run.'
+        : `Your reforms do not change the worst slump, but the long run is ${scoreGap < 0 ? 'better' : 'worse'}.`
       : moved.yours < moved.other
         ? `Your reforms spare ${memberName(moved.id)} the most.`
         : `Your reforms hurt ${memberName(moved.id)} the most.`
@@ -430,7 +432,8 @@ function ProjectionPlate({
 /** The band mini-game, optional, at the stops where the bands are chosen (CAMPAGNE part 8). */
 const PROLOGUE: Readonly<Record<string, { readonly chapter: 'snake' | 'ems'; readonly line: string }>> = {
   snake: { chapter: 'snake', line: 'Try holding a currency in the snake first' },
-  'monetary-system': { chapter: 'ems', line: 'Try holding a currency in the EMS first' },
+  // The EMS chapter is set in 1992, capital free: offered at the 1993 stop that follows it, not in 1979 (tester round 6).
+  ems: { chapter: 'ems', line: 'Try holding a currency through 1992 first' },
 }
 
 function MomentScreen({
@@ -486,7 +489,7 @@ function MomentScreen({
         <SovereigntyGauge architecture={view.standing} founding={view.founding} />
       </div>
       <Primary onClick={onNext}>Choose the response</Primary>
-      {PROLOGUE[stop.id] !== undefined && (
+      {PROLOGUE[stop.id] !== undefined && !(PROLOGUE[stop.id]!.chapter === 'ems' && view.facts.money === 'single') && (
         <p className="text-center">
           <Link to={`/campaign/prologue/${PROLOGUE[stop.id]!.chapter}`} data-play-prologue={PROLOGUE[stop.id]!.chapter} className="eu-link">
             {PROLOGUE[stop.id]!.line}
@@ -514,9 +517,12 @@ function ReformKey({
   odds,
   projection,
   price = null,
+  risk = null,
   held = false,
   onToggle,
 }: {
+  /** A large economic risk the card carries, if it passes (tester round 6): said beside its price. */
+  readonly risk?: string | null
   readonly card: ReformCard
   /** The support it costs, in words (QUESTIONS #61): a bold card shows its price, it is never greyed. */
   readonly price?: string | null
@@ -557,6 +563,11 @@ function ReformKey({
           {price}
         </span>
       )}
+      {risk !== null && (
+        <span data-risk className="eu-keycap-risk">
+          {risk}
+        </span>
+      )}
       {odds !== null && (
         <span data-card-odds className="eu-keycap-odds">
           {odds.share !== null && <Led state={oddsLamp(odds.share)} />}
@@ -587,8 +598,8 @@ interface CardOdds {
 }
 
 /** The selection a key would make if pressed now: a card alone may go to another vote (QUESTIONS #55). */
-const idsWith = (selected: readonly string[], id: string): readonly string[] =>
-  selected.includes(id) ? selected : [...selected.filter((s) => s !== 'nothing'), id]
+const idsWith = (stop: EuropeStop, selected: readonly string[], id: string): readonly string[] =>
+  selected.includes(id) ? selected : toggleCard(stop, selected.filter((s) => s !== 'nothing'), id)
 
 /** The polls on hard: the true chances with a seeded error, to the nearest 5 %. The meter reads the same. */
 function pollsOf(view: StopView, seed: string, ids: readonly string[]): number {
@@ -602,7 +613,7 @@ function pollsOf(view: StopView, seed: string, ids: readonly string[]): number {
  * (judges, wave 3). Never 0 % or 100 %. Hard reads the polls.
  */
 function cardOdds(view: StopView, seed: string, card: ReformCard, selected: readonly string[], difficulty: Difficulty): CardOdds {
-  const ids = idsWith(selected, card.id)
+  const ids = idsWith(view.stop, selected, card.id)
   // Refused, and nothing changed since: it is not put (QUESTIONS #59). The card says until when, and what would open it.
   const gate = card.kind === 'nothing' ? null : cardGate(view, selected, card.id)
   if (gate !== null) return { share: null, figure: heldLine(gate), word: '' }
@@ -612,7 +623,27 @@ function cardOdds(view: StopView, seed: string, card: ReformCard, selected: read
     return { share: polls, figure: `Polls: about ${oddsFigure(polls)}`, word: oddsWords(polls) }
   }
   const share = oddsWith(view, selected, card.id)
+  // A card whose odds fall because of another in the package says so (tester round 6: coal and steel
+  // went from ">95 %" to "25 %" when political union was ticked, silently).
+  const alone = ids.length > 1 ? previewOf(view, [card.id]).passes : share
+  if (alone - share >= 0.2) return { share, figure: `Passes: ${oddsFigure(share)}`, word: `alone ${oddsFigure(alone)}; ${bundleBlocker(view, ids, card.id)}` }
   return { share, figure: `Passes: ${oddsFigure(share)}`, word: oddsWords(share) }
+}
+
+/**
+ * Who sinks a package that each card alone would pass, and how (tester round 6: the single market at 84 %
+ * and the cohesion funds at >95 % made "<5 %" together, unexplained). A government weighs the whole
+ * package's cost against its support (QUESTIONS #59): two parts it accepts one by one can cost too much together.
+ */
+function bundleBlocker(view: StopView, ids: readonly string[], id: string): string {
+  const together = previewOf(view, ids).odds
+  const alone = previewOf(view, [id]).odds
+  const worst = together
+    .map((o) => ({ o, drop: (alone.find((a) => a.polity === o.polity)?.odds ?? 1) - o.odds }))
+    .sort((a, b) => b.drop - a.drop)[0]
+  if (worst === undefined) return 'the package costs more together'
+  const name = PolityName(worst.o.polity)
+  return worst.o.government ? `${name} would vote the package down` : `${name}’s government refuses the package`
 }
 
 /**
@@ -655,54 +686,52 @@ function nothingLeftLine(view: StopView): string {
   return parts.length === 0 ? 'Nothing is left to sign. Propose nothing, and the years go on.' : `Nothing here would change your Europe: ${parts.join('; ')}.`
 }
 
-/** What signing nothing leaves: the worst slump to the horizon, and the score to 2024. */
-interface NothingRoad {
-  readonly peak: number
-  readonly score: number
-}
-
 /** A score gap worth a word: the verdict's scale, where easy's adviser beats history by about 50 over a run. */
 const SCORE_STEP = 1
 
-/**
- * Medium's line under a key: what the card does against signing nothing, in
- * words, so five keys do not add five figures to the phone (the odds above it
- * carry the figure). First the worst slump to the horizon; where that does not
- * move, the score to 2024, which is what the run is judged on (rules and
- * deposit insurance move it by 10 points and more and the slump not at all:
- * every key used to read "as if you signed nothing", test round 4); where
- * neither moves, what the card changes instead: the peoples' support.
- */
-function projectionLine(view: StopView, run: EuropeRun, card: ReformCard, nothing: NothingRoad | null): string | null {
-  const to = Math.min(view.stop.year + 4, LAST_YEAR)
-  if (to < 1999 || card.kind === 'nothing' || nothing === null) return null
-  const played = decisionWith(run, { stop: view.stop.id, cards: [card.id] })
-  const worst = worstOf(playEurope(played, to).outcome, Math.max(1999, view.stop.year), to).value
-  const diff = Math.round(worst - nothing.peak)
-  if (diff !== 0) {
-    const much = Math.abs(diff) >= 3 ? 'much ' : ''
-    return `Worst slump: ${much}${diff < 0 ? 'lower' : 'higher'} than signing nothing`
-  }
-  const score = scoreOfRun(played) - nothing.score
-  if (Math.abs(score) >= SCORE_STEP) {
-    const much = Math.abs(score) >= 5 * SCORE_STEP ? 'much ' : ''
-    return `Same worst slump; by 2040, ${much}${score < 0 ? 'better' : 'worse'} than signing nothing`
-  }
-  const odds = previewOf(view, [card.id]).odds
-  const support = odds.length === 0 ? 0 : unionSupport({ ...view.state.support, ...Object.fromEntries(odds.map((o) => [o.polity, o.supportAfter])) }) - unionSupport(view.state.support)
-  if (support <= -1) return 'No change in the economy by 2040; it costs support'
-  if (support >= 1) return 'No change in the economy by 2040; it wins support'
-  // A social chapter: some peoples gain, others pay, and the union's average barely moves (QUESTIONS #56).
-  if (odds.some((o) => Math.abs(o.cost) >= 1)) return 'No change in the economy by 2040; it shifts support between peoples'
-  return 'No change the model sees by 2040'
+/** The other road a key is weighed against, as the line after the vote names it (tester round 6). */
+function againstWords(outlook: Outlook): string {
+  if (outlook.against === 'nothing') return 'signing nothing'
+  if (outlook.against === 'without') return 'your other picks alone'
+  return `\u201c${outlook.against.label}\u201d`
 }
 
-/** What a fork's answer does by 2024 against signing nothing, in words: what its one bar cannot show. */
-function laterWord(score: number, nothing: boolean): string {
-  if (nothing) return 'The road as it stands'
-  if (Math.abs(score) < SCORE_STEP) return 'Long run: about the same as nothing'
-  const much = Math.abs(score) >= 5 * SCORE_STEP ? 'much ' : ''
-  return `Long run: ${much}${score < 0 ? 'better' : 'worse'} than nothing`
+/**
+ * Medium's line under a key: what the card does, if it passes, against the
+ * road its line will be weighed on after the vote (your other picks without
+ * it, signing nothing, or the road not taken for a card that only keeps the
+ * road), in words, so five keys do not add five figures to the phone. The
+ * long run first (the score to 2040, what the run is judged on), the worst
+ * slump where the score does not move, and where neither moves, what the
+ * card moves instead: support (tester round 6: "No change the model sees by
+ * 2040" under the 2004 enlargement and a fiscal union).
+ */
+function projectionLine(view: StopView, card: ReformCard, outlook: Outlook | null): string | null {
+  if (card.kind === 'nothing' || outlook === null) return null
+  const against = againstWords(outlook)
+  if (Math.abs(outlook.score) >= SCORE_STEP) {
+    const much = Math.abs(outlook.score) >= 5 * SCORE_STEP ? 'much ' : ''
+    return `Long run: ${much}${outlook.score > 0 ? 'better' : 'worse'} than ${against}`
+  }
+  const slump = outlook.slump === null ? 0 : Math.round(outlook.slump)
+  if (slump !== 0) return `Worst slump: ${Math.abs(slump) >= 3 ? 'much ' : ''}${slump < 0 ? 'lower' : 'higher'} than ${against}`
+  const odds = previewOf(view, [card.id]).odds
+  const support = odds.length === 0 ? 0 : unionSupport({ ...view.state.support, ...Object.fromEntries(odds.map((o) => [o.polity, o.supportAfter])) }) - unionSupport(view.state.support)
+  if (support <= -1) return 'No economic effect; it costs support'
+  if (support >= 1) return 'No economic effect; it wins support'
+  // A social chapter: some peoples gain, others pay, and the union's average barely moves (QUESTIONS #56).
+  if (odds.some((o) => Math.abs(o.cost) >= 1)) return 'No economic effect; it shifts support between peoples'
+  return 'Neither the economy nor support moves'
+}
+
+/** What a fork's answer does in the long run, in words: what its one bar cannot show. */
+function laterWord(outlook: Outlook | null, nothing: boolean, deepest: boolean): string {
+  if (nothing || outlook === null) return 'The road as it stands'
+  if (Math.abs(outlook.score) < SCORE_STEP) return 'Long run: about the same'
+  const much = Math.abs(outlook.score) >= 5 * SCORE_STEP ? 'much ' : ''
+  const word = `${much}${outlook.score > 0 ? 'better' : 'worse'} than ${againstWords(outlook)}`
+  // The red bar and a better long run, said together (tester round 6: "Give up the single currency", red, "much better").
+  return deepest && outlook.score > 0 ? `Deepest slump, yet long run: ${word}` : `Long run: ${word}`
 }
 
 /**
@@ -713,7 +742,17 @@ function laterWord(score: number, nothing: boolean): string {
  * mandate's fork, #60); its later price in words beneath. A row presses the
  * same card as its key.
  */
-function ForkPlate({ fork, selected, onToggle }: { readonly fork: CrisisFork; readonly selected: readonly string[]; readonly onToggle: (id: string) => void }) {
+function ForkPlate({
+  fork,
+  selected,
+  outlooks,
+  onToggle,
+}: {
+  readonly fork: CrisisFork
+  readonly selected: readonly string[]
+  readonly outlooks: Readonly<Record<string, Outlook | null>>
+  readonly onToggle: (id: string) => void
+}) {
   const nothing = fork.options.find((o) => o.id === 'nothing')?.outcome ?? 0
   const top = Math.max(nothing, ...fork.options.map((o) => o.outcome), 1)
   const worst = Math.max(...fork.options.map((o) => o.outcome))
@@ -723,7 +762,7 @@ function ForkPlate({ fork, selected, onToggle }: { readonly fork: CrisisFork; re
       <h2 className="eu-plate-title">
         Your call: {fork.who}’s worst jobless rate to {fork.horizon}
       </h2>
-      <p className="eu-fork-note">Each answer alone, if it passes. Red: the worst. The tick: signing nothing. The long run is your score to 2040.</p>
+      <p className="eu-fork-note">Bars: each answer alone, if it passes. Red: the deepest slump. The tick: signing nothing. Long run: your score to 2040, the years after the last stop included.</p>
       <div className="eu-fork-rows">
         {fork.options.map((option) => (
           <button
@@ -744,7 +783,7 @@ function ForkPlate({ fork, selected, onToggle }: { readonly fork: CrisisFork; re
               <rect x={Math.max(0, share(nothing) - 0.6)} y="0" width="1.2" height="10" className="eu-fork-now" />
             </svg>
             <span className="eu-fork-later" data-fork-later>
-              {laterWord(option.score, option.id === 'nothing')}
+              {laterWord(outlooks[option.id] ?? null, option.id === 'nothing', option.outcome === worst && fork.options.some((o) => o.outcome < worst))}
             </span>
           </button>
         ))}
@@ -804,13 +843,21 @@ function CardsScreen({
   const nothingScore = useMemo(() => (projects ? scoreOfRun(decisionWith(run, { stop: stop.id, cards: [nothingId] })) : null), [projects, run, stop.id, nothingId])
   // The decisive moment at a crisis: each answer alone on one scale (QUESTIONS #61). Hard reads polls, not projections.
   const fork = useMemo(() => (difficulty === 'hard' ? null : crisisFork(view, run)), [difficulty, view, run])
+  // What each card would do, if it passes, against the road its line after the vote will use (tester round 6).
+  const outlooks = useMemo(
+    () => (difficulty === 'hard' ? {} : Object.fromEntries(cards.map((card) => [card.id, card.kind === 'nothing' || cardGate(view, [], card.id) !== null ? null : outlookOf(view, run, selected, card.id)]))),
+    [difficulty, cards, view, run, selected],
+  )
   const projections = useMemo(() => {
-    // Where a fork is drawn, it says what each card does, if it passes: the key's line played the vote
-    // and read "no change" on a card the fork showed much better (QUESTIONS #61).
+    // Where a fork is drawn, its rows say what each card does in the long run (QUESTIONS #61).
     if (difficulty !== 'medium' || fork !== null) return null
-    const nothing = nothingRoad === null || nothingScore === null ? null : { peak: worstOf(nothingRoad, Math.max(1999, stop.year), horizon).value, score: nothingScore }
-    return Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, run, card, nothing)]))
-  }, [difficulty, fork, cards, view, run, nothingRoad, nothingScore, stop.year, horizon])
+    return Object.fromEntries(cards.map((card) => [card.id, projectionLine(view, card, outlooks[card.id] ?? null)]))
+  }, [difficulty, fork, cards, view, outlooks])
+  // A large economic risk, on easy and medium, beside the price (tester round 6: "light in Britain", then Italy 26 % poorer).
+  const risks = useMemo(
+    () => Object.fromEntries(cards.map((card) => [card.id, outlooks[card.id]?.risk == null ? null : riskLine(outlooks[card.id]!.risk!)])),
+    [cards, outlooks],
+  )
   const odds = useMemo(
     () => Object.fromEntries(cards.map((card) => [card.id, cardOdds(view, run.seed, card, selected, difficulty)])),
     [cards, view, run.seed, selected, difficulty],
@@ -880,7 +927,12 @@ function CardsScreen({
     .map((card) => (POLITIES.some((p) => card.label.startsWith(p.name)) ? card.label : card.label.charAt(0).toLowerCase() + card.label.slice(1)))
   const shown = difficulty === 'hard' ? pollsOf(view, run.seed, selected) : preview.passes
   // Short: on a phone the reforms are the first thing to act on (judges, wave 3); "Pick one" says the rest.
-  const topLine = onlyNothing
+  // Every card but "Propose nothing" held by a recent refusal: the table says why, as an empty one does
+  // (tester round 6: the 2024 table showed one disabled card and no reason).
+  const allHeld = !onlyNothing && cards.every((card) => card.kind === 'nothing' || held.has(card.id))
+  const topLine = allHeld
+    ? `${nothingLeftLine(view).replace('Nothing is left to sign. Propose nothing, and the years go on.', 'Nothing else is on offer.')} What was refused waits its turn.`
+    : onlyNothing
     ? stop.crisis
       ? 'Every answer on offer is already in force: your Europe meets this crisis with what it built.'
       : nothingLeftLine(view)
@@ -895,7 +947,7 @@ function CardsScreen({
       </div>
 
       {fork !== null ? (
-        <ForkPlate fork={fork} selected={selected} onToggle={(id) => onSelect(toggleCard(stop, selected, id))} />
+        <ForkPlate fork={fork} selected={selected} outlooks={outlooks} onToggle={(id) => onSelect(toggleCard(stop, selected, id))} />
       ) : (
         peaks.length > 0 && <ProjectionPlate rows={peaks} horizon={horizon} ticked={!proposesNothing} scoreGap={scoreGap} />
       )}
@@ -936,7 +988,7 @@ function CardsScreen({
         {/* Said once, where the odds are: a vote is a draw on them, so a long shot can pass and a safe bet fail. */}
         {!onlyNothing && (
           <p data-draw-note className="eu-draw-note">
-            Each vote is a draw on the odds shown on its card.
+            Each vote is a draw on the odds shown on its card.{projections !== null && ' Long run: your score to 2040, if it passes.'}
           </p>
         )}
         {groups.map((group) => (
@@ -967,6 +1019,7 @@ function CardsScreen({
                   odds={odds[card.id] ?? null}
                   projection={projections?.[card.id] ?? null}
                   price={prices[card.id] ?? null}
+                  risk={risks[card.id] ?? null}
                   held={held.has(card.id)}
                   onToggle={() => onSelect(toggleCard(stop, selected, card.id))}
                 />
@@ -1009,11 +1062,14 @@ const REMEDY: Readonly<Record<OnRefusal, { readonly label: string; readonly line
  * the parliaments (the Constitution, then Lisbon). The same text again is
  * never offered: the people who said no would say it again.
  */
-function remedyLine(id: OnRefusal, step: RoadStep, stop: EuropeStop): string {
+function remedyLine(id: OnRefusal, step: RoadStep, stop: EuropeStop, signed: readonly string[] = []): string {
   if (id === 'optOut') {
     // A country that already keeps its currency stays out of the rest too: "Grant an opt-out" read as the
     // same opt-out offered twice (tester round 5).
-    const held = step.result.blockers.filter((p) => step.before.optOuts.some((o) => o.polity === p && o.lever === 'nationalCurrency'))
+    // Or an opt-out written into this very treaty (tester round 6: "Opt-outs for London and Copenhagen" signed,
+    // then Denmark's opt-out asked again).
+    const written = cardsOf(stop).filter((c) => c.optOuts !== undefined && signed.includes(c.id)).flatMap((c) => c.optOuts ?? [])
+    const held = step.result.blockers.filter((p) => written.includes(p) || step.before.optOuts.some((o) => o.polity === p && o.lever === 'nationalCurrency'))
     if (held.length > 0 && held.length === step.result.blockers.length) {
       const names = held.map(PolityName)
       return `${names.join(' and ')} already ${names.length === 1 ? 'keeps its' : 'keep their'} currency; the treaty passes and ${names.length === 1 ? 'it stays' : 'they stay'} out of the rest of it too.`
@@ -1077,7 +1133,7 @@ function VoteScreen({
   const stages = step.result.treaty
     ? refusedBy > 0
       ? { council: `${refusedBy} government${refusedBy === 1 ? '' : 's'} refused to sign.`, ratification: 'Not reached.' }
-      : { council: 'Every government signed.', ratification: `${yes} of ${all} countries ratified.` }
+      : { council: 'Every government signed.', ratification: `${yes} of ${all} countries ratified${step.result.votes.some((v) => seatsOf(v.polity) > 1) ? ' (a row can stand for several)' : ''}.` }
     : null
   // A treaty a government would not sign never reached its peoples: the rows say who signed, not how
   // a referendum that was never held went (tester round 5).
@@ -1131,7 +1187,7 @@ function VoteScreen({
             <button key={id} type="button" data-option={id} data-remedy={id} aria-pressed={remedy === id} onClick={() => setRemedy(id)} className="eu-choice">
               <Led state={remedy === id ? 'good' : 'watch'} />
               <span className="eu-choice-name">{REMEDY[id].label}</span>
-              <span className="eu-choice-line">{remedyLine(id, step, stop)}</span>
+              <span className="eu-choice-line">{remedyLine(id, step, stop, run.decisions.find((d) => d.stop === stop.id)?.cards ?? [])}</span>
             </button>
           ))}
           {!offersRevote && (
@@ -1177,11 +1233,27 @@ function TiedRow({ lead, text, good, deck = false }: { readonly lead: string; re
 // ---------------------------------------------------------------- 4. the immediate effect
 
 /** The support the effect screen of a stop reads: before the vote and after it (or the year's, without one). */
-function effectSupport(run: EuropeRun, stop: EuropeStop): { readonly before: number; readonly after: number } {
+function effectSupport(
+  run: EuropeRun,
+  stop: EuropeStop,
+): { readonly before: number; readonly after: number; readonly beforeBy: Readonly<Partial<Record<PolityId, number>>>; readonly afterBy: Readonly<Partial<Record<PolityId, number>>> } {
   const step = voteAt(run, stop.id)?.step
   const road = playEurope(run, stop.year)
   const now = stop.year < 1991 ? (road.founding?.final ?? road.final) : road.final
-  return { before: unionSupport(step?.before.support ?? now.support), after: unionSupport(step?.after.support ?? now.support) }
+  const beforeBy = step?.before.support ?? now.support
+  const afterBy = step?.after.support ?? now.support
+  return { before: unionSupport(beforeBy), after: unionSupport(afterBy), beforeBy, afterBy }
+}
+
+/** The people whose support moved most between two readings, in the direction of the union's (tester round 6: "−5 over the years" with no reason). */
+function moverOf(from: Readonly<Partial<Record<PolityId, number>>>, to: Readonly<Partial<Record<PolityId, number>>>, sign: number): PolityId | null {
+  let best: { id: PolityId; change: number } | null = null
+  for (const id of Object.keys(to) as PolityId[]) {
+    const change = (to[id] ?? 0) - (from[id] ?? to[id] ?? 0)
+    if (Math.sign(change) !== sign) continue
+    if (best === null || Math.abs(change) > Math.abs(best.change)) best = { id, change }
+  }
+  return best === null || Math.abs(best.change) < 2 ? null : best.id
 }
 
 /** "+2" or "−8": a signed whole number with a true minus. */
@@ -1224,7 +1296,9 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
   // What the player last saw: the previous stop's effect screen (the years and a second vote move support in between).
   const index = run.decisions.findIndex((d) => d.stop === stop.id)
   const previous = EUROPE_STOPS.find((s) => s.id === run.decisions[index - 1]?.stop)
-  const seen = previous === undefined ? before : effectSupport(run, previous).after
+  const last = previous === undefined ? null : effectSupport(run, previous)
+  const seen = last === null ? before : last.after
+  const { beforeBy } = effectSupport(run, stop)
   const standing = standingOf(road)
   const founding = stop.year < 1991 ? (road.founding?.standing ?? null) : null
   // From the figures the odometer shows, rounded once: 74 to 76 read "rises by 3" when the
@@ -1256,7 +1330,14 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
         </div>
         {(mine !== 0 || (years !== 0 && previous !== undefined)) && (
           <p data-support-parts className="eu-parts">
-            {years !== 0 && previous !== undefined && <span className="eu-delta eu-delta--same">{`${signedWhole(years)} over the years`}</span>}
+            {years !== 0 && previous !== undefined && (
+              <span className="eu-delta eu-delta--same">
+                {(() => {
+                  const who = last === null ? null : moverOf(last.afterBy, beforeBy, Math.sign(years))
+                  return `${signedWhole(years)} over the years${who === null ? '' : `, most in ${polityName(who) === 'the East' ? 'the East' : PolityName(who)}`}`
+                })()}
+              </span>
+            )}
             {mine !== 0 && <span className="eu-delta">{`${signedWhole(mine)} by your choice`}</span>}
           </p>
         )}
@@ -1445,6 +1526,12 @@ function RunScreen({
       if (apart !== undefined && Math.abs(apart.rel) >= 2 && sameJobs) {
         return `${foundingName(apart.id)}: output per head ${Math.abs(apart.rel)}\u00a0% ${apart.rel > 0 ? 'above' : 'below'} history\u2019s.`
       }
+      // Nothing on the chart parts from history although the road did: say why, plainly (tester round 6:
+      // an army, income aids and one money, and the bars sat on history's marks to 1972). Before the oil
+      // shocks the founding economy has no shock that one member feels more than another, so the money
+      // regime cannot show yet; an army and a government change who decides, not what the economy does.
+      const sameAll = sameJobs && (apart === undefined || Math.abs(apart.rel) < 2)
+      if (sameAll && departed(run, y)) return 'Jobs, prices and output as in history so far: your choices change who decides, or wait for a shock to show.'
       return worst === undefined ? '' : `${foundingName(worst.id)}: ${pct(worst.unemployment)} jobless in your Europe.${then !== undefined ? ` In history: ${pct(then.unemployment)}.` : ''}`
     }
     const value = unionSupport((y < 1991 && road.founding !== null ? road.founding.support : road.support).find((s) => s.year === y + 1)?.support ?? {})
@@ -1460,6 +1547,7 @@ function RunScreen({
   if (year === from || gist(say) !== gist(sayAt(year - 1))) hold = Math.max(hold, readingMs(say))
   if (second?.year === year) hold = Math.max(hold, readingMs(secondVoteLine(second)) + 600)
   for (const line of fresh) hold = Math.max(hold, readingMs(`${line.lead} ${line.text}`) + 600)
+  if (road.final.left.some((id) => (road.final.exitVoted[id] ?? 0) - 1 === year)) hold = Math.max(hold, 3000)
   if (year >= to) hold = Math.max(hold, LAST_MS)
   useEffect(() => {
     if (still) return
@@ -1467,6 +1555,36 @@ function RunScreen({
     return () => clearTimeout(id)
   }, [year, to, hold, still])
   const step = (): void => (year >= to ? done.current() : setYear((y) => Math.min(to, y + 1)))
+  // Skip lands on the last year, with every note of the years skipped on it (tester round 6: a second
+  // vote in 1987 and Denmark's exit in 1988 were never seen by a player who skipped to the next stop).
+  const skip = (): void => (still || year >= to ? done.current() : setYear(to))
+  // Exits voted in these years, each said in its year: they used to appear only as later references.
+  const exits = useMemo(
+    () =>
+      road.final.left
+        .map((id) => ({ id, year: (road.final.exitVoted[id] ?? 0) - 1 }))
+        .filter((e) => e.year >= from && e.year <= to)
+        .sort((a, b) => a.year - b.year),
+    [road, from, to],
+  )
+  const exitsNow = exits.filter((e) => still || e.year <= year)
+  // Entries, each said in its year (tester round 6: Britain appeared in 1979's table with no word of its entry).
+  const entries = useMemo(() => {
+    const series = [...(road.founding?.support ?? []), ...road.support]
+    const at = (y: number) => series.find((s) => s.year === y)?.support
+    const out: Array<{ id: PolityId; year: number }> = []
+    for (let y = from + 1; y <= to; y += 1) {
+      const now = at(y + 1)
+      const before = at(y)
+      if (now === undefined || before === undefined) continue
+      for (const id of Object.keys(now) as PolityId[]) if (before[id] === undefined) out.push({ id, year: y })
+    }
+    return out
+  }, [road, from, to])
+  const entriesNow = entries.filter((e) => still || e.year <= year)
+  // From 1999 the euro years' model starts from the record's positions (tester round 6: Italy at 22 % in
+  // 1986, 8 % in 2003, and nothing said): what carries over is said once, where the switch happens.
+  const handover = startOf(run) === 1950 && from < 1999 && to >= 1999 && (still || year >= 1999)
 
   const economy = road.outcome.years.find((y) => y.year === year)
   const past = record.outcome.years.find((y) => y.year === year)
@@ -1506,9 +1624,12 @@ function RunScreen({
                 <span>
                   <span className="eu-swatch eu-swatch--infl" aria-hidden="true" /> Inflation
                 </span>
+                <span>
+                  <span className="eu-swatch eu-swatch--borrow" aria-hidden="true" /> Output per head, against history
+                </span>
                 {earlyPast !== undefined && (
                   <span>
-                    <span className="eu-swatch eu-swatch--mark" aria-hidden="true" /> history
+                    <span className="eu-swatch eu-swatch--mark" aria-hidden="true" /> history’s choices, in the model
                   </span>
                 )}
               </p>
@@ -1518,12 +1639,16 @@ function RunScreen({
                 {(early.members.some((m) => m.member) ? early.members.filter((m) => m.member) : early.members)
                   .map((m) => {
                     const then = earlyPast?.members.find((p) => p.id === m.id)
+                    // Output per head against the frontier, history's mark on it: what trade, the CAP and
+                    // enlargement move when the jobless rates do not (tester round 6).
+                    const rel = then === undefined || then.income <= 0 ? 0 : Math.round((m.income / then.income - 1) * 100)
                     return (
                       <li key={m.id} data-run-member={m.id} className="eu-run-row">
                         <span className="eu-country">{rowName(foundingName(m.id))}</span>
                         <span className="eu-run-bars">
                           <Bar tone="jobs" value={m.unemployment} max={20} mark={then?.unemployment} text={pct(m.unemployment)} />
                           <Bar thin tone="infl" value={Math.max(0, m.inflation)} max={20} text={pct(m.inflation)} />
+                          <Bar thin tone="borrow" value={m.income * 100} max={100} mark={then === undefined ? undefined : then.income * 100} text={`${rel > 0 ? '+' : rel < 0 ? '\u2212' : ''}${Math.abs(rel)}\u00a0%`} />
                         </span>
                       </li>
                     )
@@ -1557,7 +1682,7 @@ function RunScreen({
                 </span>
                 {past !== undefined && (
                   <span>
-                    <span className="eu-swatch eu-swatch--mark" aria-hidden="true" /> history
+                    <span className="eu-swatch eu-swatch--mark" aria-hidden="true" /> history’s choices, in the model
                   </span>
                 )}
               </p>
@@ -1588,6 +1713,24 @@ function RunScreen({
           </p>
         )}
         {second !== null && second.year <= year && <SecondVoteNote vote={second} deck />}
+        {entriesNow.length > 0 && (
+          <p data-entries className="eu-stage-note">
+            {entriesNow.map((e) => `${e.year}: ${polityName(e.id) === 'the East' ? 'the East joins' : `${PolityName(e.id)} joins`}.`).join(' ')}
+          </p>
+        )}
+        {handover && (
+          <p data-handover className="eu-stage-note">
+            From 1999 the euro years are told from 1999’s real starting point: your earlier decades carry over their members, money and institutions, not their jobless rates.
+          </p>
+        )}
+        {exitsNow.map((e) => (
+          <p key={e.id} data-exit={e.id} className="eu-revote eu-revote--deck" aria-live="polite">
+            <span className="eu-revote-stamp eu-revote-stamp--no">Leaves</span>
+            <span>
+              {e.year}: {polityName(e.id) === 'the East' ? 'the East' : PolityName(e.id)} {polityName(e.id) === 'the East' ? 'vote' : 'votes'} to leave the union.
+            </span>
+          </p>
+        ))}
         {tiedNow.length > 0 && (
           <div data-tied-back className="eu-stage-tied" aria-live="polite">
             {tiedNow.map((line) => (
@@ -1601,8 +1744,8 @@ function RunScreen({
               Next year
             </button>
           )}
-          <button type="button" data-skip onClick={() => done.current()} className="in-key">
-            {still || year >= to ? 'Continue' : `Skip to ${to + 1}`}
+          <button type="button" data-skip onClick={skip} className="in-key">
+            {still || year >= to ? 'Continue' : `Skip to ${to}`}
           </button>
         </div>
       </div>
@@ -1614,6 +1757,16 @@ function RunScreen({
  * A country's name in a bar row, short enough for a phone's column:
  * "Belgium and th…" and "The United Kin…" were cut in the captures.
  */
+/** Whether the road so far, to `year`, made a choice history did not. */
+function departed(run: EuropeRun, year: number): boolean {
+  return run.decisions.some((d) => {
+    const stop = EUROPE_STOPS.find((s) => s.id === d.stop)
+    if (stop === undefined || stop.year > year) return false
+    const record = historyDecision(stop).cards.filter((id) => id !== 'nothing').sort().join('+')
+    return d.cards.filter((id) => id !== 'nothing').sort().join('+') !== record
+  })
+}
+
 function rowName(name: string): string {
   const short: Readonly<Record<string, string>> = {
     'the united kingdom': 'Britain',
@@ -1639,8 +1792,10 @@ const PEOPLES: Readonly<Record<string, string>> = {
 }
 
 /** An era's title on this road: "The euro's first twenty years" over a Europe that kept its currencies (tester round 5). */
-function eraTitle(era: EraId, euro: boolean): string {
+function eraTitle(era: EraId, euro: boolean, rung: number | null = null): string {
   if (era === 'euro' && !euro) return 'The national currencies kept'
+  // "To the single market" over a road whose Single Act was refused (tester round 6).
+  if (era === 'founding' && rung !== null && rung < 4) return rung >= 3 ? 'From coal and steel to the common market' : 'The founding decades'
   return ERAS[era].title
 }
 
@@ -1687,7 +1842,7 @@ function RecapScreen({
         }
       : strikingLine(road.outcome, record, from, to)
   const floated = road.founding?.standing.policy.money === 'float'
-  const later = useMemo(() => theoryOfEra(era, road.outcome, standing, new Set(), oneMoneyEarly, floated), [era, road.outcome, standing, oneMoneyEarly, floated])
+  const later = useMemo(() => theoryOfEra(era, road.outcome, standing, new Set(), oneMoneyEarly, floated, road.founding?.standing.policy.capitalFree ?? true), [era, road.outcome, standing, oneMoneyEarly, floated, road.founding])
   const theory = early?.theory ?? later
   // A failure says why: its chain of causes, each with the theory that predicted it.
   // A proposal finally refused says why too, and comes first.
@@ -1701,7 +1856,7 @@ function RecapScreen({
     <section data-screen="recap" data-era={era} className="eu-screen">
       <Top
         year={`${from}–${to}`}
-        kicker={eraTitle(era, standing.nationalCurrency === 0 || oneMoneyEarly)}
+        kicker={eraTitle(era, standing.nationalCurrency === 0 || oneMoneyEarly, era === 'founding' ? (road.founding?.standing.policy.trade ?? null) : null)}
         line={
           <span data-striking className={`eu-striking ${striking.good ? 'text-good' : 'text-bad'}`}>
             {striking.text}
@@ -1785,17 +1940,25 @@ function CountUp({ to }: { readonly to: number }) {
   return <span className="in-num eu-score-num">{shown > 0 ? `+${shown}` : shown < 0 ? `−${-shown}` : '0'}</span>
 }
 
-/** One choice weighed against history's at its stop: the year and the cards, then the points it moved. */
-function Mover({ mover, lead = false }: { readonly mover: WeighedChoice; readonly lead?: boolean }) {
-  const points = Math.round(Math.abs(mover.points))
+/** One place the run left history's road: the year and the choice, then the points it moved (rounded so the rows add up to the total). */
+interface MoverRow {
+  readonly key: string
+  readonly stopId: string
+  readonly year: number
+  readonly label: string
+  readonly points: number
+  readonly parts: ScoreParts
+}
+
+function Mover({ mover, lead = false }: { readonly mover: MoverRow; readonly lead?: boolean }) {
   return (
-    <li data-mover={mover.stop.id} className={lead ? 'eu-lead-row' : undefined}>
+    <li data-mover={mover.stopId} className={lead ? 'eu-lead-row' : undefined}>
       <span className="text-ink">
-        {mover.stop.year} · {mover.label ?? mover.cards.map((c) => c.label).join(', ')}
+        {mover.year} · {mover.label}
       </span>
-      <span className={`in-num ${lead ? 'eu-lead-num ' : ''}${mover.points > 0 ? 'text-good' : 'text-bad'}`}>
-        {mover.points > 0 ? '+' : '−'}
-        {points}
+      <span className={`in-num ${lead ? 'eu-lead-num ' : ''}${mover.points > 0 ? 'text-good' : mover.points < 0 ? 'text-bad' : 'text-ink-soft'}`}>
+        {mover.points > 0 ? '+' : mover.points < 0 ? '\u2212' : ''}
+        {Math.abs(mover.points)}
       </span>
     </li>
   )
@@ -1830,7 +1993,7 @@ function FinalScreen({
     // A mechanism the chain above already told, with its country and figure, is not told again (QUESTIONS #55).
     const named = new Set<LessonId>(lessonsInChain(why))
     for (const era of ['maastricht', 'euro', 'future'] as const) {
-      const theory = theoryOfEra(era, road.outcome, standing, named, road.founding?.standing.policy.money === 'single', road.founding?.standing.policy.money === 'float')
+      const theory = theoryOfEra(era, road.outcome, standing, named, road.founding?.standing.policy.money === 'single', road.founding?.standing.policy.money === 'float', road.founding?.standing.policy.capitalFree ?? true)
       if (theory === null || out.some((l) => l.id === theory.id)) continue
       // The trinity is named once: the founding era's realignments or attacks already did.
       if (theory.id === 'triangle' && out.some((l) => l.id === 'realignments' || l.id === 'quartet')) continue
@@ -1866,30 +2029,43 @@ function FinalScreen({
             : 'Far worse'
   const bandState = gap >= 0 ? 'good' : gap > -adviserGap ? 'watch' : 'bad'
 
-  // The choices that moved the score most, each against history's at the same stop (QUESTIONS #53).
-  const movers = useMemo(() => countedChoices(run), [run])
-  const [leader, ...others] = movers
+  // The total taken apart where the run left history's road, each against history's choice there:
+  // the rows add up to the total (tester round 6: "+141 in all, +536 for the customs union").
+  const departures = useMemo(() => departuresFromHistory(run), [run])
+  const rows = useMemo((): MoverRow[] => {
+    const whole = roundedParts(
+      departures.items.map((d) => d.points),
+      gap,
+    )
+    return departures.items.map((d, i) => ({ key: d.key, stopId: d.stop.id, year: d.stop.year, label: d.label, points: whole[i] ?? 0, parts: d.parts }))
+  }, [departures, gap])
+  const ranked = [...rows].filter((r) => r.points !== 0).sort((a, b) => b.points - a.points)
+  const leader = ranked[0] !== undefined && ranked[0].points > 0 ? ranked[0] : undefined
+  // The worst choice is named too (tester round 6: Italy 41 % poorer from a 1970 single money, absent).
+  const worstRow = ranked.at(-1) !== undefined && ranked.at(-1)!.points < 0 ? ranked.at(-1) : undefined
+  const others = rows.filter((r) => r !== leader && r !== worstRow && r.points !== 0)
+  const movers = ranked
   // A desktop has the room the phone has not: there the eras and the causes start open (the figure cap is the phone's).
   const [roomy] = useState(() => globalThis.matchMedia?.('(min-width: 1024px)').matches === true)
   const [first, ...rest] = euro ? chapters : []
   // Each era against history's, and the fold's one word for the lot (CLAUDE.md: a folded panel shows its state).
+  // Each era's share of the total: the choices made in it, as above, so the eras add up too (tester
+  // round 6: "Era by era" skipped 1991–1998 and spoke in another arithmetic).
   const eras = useMemo(() => {
-    const out: Array<{ from: number; to: number; text: string; past: string; ahead: number }> = []
-    if (road.founding !== null && history.founding !== null) {
-      const yours = integrationGain(road.founding.outcome, 1990)
-      const past = integrationGain(history.founding, 1990)
-      const same = sameGain(yours, past)
-      out.push({ from: 1950, to: 1990, text: `Market ${signedPct(yours)}`, past: same ? 'same as history' : `history ${signedPct(past)}`, ahead: same ? 0 : Math.sign(yours - past) })
-    }
-    for (const era of ['euro', 'future'] as const) {
-      const { from, to } = ERAS[era]
-      const worst = worstOf(road.outcome, from, to)
-      const record = peakOf(history.outcome, worst.member, from, to)
-      const same = pct(worst.value) === pct(record)
-      out.push({ from, to, text: `${capital(memberName(worst.member))} ${pct(worst.value)}`, past: `history ${pct(record)}`, ahead: same ? 0 : Math.sign(record - worst.value) })
-    }
-    return out
-  }, [road, history])
+    const list = (start === 1950 ? (['founding', 'maastricht', 'euro', 'future'] as const) : (['maastricht', 'euro', 'future'] as const)).map((era) => ERAS[era])
+    const sums = list.map(({ from, to }) => rows.filter((r) => r.year >= from && r.year <= to).reduce((a, r) => a + r.points, 0))
+    return list.map(({ from, to }, i) => {
+      const points = sums[i] ?? 0
+      const choices = rows.filter((r) => r.year >= from && r.year <= to && r.points !== 0).length
+      return {
+        from,
+        to,
+        text: `${points > 0 ? '+' : points < 0 ? '\u2212' : ''}${Math.abs(points)} points`,
+        past: choices === 0 ? 'history\u2019s choices' : choices === 1 ? 'one choice of yours' : `${COUNT_WORD[choices]?.toLowerCase() ?? 'several'} choices of yours`,
+        ahead: Math.sign(points),
+      }
+    })
+  }, [rows, start])
   const erasWord = eras.every((e) => e.ahead > 0) ? 'Ahead' : eras.every((e) => e.ahead < 0) ? 'Behind' : eras.every((e) => e.ahead === 0) ? 'Even' : 'Mixed'
   const left = road.final.left
   const [cause, ...causes] = why
@@ -1948,24 +2124,16 @@ function FinalScreen({
               </ul>
             </details>
             {movers.length > 0 && !better && (
-              // Folded, its lid naming the weightiest choice in words (the figure cap, test round 4).
+              // Folded, its lid naming the costliest choice in words (the figure cap, test round 4).
               <details data-movers className="ck-fold eu-fold--inner text-sm">
                 <summary>
                   <span className="ck-fold-title">What moved it most</span>
-                  <span className="ck-fold-state">{movers[0]!.label ?? movers[0]!.cards.map((c) => c.label).join(', ')}</span>
+                  <span className="ck-fold-state">{(worstRow ?? movers[0]!).label}</span>
                 </summary>
-                <p className="ck-fold-body text-ink-soft">Each choice against the same road without it:</p>
+                <p className="ck-fold-body text-ink-soft">Where you left history’s road, each against history’s choice there. Together they make the total:</p>
                 <ul className="eu-list mt-1">
-                  {movers.map((m) => (
-                    <li key={m.key ?? m.stop.id} data-mover={m.stop.id}>
-                      <span className="text-ink">
-                        {m.stop.year} · {m.label ?? m.cards.map((c) => c.label).join(', ')}
-                      </span>
-                      <span className={`in-num ${m.points > 0 ? 'text-good' : 'text-bad'}`}>
-                        {m.points > 0 ? '+' : '−'}
-                        {Math.round(Math.abs(m.points))}
-                      </span>
-                    </li>
+                  {[...movers].sort((a, b) => a.points - b.points).map((m) => (
+                    <Mover key={m.key} mover={m} />
                   ))}
                 </ul>
               </details>
@@ -1981,6 +2149,7 @@ function FinalScreen({
             <h2 className="eu-plate-title">What made the difference</h2>
             <ul className="eu-lead">
               <Mover mover={leader} lead />
+              {worstRow !== undefined && <Mover mover={worstRow} />}
             </ul>
             {/* What it gained, and what it cost: a choice credited with the whole score while Italy's jobless doubled said only the gain (test round 4). */}
             {moverReason(leader.parts, leader.points) !== '' && (
@@ -1991,17 +2160,17 @@ function FinalScreen({
             {others.length > 0 && (
               <details data-more-movers open={roomy || undefined} className="ck-fold eu-fold--inner text-sm">
                 <summary>
-                  <span className="ck-fold-title">More choices that counted</span>
+                  <span className="ck-fold-title">The rest of your choices</span>
                   <span className="ck-fold-state">{COUNT_WORD[others.length] ?? 'More'}</span>
                 </summary>
                 <ul className="eu-list ck-fold-body">
                   {others.map((m) => (
-                    <Mover key={m.key ?? m.stop.id} mover={m} />
+                    <Mover key={m.key} mover={m} />
                   ))}
                 </ul>
               </details>
             )}
-            <p className="eu-note">Each against the same road without that choice, as on its own screen.</p>
+            <p className="eu-note">Where you left history’s road, each against history’s choice there. Together they make the total.</p>
           </section>
         )}
         {cause !== undefined && (

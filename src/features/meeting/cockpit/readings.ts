@@ -1,7 +1,8 @@
 import {
   committeeViews,
   committeeVote,
-  projectSeries,
+  forecastMiss,
+  projectPath,
   type CommitteeVote,
   type MandateReading,
   type PolicyPackage,
@@ -28,10 +29,16 @@ export function verdictOf(reading: Pick<MandateReading, 'kind' | 'value' | 'obje
     if (reading.value < 1) return { state: 'watch', word: 'weak' }
     return { state: 'good', word: 'growing' }
   }
-  const high = reading.zone.high ?? Infinity
-  if (reading.value >= reading.zone.low && reading.value <= high) return { state: 'good', word: 'on target' }
-  const miss = Math.abs(reading.value - reading.objective)
-  const side = reading.value > reading.objective ? 'high' : 'low'
+  // Judged on the figure as printed, against the zone as printed: 4.7 % read
+  // "on target" at one meeting and "a bit high" at the next with the same
+  // 4.7 on screen, because 4.66 and 4.74 straddle an edge of 4.70 (tester
+  // round 6). One decimal, as the gauge prints it.
+  const shown = (x: number) => Math.round(x * 10) / 10
+  const value = shown(reading.value)
+  const high = reading.zone.high === undefined || reading.zone.high === null ? Infinity : shown(reading.zone.high)
+  if (value >= shown(reading.zone.low) && value <= high) return { state: 'good', word: 'on target' }
+  const miss = Math.abs(value - reading.objective)
+  const side = value > reading.objective ? 'high' : 'low'
   if (miss <= 1) return { state: 'watch', word: `a bit ${side}` }
   if (miss <= 3) return { state: 'bad', word: `too ${side}` }
   return { state: 'bad', word: `far too ${side}` }
@@ -43,13 +50,24 @@ export function headingOf(now: number, before: number | undefined): -1 | 0 | 1 {
   return now > before ? 1 : -1
 }
 
-/** Meetings ahead the projection runs: a rate peaks quarters after it is made. */
-export const HORIZON = 8
+/**
+ * Meetings ahead the projection runs: two years (QUESTIONS #65). A rate move
+ * builds for six to eight quarters, and at one year the cockpit showed a
+ * fraction of it: a +75 moved the one-year figure by 0.1–0.4 pt, which the
+ * testers read as "my moves are worth nothing". Drawn every `STEP` meetings.
+ */
+export const HORIZON = 16
+export const STEP = 2
 
 export interface Path {
-  /** Index 0 is now; 1..HORIZON are meetings ahead. */
+  /** Index 0 is now; then one point every `STEP` meetings, to `HORIZON`. */
   readonly withYou: readonly number[]
   readonly without: readonly number[]
+  /**
+   * How far the projection usually misses at each point (two times in three
+   * the outcome lands inside), measured (`config/forecastBand.ts`).
+   */
+  readonly band: readonly number[]
 }
 
 export interface Projection {
@@ -65,27 +83,27 @@ export function ratePackage(move: number, extra: PolicyPackage['actions'] = []):
 }
 
 /**
- * Where inflation without energy and unemployment go over the next eight
- * meetings, with this move and doing nothing: the engine run from copies,
- * events off, so the gap is the move alone (the same data as `TradeOff`).
+ * Where inflation without energy and unemployment go over the next two
+ * years, with this move and if you hold: the engine run from copies, events
+ * off, so the gap is the move alone, with the band its usual miss.
  */
 export function projectionOf(session: RunSession, pkg: PolicyPackage, now: { readonly inflation: number; readonly jobs: number }): Projection | null {
-  const iw: number[] = [now.inflation]
-  const ih: number[] = [now.inflation]
-  const uw: number[] = [now.jobs]
-  const uh: number[] = [now.jobs]
-  for (let h = 1; h <= HORIZON; h += 1) {
-    const series = projectSeries(session.state, pkg, ['core_inflation', 'unemployment'], h)
-    if (series === null) return null
-    const core = series.find((x) => x.seriesId === 'core_inflation')
-    const jobs = series.find((x) => x.seriesId === 'unemployment')
-    if (core === undefined || jobs === undefined) return null
-    iw.push(core.withPackage)
-    ih.push(core.holding)
-    uw.push(jobs.withPackage)
-    uh.push(jobs.holding)
+  const paths = projectPath(session.state, pkg, ['core_inflation', 'unemployment'], HORIZON)
+  if (paths === null) return null
+  const core = paths.core_inflation
+  const jobs = paths.unemployment
+  if (core === undefined || jobs === undefined) return null
+  const difficulty = session.state.config.difficulty
+  // Today is the published figure; the steps are the engine's, moved by the
+  // same gap so a path starts where the gauge stands.
+  const at = (xs: readonly number[], shift: number) => [xs[0]! + shift, ...Array.from({ length: HORIZON / STEP }, (_, i) => xs[(i + 1) * STEP]! + shift)]
+  const ci = now.inflation - core.withPackage[0]!
+  const cj = now.jobs - jobs.withPackage[0]!
+  const band = (series: 'core' | 'jobs') => [0, ...Array.from({ length: HORIZON / STEP }, (_, i) => forecastMiss(difficulty, series, (i + 1) * STEP))]
+  return {
+    inflation: { withYou: at(core.withPackage, ci), without: at(core.holding, ci), band: band('core') },
+    jobs: { withYou: at(jobs.withPackage, cj), without: at(jobs.holding, cj), band: band('jobs') },
   }
-  return { inflation: { withYou: iw, without: ih }, jobs: { withYou: uw, without: uh } }
 }
 
 export interface Scale {

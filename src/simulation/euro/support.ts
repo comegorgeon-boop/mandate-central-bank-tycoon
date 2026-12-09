@@ -830,6 +830,11 @@ export interface Ratification {
 
 const weightOf = (ids: readonly PolityId[]) => ids.reduce((sum, id) => sum + polity(id).population, 0)
 
+/** The same vote, every country saying yes: a preview's "if it passes" (tester round 6). */
+export function unanimous(result: Ratification): Ratification {
+  return { ...result, votes: result.votes.map((v) => ({ ...v, yes: true })), blockers: [], passed: true }
+}
+
 /** Puts a move to the vote. */
 export function ratify(
   state: PolityState,
@@ -1242,6 +1247,12 @@ export interface ProposalPart {
 }
 
 export interface Proposal {
+  /**
+   * Preview only (tester round 6): the vote is held but passes whatever its
+   * draw, so a key can say what a card does "if it passes" with the rest of
+   * the road's dynamics (support, exits), without telling the draw.
+   */
+  readonly forced?: boolean
   /** The stop where it is put. */
   readonly year: number
   /** The architecture it would leave standing. */
@@ -1507,7 +1518,9 @@ export function playRoad(
           ...state,
           optOuts: [...state.optOuts, ...advance.flatMap((id) => optOutLevers(from, to).map((lever) => ({ polity: id, lever })))],
         }
-        const result = ratify(withAdvance, from, to, window, seed, { adoptsMajority, parts, parliamentary, social })
+        const drawn = ratify(withAdvance, from, to, window, seed, { adoptsMajority, parts, parliamentary, social })
+        // A preview's "if it passes": every government and people says yes, so no one is outvoted (`Proposal.forced`).
+        const result = proposal.forced === true ? unanimous(drawn) : drawn
         ratifications.push(result)
         state = learn(state, result)
         let granted: PolityId[] = []

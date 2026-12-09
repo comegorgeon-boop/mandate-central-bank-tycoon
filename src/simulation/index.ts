@@ -161,11 +161,13 @@ export {
 export {
   PROJECTION_HORIZON,
   projectPackage,
+  projectPath,
   projectSeries,
   projectionTarget,
   type PackageProjection,
   type ProjectedSeries,
 } from './policy/projection.ts'
+export { FORECAST_MISS, forecastMiss } from './config/forecastBand.ts'
 export {
   projectInstrument,
   type InstrumentEffect,
@@ -373,8 +375,8 @@ export type { EraPreview, EraReading, TableAdvice } from './euro/tutor.ts'
 export { lessonsOf, ownRate } from './euro/lessons.ts'
 export type { Lesson, LessonId } from './euro/lessons.ts'
 export { economicChain, lessonsInChain, refusalLink } from './euro/causes.ts'
-export { countedChoices, crisisFork, immediateLines, ledgerOf, momentTieBack, priceOf, tiedBackLines } from './euro/consequences.ts'
-export type { CrisisFork, ImmediateLine, TiedLine } from './euro/consequences.ts'
+export { countedChoices, crisisFork, departuresFromHistory, immediateLines, ledgerOf, momentTieBack, outlookOf, priceOf, riskLine, roundedParts, tiedBackLines } from './euro/consequences.ts'
+export type { CrisisFork, Departure, Departures, ImmediateLine, Outlook, TiedLine } from './euro/consequences.ts'
 export { foundingLessons, tradeTheory } from './euro/foundingLessons.ts'
 export type { FoundingLesson, FoundingLessonId } from './euro/foundingLessons.ts'
 export type { Link } from './euro/causes.ts'
@@ -504,4 +506,4 @@ export {
 export type { FoundingMove, FoundingRoad, FoundingStanding } from './euro/foundingRoad.ts'
 export { FOUNDING_STOPS, startOf } from './euro/europe.ts'
 export type { EuropeResult } from './euro/europe.ts'
-export { hearingOutlook, councilStrain, type HearingOutlook, type CouncilStrain } from './explain/hearing.ts'
+export { hearingOutlook, hearingWord, hearingName, councilStrain, type HearingOutlook, type CouncilStrain } from './explain/hearing.ts'

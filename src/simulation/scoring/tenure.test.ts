@@ -175,7 +175,8 @@ describe('banking the score means being fired early cannot pay', () => {
     const banked = bankedTotal(run('fed', 'bank-pair').state)
     expect(banked.perMeeting).not.toBeNaN()
     expect(banked.meetings).toBeGreaterThan(0)
-    expect(Math.abs(banked.total - banked.perMeeting * banked.meetings)).toBeLessThan(
+    // The total also carries a finished mandate's credit (#65), which is not a meeting served.
+    expect(Math.abs(banked.total - (banked.credit?.points ?? 0) - banked.perMeeting * banked.meetings)).toBeLessThan(
       banked.meetings + 1,
     )
   })

@@ -87,8 +87,9 @@ export function Gauge({
 function sovereigntyWord(share: number): string {
   if (share <= 0) return 'None yet'
   if (share < 0.08) return 'Little'
-  if (share < 0.2) return 'Some'
-  if (share < 0.35) return 'A lot'
+  // "Most" over a bar at seven twelfths read wrong (tester round 6): the word follows the bar.
+  if (share < 0.25) return 'Some'
+  if (share < 0.6) return 'A lot'
   return 'Most'
 }
 
@@ -103,7 +104,7 @@ export function BalassaGauge({ architecture, founding = null }: { readonly archi
   // Before 1991 the ladder is read from the founding union; after, from the euro's levers.
   const position = founding === null ? ladderShown(architecture) : foundingRung(founding)
   const word = founding === null ? rungOf(architecture) : (FOUNDING_RUNG_WORD[String(position)] ?? LADDER[Math.min(LADDER.length - 1, Math.floor(position))] ?? LADDER[0])
-  return <Gauge label="Balassa’s ladder" share={(position + 1.5) / (LADDER.length + 0.5)} word={word} colour="var(--color-growth)" />
+  return <Gauge label="How far integration goes" share={(position + 1.5) / (LADDER.length + 0.5)} word={word} colour="var(--color-growth)" />
 }
 
 export function supportWord(value: number): string {

@@ -54,41 +54,41 @@ describe('the effect verdict names what moved', () => {
     expect(verdictWords(before, after, config)).toBe('jobs closer to target')
   })
 
-  it('calls headline inflation by the name that sets it apart from the big figure', () => {
-    const before = observation({ headline_inflation: target + 1, unemployment: natural })
-    const after = observation({ headline_inflation: target + 1.4, unemployment: natural })
+  it('judges inflation without energy, the figure on the gauge (#65)', () => {
+    const before = observation({ core_inflation: target + 1, unemployment: natural })
+    const after = observation({ core_inflation: target + 1.4, unemployment: natural })
     expect(meetingVerdict(before, after, config)).toBe('worse')
-    expect(verdictWords(before, after, config)).toBe('inflation with energy further from target')
+    expect(verdictWords(before, after, config)).toBe('inflation further from target')
   })
 
   it('names both sides of a mixed meeting', () => {
-    const before = observation({ headline_inflation: target + 1, unemployment: natural + 1 })
-    const after = observation({ headline_inflation: target + 0.5, unemployment: natural + 1.5 })
+    const before = observation({ core_inflation: target + 1, unemployment: natural + 1 })
+    const after = observation({ core_inflation: target + 0.5, unemployment: natural + 1.5 })
     expect(meetingVerdict(before, after, config)).toBe('mixed')
-    expect(verdictWords(before, after, config)).toBe('inflation with energy closer, jobs further')
+    expect(verdictWords(before, after, config)).toBe('inflation closer, jobs further')
   })
 
   it('names both when both got closer, and says nothing moved under the noise', () => {
-    const before = observation({ headline_inflation: target + 1, unemployment: natural + 1 })
-    expect(verdictWords(before, observation({ headline_inflation: target + 0.5, unemployment: natural + 0.5 }), config)).toBe(
-      'jobs and inflation with energy closer to target',
+    const before = observation({ core_inflation: target + 1, unemployment: natural + 1 })
+    expect(verdictWords(before, observation({ core_inflation: target + 0.5, unemployment: natural + 0.5 }), config)).toBe(
+      'jobs and inflation closer to target',
     )
-    expect(verdictWords(before, observation({ headline_inflation: target + 0.98, unemployment: natural + 1.02 }), config)).toBe('no clear change yet')
+    expect(verdictWords(before, observation({ core_inflation: target + 0.98, unemployment: natural + 1.02 }), config)).toBe('no clear change yet')
   })
 })
 
 describe('a move inside the landing zone is on target, not closer or further', () => {
   it('reads 4.2 to 4.1 against a 4.2 sustainable rate as on target, in the tag and the lamp', () => {
     // Round 4: "jobs further" beside a jobs gauge saying "on target".
-    const before = observation({ headline_inflation: target + 2, unemployment: natural })
-    const after = observation({ headline_inflation: target + 1.5, unemployment: natural - 0.1 })
-    expect(verdictWords(before, after, config)).toBe('inflation with energy closer to target')
+    const before = observation({ core_inflation: target + 2, unemployment: natural })
+    const after = observation({ core_inflation: target + 1.5, unemployment: natural - 0.1 })
+    expect(verdictWords(before, after, config)).toBe('inflation closer to target')
     expect(meetingVerdict(before, after, config)).toBe('better')
   })
 
   it('says both on target when both stayed in their zones', () => {
-    const before = observation({ headline_inflation: target + 0.3, unemployment: natural + 0.2 })
-    const after = observation({ headline_inflation: target - 0.2, unemployment: natural - 0.3 })
+    const before = observation({ core_inflation: target + 0.3, unemployment: natural + 0.2 })
+    const after = observation({ core_inflation: target - 0.2, unemployment: natural - 0.3 })
     expect(verdictWords(before, after, config)).toBe('both on target')
     expect(meetingVerdict(before, after, config)).toBe('mixed')
   })

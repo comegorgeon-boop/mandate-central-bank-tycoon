@@ -156,7 +156,7 @@ export function counterfactualLine(
   const headline =
     lead.total < 0
       ? `Without ${FROZEN_LABEL.everything}, ${noun} would be at ${show(lead.counterfactual)}`
-      : `${noun[0].toUpperCase()}${noun.slice(1)} is ${signed(lead.total, lead.decimals)} higher than if you had done nothing`
+      : `${noun[0].toUpperCase()}${noun.slice(1)} is ${signed(lead.total, lead.decimals)} higher than if you had never moved the rate`
 
   const detail =
     `It is at ${show(lead.actual)}. The difference of ` +

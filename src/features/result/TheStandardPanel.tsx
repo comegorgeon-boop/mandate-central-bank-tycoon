@@ -129,7 +129,7 @@ export function TheStandardPanel({
             </tr>
             <tr className="border-b border-edge">
               <th scope="row" className="py-2 pr-2 font-medium text-ink">
-                Inflation at the end
+                Inflation without energy at the end
               </th>
               <td className="py-2 pr-2 text-right tabular-nums text-ink">
                 {yours.finalInflation.toFixed(1)} %

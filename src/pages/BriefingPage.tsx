@@ -1,6 +1,7 @@
 import { Navigate, useNavigate } from 'react-router-dom'
 import {
   SCENARIOS,
+  getDifficulty,
   getInstitution,
   getInstrument,
   orientation,
@@ -144,7 +145,7 @@ export default function BriefingPage() {
                 <h3 className="in-label text-ink">What ends it</h3>
                 <ul className="mt-1 space-y-0.5 text-sm text-ink">
                   <li>
-                    Inflation with energy below <span className="font-semibold tabular-nums">{tutorial.inflationBelow.toFixed(1)} %</span>
+                    Inflation without energy below <span className="font-semibold tabular-nums">{tutorial.inflationBelow.toFixed(1)} %</span>
                   </li>
                   <li>
                     Unemployment below <span className="font-semibold tabular-nums">{tutorial.unemploymentBelow.toFixed(1)} %</span>
@@ -158,10 +159,14 @@ export default function BriefingPage() {
                 </p>
               </div>
             )}
-            <p className="text-xs text-ink-soft">
-              These are published figures, not the true state of the economy. Statistics arrive late and are revised;
-              market prices are exact but tell you only what others believe.
-            </p>
+            {/* Only where the figures really are late (round 6: two testers read
+                "the true ones, published at once" in the orientation above). */}
+            {getDifficulty(config.difficulty).observationNoiseScale > 0 && (
+              <p className="text-xs text-ink-soft">
+                These are published figures, not the true state of the economy. Statistics arrive late and are revised;
+                market prices are exact but tell you only what others believe.
+              </p>
+            )}
             <blockquote className="border-l-4 border-edge-strong pl-3 text-sm leading-relaxed text-ink">
               {openingLine(config.difficulty)}
             </blockquote>

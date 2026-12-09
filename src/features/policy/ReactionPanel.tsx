@@ -95,13 +95,20 @@ export function ReactionPanel({
   // means instead.
   const leadFigure = fork?.figure ?? null
   const marketsOnly = leadFigure !== null && leadFigure.series !== 'inflation without energy' && leadFigure.series !== 'unemployment rate'
-  const figure = marketsOnly ? null : leadFigure
+  const candidate = marketsOnly ? null : leadFigure
   const publishedLead =
-    figure === null
+    candidate === null
       ? null
-      : figure.series === 'inflation without energy'
+      : candidate.series === 'inflation without energy'
         ? coreNow
         : (current.indicators.unemployment?.value ?? null)
+  // The line says the gap between the two figures the plate prints, rounded
+  // as they are: "0.1 pt lower" beside "with you 2.9 / doing nothing 2.9"
+  // compared unrounded values (tester round 6). When both print the same,
+  // nothing visible has arrived yet, and the line says the lag instead.
+  const youShown = publishedLead ?? candidate?.actual ?? null
+  const shownGap = candidate === null || youShown === null ? 0 : Number(fmt(youShown)) - Number(fmt(youShown - candidate.value))
+  const figure = candidate === null || Math.abs(shownGap) < 0.05 ? null : { ...candidate, value: shownGap }
 
   // Held when the two figures print the same: "1.9 % up from 1.9" and
   // "3.4 % down from 3.4" compared the unrounded values (round 5).
@@ -115,6 +122,15 @@ export function ReactionPanel({
       <div aria-hidden="true" className="in-effect-band" />
       <div className="in-effect-grid">
         <div className="in-effect-main">
+          {/* The reappointment is the moment of the term (#65): it opens the
+              screen with a stamp, not a green paragraph between "+227
+              banked" and "The day after" (tester round 6). */}
+          {hearing !== null && (
+            <div data-hearing="" className="in-hearing">
+              <span className="in-hearing-stamp">{hearing.label}</span>
+              <p className="text-sm font-semibold text-ink">{hearing.summary}</p>
+            </div>
+          )}
           <h2 id="reaction-heading" className="in-effect-kicker">
             {meeting === null ? 'The decision lands.' : `Meeting ${meeting} opens.`} Inflation without energy, now:
           </h2>
@@ -139,7 +155,9 @@ export function ReactionPanel({
               : fork.nothingEnded !== undefined
                 ? `${fork.headline}.`
                 : figure !== null
-                ? `Your policy: ${figure.series} ${fmt(Math.abs(figure.value))} ${figure.unit} ${figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing.`
+                ? `Your policy: ${figure.series} ${fmt(Math.abs(figure.value))} ${figure.unit} ${figure.value > 0 ? 'higher' : 'lower'} than if you had never moved the rate.`
+                : candidate !== null
+                  ? 'What you have done is still under a tenth of a point on prices and jobs: that is the lag.'
                 : !held && coreNow !== null && coreBefore !== null
                   ? // The big figure moved, but not because of you: the same
                     // shocks replayed without your decisions moved it as much.
@@ -175,11 +193,6 @@ export function ReactionPanel({
             </span>
           )}
 
-          {hearing !== null && (
-            <p data-hearing="" className="rounded-md border-2 border-edge-strong bg-good-surface px-3 py-2 text-base font-semibold text-good">
-              {hearing.label}. {hearing.summary}
-            </p>
-          )}
           {pledge !== null && (
             <p data-pledge={pledge.kept ? 'kept' : 'missed'} className={`rounded-md border-2 border-edge-strong px-3 py-2 text-base font-semibold ${pledge.kept ? 'bg-good-surface text-good' : 'bg-bad-surface text-bad'}`}>
               {pledge.line}
@@ -224,7 +237,14 @@ export function ReactionPanel({
                   measured big figure ("3.3 % up from 2.9" over "with you
                   3.2", round 5), the same move read on two different
                   numbers. */}
-              <Versus actual={publishedLead ?? figure.actual} without={(publishedLead ?? figure.actual) - figure.value} />
+              <Versus actual={publishedLead ?? figure.actual} without={Number(fmt(publishedLead ?? figure.actual)) - figure.value} />
+              {/* One meaning of "doing nothing" everywhere (QUESTIONS #65):
+                  the cockpit's ring is "if you hold", from today; this one
+                  never moved from the first meeting, so a hold today does not
+                  close it ("growing every meeting even while holding"). */}
+              <p className="mt-1 text-xs text-ink-soft" data-nothing-means="">
+                Doing nothing: the rate you found at meeting 1, never moved. Your earlier moves still count.
+              </p>
             </div>
           ) : null}
 
@@ -256,6 +276,8 @@ export function ReactionPanel({
                   <span className="in-effect-move-name">The committee voted</span>
                   <span className="in-num tabular-nums">
                     {vote.inFavour}–{vote.against}
+                    {/* A tie carried by the chair (round 6: "voted 2–2" and the move passed). */}
+                    {vote.inFavour === vote.against && ' · your vote decides'}
                   </span>
                 </li>
               )}

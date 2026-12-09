@@ -108,6 +108,12 @@ export interface LedgerEntry {
    * the whole treaty it carried, and the lead says so.
    */
   readonly carried: boolean
+  /**
+   * History signed the same card at this stop (tester round 6): its effect
+   * against "the same road without it" is large, and the same against history
+   * is nil, so the line says so, and the total against history never shows it.
+   */
+  readonly shared?: boolean
 }
 
 export interface Gap {
@@ -127,6 +133,7 @@ export interface Gap {
 
 export interface TiedLine {
   readonly entry: LedgerEntry
+  /** The gap quoted. The line's word (`good`) is the score's, not this gap's sign (tester round 6). */
   readonly gap: Gap
   /** "“Banking union now”, 2008" (signed), "Turning down “The Pact”, 1997" (declined). */
   readonly lead: string
@@ -272,6 +279,8 @@ export function ledgerOf(run: EuropeRun, onlyStop: string | null = null): Ledger
         let best: { alt: ReformCard; arm: EuropeRun; weight: number } | null = null
         const score = scoreOf(run)
         for (const alt of pool) {
+          // An alternative already signed beside it is no road not taken (toggling it would drop it).
+          if (mine.includes(alt.id)) continue
           const arm = withCards(toggleCard(stop, mine.filter((id) => id !== card.id), alt.id))
           const weight = Math.abs(scoreOf(arm) - score)
           if (best === null || weight > best.weight) best = { alt, arm, weight }
@@ -285,7 +294,8 @@ export function ledgerOf(run: EuropeRun, onlyStop: string | null = null): Ledger
       const rest = mine.filter((id) => id !== card.id)
       const arm = withCards(rest)
       const carried = (moves(card) || card.optOuts !== undefined) && passedAt(run, result, index) === true && passedAt(arm, played(arm), index) === false
-      out.push({ stop, index, kind: 'signed', card, count: 1, arm, carried })
+      const shared = record !== null && record.cards.includes(card.id)
+      out.push({ stop, index, kind: 'signed', card, count: 1, arm, carried, ...(shared ? { shared } : {}) })
     }
     const left = turned.filter((c) => !swapped.has(c.id))
     if (left.length === 0 || record === null) return
@@ -315,10 +325,27 @@ export function ledgerOf(run: EuropeRun, onlyStop: string | null = null): Ledger
  * up to 2040, with the run's `seed`), the years after the last stop
  * (`futureOf`): read only where nothing passes its bar by 2024.
  */
-export function strongestGap(yours: EuropeResult, arm: EuropeResult, from: number, to: number, seed: string | null = null): Gap | null {
-  const shown = gapWithin(yours.founding?.outcome ?? null, arm.founding?.outcome ?? null, yours.outcome, arm.outcome, from, Math.min(to, LAST_YEAR))
+export function strongestGap(yours: EuropeResult, arm: EuropeResult, from: number, to: number, seed: string | null = null, want: boolean | null = null): Gap | null {
+  const shown = gapWithin(yours.founding?.outcome ?? null, arm.founding?.outcome ?? null, yours.outcome, arm.outcome, from, Math.min(to, LAST_YEAR), want)
   if (shown !== null || seed === null || to <= LAST_YEAR) return shown
-  return gapWithin(null, null, futureOf(yours, seed).outcome, futureOf(arm, seed).outcome, Math.max(from, LAST_YEAR + 1), Math.min(to, FUTURE_LAST))
+  return gapWithin(null, null, futureOf(yours, seed).outcome, futureOf(arm, seed).outcome, Math.max(from, LAST_YEAR + 1), Math.min(to, FUTURE_LAST), want)
+}
+
+/**
+ * The gap a line quotes for a choice whose score moved (tester round 6: "A
+ * smaller core" read "much better" on its card and "Worse" after, because the
+ * line's sign was one country's gap and the card's was the score). The sign
+ * is the score's; the gap quoted agrees with it where one does, and where
+ * only gaps against it pass their bar, the strongest is quoted as its price
+ * (or, for a choice that lost, its one gain).
+ */
+export function signedGap(yours: EuropeResult, arm: EuropeResult, from: number, to: number, seed: string | null, score: number): { readonly gap: Gap | null; readonly against: boolean } {
+  if (Math.abs(score) < SCORE_WORD.little) return { gap: strongestGap(yours, arm, from, to, seed), against: false }
+  const good = score > 0
+  const agreeing = strongestGap(yours, arm, from, to, seed, good)
+  if (agreeing !== null) return { gap: agreeing, against: false }
+  const other = strongestGap(yours, arm, from, to, seed, !good)
+  return { gap: other, against: other !== null }
 }
 
 function gapWithin(
@@ -328,10 +355,11 @@ function gapWithin(
   euroArm: HistoryOutcome,
   from: number,
   to: number,
+  want: boolean | null = null,
 ): Gap | null {
   let best: Gap | null = null
   const offer = (gap: Gap): void => {
-    if (!quotable(gap)) return
+    if (!quotable(gap) || (want !== null && gap.good !== want)) return
     if (best === null || gap.strength > best.strength) best = gap
   }
   // Output per head: what trade, the CAP and enlargement move (to 1998, the founding economy's end), member or not.
@@ -463,13 +491,18 @@ function gapText(gap: Gap, kind: LedgerEntry['kind'], yours: EuropeResult, arm: 
 /** "“Banking union now”, 2008", "Turning down “The Pact”, 1997", "“Admit Greece”, 2001, rather than “Keep Greece out”". */
 export function leadOf(entry: LedgerEntry): string {
   const name = `“${entry.card.label}”`
-  if (entry.kind === 'signed') return entry.carried ? `${name}, which carried the ${entry.stop.year} treaty` : `${name}, ${entry.stop.year}`
+  if (entry.kind === 'signed') return entry.carried ? `${name}, which carried the ${entry.stop.year} treaty` : entry.shared === true ? `${name}, ${entry.stop.year}, as history did` : `${name}, ${entry.stop.year}`
   if (entry.kind === 'instead') return `${name}, ${entry.stop.year}, rather than “${entry.alternative?.label ?? 'the other road'}”`
   return entry.count > 1 ? `Turning down history’s choice, ${entry.stop.year}` : `Turning down ${name}, ${entry.stop.year}`
 }
 
-function lineOf(entry: LedgerEntry, gap: Gap, yours: EuropeResult, arm: EuropeResult): TiedLine {
-  return { entry, gap, lead: leadOf(entry), text: capital(gapText(gap, entry.kind, yours, arm)), good: gap.good }
+/** "Its price: …" where the gap goes against the choice's score: the sign is the score's, the cost still said. */
+const againstWord = (good: boolean): string => (good ? 'its price' : 'its one gain')
+
+function lineOf(entry: LedgerEntry, gap: Gap, yours: EuropeResult, arm: EuropeResult, score: number, against: boolean): TiedLine {
+  const good = Math.abs(score) >= SCORE_WORD.little ? score > 0 : gap.good
+  const text = gapText(gap, entry.kind, yours, arm)
+  return { entry, gap, lead: leadOf(entry), text: against ? `${capital(againstWord(good))}: ${text}` : capital(text), good }
 }
 
 /**
@@ -490,8 +523,9 @@ function gapsOver(run: EuropeRun, from: number, to: number): TiedLine[] {
     // A card that carried its treaty has the treaty's effect: the treaty's own cards tell it later.
     if (entry.stop.year > to || entry.carried) continue
     const arm = played(entry.arm)
-    const gap = strongestGap(yours, arm, Math.max(from, entry.stop.effective ?? entry.stop.year), to)
-    if (gap !== null) found.push(lineOf(entry, gap, yours, arm))
+    const score = scoreOf(entry.arm) - scoreOf(run)
+    const { gap, against } = signedGap(yours, arm, Math.max(from, entry.stop.effective ?? entry.stop.year), to, null, score)
+    if (gap !== null) found.push(lineOf(entry, gap, yours, arm, score, against))
   }
   return found
 }
@@ -603,7 +637,7 @@ function scoreClause(run: EuropeRun, arm: EuropeRun): string | null {
   const lead = [...keys].sort((a, b) => Math.sign(gain) * ((theirs[b] - mine[b]) - (theirs[a] - mine[a])))[0]!
   const much = Math.abs(gain) >= SCORE_WORD.much ? 'much ' : 'a little '
   const word = PART_WORDS[lead][gain > 0 ? 0 : 1]
-  return `by 2040, ${much}${gain > 0 ? 'better' : 'worse'} on the score: ${word}`
+  return `long run, ${much}${gain > 0 ? 'better' : 'worse'}: ${word}`
 }
 
 /**
@@ -621,9 +655,11 @@ export function immediateLines(run: EuropeRun, stopId: string, limit = 2): Immed
   if (stop === undefined) return []
   const mine = scoreOf(run)
   const out: ImmediateLine[] = []
+  const nextYear = viewBefore(run, run.decisions.length)?.stop.year ?? Number.POSITIVE_INFINITY
   for (const entry of ledgerOf(run, stopId)) {
     const arm = played(entry.arm)
-    const gap = strongestGap(yours, arm, entry.card.effective ?? stop.effective ?? stop.year, FUTURE_LAST, run.seed)
+    const score = scoreOf(entry.arm) - mine
+    const { gap, against } = signedGap(yours, arm, entry.card.effective ?? stop.effective ?? stop.year, FUTURE_LAST, run.seed, score)
     const now = supportAt(yours, stop.year + 1)
     const then = supportAt(arm, stop.year + 1)
     let support: SupportGap | null = null
@@ -631,20 +667,23 @@ export function immediateLines(run: EuropeRun, stopId: string, limit = 2): Immed
       const change = Math.round((now[id] ?? 0) - (then[id] ?? now[id] ?? 0))
       if (Math.abs(change) >= BARS.support && (support === null || Math.abs(change) > Math.abs(support.change))) support = { polity: id, who: polityName(id), change }
     }
-    const score = scoreOf(entry.arm) - mine
-    const scored = gap === null ? scoreClause(run, entry.arm) : null
+    const scored = gap === null || against ? scoreClause(run, entry.arm) : null
     if (gap === null && support === null && scored === null) continue
     const parts: string[] = []
     if (support !== null) parts.push(`support in ${support.who} ${support.change > 0 ? '+' : '\u2212'}${Math.abs(support.change)}`)
-    if (gap !== null) parts.push(gapText(gap, entry.kind, yours, arm).replace(/\.$/, ''))
     if (scored !== null) parts.push(scored)
+    const good = Math.abs(score) >= SCORE_WORD.little ? score > 0 : gap !== null ? gap.good : (support?.change ?? 0) > 0
+    // A year past the next stop depends on what is signed there: said, so that a later screen quoting
+    // the same year with a different figure is not a contradiction (tester round 6: Germany 5 %, then 3 %).
+    const later = gap !== null && gap.year >= nextYear ? ', if nothing more is signed' : ''
+    if (gap !== null) parts.push(`${against ? `${againstWord(good)}: ` : ''}${gapText(gap, entry.kind, yours, arm).replace(/\.$/, '')}${later}`)
     out.push({
       entry,
       lead: leadOf(entry),
       gap,
       support,
       text: `${capital(parts.join('; '))}.`,
-      good: gap !== null ? gap.good : scored !== null ? score > 0 : (support?.change ?? 0) > 0,
+      good,
       score,
     })
   }
@@ -858,4 +897,238 @@ export function priceOf(view: StopView, cardId: string): string | null {
 export function segmentsOf(run: EuropeRun): Array<{ readonly from: number; readonly to: number }> {
   const years = run.decisions.map((d) => stopById(d.stop)?.year ?? 0)
   return years.map((from, i) => ({ from, to: i + 1 < years.length ? years[i + 1]! - 1 : LAST_YEAR }))
+}
+
+// ---------------------------------------------------------------- the total against history, taken apart
+
+/** One place where the run left history's road, and what that was worth against history's choice there. */
+export interface Departure {
+  readonly stop: EuropeStop
+  /** Cards the player signed that history did not, and history's that the player left out. */
+  readonly added: readonly ReformCard[]
+  readonly dropped: readonly ReformCard[]
+  /** Points against history (positive: better), the score to 2040. */
+  readonly points: number
+  /** The same points, part by part (positive: better there); they add up to `points`. */
+  readonly parts: ScoreParts
+  readonly label: string
+  readonly key: string
+}
+
+export interface Departures {
+  /** History's score on this seed minus the run's (positive: better): the final screen's total. */
+  readonly total: number
+  /** In the order of the stops; their points add up to `total` exactly. */
+  readonly items: readonly Departure[]
+}
+
+const norm = (ids: readonly string[]): string => [...ids].filter((id) => id !== 'nothing').sort().join('+')
+
+/** The run's first `k` decisions, then history's choices at every stop after (`historyDecision` on each view). */
+function thenHistory(run: EuropeRun, k: number): EuropeRun {
+  let out: EuropeRun = { ...run, decisions: run.decisions.slice(0, k) }
+  for (let guard = 0; guard < STOPS.length; guard += 1) {
+    const view = viewBefore(out, out.decisions.length)
+    if (view === null) break
+    out = { ...out, decisions: [...out.decisions, historyDecision(view.stop, view.facts)] }
+  }
+  return out
+}
+
+/**
+ * The total against history, taken apart so that the parts add up (tester
+ * round 6: "+141 in all, +536 for one choice", the customs union, history's
+ * own). Walk from history's road to the run one stop at a time: road k is the
+ * run's first k decisions and history's after. Each step changes one stop's
+ * decision, and what it moves is what that choice was worth against
+ * history's there, the earlier choices yours, the later history's. The steps
+ * telescope: they sum to history's score minus yours, exactly. A stop where
+ * the player chose as history did is worth nothing and is not listed.
+ */
+export function departuresFromHistory(run: EuropeRun): Departures {
+  const signed = (r: EuropeRun): number => -scoreOf(r)
+  let previous = thenHistory(run, 0)
+  const start = signed(previous)
+  const items: Departure[] = []
+  run.decisions.forEach((decision, index) => {
+    const stop = stopById(decision.stop)
+    const view = viewBefore(run, index)
+    if (stop === undefined || view === null) return
+    const record = historyDecision(view.stop, view.facts)
+    const sameAnswer = (decision.onRefusal ?? 'abandon') === (record.onRefusal ?? 'abandon')
+    if (norm(decision.cards) === norm(record.cards) && sameAnswer) return
+    const next = thenHistory(run, index + 1)
+    const prior = previous
+    const points = signed(next) - signed(prior)
+    previous = next
+    if (norm(decision.cards) === norm(record.cards) && Math.abs(points) < 0.5) return
+    const before = partsOf(prior)
+    const after = partsOf(next)
+    const parts: ScoreParts = {
+      output: before.output - after.output,
+      jobs: before.jobs - after.jobs,
+      prices: before.prices - after.prices,
+      trade: before.trade - after.trade,
+      other: before.other - after.other,
+      future: before.future - after.future,
+    }
+    const added = cardsOf(stop).filter((c) => decision.cards.includes(c.id) && !record.cards.includes(c.id) && c.kind !== 'nothing')
+    const dropped = cardsOf(stop).filter((c) => record.cards.includes(c.id) && !decision.cards.includes(c.id) && c.kind !== 'nothing')
+    const names = (cards: readonly ReformCard[]): string => cards.map((c) => c.label).join(', ')
+    const label =
+      added.length > 0
+        ? dropped.length > 0
+          ? `${names(added)}, not “${dropped[0]!.label}”`
+          : names(added)
+        : dropped.length > 0
+          ? `Turning down “${names(dropped)}”`
+          : 'Another answer to the no'
+    items.push({ stop, added, dropped, points, parts, label, key: `${stop.id}|${index}` })
+  })
+  return { total: signed(previous) - start, items }
+}
+
+/**
+ * Whole numbers that add up to the rounded total (largest remainder): the
+ * screen's parts and its total speak the same arithmetic once rounded too.
+ */
+export function roundedParts(values: readonly number[], total: number): number[] {
+  const target = Math.round(total)
+  const out = values.map((v) => Math.floor(v))
+  let left = target - out.reduce((a, b) => a + b, 0)
+  const order = values.map((v, i) => ({ i, r: v - Math.floor(v) })).sort((a, b) => (left >= 0 ? b.r - a.r : a.r - b.r))
+  for (let j = 0; left !== 0 && order.length > 0; j = (j + 1) % order.length) {
+    const step = left > 0 ? 1 : -1
+    out[order[j]!.i]! += step
+    left -= step
+  }
+  return out
+}
+
+// ---------------------------------------------------------------- what a card would do, before it is signed
+
+/** How far past its bar a gap must be for a card to carry a warning: twice the bar (tester round 6). */
+export const RISK_STRENGTH = 2
+
+/** What a key says before the vote, on the same arms as the line after it (tester round 6). */
+export interface Outlook {
+  /** The other road: signing nothing, your other picks without it, or the road not taken. */
+  readonly against: 'nothing' | 'without' | ReformCard
+  /** The score to 2040 with it, against the other road, if it passes (positive: better). */
+  readonly score: number
+  /** The worst jobless rate to four years on, with it minus the other road (null before the euro's years). */
+  readonly slump: number | null
+  /** The strongest gap against the card, past `RISK_STRENGTH`, to 2024. */
+  readonly risk: Gap | null
+}
+
+/**
+ * The road with these cards, if they pass, and nothing signed after: the vote
+ * is held (support moves, a no is learnt) but passes whatever its draw
+ * (`EuropeDecision.forced`), so the line can say what the card does with the
+ * rest of the road's dynamics (the support it costs, the exits that follow)
+ * without telling the draw, which the odds on the key tell.
+ */
+function ifPasses(view: StopView, run: EuropeRun, ids: readonly string[]): EuropeResult {
+  const cards = ids.filter((id) => id !== 'nothing')
+  return played({ ...run, decisions: [...run.decisions, { stop: view.stop.id, cards: cards.length === 0 ? ['nothing'] : cards, onRefusal: 'abandon', forced: true }] })
+}
+
+const passedScore = (road: EuropeResult, seed: string): number => scoreOfResult(road, seed)
+
+function worstJobless(outcome: HistoryOutcome, from: number, to: number): number {
+  let worst = 0
+  for (const year of outcome.years) {
+    if (year.year < from || year.year > to) continue
+    for (const m of year.members) if (m.inArea && m.id !== 'rest') worst = Math.max(worst, m.unemployment)
+  }
+  return worst
+}
+
+const OUTLOOKS = new Map<string, Outlook | null>()
+
+/**
+ * A card before the vote, against the road the line after the vote will
+ * use: your other picks without it (signing nothing if it is your only one),
+ * or, for a card that only keeps the road ("Admit them in 2004"), the road
+ * not taken that moves the score most, as the ledger weighs it (tester round
+ * 6: "Admit them in 2004 · No change the model sees", when "Deepen first"
+ * would have cost ten points). If it passes: the vote's draw is the odds'.
+ */
+export function outlookOf(view: StopView, run: EuropeRun, selected: readonly string[], cardId: string): Outlook | null {
+  const stop = view.stop
+  const card = cardsOf(stop).find((c) => c.id === cardId)
+  if (card === undefined || card.kind === 'nothing') return null
+  const key = `${keyOf(run, -2)}|${stop.id}|${[...selected].sort().join('+')}|${cardId}`
+  if (OUTLOOKS.has(key)) return OUTLOOKS.get(key) ?? null
+  const remember = (value: Outlook | null): Outlook | null => {
+    if (OUTLOOKS.size > 600) OUTLOOKS.delete(OUTLOOKS.keys().next().value!)
+    OUTLOOKS.set(key, value)
+    return value
+  }
+  const mine = selected.filter((id) => id !== 'nothing')
+  const withIds = mine.includes(cardId) ? mine : toggleCard(stop, mine, cardId)
+  const early = stop.year < 1991
+  const yours = ifPasses(view, run, withIds)
+  let other: EuropeResult
+  let against: Outlook['against']
+  if (inert(card)) {
+    const onTable = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding, view.state))
+    const grouped = card.group !== undefined && onTable.some((o) => o.group === card.group && o.id !== card.id)
+    const pool = onTable.filter((c) => c.id !== card.id && c.kind !== 'nothing' && c.kind !== 'union' && !inert(c) && (!grouped || c.group === card.group))
+    const score = passedScore(yours, run.seed)
+    let best: { alt: ReformCard; road: EuropeResult; weight: number } | null = null
+    for (const alt of pool) {
+      if (withIds.includes(alt.id)) continue
+      const road = ifPasses(view, run, toggleCard(stop, withIds.filter((id) => id !== card.id), alt.id))
+      const weight = Math.abs(passedScore(road, run.seed) - score)
+      if (best === null || weight > best.weight) best = { alt, road, weight }
+    }
+    if (best === null) return remember(null)
+    other = best.road
+    against = best.alt
+  } else {
+    const rest = withIds.filter((id) => id !== cardId)
+    // Chosen over history's card in the same "Pick one": against history's card, as the ledger weighs it
+    // ("Aids to farm incomes, rather than Guaranteed prices").
+    const record = historyDecision(stop, view.facts).cards
+    const rival =
+      card.group === undefined || record.includes(card.id)
+        ? undefined
+        : cardsOn(view).find((c) => c.group === card.group && c.id !== card.id && record.includes(c.id) && cardAvailable(c, view.standing, view.founding, view.state))
+    if (rival !== undefined) {
+      other = ifPasses(view, run, toggleCard(stop, rest, rival.id))
+      against = rival
+    } else {
+      other = ifPasses(view, run, rest)
+      against = rest.length === 0 ? 'nothing' : 'without'
+    }
+  }
+  const from = card.effective ?? stop.effective ?? stop.year
+  const to = Math.min(stop.year + 4, LAST_YEAR)
+  const risk = strongestGap(yours, other, from, LAST_YEAR, null, false)
+  return remember({
+    against,
+    score: passedScore(other, run.seed) - passedScore(yours, run.seed),
+    slump: early || to < 1999 ? null : worstJobless(yours.outcome, Math.max(1999, stop.year), to) - worstJobless(other.outcome, Math.max(1999, stop.year), to),
+    risk: risk !== null && risk.strength >= RISK_STRENGTH ? risk : null,
+  })
+}
+
+/** The warning on a key, in words and one year: "Risk: lower output per head in Italy by 1998". */
+export function riskLine(gap: Gap): string {
+  switch (gap.series) {
+    case 'jobs':
+      return `Risk: far more jobless in ${gap.who} by ${gap.year}`
+    case 'inflation':
+      return `Risk: far higher prices in ${gap.who} by ${gap.year}`
+    case 'spread':
+      return `Risk: far dearer borrowing for ${gap.who} by ${gap.year}`
+    case 'output':
+      return `Risk: lower output per head in ${gap.who} by ${gap.year}`
+    case 'exit':
+      return `Risk: ${gap.who} ${verb(gap.who, 'leaves', 'leave')} the euro`
+    case 'break':
+      return 'Risk: the euro breaks apart'
+  }
 }

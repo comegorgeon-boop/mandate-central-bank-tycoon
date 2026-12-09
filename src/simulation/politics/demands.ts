@@ -147,9 +147,9 @@ const CANDIDATES: readonly Candidate[] = [
               'appointed and what it is required to take into account. The ' +
               'hearing has been scheduled. Nothing in the bill compels a rate, and ' +
               'that is not what it is for: it is an invitation to arrive at the ' +
-              'hearing with the policy already adjusted, so that the bill can be ' +
+              'hearing with the policy already eased, so that the bill can be ' +
               'withdrawn without anybody having had to insist.',
-            yieldLabel: 'Arrive at the hearing with the policy already adjusted',
+            yieldLabel: 'Arrive at the hearing with the policy eased (markets price a lower rate)',
             resistLabel: 'Attend the hearing, defend the mandate, and change nothing',
           }
         : {
@@ -165,9 +165,9 @@ const CANDIDATES: readonly Candidate[] = [
               'but the committee has called an extraordinary hearing, and ' +
               'several governments are briefing that the bank has lost its way. ' +
               'Nothing compels a rate: the hearing is an invitation to arrive ' +
-              'with the policy already adjusted, so that the briefing can stop ' +
+              'with the policy already eased, so that the briefing can stop ' +
               'without anybody having had to insist.',
-            yieldLabel: 'Arrive at the hearing with the policy already adjusted',
+            yieldLabel: 'Arrive at the hearing with the policy eased (markets price a lower rate)',
             resistLabel: 'Attend the hearing, defend the mandate, and change nothing',
           },
   },

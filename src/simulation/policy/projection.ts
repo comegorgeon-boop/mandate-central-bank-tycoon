@@ -90,6 +90,39 @@ function coast(state: SimulationState, meetings: number): SimulationState {
 }
 
 /**
+ * Both paths, meeting by meeting, in one pass (QUESTIONS #65): the cockpit's
+ * projection over two years. `projectSeries` called once per step coasted the
+ * whole way each time, which at sixteen steps is sixteen times the work for
+ * the same numbers. Index 0 is today; `withPackage[h]` equals
+ * `projectSeries(state, pkg, ids, h)`'s `withPackage`.
+ */
+export function projectPath(
+  state: SimulationState,
+  pkg: PolicyPackage,
+  seriesIds: readonly SeriesId[],
+  horizonMeetings: number,
+): Readonly<Record<string, { readonly withPackage: readonly number[]; readonly holding: readonly number[] }>> | null {
+  const applied = applyPolicyPackage(state, pkg)
+  if (!applied.ok) return null
+  const defs = seriesIds.map((id) => getSeries(id)).filter((d) => d !== undefined)
+  const out: Record<string, { withPackage: number[]; holding: number[] }> = {}
+  for (const d of defs) out[d.id] = { withPackage: [d.read(state.latent)], holding: [d.read(state.latent)] }
+  let mine = advanceTrueState(applied.state)
+  let held = coast(state, 1)
+  for (let h = 1; h <= horizonMeetings; h += 1) {
+    if (h > 1) {
+      mine = coast(mine, 1)
+      held = coast(held, 1)
+    }
+    for (const d of defs) {
+      out[d.id].withPackage.push(d.read(mine.latent))
+      out[d.id].holding.push(d.read(held.latent))
+    }
+  }
+  return out
+}
+
+/**
  * The projection primitive: any package, any set of series.
  *
  * Both arms are advanced from copies of `state` and then discarded, so the

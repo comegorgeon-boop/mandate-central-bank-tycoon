@@ -39,7 +39,7 @@ describe('the briefing', () => {
     const fold = document.querySelector('[data-folded="briefing-brief"]') as HTMLDetailsElement | null
     expect(fold).not.toBeNull()
     expect(fold?.querySelector('summary')?.textContent).toMatch(/points/)
-    expect(fold?.textContent).toMatch(/What you are trying to do|published figures/)
+    expect(fold?.textContent).toMatch(/What you are trying to do|What ends it/)
   })
 
   it('leads into meeting one', () => {

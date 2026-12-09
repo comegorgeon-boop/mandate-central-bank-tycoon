@@ -2,7 +2,9 @@ import { useMemo } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
   BANKED,
+  HANDOVER_MEETINGS,
   MEETINGS_PER_YEAR,
+  projectSeries,
   pledgeOf,
   SCENARIOS,
   getInstitution,
@@ -92,9 +94,13 @@ function safely<T>(what: string, build: () => T | null): T | null {
 
 export default function ResultPage() {
   const { runId } = useParams()
-  const { finished } = useRun()
+  const { finished, active } = useRun()
 
-  if (finished === null) return <Navigate to="/play/setup" replace />
+  // "Replay the same economy" begins the new run before the route changes, so
+  // this page renders once with no finished run and the new one active: send
+  // it to that run's briefing, not to the setup (tester round 6: the replay
+  // landed on the setup with a fresh seed).
+  if (finished === null) return <Navigate to={active === null ? '/play/setup' : '/play/briefing'} replace />
   if (runId !== finished.runId) {
     return <Navigate to={`/play/result/${finished.runId}`} replace />
   }
@@ -154,6 +160,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
       institution: config.institution,
       difficulty: config.difficulty,
       seed: config.seed,
+      scenario: config.scenario,
     })
     navigate('/play/briefing')
   }
@@ -206,6 +213,16 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
                 : `${meetingsServed} meetings, ${years.toFixed(1)} years in office`}
             </span>
           </div>
+          {/* "Banked" said once, and what a finished mandate is still owed
+              (#65): a slow win scored more than a fast one, and the last
+              year of a period's decisions had not landed when it stopped. */}
+          <p className="rs-hero-line" data-banked-means="">
+            Each meeting banks up to {BANKED.meetingPoints} points, more the nearer inflation and jobs sit to target, less, or a loss, in a crisis.
+            {banked.credit !== null &&
+              (banked.credit.kind === 'term'
+                ? ` Won early: the ${banked.credit.meetings} meetings left in the term bank ${Math.round(banked.credit.each)} each, your last meeting's rate (+${Math.round(banked.credit.points).toLocaleString('en-US')}).`
+                : ` Served to the end: the year after it, with the rates left as you set them and no new shock, banks ${banked.credit.points >= 0 ? '+' : '−'}${Math.abs(Math.round(banked.credit.points)).toLocaleString('en-US')}: your last decisions landing.`)}
+          </p>
           {verdict !== null && <p className="rs-hero-line">{verdict}</p>}
         </section>
 
@@ -288,7 +305,9 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
                 <h2 id="score-heading" className="ck-fold-title">
                   Where the points went
                 </h2>
-                <span className="ck-fold-state">{Math.round(score.weightedTotal * 100)} % of the objectives met</span>
+                {/* Not "% of the objectives met" beside "Objective met · won"
+                    (tester round 6): it is a mark over the whole mandate. */}
+                <span className="ck-fold-state">marked {Math.round(score.weightedTotal * 100)} out of 100</span>
               </summary>
               <div className="ck-fold-body">
                 <p className="text-ink-soft">
@@ -490,16 +509,35 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
   ])
   // Once doing nothing would have ended the mandate there is no last reading
   // of it to compare with: the ending is the comparison (#62).
+  // The same ending at the same meeting is not "the same mandate" (#65): "Doing
+  // nothing would have ended the mandate at meeting 32: not reappointed —
+  // exactly how mine ended" (tester round 6). Say where the two differed.
+  const sameEnd =
+    nothingEnded !== null &&
+    nothingEnded.meeting === session.state.meetingIndex &&
+    session.outcome.label !== null &&
+    nothingEnded.label.toLowerCase() === session.outcome.label.toLowerCase()
   const ending =
     nothingEnded !== null
       ? {
           tone: nothingEnded.meeting < session.state.meetingIndex ? ('closer' as const) : ('level' as const),
-          text: `Doing nothing would have ended the mandate at meeting ${nothingEnded.meeting}: ${nothingEnded.label.charAt(0).toLowerCase()}${nothingEnded.label.slice(1)}.`,
+          text: sameEnd
+            ? `Doing nothing would have ended the same way, at the same meeting: ${nothingEnded.label.charAt(0).toLowerCase()}${nothingEnded.label.slice(1)}. What you changed is in the points above and the paths below.`
+            : `Doing nothing would have ended the mandate at meeting ${nothingEnded.meeting}: ${nothingEnded.label.charAt(0).toLowerCase()}${nothingEnded.label.slice(1)}.`,
         }
       : outlasted
         ? { tone: 'further' as const, text: 'Doing nothing would still have been in office when your mandate ended.' }
         : compared
 
+  // What was still on its way when the mandate stopped (#65): a rate builds
+  // for one to two years, so a period's last decisions land after its end.
+  // The year after, rates left as they stood and no new shock, as the
+  // cockpit projects it. Only for a mandate that finished; doing nothing's
+  // only while it was still in office.
+  const finished = session.outcome.status === 'completed'
+  const yearOn = (state: SimulationState) =>
+    projectSeries(state, { actions: [], communication: null }, ['core_inflation'], HANDOVER_MEETINGS)?.find((x) => x.seriesId === 'core_inflation')?.holding ?? null
+  const handover = finished ? { you: yearOn(session.state), nothing: nothingEnded === null ? yearOn(nothing) : null } : null
   return (
     <section aria-labelledby="versus-heading" className="rs-versus in-plate" data-against-nothing={gain}>
       <h2 id="versus-heading" className="rs-plate-title">
@@ -596,6 +634,12 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
         />
         {ending.text}
       </p>
+      {handover !== null && handover.you !== null && (
+        <p className="rs-worse rs-worse--level" data-handover="">
+          A year after the end, rates left as they stood and no new shock: inflation without energy {handover.you.toFixed(1)} % with you
+          {handover.nothing !== null ? `, ${handover.nothing.toFixed(1)} % doing nothing` : ''}. Rates take one to two years to land: this is what was still on its way.
+        </p>
+      )}
     </section>
   )
 }
@@ -610,7 +654,7 @@ function MomentRow({ moment }: { readonly moment: Moment }) {
         {moment.title}
         {moment.kind === 'shock' && (
           <span className="rs-moment-how">
-            {moment.swing > 0 ? 'you held' : moment.swing < 0 ? 'you lost ground' : 'no different from doing nothing'}
+            {moment.swing > 0 ? 'you came out ahead' : moment.swing < 0 ? 'you lost ground' : 'no different from doing nothing'}
           </span>
         )}
       </span>
@@ -656,7 +700,7 @@ function Moments({ against }: { readonly against: AgainstNothing }) {
         </>
       )}
       <p className="rs-moments-note">
-        Points against doing nothing over the {MOMENT_HORIZON === 4 ? 'four' : MOMENT_HORIZON} meetings after.
+        Points against doing nothing over the {MOMENT_HORIZON === 4 ? 'four' : MOMENT_HORIZON} meetings after each, or until the mandate ended.
       </p>
     </section>
   )

@@ -30,7 +30,9 @@ export function MeetingBriefPanel({
   outcome,
   institution,
   objective,
+  historical = false,
 }: {
+  readonly historical?: boolean
   readonly observation: ObservationSet
   readonly outcome: EndConditionResult
   readonly institution: Institution
@@ -87,8 +89,10 @@ export function MeetingBriefPanel({
         </>
       )}
 
+      {/* A historical scenario's brief carries real events and institutions
+          (tester round 6: "fictional" under the PEPP and the recovery fund). */}
       <p className="mt-6 text-xs text-ink-faint">
-        All headlines and institutions in this brief are fictional.
+        {historical ? 'The events are real; the wording of the headlines is the game’s.' : 'All headlines and institutions in this brief are fictional.'}
       </p>
     </section>
   )

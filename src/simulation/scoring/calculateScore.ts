@@ -233,10 +233,12 @@ export function calculateScore(
   // Measured honestly and in full, in every regime. What a cost-push shock
   // changes is not how far inflation sat from target — that is a fact — but
   // how much of the verdict the fact carries. See `SUPPLY_REGIME`.
-  const headlineMisses = history.map((s) => s.latent.inflationHeadline - target)
+  // Inflation without energy, as the banked score (#52), the gauge and easy's
+  // ending read it (QUESTIONS #65). Headline weighed 0.6 here, so the report's
+  // "biggest loss" billed a chair for energy every screen had called "out of
+  // your reach" (tester round 6, ECB 2021–23: price stability 0 %).
   const coreMisses = history.map((s) => s.latent.inflationCore - target)
-  const priceRmse =
-    0.6 * rootMeanSquare(headlineMisses) + 0.4 * rootMeanSquare(coreMisses)
+  const priceRmse = rootMeanSquare(coreMisses)
   const priceRaw = performance(priceRmse, SCORE_SCALES.priceStabilityRmse)
 
   // ---- Employment and output ---------------------------------------------
@@ -388,7 +390,7 @@ export function calculateScore(
       raw: priceRaw,
       gist: `inflation ${priceRmse.toFixed(1)} pt from ${target.toFixed(1)} % on average`,
       explanation:
-        `Inflation sat ${priceRmse.toFixed(2)} points from the ${target.toFixed(1)} % objective on average over the mandate, measured across headline and core.` +
+        `Inflation sat ${priceRmse.toFixed(2)} points from the ${target.toFixed(1)} % objective on average over the mandate, without energy.` +
         (supplyRegimeShare > 0.05
           ? // Plain words; the share is how far the weight moved toward anchor and damage.
             ` Much of it was costs pushed up from outside, which no rate removes, so this line weighs less here: you were judged more on expectations and on the damage done.`
