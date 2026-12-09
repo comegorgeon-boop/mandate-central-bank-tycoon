@@ -256,6 +256,8 @@ export function ReactionPanel({
                   <span className="in-effect-move-name">The committee voted</span>
                   <span className="in-num tabular-nums">
                     {vote.inFavour}–{vote.against}
+                    {/* A tie carried by the chair (round 6: "voted 2–2" and the move passed). */}
+                    {vote.inFavour === vote.against && ' · your vote decides'}
                   </span>
                 </li>
               )}
