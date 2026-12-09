@@ -55,6 +55,7 @@ import {
   concessionOf,
   objectionOf,
   NO_CRISIS as NO_CRISIS_FOUNDING,
+  unanimous,
 } from './support.ts'
 
 export const FOUNDING_START = 1950
@@ -83,6 +84,12 @@ export interface FoundingMove {
 }
 
 export interface FoundingProposal {
+  /**
+   * Preview only (tester round 6): the vote is held but passes whatever its
+   * draw, so a key can say what a card does "if it passes" with the rest of
+   * the road's dynamics (support, exits), without telling the draw.
+   */
+  readonly forced?: boolean
   readonly year: number
   readonly move: FoundingMove
   /** When it takes effect, if later than the year it is signed (Rome, 1958). */
@@ -329,7 +336,10 @@ export function foundingKind(from: FoundingStanding, move: FoundingMove): { trea
     (FOUNDING_TENTHS.trade.slice(from.policy.trade + 1, to.trade + 1).reduce((s, t) => s + t, 0)) +
     (to.capitalFree && !from.policy.capitalFree ? FOUNDING_TENTHS.capitalFree : 0) +
     Math.max(0, FOUNDING_TENTHS.money[to.money] - FOUNDING_TENTHS.money[from.policy.money])
-  return { treaty: constitutional || tenths >= 3, constitutional }
+  // The first rung founds the institutions themselves: the Coal and Steel Community was a treaty,
+  // ratified by the six parliaments in 1951–52, not a law of a Council that did not yet exist (tester round 6).
+  const founds = from.policy.trade === 0 && !from.political
+  return { treaty: constitutional || founds || tenths >= 3, constitutional }
 }
 
 export interface FoundingStep {
@@ -527,7 +537,9 @@ export function playFounding(
         { ...kind, parliamentary },
       )
       // The peoples' leans are the run's, before 1991 and after (`leanOf`): one mind per question.
-      const result = voteOn(withAdvance, odds, kind.treaty, seed)
+      const drawn = voteOn(withAdvance, odds, kind.treaty, seed)
+      // A preview's "if it passes": every government and people says yes (`FoundingProposal.forced`).
+      const result = proposal.forced === true ? unanimous(drawn) : drawn
       const before = state
       state = learn(state, result)
       let granted: PolityId[] = []

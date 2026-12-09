@@ -144,6 +144,14 @@ export interface StoryFacts {
   readonly departed: ReadonlyArray<{ readonly polity: PolityId; readonly year: number }>
   /** The year of the last stop decided, or null at the first. */
   readonly lastStop: number | null
+  /**
+   * Greece in trouble the year before (borrowing 5 points over Germany, or
+   * 15 % jobless): the record's 2015 is a referendum against the cuts and
+   * banks closed, which a road where Greece is fine never lived (tester round 6).
+   */
+  readonly greeceStrained?: boolean
+  /** Some member of the currency borrowed 4 points over Germany the year before: the record's 2012 (tester round 6). */
+  readonly spreadsHigh?: boolean
 }
 
 export type EraId = 'founding' | 'maastricht' | 'euro' | 'future'
@@ -375,7 +383,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     // One money with its own central bank: no national inflation runs on its own; Britain may not be in.
     momentOn: (f) =>
       f.money === 'single'
-        ? 'A second oil shock. Prices jump in every member, and one central bank answers for all.'
+        ? 'A second oil shock: the price of oil doubles, and one central bank answers for every member.'
         : // Not "double digits from Rome to London": that is the record's inflation, and this road's
           // figures, a screen later, may say otherwise (tester round 5). The shock itself is common.
           'A second oil shock: the Iranian revolution doubles the price of oil. Each currency meets it its own way.',
@@ -396,13 +404,15 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     year: 1986,
     title: 'The Single Act',
     moment: 'Spain and Portugal are at the door. Delors wants one market, without frontiers, by 1993.',
+    // They join on 1 January 1986, before the vote: "at the door" over their own rows read wrong (tester round 6).
+    momentOn: (f) => (isIn(f, 'es') ? 'Spain and Portugal join this year. Delors wants one market, without frontiers, by 1993.' : 'Delors wants one market, without frontiers, by 1993.'),
     record: 'History chose the single market with majority voting for it (1986), then freed capital, doubled the funds (1988) and policed competition (1989).',
     era: 'founding',
     crisis: false,
     effective: 1993,
     historyRefusal: 'revote',
     cards: [
-      { id: 'market', label: 'The single market by 1993', brings: 'No more frontiers inside: Cecchini’s gains.', costs: 'Majority voting on the market’s laws.', history: true, found: { trade: 4, marketMajority: true }, parliamentary: true },
+      { id: 'market', label: 'The single market by 1993', brings: 'No more frontiers inside: cheaper goods, larger firms, fiercer competition.', costs: 'Majority voting on the market’s laws.', history: true, found: { trade: 4, marketMajority: true }, parliamentary: true },
       { id: 'capital', label: 'Free capital from 1990', brings: 'Savings go where they earn most.', costs: 'Fixed rates and free capital: the band can be attacked.', history: true, found: { capitalFree: true }, effective: 1990, when: noMoneyYet },
       // One money already: there is no band to attack, but savings can still run from a member in trouble.
       { id: 'capital-one', label: 'Free capital from 1990', brings: 'Savings go where they earn most.', costs: 'Savings can flee a member that falters.', history: true, found: { capitalFree: true }, effective: 1990, when: (f) => !noMoneyYet(f) },
@@ -614,7 +624,9 @@ const LATER_STOPS: readonly EuropeStop[] = [
     momentOn: (f) =>
       f.political
         ? 'The slump drags on. The federal government carries its states’ debts.'
-        : f.euro
+        : f.euro && f.spreadsHigh === false
+          ? 'The slump drags on, but no member has lost its market: what is left to build is chosen in calm.'
+          : f.euro
           ? 'Spreads at records. The currency itself is in question.'
           : 'Spreads at records. Some states can no longer borrow.',
     record: 'History tightened the rules, started the banking union, and the ECB promised “whatever it takes”.',
@@ -640,6 +652,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     year: 2015,
     title: 'Greece, again',
     moment: 'Greece refuses the cuts in a referendum. Banks close.',
+    momentOn: (f) => (f.greeceStrained === false ? 'Greece’s debt is questioned again, though its economy holds: its creditors ask whether it should stay in the euro.' : 'Greece refuses the cuts in a referendum. Banks close.'),
     // Only where Greece is in the euro: kept out in 2001, never admitted, or already gone, there is no Grexit to decide.
     when: (f) => f.inEuro.includes('gr'),
     skippedOn: (f) => (f.euro && isIn(f, 'gr') && !f.inEuro.includes('gr') ? 'Greece is outside the currency: there is no Grexit to decide.' : null),
@@ -827,6 +840,8 @@ export interface EuropeDecision {
   readonly cards: readonly string[]
   /** What the player chose when a country said no. */
   readonly onRefusal?: OnRefusal
+  /** Preview only: the vote passes whatever its draw (`Proposal.forced`). */
+  readonly forced?: boolean
 }
 
 export interface EuropeRun {
@@ -893,6 +908,7 @@ export function proposalsOf(decisions: readonly EuropeDecision[]): {
         ...(stages.length === 0 ? {} : { stages }),
         ...(cards.some((c) => c.parliamentary === true) ? { parliamentary: true } : {}),
         onRefusal: decision.onRefusal ?? 'abandon',
+        ...(decision.forced === true ? { forced: true } : {}),
       })
       continue
     }
@@ -921,6 +937,7 @@ export function proposalsOf(decisions: readonly EuropeDecision[]): {
       optOuts: cards.flatMap((c) => c.optOuts ?? []),
       ...(social === undefined ? {} : { social }),
       onRefusal: decision.onRefusal ?? 'abandon',
+      ...(decision.forced === true ? { forced: true } : {}),
     })
   }
   return { proposals, refusedEuro, refusedEntry, departures, proposalOf, founding, foundingOf, admitAt }
@@ -982,6 +999,16 @@ export interface StopView {
   readonly facts: StoryFacts
 }
 
+function greeceOf(road: EuropeResult): { greeceStrained?: boolean; spreadsHigh?: boolean } {
+  const last = road.outcome.years.at(-1)
+  const gr = last?.members.find((m) => m.id === 'gr' && m.inArea)
+  const inside = (last?.members ?? []).filter((m) => m.inArea && m.id !== 'rest')
+  return {
+    ...(gr === undefined ? {} : { greeceStrained: gr.spread >= 500 || gr.unemployment >= 15 }),
+    ...(inside.length === 0 || last === undefined || last.year < 1999 ? {} : { spreadsHigh: inside.some((m) => m.spread >= 400) }),
+  }
+}
+
 function factsOf(run: EuropeRun, road: EuropeResult, state: PolityState, standing: Architecture): StoryFacts {
   const founding = road.founding?.standing ?? (startOf(run) === 1991 ? HISTORY_1990 : null)
   const signed: Record<string, readonly string[]> = {}
@@ -998,6 +1025,7 @@ function factsOf(run: EuropeRun, road: EuropeResult, state: PolityState, standin
     // An exit is voted at the end of a year and takes effect on 1 January: `exitVoted` holds the new year.
     departed: state.left.map((polity) => ({ polity, year: (state.exitVoted[polity] ?? state.year) - 1 })),
     lastStop: last === undefined ? null : (stopById(last.stop)?.year ?? null),
+    ...greeceOf(road),
   }
 }
 
@@ -1098,7 +1126,9 @@ export function chanceOfPassing(state: PolityState, odds: readonly CountryOdds[]
  * refuses inside a treaty too (QUESTIONS #55, #59).
  */
 export function oddsWith(view: StopView, selected: readonly string[], id: string): number {
-  const ids = selected.includes(id) ? selected : [...selected.filter((s) => s !== 'nothing'), id]
+  // Pressing a card of a "Pick one" replaces its rival, as the key does: the odds are of the package it would make
+  // (tester round 6: once one was picked, every card showed the odds of a package with both).
+  const ids = selected.includes(id) ? selected : toggleCard(view.stop, selected.filter((s) => s !== 'nothing'), id)
   return previewOf(view, ids).passes
 }
 

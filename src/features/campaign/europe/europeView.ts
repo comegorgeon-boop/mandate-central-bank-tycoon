@@ -233,22 +233,26 @@ export function theoryOfEra(
   oneMoneyEarly = false,
   /** The currencies floated from 1979: no band, no 1992–93 crisis either (tester round 5). */
   floated = false,
+  /** Capital moved freely before 1991: without it the band was realigned, never attacked (tester round 6). */
+  capitalFree = true,
 ): Lesson | { readonly id: string; readonly name: string; readonly line: string } | null {
   if (era === 'maastricht') {
     if (oneMoneyEarly) {
       return {
         id: 'triangle',
-        name: 'The incompatible quartet (Padoa-Schioppa)',
+        name: 'Four goals that cannot all hold (Padoa-Schioppa)',
         line: 'Free trade, free capital, fixed rates and national policies cannot last together. Your one money, shared since the 1970s, left no band to attack in 1992–93.',
       }
     }
     return standing.nationalCurrency === 0
       ? {
           id: 'triangle',
-          name: 'The incompatible quartet (Padoa-Schioppa)',
+          name: 'Four goals that cannot all hold (Padoa-Schioppa)',
           line: floated
             ? 'Free trade, free capital, fixed rates and national policies cannot last together. Your currencies floated instead, and one money ended the exchange risk.'
-            : 'Free trade, free capital, fixed rates and national policies cannot last together: 1992–93 proved it, and one money was the way out.',
+            : !capitalFree
+              ? 'Free trade, free capital, fixed rates and national policies cannot last together. Your Europe kept capital controlled, so its band was realigned rather than attacked; one money ended the realignments.'
+              : 'Free trade, free capital, fixed rates and national policies cannot last together: 1992–93 proved it, and one money was the way out.',
         }
       : {
           id: 'triangle',

@@ -2433,6 +2433,12 @@ The doing-nothing arm now stops where its own mandate would have ended, so a wre
 
 **QUESTIONS #63.** On the adviser's road, choices with an effect that shows in the economy went from 33 % to 59 %, and effect screens saying nothing changed from 32 % to 8 %. History's marker is the model fed history's own choices, the same on every seed. That fixes "your Europe" equalling history and the absurd history figures. Cards that do nothing alone are now weighed against the road not taken. The score runs to 2040, so the late stops count. Votes now count members as countries, and those outside the euro no longer vote on it. Not done: the model's own historical road is off (Germany 7–8 % jobless 2018–23, Spain 23–26 %), and re-estimating it waits. Deployed with #62 as **8d2ef3ff**.
 
+## 86. Build Europe after tester round 6: one arm, one sign, a total that adds up (2026-12-09)
+
+**QUESTIONS #64.** Keys, forks and the lines after the vote now weigh a card on the same arm (your other picks without it, history's card in a "Pick one", the road not taken), "if it passes" as a played road whose vote passes unanimously (a preview flag; no game road uses it); a line's word is the score's, and a gap against it is said as its price. Sign agreement key/line 79–81 % → 98–100 %; late keys saying "no change" ~60 % → ~16 %; big adverse gaps warned on the key 0 → 90–100 %.
+
+The final screen takes the total apart stop by stop from history's road (telescoping, exact), names best and worst, eras included; the founding chart draws output per head and says plainly when the model cannot part from history before 1974. Exits, entries and second votes are shown in their year; Skip lands on the last year. 1950 is a treaty. Weak: the student's road is still level with history before 1974 (the model's, now said); the 1999 handover is said, not modelled; the record marker stays the model (no annual series in the repo).
+
 ## 88. Tester round 6, on 8d2ef3ff (2026-12-09) — still far from 9
 
 Four new testers, TESTERS.md verbatim. **Interface 7 / 7 / 6 / 7; able to act 5 / 5 / 4 / 5** (novice, designer, student, strategist). Full reports: `scratchpad/testers/r6/<profile>/REPORT.md`.
@@ -2470,4 +2476,3 @@ Four new testers, TESTERS.md verbatim. **Interface 7 / 7 / 6 / 7; able to act 5 
 - "won sooner";
 - the briefings' true-vs-late contradiction;
 - a tie says "your vote decides".
-
