@@ -92,9 +92,13 @@ function safely<T>(what: string, build: () => T | null): T | null {
 
 export default function ResultPage() {
   const { runId } = useParams()
-  const { finished } = useRun()
+  const { finished, active } = useRun()
 
-  if (finished === null) return <Navigate to="/play/setup" replace />
+  // "Replay the same economy" begins the new run before the route changes, so
+  // this page renders once with no finished run and the new one active: send
+  // it to that run's briefing, not to the setup (tester round 6: the replay
+  // landed on the setup with a fresh seed).
+  if (finished === null) return <Navigate to={active === null ? '/play/setup' : '/play/briefing'} replace />
   if (runId !== finished.runId) {
     return <Navigate to={`/play/result/${finished.runId}`} replace />
   }
@@ -154,6 +158,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
       institution: config.institution,
       difficulty: config.difficulty,
       seed: config.seed,
+      scenario: config.scenario,
     })
     navigate('/play/briefing')
   }

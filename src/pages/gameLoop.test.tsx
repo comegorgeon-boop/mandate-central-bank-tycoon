@@ -156,6 +156,12 @@ describe('the playable loop', () => {
     expect(screen.getByRole('img', { name: /^Unemployment\./ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /^Policy rate\./ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /^Output gap\./ })).toBeInTheDocument()
+
+    // "Replay the same economy" opens the same seed's briefing, not the setup
+    // with a fresh seed (tester round 6 caught it landing on the setup).
+    fireEvent.click(screen.getByRole('button', { name: 'Replay the same economy' }))
+    expect(screen.queryByText('Set up your mandate')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enter the first meeting' })).toBeInTheDocument()
     // Fifteen seconds, not the default five. This renders a whole mandate
     // through React and both halves of it grew: more meetings open the full
     // apparatus now, and the decision screen animates its figures. The
