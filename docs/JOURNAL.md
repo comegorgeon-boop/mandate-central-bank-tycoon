@@ -2432,3 +2432,42 @@ The doing-nothing arm now stops where its own mandate would have ended, so a wre
 ## 85. Round 5 in Build Europe: the record as history's marker, choices weighed against the road not taken, the score to 2040 (2026-12-09)
 
 **QUESTIONS #63.** On the adviser's road, choices with an effect that shows in the economy went from 33 % to 59 %, and effect screens saying nothing changed from 32 % to 8 %. History's marker is the model fed history's own choices, the same on every seed. That fixes "your Europe" equalling history and the absurd history figures. Cards that do nothing alone are now weighed against the road not taken. The score runs to 2040, so the late stops count. Votes now count members as countries, and those outside the euro no longer vote on it. Not done: the model's own historical road is off (Germany 7–8 % jobless 2018–23, Spain 23–26 %), and re-estimating it waits. Deployed with #62 as **8d2ef3ff**.
+
+## 88. Tester round 6, on 8d2ef3ff (2026-12-09) — still far from 9
+
+Four new testers, TESTERS.md verbatim. **Interface 7 / 7 / 6 / 7; able to act 5 / 5 / 4 / 5** (novice, designer, student, strategist). Full reports: `scratchpad/testers/r6/<profile>/REPORT.md`.
+
+**Their words:**
+- Novice: "the pink 'Do it' button plays for you, and better than you. I won my first mandate by pressing one button ten times without understanding anything." Also: "Replay the same economy" gave a new seed.
+- Designer: "Two 'doing nothing's", one near 2 % on the cockpit and 10.9 % on the reveal. Also: "Europe ends where history did" ("Germany 9 % · history 9 %").
+- Student: "my whole policy was worth +81 points out of 3972 against 'doing nothing'… Holding at zero through 2022 scores about the same as the real 450 bp of hikes. For an economics student that is the most damaging thing the game says."
+- Strategist: "Doing nothing would have ended the mandate at meeting 32: not reappointed. That is exactly how mine ended." Also: "I finished out of duty."
+
+**Shared, fixed first:**
+- In the mandate:
+  - the meaning of "doing nothing";
+  - a forecast that solves the game, and is wrong;
+  - moves worth 0.1–0.3 pt;
+  - energy shown "out of your reach" but scored;
+  - a score that rewards slow mandates;
+  - political pressure with no lever, and a reappointment that flips with one meeting left;
+  - "the meeting this mandate will be remembered by" never showing the other way.
+- In Build Europe:
+  - your Europe equal to history;
+  - previews that contradict results;
+  - a final total smaller than one of its parts, which hides the worst choice;
+  - late cards that move nothing;
+  - unwarned large effects;
+  - the 1999 model switch erasing earlier effects;
+  - bundle odds that collapse unexplained.
+
+**Best moments:** the dial; Europe's votes and the "Rejected" stamp; Britain in 1957 weighing on everything after it; the EMS mini-game; the "with you / doing nothing" preview, as an idea.
+
+**Fixed on the spot:**
+- replay keeps its seed;
+- "Do it + discount window";
+- "you came out ahead";
+- "won sooner";
+- the briefings' true-vs-late contradiction;
+- a tie says "your vote decides".
+
