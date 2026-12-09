@@ -1481,6 +1481,9 @@ function RunScreen({
 }) {
   const [still] = useState(() => prefersReducedMotion())
   const [year, setYear] = useState(still ? to : from)
+  // The player can stop the clock: the years moved on while they read (tester round 7). Stepping by hand
+  // takes over from the clock too.
+  const [paused, setPaused] = useState(false)
   const done = useRef(onDone)
   useEffect(() => {
     done.current = onDone
@@ -1551,11 +1554,15 @@ function RunScreen({
   if (road.final.left.some((id) => (road.final.exitVoted[id] ?? 0) - 1 === year)) hold = Math.max(hold, 3000)
   if (year >= to) hold = Math.max(hold, LAST_MS)
   useEffect(() => {
-    if (still) return
+    if (still || paused) return
     const id = setTimeout(() => (year >= to ? done.current() : setYear((y) => y + 1)), hold)
     return () => clearTimeout(id)
-  }, [year, to, hold, still])
-  const step = (): void => (year >= to ? done.current() : setYear((y) => Math.min(to, y + 1)))
+  }, [year, to, hold, still, paused])
+  const step = (): void => {
+    setPaused(true)
+    if (year >= to) done.current()
+    else setYear((y) => Math.min(to, y + 1))
+  }
   // Skip lands on the last year, with every note of the years skipped on it (tester round 6: a second
   // vote in 1987 and Denmark's exit in 1988 were never seen by a player who skipped to the next stop).
   const skip = (): void => (still || year >= to ? done.current() : setYear(to))
@@ -1740,6 +1747,11 @@ function RunScreen({
           </div>
         )}
         <div className="eu-stage-keys">
+          {!still && year < to && (
+            <button type="button" data-pause onClick={() => setPaused((p) => !p)} className="in-key" aria-pressed={paused}>
+              {paused ? 'Play' : 'Pause'}
+            </button>
+          )}
           {!still && year < to && (
             <button type="button" data-next-year onClick={step} className="in-key">
               Next year
