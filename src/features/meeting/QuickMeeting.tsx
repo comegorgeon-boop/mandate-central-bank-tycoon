@@ -1033,7 +1033,7 @@ export function EnergyLine({
     <div className="in-hazard" role="note">
       <p data-energy-line="" className="in-hazard-text">
         Energy {energy > 0 ? 'adds' : 'takes off'} <b className="tabular-nums">{fmt(Math.abs(energy))} pt</b>
-        : out of your reach, not scored
+        : not yours, not scored
       </p>
     </div>
   )
