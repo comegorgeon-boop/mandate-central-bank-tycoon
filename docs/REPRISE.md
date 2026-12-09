@@ -25,19 +25,24 @@ The plan, in order (JOURNAL 79 for what is done):
 5. **Tester rounds** by `docs/TESTERS.md` (four fresh profiles, marks defined in advance, exact words in JOURNAL) until every tester gives 9/10 on the interface AND on agency. Run the first after 2 and 3.
 6. **Friday's page** (thirty seconds): what changed, the variants to compare, the decisions waiting.
 
-- **Live: 29eae1e6** (main 7c21bda): tester round 6's fix wave.
-  - What it holds: Build Europe #64 (JOURNAL 86), the mandate #65 (JOURNAL 87), and the on-the-spot fixes (JOURNAL 88).
+- **Live: bffe5781** (main e8fac72): tester round 7's fix wave and the on-the-spot fixes (JOURNAL 89).
+  - What it holds:
+    - the mandate model, #66 (JOURNAL 90): the anchor answers the player; the forecast is the expected path and says what moved it; one measure everywhere; promises judged once;
+    - Build Europe, #67 (JOURNAL 91): one arithmetic from the key to the final screen; stakes, not verdicts, on medium; forks that differ; texts for the Europe built.
   - Finish line green; offline clean against the site.
-  - **Round 6 (JOURNAL 88): interface 7/7/6/7, able to act 5/5/4/5.**
-  - **Now: tester round 7** with four new testers (two at a time), reports in `scratchpad/testers/r7/`. Subagents cannot write REPORT.md: save their final message by hand.
-  - **Friday's page: PUBLISHED** at https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449, version 1796811990-3a21; file `scratchpad/friday/index.html`). Republish after the next deploy: update the live version and "What changed".
-  - **Round 7 done (JOURNAL 89): interface 6/6/6/6, able to act 5/5/4/4.** The one root: core barely answers the rate; the forecast jumps from meeting to meeting.
-  - **Running:** the mandate model fix (#66, JOURNAL 90) and the Build Europe fix (#67, JOURNAL 91), in worktrees.
-  - **On the branch, not deployed:** chart scale and band, NaN, tie row, adviser line, easy brief, early-win arithmetic, Europe pause.
-  - **Open for the player:** see Friday's page — the theme; easy's goal with or without energy (#65); the score's new credits (#65); Volcker, where doing nothing beats disinflation; the record as Europe's history marker (#64); human testers.
+  - **Round 7 (JOURNAL 89): interface 6/6/6/6, able to act 5/5/4/4.**
+  - **Now: tester round 8** with four new testers (two at a time), reports in `scratchpad/testers/r8/`. Subagents cannot write REPORT.md: save their final message by hand.
+  - **Friday's page:** https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449; file `scratchpad/friday/index.html`). Republish after each deploy or round.
+  - **Open for the player:** listed on Friday's page.
+    - the theme;
+    - energy in or out of the score (#65, #66 — the student objects that the Fed and ECB target headline);
+    - the score's new credits;
+    - Volcker;
+    - the record as Europe's marker;
+    - human testers.
   - **Leftovers:**
-    - #65: repeated press questions; "Backs your decision" on opposite answers; interval dates; ECB vote counting camps; the charts fold still showing headline inflation.
-    - #64: Britain voting at Rome in 1957; a referendum Britain stays through; new 2024 cards; effects not carried past 1999.
+    - #66: the press ("Backs your decision" on opposite answers, "gone soft"); cut-off texts; the empty desktop fed/hard "Two years out" panel; the tutor's call "further"; Volcker; ECB 2021–23 calibration; ecb/hard forecast stability; the do-nothing spiral on fragile seeds.
+    - #67: package keys read "worse" when built card by card; the adviser's advice vs its score; Britain's entry without a vote; annual record series; card screens possibly slow on phone.
 - **Deployed 60ece0ba** (JOURNAL 77, QUESTIONS #56): Build Europe step 3's social and industrial options. Step 3 left: calibration from 1950 (the two misses of #50 stay documented, not bent), the explanations chain, finish. Check the SOCX figures of #56 against a source when online research is allowed.
 - **Earlier, deployed 895992de (main 55ea520 + font fix):** the judges' fix round, the effect's verdict naming what moved, Build Europe's final screen at 8 figures, every font face loaded at start-up. Full finish line green; offline: 0 requests after load on the live site (JOURNAL 74, 75).
 - **Before/after page** (republished after the judges' round, the player notified): https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (slug 81fe6558-a65e-4d25-9222-2c7e60899d48, version 1796665699-72e0, files in `scratchpad/beforeafter/`).
