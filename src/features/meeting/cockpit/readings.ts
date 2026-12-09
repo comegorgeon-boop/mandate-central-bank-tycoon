@@ -167,9 +167,12 @@ export function holdShiftLine(session: RunSession): string | null {
   if (Math.abs(total) < 0.25) return null
   const news = total - shift.move
   const event = session.majorEvent?.title ?? session.minorEvents[0]?.title ?? null
-  const yours = Math.abs(shift.move) >= 0.05 ? `your move ${fmt(shift.move, { sign: true })}` : null
+  // In words, not figures: the lane above already prints both hold figures,
+  // and the phone default screen has a budget of 13 (QUESTIONS #66).
+  const moved = Math.abs(shift.move) >= 0.05
   // The decision carries it: say so, and nothing else.
-  if (yours !== null && Math.abs(shift.move) >= Math.abs(news)) return `If you hold: ${fmt(total, { sign: true })} since last meeting, ${yours}`
+  if (moved && Math.abs(shift.move) >= Math.abs(news)) return `If you hold: ${total > 0 ? 'up' : 'down'} since last meeting, mostly your last move`
   const cause = event !== null ? event.charAt(0).toLowerCase() + event.slice(1) : (news > 0 ? 'the economy ran hotter than expected' : 'the economy ran cooler than expected')
-  return `If you hold: ${fmt(total, { sign: true })} since last meeting, ${cause}${yours === null ? '' : ` (${yours})`}`
+  const yours = !moved ? '' : Math.sign(shift.move) === Math.sign(total) ? ', and your last move' : ', against your last move'
+  return `If you hold: ${total > 0 ? 'up' : 'down'} since last meeting, ${cause}${yours}`
 }

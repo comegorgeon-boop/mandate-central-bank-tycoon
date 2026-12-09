@@ -1012,7 +1012,7 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
             <p className="min-w-0 text-xs text-ink-soft" data-nothing-figure="">
               {nothing === undefined
                 ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than if you had never moved the rate`
-                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %, its rate left at ${fmt(nothing.rate, { decimals: 2 })} %`}
+                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %, its rate never moved`}
             </p>
           </>
         ) : (
@@ -1079,7 +1079,9 @@ export function AnchorLine({ session, counterfactual = null }: { readonly sessio
   const survey = anchor.uncertainty > 0
   const armAnchor = counterfactual?.nothing?.anchor
   const nothingAnchor =
-    !survey && armAnchor !== undefined && Math.round(armAnchor) !== Math.round(anchor.value) ? Math.round(armAnchor) : null
+    !survey && armAnchor !== undefined && Math.round(armAnchor) !== Math.round(anchor.value)
+      ? (armAnchor < anchor.value ? 'lower' : 'higher')
+      : null
   return (
     <p data-anchor-line={word} className="in-plate px-3 py-1.5 text-sm text-ink">
       {/* Named for what it measures (test round 3: "the anchor" was never explained). */}
@@ -1090,7 +1092,7 @@ export function AnchorLine({ session, counterfactual = null }: { readonly sessio
           (QUESTIONS #66, tester round 7: "show the anchor reacting to my
           decisions"); the gloss until then. */}
       {nothingAnchor !== null ? (
-        <span className="text-ink-soft" data-anchor-nothing="">· doing nothing {nothingAnchor} %</span>
+        <span className="text-ink-soft" data-anchor-nothing="">· doing nothing: {nothingAnchor}</span>
       ) : (
         <span className="text-ink-soft">: people who expect inflation back on target</span>
       )}

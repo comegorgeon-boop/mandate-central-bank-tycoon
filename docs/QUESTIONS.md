@@ -2548,3 +2548,126 @@ Two causes flattened the moves; neither was a coefficient.
 - Interval dates are not taken from the scenario calendar.
 - The "first rise in eleven years" dispatch can repeat after rises.
 - The ECB vote still counts camps, not the 25-member Council.
+
+
+## 66. Tester round 7, Mandate mode: the anchor answers the player, a hold forecast that moves only when something moved it, doing nothing checkable, one figure per quantity (APPLIED — each part reversible)
+
+Round 7 scored the interface 6/6/6/6 and "able to act" 5/5/4/4. The testers were the strategist (fed/medium 39EV-Z2EQ) and the student (ecb/medium X42U-74DW, AFY5-KTNK). They said:
+- core "barely answers the rate";
+- the hold projection jumps 3–5 pt;
+- doing nothing "grows like a counter".
+
+This entry is a modelling investigation first. Every change below has a mechanism or a source, and says how to reverse it.
+
+**1. Does core answer the rate? Measured, not assumed.**
+
+Tool: `npx tsx src/simulation/dev/policyResponse.ts 20`. The engine only, no events, a sustained +100 or +200 bp from meeting 1, Δ against hold.
+
+| bucket | +100: core @4 / @8 / @16 | +100: u @4 / @8 / @16 | +200: core @16 |
+|---|---|---|---|
+| fed/easy | −0.18 / −0.58 / −1.36 | +0.14 / +0.50 / +1.11 | −2.66 |
+| medium, fragile anchor | −0.18 / −0.62 / −1.56 | +0.15 / +0.53 / +1.15 | about −3.1 |
+| hard | −0.01 / −0.08 / −0.44 | — / — / +0.28 | — |
+
+- **Standard estimates.** A sustained 100 bp lowers inflation by about 0.2–0.5 pt and raises unemployment by about 0.2–0.5 pt over 1–2 years. Sources:
+  - Ramey (2016), "Macroeconomic Shocks and Their Propagation", *Handbook of Macroeconomics* vol. 2: the survey of VAR and narrative estimates;
+  - Brayton, Laubach & Reifschneider (2014), "The FRB/US Model: A Tool for Macroeconomic Policy Analysis", FEDS Notes. The model's simulated funds-rate responses sit in that range.
+- **Easy and medium are 3–4 times the standard values, by design:** the ×2 effect gain (#54) and the ×3 tempo. Hard is standard. **Transmission is not the cause**, and no coefficient was touched.
+- **What holds core up.** Tool: `npx tsx src/simulation/dev/coreHold.ts fed/medium:39EV-Z2EQ staff`.
+  - All three tester seeds have a fragile anchor: fragility 2.53, 2.38 and 2.42, on a range of 0.05–3.0.
+  - Under hold, core drifts +2.9 pt in 16 meetings. Almost all of it comes through one-year expectations (eS − 2 = +2.5).
+  - So a hike buys "not rising", and on screen that reads as "nothing happens".
+- **Why the anchor did not answer.** On 39EV the anchor's independence term sat at −0.41 for 25 meetings, with pressure at 100.
+  - It was driven by the *prices* term of pressure. That term is headline, which is energy.
+  - This is the energy → expectations loop that #62 closed, reopened through politics.
+  - It cancelled the credit a firm player earns (resolve), so the player's hikes could not move the anchor.
+
+**2. D1: only pressure for easier money threatens the anchor** (`engine/dynamics.ts`, `easingShare`).
+- **The change.** The independence penalty is now scaled by the share of pressure that asks for easier money: calm, jobs, credit, trust, protection.
+- **Why.** Pressure *about high prices* is a demand to tighten, and markets do not read it as a threat to independence. Sources:
+  - Binder (2021), "Political Pressure on Central Banks", *JMCB*: pressure is overwhelmingly for easier policy, and that is what threatens credibility;
+  - Bianchi, Gómez-Cram, Kind & Kung (2023), "Threats to central bank independence: High-frequency identification with Twitter", *JME*: pressure for cuts moves expected rates down and expected inflation up.
+- **Effect.** The response table is almost unchanged, because the mechanism is not transmission. The anchor now answers the player: on 39EV, the lean rule keeps it near 0.5, while hold lets it fall to 0.1.
+- *Reverse:* set `easingShare = 1` in `dynamics.ts`. The `guidanceValue` test then needs its strict inequality back.
+
+**3. The hold projection is the expected path, not one draw of the weather** (`advanceExpectedState`, `policy/projection.ts`).
+- **Cause.** `projectPath` ran `advanceTrueState` with the live PRNG. Each meeting's "if you hold" was one random future, so it jumped with the draw.
+- **The change.** The projection now runs the same engine with a quiet generator: every gaussian returns its mean. The handover credit uses it too, so "no new shock" is literal.
+- **Stability.** Tool: `dev/projectionStability.ts`. Mean |Δ hold16 − own move| on meetings with no event, old → new:
+
+  | bucket | old | new |
+  |---|---|---|
+  | fed/easy | 0.22 | 0.16 |
+  | ecb/easy | 0.20 | 0.16 |
+  | fed/medium | 0.72 | 0.23 |
+  | ecb/medium | 0.57 | 0.28 |
+  | fed/hard | 0.70 | 0.27 |
+  | ecb/hard | 0.53 | 0.45 |
+  | 39EV, staff rule | 2.40 | 0.80 |
+
+- **A hike followed by a higher hold figure.** fed/medium: 16 → 9, and all 9 are now attributed to news on screen. ecb/medium: 12 → 4, all news.
+- **Saying what moved it.** `holdShiftLine` prints, for example, "If you hold: up since last meeting, the economy ran hotter than expected, against your last move". The line uses words, not figures: the lane above it already prints both hold figures, and the phone screen has a budget of 13.
+  - The decision's own share is the previous package's effect at the shifted horizon.
+  - The rest is the news, named after the event when there was one.
+  - Nothing under 0.25 pt is printed.
+- **The forecast band** (`config/forecastBand.ts`) was re-measured against the expected path, on 16 seeds. The p68 miss now carries the weather that the projection no longer draws.
+- *Reverse:* import `advanceTrueState` again in `projection.ts` and `banked.ts`, and remove `holdShiftLine` from `QuickMeeting.tsx`.
+
+**4. Doing nothing, checkable.**
+- The do-nothing arm spirals because its real rate goes negative while expectations climb. That is the model's own result, not a counter.
+- It is now shown with its causes:
+  - the recap reads "inflation without energy against doing nothing: 4.7 %, its rate never moved";
+  - the belief line reads "· doing nothing: lower", which compares its anchor. It uses words because the anchor figure and the rate pushed the phone screen to 14–16 figures.
+- *Reverse:* `withNothing` in `counterfactualLine.ts`.
+
+**5. One measure, one forecast, one number.**
+- The room's fans, the mandate chart and the instrument-effect panel now read *inflation without energy* (core), the scored series, through `projectionOf`. Before, some read headline from a separate `livingFan`.
+- The recap and the reaction panel print the gap of the printed figures (`printedFigure`).
+- *Reverse:* the fans in `PolicyDeskPanel.tsx`, and `MANDATE_SERIES` in `instrumentEffect.ts`.
+
+**6. What policy buys.** Tool: `dev/whatPolicyBuys.ts`, 8 seeds, banked score, before → after.
+
+| bucket | doing nothing | sensible | other |
+|---|---|---|---|
+| fed/medium | 3733 → 3376 | 13366 → 13542 | hawk 8657 → 9673 |
+| ecb/medium | 1579 → 1595 | 12589 → 12488 | — |
+| fed/easy | 3718 → 3732 | 5980 (unchanged) | — |
+| Transitory ECB | 4512 → 4732 | 5408 → 5437 | — |
+| Volcker | 1446 → 1459 | 1130 → 1157 | — |
+
+- On fed/medium, the gap between sensible and doing nothing went 9633 → 10166.
+- Volcker still pays doing nothing more than the sensible rule. This weakness is unchanged; see #65.
+- `orderOnly` gives 40/40 and 40/40 on easy, identical to before.
+
+**7. The rest of the round's mandate list.**
+- **"Do it" with an open "Your call" card** scrolls to the card and reads "Do it: answer the call first". It no longer commits.
+- **"None chosen yet"** shows only when nothing is chosen.
+- **The promise ledger.**
+  - A step toward a published path no longer counts as a promise kept. It used to be counted at each step and again at maturity, so one promise was credited two or three times.
+  - A promise is now judged once, when it comes due.
+  - The meeting it comes due says what was promised and where the rate is.
+  - The offer says "in N meetings", not "a year out".
+  - *Reverse:* the `else keptPromises += 1` in `applyPolicyPackage.ts`, and `tempo.ts`.
+- **The confirm screen** lists the answer to the government's or the legislature's demand. If there is none, it says that silence counts as resisting, at a discount.
+- **The decisive banner** says it is this meeting's *rate decision*, and what the report will compare.
+- **The newswire.** A repeated story says "the second time this mandate". The political-crisis story no longer talks of replacing the bank's leadership; it questions independence, so "Nobody can remove you" stands.
+- **The shock panel** says in words what the shock does now ("unwinding: its push on prices fades").
+- **The committee.** The panel is now "The advisers": schools of thought, not voters. The ECB vote line is worded in camps, not "Outvoted 1–3".
+- **The floor.** "below its floor of −0.5 %" replaces "below zero". "A point lower" is not offered when it would take the rate below the floor.
+- **The result page.**
+  - The largest gap is named with its gist, not the third copy of the paragraph.
+  - "Engine v…" is gone.
+  - Plurals are written out.
+  - Rate-path promises and the dated inflation pledge are told apart.
+  - On phone, the action bar no longer sticks over the chart.
+- **Energy.** Still out of the score (#65), and every mandate surface now names the scored series "inflation without energy".
+  - *The student's objection, noted:* "The ECB and the Fed target headline." This is true: the ECB's target is HICP, and the Fed's is headline PCE.
+  - The game scores core because the rate cannot remove an energy shock, and #65 showed that scoring headline punished the player for the weather.
+  - Making the score headline again is one switch (#65, section 4), with that cost.
+
+**Not done:**
+- the press: "Backs your decision" after opposite answers, and a repeated "gone soft";
+- cut-off texts beyond the shock title;
+- the empty "Two years out" panel on desktop Fed hard;
+- the tutor's "further";
+- the Volcker and ECB 2021–23 calibration, as in #65.

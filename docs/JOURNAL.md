@@ -2480,3 +2480,10 @@ Four new testers, TESTERS.md verbatim. **Interface 7 / 7 / 6 / 7; able to act 5 
 - "won sooner";
 - the briefings' true-vs-late contradiction;
 - a tie says "your vote decides".
+
+
+## 90. Round 7 in a mandate: the anchor answers the player, a hold forecast that holds still (2026-12-09)
+
+Core did answer the rate: easy and medium move 3–4 times the standard 0.2–0.5 pt per 100 bp, and hard moves the standard amount. What the testers saw was a fragile anchor drifting +2.9 pt under hold, and pressure *about prices* draining the anchor through the independence term. Now only pressure for easier money threatens the anchor (Binder 2021; Bianchi et al. 2023).
+The hold forecast was one random draw of the weather. It is now the expected path: jumps at meetings with no event fell from 0.72 to 0.23 pt on fed/medium, and the screen says what moved it and what doing nothing does with its rate. Promises are now counted once.
+Still to do: the press, cut-off texts, and the empty desktop panel on hard (QUESTIONS #66).
