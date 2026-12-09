@@ -982,7 +982,8 @@ function CardsScreen({
       <section className="in-plate in-plate--deck eu-deck" aria-label="The reforms on the table">
         {difficulty === 'easy' && !onlyNothing && (
           <p data-adviser-line className="eu-adviser">
-            The adviser: <b>{advisedNames.length === 0 ? 'propose nothing.' : `sign ${advisedNames.length > 1 ? `${advisedNames.slice(0, -1).join(', ')} and ${advisedNames.at(-1)}` : advisedNames[0]}.`}</b>
+            {/* The cards' own names, quoted: "sign propose nothing" read as broken English (tester round 7). */}
+            The adviser: <b>{advisedNames.length === 0 ? 'propose nothing.' : `pick ${advisedNames.map((name) => `“${name}”`).join(advisedNames.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')}.`}</b>
           </p>
         )}
         {/* Said once, where the odds are: a vote is a draw on them, so a long shot can pass and a safe bet fail. */}
