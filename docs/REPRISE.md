@@ -30,7 +30,10 @@ The plan, in order (JOURNAL 79 for what is done):
   - Finish line green; offline clean against the site.
   - **Round 6 (JOURNAL 88): interface 7/7/6/7, able to act 5/5/4/5.**
   - **Now: tester round 7** with four new testers (two at a time), reports in `scratchpad/testers/r7/`. Subagents cannot write REPORT.md: save their final message by hand.
-  - **Friday's page:** drafted in `scratchpad/friday/index.html`. Fill in VERSION and round 7's marks, then publish it (an artifact) and notify the player.
+  - **Friday's page: PUBLISHED** at https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449, version 1796811990-3a21; file `scratchpad/friday/index.html`). Republish after the next deploy: update the live version and "What changed".
+  - **Round 7 done (JOURNAL 89): interface 6/6/6/6, able to act 5/5/4/4.** The one root: core barely answers the rate; the forecast jumps from meeting to meeting.
+  - **Running:** the mandate model fix (#66, JOURNAL 90) and the Build Europe fix (#67, JOURNAL 91), in worktrees.
+  - **On the branch, not deployed:** chart scale and band, NaN, tie row, adviser line, easy brief, early-win arithmetic, Europe pause.
   - **Open for the player:** see Friday's page — the theme; easy's goal with or without energy (#65); the score's new credits (#65); Volcker, where doing nothing beats disinflation; the record as Europe's history marker (#64); human testers.
   - **Leftovers:**
     - #65: repeated press questions; "Backs your decision" on opposite answers; interval dates; ECB vote counting camps; the charts fold still showing headline inflation.
