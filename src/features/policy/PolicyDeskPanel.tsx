@@ -11,7 +11,6 @@ import {
   fanReference,
   goldFloorAt,
   inflationTargetFor,
-  livingFan,
   politicalDemand,
   goldLabel,
   rateInstrumentLabel,
@@ -32,7 +31,9 @@ import {
   type PolicyPackage,
   type PolicyValidation,
   type RunSession,
+  type LivingFan,
 } from '../../simulation/index.ts'
+import { projectionOf, ratePackage, STEP, type Path } from '../meeting/cockpit/readings.ts'
 import { BalanceSheetPanel } from './BalanceSheetPanel.tsx'
 import { DebatePanel } from './DebatePanel.tsx'
 import { DemandPanel } from './DemandPanel.tsx'
@@ -218,30 +219,41 @@ export function PolicyDeskPanel({
   // from what the player can see — the staff's own fan, the documented lag
   // kernel, the IS curve's own sensitivity — so it is not privileged
   // information and is not gated by the information ladder.
+  // One forecast with the desk (QUESTIONS #66): the room drew the staff's
+  // published fan of headline inflation over eight meetings, the desk the
+  // engine's two-year path of inflation without energy, and the two could
+  // point opposite ways at one meeting (tester round 7: "4.5 → 3.5 in 8
+  // meetings" beside "5.7 % = if you hold"). Both now draw `projectionOf`:
+  // the same paths, the same usual miss, the same measure.
   const fans = useMemo(() => {
     const objective = inflationTargetFor(session.state.config)
-    return (['headline_inflation', 'unemployment'] as const)
-      .map((seriesId) => {
-        const published = session.observation.forecasts.find(
-          (entry) => entry.seriesId === seriesId,
-        )
-        // A missing release means no fan: the chart is built on what was
-        // published, and a mode that published nothing this meeting has
-        // nothing to redraw.
-        const now = session.observation.indicators[seriesId]?.value ?? null
-        if (published === undefined) return null
-        const reference = fanReference(seriesId, institution, objective)
-        return livingFan(published, {
-          basisPoints: move,
-          difficulty,
-          institution,
-          now,
-          reference: reference.value,
-          referenceLabel: reference.label,
-        })
-      })
-      .filter((fan): fan is NonNullable<typeof fan> => fan !== null)
-  }, [session.observation, session.state.config, move, difficulty, institution])
+    const core = session.observation.indicators.core_inflation?.value ?? null
+    const jobs = session.observation.indicators.unemployment?.value ?? null
+    if (core === null || jobs === null) return []
+    const projection = projectionOf(session, ratePackage(move), { inflation: core, jobs })
+    if (projection === null) return []
+    const fanOf = (path: Path, seriesId: 'core_inflation' | 'unemployment', label: string, now: number): LivingFan => {
+      const reference = fanReference(seriesId === 'core_inflation' ? 'headline_inflation' : 'unemployment', institution, objective)
+      return {
+        seriesId,
+        label,
+        now,
+        // The usual miss is the 68th percentile: one standard error either
+        // side, so the 10th–90th band is 1.28 of it, the 30th–70th 0.52.
+        bands: path.withYou.slice(1).map((moved, i) => {
+          const sd = path.band[i + 1] ?? 0
+          return { horizonMeetings: (i + 1) * STEP, held: path.without[i + 1]!, moved, p10: moved - 1.28 * sd, p30: moved - 0.52 * sd, p70: moved + 0.52 * sd, p90: moved + 1.28 * sd }
+        }),
+        reference: reference.value,
+        referenceLabel: reference.label,
+        basisPoints: move,
+      }
+    }
+    return [
+      fanOf(projection.inflation, 'core_inflation', 'Inflation without energy', core),
+      fanOf(projection.jobs, 'unemployment', 'Unemployment', jobs),
+    ]
+  }, [session, move, institution])
 
   if (instrument === undefined || range === null) {
     return <p className="text-ink-soft">The policy rate instrument is unavailable.</p>
@@ -390,6 +402,21 @@ export function PolicyDeskPanel({
               </div>
             )
           })}
+          {/* The answer to the government or the legislature, on the package
+              it rides with (QUESTIONS #66): the hearing's choice was missing
+              from this screen (tester round 7). */}
+          {demand !== null && (
+            <div className="flex flex-col gap-1 py-2" data-review-demand="">
+              <dt className="text-ink-soft">{demand.title}</dt>
+              <dd className="text-ink">
+                {demandAnswer === null
+                  ? `Not answered: silence counts as ${demand.resistLabel.charAt(0).toLowerCase() + demand.resistLabel.slice(1)}, at a discount.`
+                  : demandAnswer === 'yield'
+                    ? demand.yieldLabel
+                    : demand.resistLabel}
+              </dd>
+            </div>
+          )}
           <div className="flex flex-col gap-1 py-2">
             <dt className="text-ink-soft">The statement</dt>
             <dd className="italic text-ink">

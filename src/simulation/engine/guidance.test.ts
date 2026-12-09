@@ -216,9 +216,11 @@ describe('the promise ledger: talk is an advance, not a gift', () => {
     expect(state.guidance.brokenPromises).toBe(0)
   })
 
-  it('each delivered step toward the announced path earns credit', () => {
+  it('a step toward the announced path is neither broken nor yet kept', () => {
+    // QUESTIONS #66: steps were each counted as a promise kept and the promise
+    // again at maturity, so one promise was credited two or three times.
     const state = play('ledger-deliver', [pkg(0, 100), pkg(50, null), pkg(50, null)])
-    expect(state.guidance.keptPromises).toBe(2)
+    expect(state.guidance.keptPromises).toBe(0)
     expect(state.guidance.brokenPromises).toBe(0)
   })
 
@@ -245,7 +247,7 @@ describe('the promise ledger: talk is an advance, not a gift', () => {
   it('stepping down after delivering the path is a promise kept, not broken', () => {
     const state = play('ledger-arrived', [pkg(0, 50), pkg(50, null), pkg(0, 0, 'weak_bias')])
     expect(state.guidance.brokenPromises).toBe(0)
-    expect(state.guidance.keptPromises).toBeGreaterThanOrEqual(2)
+    expect(state.guidance.keptPromises).toBe(1)
   })
 
   it('an undelivered promise comes due at the horizon and expires', () => {

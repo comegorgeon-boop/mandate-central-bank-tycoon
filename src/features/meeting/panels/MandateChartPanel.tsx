@@ -38,16 +38,19 @@ import { TrendChart, readings } from '../../../components/TrendChart.tsx'
  */
 const SWATCH: Readonly<Record<string, string>> = {
   headline_inflation: 'rm-chart-swatch rm-chart-swatch--infl',
+  core_inflation: 'rm-chart-swatch rm-chart-swatch--infl',
   unemployment: 'rm-chart-swatch rm-chart-swatch--jobs',
   policy_rate: 'rm-chart-swatch rm-chart-swatch--rate',
 }
 const INK: Readonly<Record<string, string>> = {
   headline_inflation: 'text-infl-ink',
+  core_inflation: 'text-infl-ink',
   unemployment: 'text-jobs-ink',
   policy_rate: 'text-ink',
 }
 const CHART: Readonly<Record<string, string>> = {
   headline_inflation: 'rm-chart--infl',
+  core_inflation: 'rm-chart--infl',
   unemployment: 'rm-chart--jobs',
   policy_rate: 'rm-chart--rate',
 }
@@ -71,8 +74,12 @@ function seriesFor(
 ): readonly Series[] {
   return [
     {
-      id: 'headline_inflation',
-      label: 'Inflation',
+      // The measure the mandate is scored on (QUESTIONS #65, #66): the room
+      // printed headline "7.00 % — 5.00 pp above the objective" beside a desk
+      // scoring inflation without energy at 3.5 (tester round 7). Headline
+      // where a mandate publishes no core.
+      id: observation.indicators.core_inflation === undefined ? 'headline_inflation' : 'core_inflation',
+      label: observation.indicators.core_inflation === undefined ? 'Inflation' : 'Inflation without energy',
       // The mandate's own objective, not the institution's. A historical
       // mandate may have been run to a different one — 1929-33 to a stable
       // price level — and a dashed line at 2 % would be the chart arguing with

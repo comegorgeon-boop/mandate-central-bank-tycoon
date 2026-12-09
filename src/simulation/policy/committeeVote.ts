@@ -113,6 +113,7 @@ function statementFor(preferred: number, chair: number): string {
 export function committeeVote(
   views: readonly CommitteeView[],
   chairMove: number,
+  institution: 'fed' | 'ecb' = 'fed',
 ): CommitteeVote {
   if (views.length === 0) {
     return {
@@ -150,8 +151,24 @@ export function committeeVote(
     against,
     unanimous: against === 0,
     credibilityCost,
-    headline: headlineFor(inFavour, against),
+    headline: institution === 'ecb' ? councilHeadline(ballots.length - against, against) : headlineFor(inFavour, against),
   }
+}
+
+/**
+ * The Governing Council in words (QUESTIONS #66). The engine reads the
+ * Council as camps, not as its 25+ members, and the President's own vote is
+ * one of many: "Outvoted 1-3: the decision stands on the chair's authority
+ * alone" and "4-0" were a Fed committee's arithmetic, and the Council decides
+ * by majority (tester round 7). So the line counts camps, and says what a
+ * camp against costs here rather than claiming a vote the game does not hold.
+ */
+function councilHeadline(withYou: number, against: number): string | null {
+  const total = withYou + against
+  if (against === 0) return 'Every camp of the Governing Council backs the decision.'
+  if (against < withYou) return `${withYou} of the Council's ${total} camps back the decision; ${against === 1 ? 'one dissents' : `${against} dissent`}.`
+  if (against === withYou) return `The Council's camps are split ${withYou}–${against}: the decision goes out with half the Council against it.`
+  return `${against} of the Council's ${total} camps oppose the decision. A real Council would vote it down; here it goes out, and the opposition is on the record.`
 }
 
 function headlineFor(inFavour: number, against: number): string | null {

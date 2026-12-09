@@ -57,7 +57,7 @@ const WATCHED: readonly SeriesId[] = ['market_expected_rate', 'long_rate']
 
 /** Plain names, for the one screen a newcomer meets between every meeting. */
 const PLAIN: Readonly<Partial<Record<SeriesId, string>>> = {
-  market_expected_rate: 'Where markets expect your rate',
+  market_expected_rate: 'Where markets expect your rate in a year',
   long_rate: 'Long-term borrowing rate',
 }
 
@@ -69,12 +69,12 @@ const PLAIN: Readonly<Partial<Record<SeriesId, string>>> = {
 const MEANS: Readonly<Partial<Record<SeriesId, Record<-1 | 0 | 1, string>>>> = {
   market_expected_rate: {
     1: 'Markets now expect a higher rate.',
-    0: 'Markets expect the same rate.',
+    0: 'Markets expect about the same rate.',
     [-1]: 'Markets now expect a lower rate.',
   },
   long_rate: {
     1: 'Loans and mortgages get dearer.',
-    0: 'Loans and mortgages cost the same.',
+    0: 'Loans and mortgages cost about the same.',
     [-1]: 'Loans and mortgages get cheaper.',
   },
 }
@@ -123,7 +123,10 @@ function Reading({
           {percent && <span className="bt-reading-unit">pt</span>}
         </span>
       )}
-      <p className="bt-reading-word">{MEANS[seriesId]?.[heading] ?? ''}</p>
+      {/* The words wait for a tenth of a point (QUESTIONS #66): "−0.01 pt ·
+          Loans and mortgages get cheaper" the day after a +100 bp rise read
+          as the game contradicting itself (tester round 7). */}
+      <p className="bt-reading-word">{MEANS[seriesId]?.[change !== null && Math.abs(change) < 0.1 ? 0 : heading] ?? ''}</p>
     </div>
   )
 }

@@ -258,7 +258,7 @@ export function readBulletin(
       headline: 'The economy has started shrinking',
       readings: boardReadings(state, now, before),
       meaning:
-        'Growth has gone below zero. This is the reading the board calls a ' +
+        `Growth has gone below its floor of ${GUARD_FLOOR.toFixed(1).replace('-', '−')} %. This is the reading the board calls a ` +
         'guard rather than a target: nobody asks you to maximise it, and ' +
         'breaking it is how a mandate that hit its objectives is still judged ' +
         'to have failed. Tightening into this makes it worse before it makes ' +

@@ -1,7 +1,7 @@
 import { Navigate, useParams } from 'react-router-dom'
 import { useRun } from '../features/game/runContext.ts'
 import { readAttribution } from '../features/game/counterfactualRun.ts'
-import { counterfactualLine, endedLine } from '../features/meeting/counterfactualLine.ts'
+import { counterfactualLine, endedLine, withNothing } from '../features/meeting/counterfactualLine.ts'
 import { MeetingScreen } from '../features/meeting/MeetingScreen.tsx'
 
 /**
@@ -33,9 +33,12 @@ export default function MeetingPage() {
       ? null
       : active.nothing.ended !== null
         ? endedLine(active.nothing.ended)
-        : counterfactualLine(
-          readAttribution(active.session, active.arms),
-          active.session.state.meetingIndex,
+        : withNothing(
+          counterfactualLine(
+            readAttribution(active.session, active.arms),
+            active.session.state.meetingIndex,
+          ),
+          active.arms.everything,
         )
 
   // Keying on the meeting index resets the panel and the desk selection at

@@ -1,5 +1,5 @@
 import type { RunSession } from '../replay/replayRun.ts'
-import { THRESHOLDS } from '../config/thresholds.ts'
+import { THRESHOLDS, GUIDANCE_DELIVERY_TOLERANCE } from '../config/thresholds.ts'
 import { promiseHorizon } from '../config/promiseHorizon.ts'
 import { politicalDemand } from '../politics/demands.ts'
 import { inflationTargetFor, scenarioOf } from '../scenarios/scenarios.ts'
@@ -208,7 +208,18 @@ export function readTempo(session: RunSession): TempoReading {
     guidance.issuedAtMeeting >= 0 &&
     index - guidance.issuedAtMeeting === promiseHorizon(state.config.difficulty) - 1
   ) {
-    return { tempo: 'full', because: 'Published guidance comes due.' }
+    // What was promised and where the rate stands, so the meeting can be
+    // decided on it (QUESTIONS #66: "Published guidance comes due." with no
+    // detail, tester round 7).
+    const promised = guidance.impliedRatePath
+    const rate = state.stance.targetRate
+    const off = rate - promised
+    return {
+      tempo: 'full',
+      because:
+        `Your published path comes due: you said about ${promised.toFixed(2)} %, the rate is ${rate.toFixed(2)} %. ` +
+        (Math.abs(off) <= GUIDANCE_DELIVERY_TOLERANCE ? 'Holding within half a point of it keeps the promise.' : `Ending within half a point of it keeps the promise; ${off > 0 ? 'a cut' : 'a rise'} gets there.`),
+    }
   }
 
   return { tempo: 'quick', because: null }

@@ -55,15 +55,16 @@ export function DecisiveBanner({ session }: { readonly session: RunSession }) {
         {isTheMeeting ? 'The meeting' : 'Ahead'}
       </p>
       <p className="mt-1 text-sm font-semibold">
+        {/* Says what the decision is (QUESTIONS #66): "the one this mandate
+            will be remembered by" never said which decision (tester round 7). */}
         {isTheMeeting
-          ? 'This is the one this mandate will be remembered by.'
-          : 'The next meeting is the one this mandate will be remembered by.'}
+          ? 'This meeting’s rate decision is the one this mandate will be remembered by.'
+          : 'The next meeting’s rate decision is the one this mandate will be remembered by.'}
       </p>
       <p className={`mt-1 text-xs ${soft}`}>
         {isTheMeeting
-          ? 'Everything is on the table and the room is open. Whatever you do ' +
-            `here, the report after a meeting will show, within ${DECISIVE_SHOWN_AT} meetings, what the other way would have ` +
-            'produced.'
+          ? `Whatever rate you set, within ${DECISIVE_SHOWN_AT} meetings the report shows where the other way ` +
+            'would have put inflation without energy: holding, if you move; the move markets priced, if you hold.'
           : 'Nothing is being predicted about the economy. The committee ' +
             'simply has a decision in front of it, and it has known for some ' +
             'time which one.'}

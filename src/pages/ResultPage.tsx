@@ -344,7 +344,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
                   {score.priceStabilityGate < 1 &&
                     `, with a price-stability gate of ×${score.priceStabilityGate.toFixed(2)}`}
                   {score.conductGate < 1 && `, with a steadiness gate of ×${score.conductGate.toFixed(2)}`}
-                  . Engine v{score.simulationVersion}.
+                  .
                 </p>
               </div>
             </details>

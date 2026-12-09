@@ -2,6 +2,7 @@ import {
   FROZEN_LABEL,
   type FrozenSet,
   type SeriesAttribution,
+  type SimulationState,
 } from '../../simulation/index.ts'
 
 /**
@@ -47,6 +48,13 @@ export interface CounterfactualLine {
    */
   readonly nothingEnded?: { readonly meeting: number; readonly label: string }
   /**
+   * Where doing nothing stands today, so the claim can be checked (QUESTIONS
+   * #66): its rate (the one found at meeting 1), its belief in the target and
+   * its real rate. "8.9 pt lower" grew like a counter while the screen's
+   * inflation sat still (tester round 7), with nothing on screen saying why.
+   */
+  readonly nothing?: { readonly rate: number; readonly anchor: number; readonly realRate: number; readonly core: number }
+  /**
    * The recap in one figure (BRIEF 2d): the difference your decisions have
    * made to the series they moved most, and what that series is. Null when
    * nothing has arrived — the recap then says so in words, because "the lag"
@@ -61,6 +69,16 @@ export interface CounterfactualLine {
     readonly actual: number
     readonly counterfactual: number
   } | null
+}
+
+/** The line with doing nothing's own figures beside it (QUESTIONS #66). */
+export function withNothing(line: CounterfactualLine | null, arm: SimulationState | undefined): CounterfactualLine | null {
+  if (line === null || arm === undefined) return line
+  const l = arm.latent
+  return {
+    ...line,
+    nothing: { rate: l.policyRate, anchor: l.anchoring * 100, realRate: l.policyRate - l.expectedInflationShort, core: l.inflationCore },
+  }
 }
 
 /** The line once doing nothing would already have ended the mandate (#62). */

@@ -202,6 +202,9 @@ export interface HoldShift {
   readonly move: number
   /** Everything else: what happened since (shocks, events) and the window moving on a meeting. */
   readonly news: number
+  /** Where the series stood at each meeting, as the engine read it (index 0 of each path). */
+  readonly startBefore: number
+  readonly startNow: number
 }
 
 /**
@@ -231,5 +234,5 @@ export function holdForecastShift(
   const heldThen = then.holding[horizon + 1]
   if (before === undefined || now === undefined || withMove === undefined || heldThen === undefined) return null
   const move = withMove - heldThen
-  return { before, now, move, news: now - before - move }
+  return { before, now, move, news: now - before - move, startBefore: then.holding[0] ?? before, startNow: nowPath.holding[0] ?? now }
 }
