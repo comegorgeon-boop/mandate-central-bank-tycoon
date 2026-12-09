@@ -161,7 +161,7 @@ export function MeetingScreen({
   // board shows, in figures. Published readings only.
   //
   // On easy the mandate ends on its own goal (`scoring/tutorialGoal.ts`),
-  // read on inflation *with* energy, so that goal is the line. It used to
+  // read on inflation without energy since #65 (it was headline), so that goal is the line. It used to
   // show "inflation without energy at 2.0 %" while the ending waited on
   // headline under 3.0 %: a tester read 4.0 on the gauge, 4.8 in the room and
   // "4.78 · target below 3.00" in the goal panel, and could not tell which
@@ -169,7 +169,7 @@ export function MeetingScreen({
   const ending = tutorialProgress(session.state)
   const goal =
     ending !== null
-      ? `inflation with energy under ${ending.inflationBelow.toFixed(1)} %` +
+      ? `inflation without energy under ${ending.inflationBelow.toFixed(1)} %` +
         (hasArrived('employment', session.state.config, session.state.meetingIndex)
           ? `, unemployment under ${ending.unemploymentBelow.toFixed(1)} %`
           : '')
@@ -702,6 +702,7 @@ export function MeetingScreen({
                     observation={session.observation}
                     outcome={session.outcome}
                     institution={config.institution}
+                    historical={config.scenario !== null}
                   />
                 </div>
               )}
@@ -940,6 +941,7 @@ export function MeetingScreen({
                     observation={session.observation}
                     outcome={session.outcome}
                     institution={config.institution}
+                    historical={config.scenario !== null}
                   />
                 </div>
               )}

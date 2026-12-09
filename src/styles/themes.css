@@ -602,7 +602,7 @@ html[data-theme] .rs-hero.rs-hero--bad { background: var(--color-sheet); }
 html[data-theme] .rs-hero.rs-hero--good { box-shadow: inset 0 4px 0 var(--color-led-good); }
 html[data-theme] .rs-hero.rs-hero--watch { box-shadow: inset 0 4px 0 var(--color-led-watch); }
 html[data-theme] .rs-hero.rs-hero--bad { box-shadow: inset 0 4px 0 var(--color-led-bad); }
-html[data-theme] :is(.eu-stamp, .eu-revote-stamp) { color: var(--theme-on-lamp); }
+html[data-theme] :is(.eu-stamp, .eu-revote-stamp, .in-hearing-stamp) { color: var(--theme-on-lamp); }
 
 /* Bars by country. */
 html[data-theme] .eu-bar-fill { border-width: 0; border-radius: 2px; }

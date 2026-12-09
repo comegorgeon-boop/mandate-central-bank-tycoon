@@ -126,7 +126,7 @@ function rollout(
   // inside the bars and weighing jobs, which are sticky, a little more.
   const latent = current.state.latent
   const distance =
-    Math.max(0, latent.inflationHeadline - (goal.inflationBelow - 0.4)) ** 2 +
+    Math.max(0, latent.inflationCore - (goal.inflationBelow - 0.4)) ** 2 +
     (1.4 * Math.max(0, latent.unemployment - (goal.unemploymentBelow - 0.4))) ** 2 +
     Math.max(0, 70 - latent.credibility) ** 2 / 100
   return { value: 1_000 + distance, reached: null }

@@ -29,6 +29,7 @@ import {
   WAGES,
 } from '../config/model.ts'
 import { INSTRUMENT_EFFECTS } from '../config/instruments.ts'
+import { calmOf, pressureTarget, pressureTerms } from '../politics/pressure.ts'
 import { EFFECT_GAIN } from '../config/amplification.ts'
 import { FINANCIAL_CONDITIONS } from '../config/model.ts'
 import { RESERVE_TARGETING } from '../config/model.ts'
@@ -769,39 +770,24 @@ export function advanceSubstep(
   // player succeeding, which is the state the complaint described: "the
   // economy was going well, I set reasonable rates, I clicked hold eight
   // times."
-  const near = (distance: number, scale: number): number =>
-    Math.max(0, 1 - Math.abs(distance) / scale)
-  const calm =
-    0.4 * near(latent.inflationHeadline - target, 2.0) +
-    0.3 * near(unemploymentGap(latent), 1.5) +
-    0.2 * near(latent.bankingStress - BANKING.base, 22) +
-    0.1 * near(latent.marketVolatility - VOLATILITY.base, 18)
+  // Shared with the cockpit, which names the largest cause (QUESTIONS #65).
+  const calm = calmOf(latent, target)
   next.fragility = Math.max(
     0,
     Math.min(100, latent.fragility + fr.build * calm * dt),
   )
 
   const pol = INSTITUTIONAL.politicalPressure
-  const politicalTarget =
-    pol.base +
-    // The political economy of success, which this model had backwards. A
-    // government leans hardest on a central bank when there is *no* crisis to
-    // justify the cost of credit: unemployment is low, inflation is at target,
-    // and the only visible thing the bank is doing is keeping borrowing
-    // expensive. Pressure that only rose with trouble made the quiet mandates
-    // quiet in a second way, and it is not how the record reads either — 1972
-    // was a boom.
-    pol.complacency * calm +
-    pol.unemployment * Math.max(0, unemploymentGap(latent)) +
-    pol.policyRate *
-      Math.max(
-        0,
-        latent.policyRate - latent.inflationHeadline - pol.realRateTolerance,
-      ) +
-    pol.publicTrust * Math.max(0, 60 - latent.publicTrust) +
-    pol.inflation * Math.max(0, latent.inflationHeadline - target) +
-    INSTRUMENT_EFFECTS.transmissionProtection.politicalCost *
-      stance.transmissionProtection
+  // The political economy of success, which this model had backwards. A
+  // government leans hardest on a central bank when there is *no* crisis to
+  // justify the cost of credit: unemployment is low, inflation is at target,
+  // and the only visible thing the bank is doing is keeping borrowing
+  // expensive. Pressure that only rose with trouble made the quiet mandates
+  // quiet in a second way, and it is not how the record reads either — 1972
+  // was a boom. The terms, and their order, live in `politics/pressure.ts`.
+  const politicalTarget = pressureTarget(
+    pressureTerms(latent, target, stance.transmissionProtection, calm),
+  )
   next.politicalPressure =
     latent.politicalPressure +
     pol.adjustment *

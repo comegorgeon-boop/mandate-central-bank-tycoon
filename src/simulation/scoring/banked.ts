@@ -6,6 +6,9 @@ import { inflationTargetFor } from '../scenarios/scenarios.ts'
 import { STRESS_PENALTY_FLOOR } from '../config/scoring.ts'
 import { unemploymentGap } from '../engine/indices.ts'
 import { hasArrived } from '../opening/opening.ts'
+import { tutorialProgress } from './tutorialGoal.ts'
+import { applyPolicyPackage } from '../engine/applyPolicyPackage.ts'
+import { advanceTrueState } from '../engine/advanceTrueState.ts'
 import type { RunConfig } from '../types/core.ts'
 
 /**
@@ -190,6 +193,87 @@ export function bankLedger(state: SimulationState): readonly MeetingBank[] {
   return out
 }
 
+/**
+ * What a mandate that finished is still owed (QUESTIONS #65). Two cases.
+ *
+ * **An early win** (`kind: 'term'`). Easy ends when its goal is held, not on
+ * a clock, and banking only the meetings served paid a slow repair more than
+ * a fast one: a ten-meeting win banked 1,606 and a twenty-two-meeting one
+ * 4,067, "personal best"; a chair who never repaired the economy banked more
+ * than the tutor (measured, 40 seeds: doing nothing 3,392, the tutor 1,918).
+ * A win now hands the rest of the term over at the rate of the meeting it
+ * ended on: the meetings left to the cap, each paid what the closing meeting
+ * banked. A faster repair keeps more meetings at a good rate; a slower one has
+ * spent them in the ditch.
+ *
+ * **A mandate served to its end** (`kind: 'handover'`): a historical period
+ * run to its last meeting, or a career to its horizon. A rate move builds for
+ * one to two years (the briefing says so), so the last year of decisions had
+ * barely landed when the score stopped counting: on the ECB's 2021–23, the
+ * real path of hikes banked 3,951 against 3,891 for holding at zero through
+ * 10 % inflation (tester round 6), while a year on, with no new shock and the
+ * rates left where they stood, inflation without energy sits near 1.8 % on
+ * the one and 3.6 % on the other. The year after the end is banked by the
+ * same rule as every meeting: `HANDOVER_MEETINGS`, each meeting held, no new
+ * shock, as the cockpit's projection runs it. A mandate that was ended early
+ * (dismissed, a crisis, a lost hearing) hands over nothing: it was not yours
+ * to finish.
+ */
+export interface TermCredit {
+  readonly kind: 'term' | 'handover'
+  /** Meetings credited. */
+  readonly meetings: number
+  /** What each was paid on average. */
+  readonly each: number
+  /** The total credited, unrounded. */
+  readonly points: number
+}
+
+/** The year after a finished mandate, banked: the cockpit's own horizon of a year. */
+export const HANDOVER_MEETINGS = 8
+
+const HOLD = { actions: [], communication: null } as const
+
+/** Whether a mandate was served to its scheduled end (not a tutorial, not ended early). */
+export function servedToEnd(state: SimulationState): boolean {
+  return tutorialProgress(state) === null && state.meetingIndex >= state.config.meetingCount
+}
+
+/** The hand-over year of a state: each meeting held, no new shock. */
+export function handoverCredit(state: SimulationState): TermCredit | null {
+  const target = inflationTargetFor(state.config)
+  let current = state
+  let points = 0
+  let meetings = 0
+  for (let step = 0; step < HANDOVER_MEETINGS; step += 1) {
+    const applied = applyPolicyPackage(current, HOLD)
+    if (!applied.ok) break
+    current = advanceTrueState(applied.state)
+    const { quality } = meetingQuality(
+      { meetingIndex: current.meetingIndex, timeYears: current.timeYears, latent: current.latent, members: current.members },
+      state.config.institution,
+      target,
+    )
+    points += BANKED.meetingPoints * quality
+    meetings += 1
+  }
+  return meetings === 0 ? null : { kind: 'handover', meetings, each: points / meetings, points }
+}
+
+export function termCredit(state: SimulationState): TermCredit | null {
+  if (servedToEnd(state)) return handoverCredit(state)
+  const progress = tutorialProgress(state)
+  if (progress === null || !progress.passed) return null
+  return creditFor(bankLedger(state), progress.maxMeetings - state.meetingIndex)
+}
+
+/** The rest of a term at the rate of a ledger's last meeting. */
+export function creditFor(ledger: readonly MeetingBank[], meetings: number): TermCredit | null {
+  const last = ledger.at(-1)
+  if (last === undefined || meetings <= 0) return null
+  return { kind: 'term', meetings, each: last.points, points: meetings * last.points }
+}
+
 export interface BankedTotal {
   /** The banked total, rounded. Can be negative. */
   readonly total: number
@@ -199,6 +283,8 @@ export interface BankedTotal {
   readonly perMeeting: number
   /** The ledger itself. */
   readonly ledger: readonly MeetingBank[]
+  /** The rest of the term after an early win, included in `total`. */
+  readonly credit: TermCredit | null
 }
 
 /**
@@ -212,11 +298,14 @@ export interface BankedTotal {
  */
 export function bankedTotal(state: SimulationState): BankedTotal {
   const ledger = bankLedger(state)
-  const total = ledger.length === 0 ? 0 : ledger[ledger.length - 1].running
+  const served = ledger.length === 0 ? 0 : ledger[ledger.length - 1].running
+  const credit = termCredit(state)
   return {
-    total: Math.round(total),
+    total: Math.round(served + (credit?.points ?? 0)),
     meetings: ledger.length,
-    perMeeting: ledger.length === 0 ? 0 : Math.round(total / ledger.length),
+    // The rate of the meetings served: the credit is not a meeting played.
+    perMeeting: ledger.length === 0 ? 0 : Math.round(served / ledger.length),
     ledger,
+    credit,
   }
 }

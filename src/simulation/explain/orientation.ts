@@ -128,10 +128,15 @@ export function orientation(config: RunConfig): readonly OrientationPoint[] {
       title: 'What your instrument does, and when',
       body:
         'You set one interest rate. It reaches borrowing, spending and then ' +
-        `prices — but not today: a change made now lands hardest about ${lag} ` +
-        `${lag === 1 ? 'meeting' : 'meetings'} from now. You are not setting today’s inflation. You are ` +
-        'setting the inflation of several meetings’ time, and the last few ' +
-        'decisions are still arriving while you make this one.',
+        // "Lands hardest about 1 meeting from now" was the kernel's peak, and
+        // read against "your −25 at meeting 4 is landing now" at meeting 15
+        // as two stories (tester round 6). What the engine does: a held move
+        // starts on prices within the kernel's peak and keeps building while
+        // it is held, about two years for most of it (#65).
+        `prices — but not today: a change made now starts reaching them about ${lag} ` +
+        `${lag === 1 ? 'meeting' : 'meetings'} from now and keeps building for as long as it is held. ` +
+        'You are not setting today’s inflation; ' +
+        'old decisions are still arriving while you make this one.',
     },
     {
       title: 'How it ends',

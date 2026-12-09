@@ -20,6 +20,8 @@ import {
   decisiveFork,
   hearingOutlook,
   councilStrain,
+  hearingName,
+  hearingWord,
   type CommunicationChoice,
   type DecisiveFork,
   type ForkOptionId,
@@ -53,6 +55,7 @@ import {
   Knob,
   Lane,
   LaneLegend,
+  BandKey,
   Meter,
   Roll,
   TrendArrow,
@@ -339,7 +342,7 @@ export function QuickMeeting({
   const previous: Partial<Record<ReadingId, number>> =
     before === null ? {} : { inflation: before.inflationCore, unemployment: before.unemployment, growth: before.realGrowth }
 
-  /* ── The projection: eight meetings, with you and doing nothing. ── */
+  /* ── The projection: two years, with you and if you hold (#65). ── */
   const figures = projectsInFigures(session) && has('tradeoff')
   const now = useMemo(() => ({ inflation: seen.inflationCore, jobs: seen.unemployment }), [seen.inflationCore, seen.unemployment])
   const projection = useMemo(
@@ -363,8 +366,9 @@ export function QuickMeeting({
 
   /* ── Reserves. ── */
   const vote = likelyVote(session, move)
-  const credibility = session.observation.indicators.credibility_index?.value ?? null
-  const trust = session.observation.indicators.public_approval?.value ?? null
+  // The last published figure when this meeting has none: the gauges came and went between meetings (tester round 6, #65).
+  const credibility = session.observation.indicators.credibility_index?.value ?? session.previousObservation?.indicators.credibility_index?.value ?? null
+  const trust = session.observation.indicators.public_approval?.value ?? session.previousObservation?.indicators.public_approval?.value ?? null
   // What ends a mandate, before it ends it (#62): the hearing's bar against
   // credibility, the pressure that raises it, and the Council's strain.
   const hearing = hearingOutlook(session.state)
@@ -401,7 +405,7 @@ export function QuickMeeting({
     return { low: z.low, high: z.high ?? z.low }
   }
   const deskFrom = arrivalOf('desk', config) + 1
-  // When your path is doing nothing's all the way (a hold), say so once for
+  // When your path is the hold's all the way (a hold), say so once for
   // the whole plate: dots sitting in their rings read as "no policy" otherwise.
   const sameAsNothing = projection !== null && samePath(projection.inflation) && (!has('employment') || samePath(projection.jobs))
   // The yellow tick sits at the exact priced move, between the knob's 25 bp
@@ -430,7 +434,7 @@ export function QuickMeeting({
               <VitalPlate key={reading.id} reading={reading} before={previous[reading.id]} />
             ))}
           </div>
-          <EnergyLine seen={seen} total={getDifficulty(session.state.config.difficulty).tutorialGoal !== null} />
+          <EnergyLine seen={seen} />
         </div>
 
         {/* The detail: what is happening, by topic. Under the tools on a phone. */}
@@ -470,6 +474,7 @@ export function QuickMeeting({
           <div className="in-plate overflow-hidden">
             <TopicTabs
               observation={session.observation}
+              last={session.previousObservation}
               extra={
                 getDifficulty(config.difficulty).showsShockEvidence
                   ? {
@@ -493,7 +498,7 @@ export function QuickMeeting({
         <div className="ck-col ck-col--b">
         {/* ── 2. The projection ── */}
         {has('tradeoff') && (
-          <section className="in-plate in-plate--screws ck-proj" aria-label={`${HORIZON_TITLE}, with you and doing nothing`} data-tradeoff="">
+          <section className="in-plate in-plate--screws ck-proj" aria-label={`${HORIZON_TITLE}, with you and if you hold`} data-tradeoff="">
             <div className="ck-proj-head">
               <h2 className="ck-proj-title">{HORIZON_TITLE}</h2>
               {projection !== null && (sameAsNothing ? <SameLegend /> : <LaneLegend />)}
@@ -571,21 +576,36 @@ export function QuickMeeting({
             {trust !== null && (
               <Meter name="Public trust" value={trust} colour={reserveColour(trust)} read={<Reading figure={String(Math.round(trust))} word={reserveWord(trust)} />} />
             )}
-            {hearing !== null && credibility !== null && (
-              <Meter
-                name={hearing.meetingsLeft <= 1 ? 'Hearing next' : 'Reappointment'}
-                value={credibility}
-                colour={credibility >= hearing.bar ? 'var(--color-led-good)' : 'var(--color-led-bad)'}
-                read={<Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={credibility >= hearing.bar ? 'clears the bar' : 'below the bar'} />}
-              />
-            )}
+            {hearing !== null && credibility !== null && (() => {
+              // Words that warn before the last meeting (#65): "clears
+              // narrowly", "on the edge", and "Hearing soon" eight meetings
+              // out, rather than "clears the bar" until the flip.
+              const said = hearingWord(credibility, hearing.bar)
+              return (
+                <Meter
+                  name={hearingName(hearing.meetingsLeft)}
+                  value={credibility}
+                  colour={said.state === 'good' ? 'var(--color-led-good)' : said.state === 'watch' ? 'var(--color-led-watch)' : 'var(--color-led-bad)'}
+                  read={<Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={said.word} />}
+                />
+              )
+            })()}
             {hearing !== null && (
-              <Meter
-                name="Political pressure"
-                value={hearing.pressure}
-                colour={hearing.pressure < 30 ? 'var(--color-led-good)' : hearing.pressure < 70 ? 'var(--color-led-watch)' : 'var(--color-led-bad)'}
-                read={<Reading figure={String(Math.round(hearing.pressure))} word={pressureWord(hearing.pressure)} />}
-              />
+              <details className="ck-committee" data-pressure="">
+                <summary>
+                  <Meter
+                    name="Political pressure"
+                    value={hearing.pressure}
+                    colour={hearing.pressure < 30 ? 'var(--color-led-good)' : hearing.pressure < 70 ? 'var(--color-led-watch)' : 'var(--color-led-bad)'}
+                    // The word is what drives it once it counts (#65): a bare
+                    // "rising" for twenty-five meetings named no cause.
+                    read={<Reading figure={String(Math.round(hearing.pressure))} word={hearing.pressure >= 30 && hearing.driver !== null ? `${pressureWord(hearing.pressure)}: ${hearing.driver.word}` : pressureWord(hearing.pressure)} />}
+                  />
+                </summary>
+                <p className="ck-pressure-why" data-pressure-why="">
+                  {hearing.driver === null ? 'Nothing much is raising it.' : `Raised most by ${hearing.driver.word}. Eases with: ${hearing.driver.eases.charAt(0).toLowerCase()}${hearing.driver.eases.slice(1)}`} It raises the credibility the hearing asks for.
+                </p>
+              </details>
             )}
             {council !== null && council.held > 0 && (
               <Meter
@@ -611,7 +631,16 @@ export function QuickMeeting({
             onClick={() => setSheet((open) => !open)}
           >
             {sheet ? 'Fewer tools' : 'More tools'}{' '}
-            <b>{armedLabel !== null || extras.count > 0 ? `${counted((armedLabel !== null ? 1 : 0) + extras.count, 'armed', 'armed').replace(/ armed$/, '')} armed` : 'rate only'}</b>
+            {/* What is armed now, else what still stands from before (#65):
+                "rate only" beside a swap-lines key on screen, and over a
+                window left open since a fork (tester round 6). */}
+            <b>
+              {armedLabel !== null || extras.count > 0
+                ? `${counted((armedLabel !== null ? 1 : 0) + extras.count, 'armed', 'armed').replace(/ armed$/, '')} armed`
+                : standingTools(session) > 0
+                  ? `${counted(standingTools(session), 'on', 'on').replace(/ on$/, '')} on from before`
+                  : 'none armed'}
+            </b>
           </button>
 
           <div className="ck-rate" data-guide="rate">
@@ -641,13 +670,17 @@ export function QuickMeeting({
                 <span className="ck-rate-expect" data-expected={expected}>
                   <span className="ck-expect-tick" aria-hidden="true" />
                   markets expect <b className="tabular-nums">{priced === 0 ? 'a hold' : `${fmt(priced ?? 0, { decimals: 0, sign: true })} bp`}</b>
+                  {/* Said when they price more than one meeting can move (#65):
+                      four presses of + stayed at +75 with no word beside
+                      "markets expect +150 bp" (tester round 6). */}
+                  {priced !== null && (priced > range.max || priced < minBp) && <span> · more than a meeting can move</span>}
                 </span>
               )}
               <span className="ck-steppers">
-                <button type="button" className="in-key" aria-label={`Lower by ${range.increment} basis points`} onClick={() => turn(Math.max(minBp, move - range.increment))}>
+                <button type="button" className="in-key" disabled={move <= minBp} aria-label={move <= minBp ? 'The largest cut allowed at a meeting' : `Lower by ${range.increment} basis points`} onClick={() => turn(Math.max(minBp, move - range.increment))}>
                   −
                 </button>
-                <button type="button" className="in-key" aria-label={`Raise by ${range.increment} basis points`} onClick={() => turn(Math.min(range.max, move + range.increment))}>
+                <button type="button" className="in-key" disabled={move >= range.max} aria-label={move >= range.max ? 'The largest rise allowed at a meeting' : `Raise by ${range.increment} basis points`} onClick={() => turn(Math.min(range.max, move + range.increment))}>
                   +
                 </button>
               </span>
@@ -807,9 +840,15 @@ export function QuickMeeting({
   )
 }
 
-/** Your path and doing nothing's, the same at every step. */
+/** Crisis tools still standing from earlier meetings: the window, swap lines, bond buying, lending, protection. */
+function standingTools(session: RunSession): number {
+  const s = session.state.stance
+  return [s.discountWindowLevel, s.swapLinesLevel, s.assetPurchasePace, s.targetedRefinancing, s.transmissionProtection].filter((level) => (level ?? 0) > 0).length
+}
+
+/** Your path and the hold's, printing the same at every step. */
 function samePath(path: Path): boolean {
-  return path.withYou.every((value, i) => Math.abs(value - (path.without[i] ?? value)) < 0.05)
+  return path.withYou.every((value, i) => fmt(value) === fmt(path.without[i] ?? value))
 }
 
 /** The legend when you hold: one glyph, your dot in its ring, for the whole path. */
@@ -820,8 +859,9 @@ function SameLegend() {
         <span className="ck-key-same" aria-hidden="true">
           <span className="in-key-you" />
         </span>
-        with you = doing nothing, all the way
+        with you = if you hold
       </span>
+      <BandKey />
     </span>
   )
 }
@@ -886,13 +926,20 @@ function LaneRow({
   readonly scale: Scale
   readonly zone: { readonly low: number; readonly high: number }
 }) {
-  const end = path.withYou[HORIZON]!
-  const delta = end - path.without[HORIZON]!
-  const same = Math.abs(delta) < 0.05
+  const end = path.withYou.at(-1)!
+  const held = path.without.at(-1)!
+  // The gap between the two figures as printed: "1.8 % = doing nothing" beside
+  // a hold that had printed 1.7 compared unrounded values (tester round 6).
+  const delta = Number(fmt(end)) - Number(fmt(held))
+  const same = fmt(end) === fmt(held)
+  // Toward the objective or away, said in words: the same pink badge read as
+  // alarm on "+0.5" unemployment moving toward its target (tester round 6).
+  const objective = (zone.low + zone.high) / 2
+  const closer = Math.abs(Number(fmt(end)) - objective) < Math.abs(Number(fmt(held)) - objective)
   return (
     <div className={kind === 'infl' ? 'ck-lane-row ck-lane-row--infl' : 'ck-lane-row ck-lane-row--jobs'}>
       <span className="ck-lane-name">{name}</span>
-      <Lane withYou={path.withYou} without={path.without} min={scale.min} max={scale.max} low={zone.low} high={zone.high} />
+      <Lane withYou={path.withYou} without={path.without} band={path.band} min={scale.min} max={scale.max} low={zone.low} high={zone.high} />
       <div className="ck-lane-read">
         <span>
           <span className="in-num ck-lane-big">
@@ -900,15 +947,15 @@ function LaneRow({
           </span>
           <span className="ck-vital-unit"> %</span>
         </span>
-        {/* Against doing nothing, said: "+0.6 by you" on an unemployment
+        {/* Against holding, said: "+0.6 by you" on an unemployment
             line drawn going down read as "you raised it" from where it is
             now (naive tester, round 4). The figure is the gap to the ring;
             its reference sits under it, since the column is too narrow for
             both on one line. */}
         <span className={same ? 'ck-delta ck-delta--none' : 'ck-delta'}>
-          <Roll text={same ? '= doing nothing' : fmt(delta, { sign: true })} />
+          <Roll text={same ? '= if you hold' : fmt(delta, { sign: true })} />
         </span>
-        {!same && <span className="ck-delta ck-delta--none">vs doing nothing</span>}
+        {!same && <span className="ck-delta ck-delta--none">vs holding · {closer ? 'closer' : 'further'}</span>}
       </div>
     </div>
   )
@@ -937,7 +984,7 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
               {fmt(figure.value, { sign: true })} {figure.unit}
             </span>
             <p className="min-w-0 text-xs text-ink-soft">
-              {figure.series} {figure.value > 0 ? 'higher' : 'lower'} than if you had done nothing
+              {figure.series} {figure.value > 0 ? 'higher' : 'lower'} than if you had never moved the rate
             </p>
           </>
         ) : (
@@ -974,30 +1021,19 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
  */
 export function EnergyLine({
   seen,
-  total = false,
 }: {
   readonly seen: { readonly inflationHeadline: number; readonly inflationCore: number }
-  /**
-   * Also print inflation with energy. On easy the ending reads that figure
-   * (`scoring/tutorialGoal.ts`) and the goal line names it, so the screen
-   * that states the goal shows the number it is judged on (round-4 tester:
-   * "which inflation counts?").
-   */
-  readonly total?: boolean
 }) {
+  // Neither the score, nor easy's ending, nor any gauge reads energy (QUESTIONS
+  // #65): the line says so. On easy it used to print inflation with energy
+  // too, because the ending read it; the ending reads the gauge now.
   const energy = seen.inflationHeadline - seen.inflationCore
   if (!Number.isFinite(energy) || Math.abs(energy) < 0.5) return null
   return (
     <div className="in-hazard" role="note">
       <p data-energy-line="" className="in-hazard-text">
         Energy {energy > 0 ? 'adds' : 'takes off'} <b className="tabular-nums">{fmt(Math.abs(energy))} pt</b>
-        {total && (
-          <>
-            {' '}
-            (<b className="tabular-nums">{fmt(seen.inflationHeadline)} %</b> with energy)
-          </>
-        )}
-        : out of your reach
+        : out of your reach, not scored
       </p>
     </div>
   )
@@ -1094,7 +1130,7 @@ function ForkKeys({
   return (
     <div className="ck-fork" role="radiogroup" aria-label={`Your answer to: ${fork.event}`} data-fork-keys="">
       <span className="ck-fork-title">
-        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.
+        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now. None chosen: tools stay as they are.
       </span>
       {fork.options.map((option) => (
         <button

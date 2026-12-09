@@ -2433,6 +2433,10 @@ The doing-nothing arm now stops where its own mandate would have ended, so a wre
 
 **QUESTIONS #63.** On the adviser's road, choices with an effect that shows in the economy went from 33 % to 59 %, and effect screens saying nothing changed from 32 % to 8 %. History's marker is the model fed history's own choices, the same on every seed. That fixes "your Europe" equalling history and the absurd history figures. Cards that do nothing alone are now weighed against the road not taken. The score runs to 2040, so the late stops count. Votes now count members as countries, and those outside the euro no longer vote on it. Not done: the model's own historical road is off (Germany 7–8 % jobless 2018–23, Spain 23–26 %), and re-estimating it waits. Deployed with #62 as **8d2ef3ff**.
 
+## 87. Round 6 in a mandate: one "doing nothing", a forecast that can miss, a finished mandate owed its last year (2026-12-09)
+
+**QUESTIONS #65.** "Doing nothing" means the rate you found, never moved; the cockpit's ring is now "if you hold", and no comparison can print "+0.0". Easy's win credits the rest of the term, and a period served to its end banks the year its last decisions land in: the tutor went from 1,918 to 5,980 against doing nothing's 3,718, ECB 2021–23 history from 3,995 to 5,459 against 4,512. Energy is out of the score as it is out of reach. The projection runs two years with its usual miss drawn. Pressure names its cause, and the decisive meeting's comparison now arrives. Volcker still pays doing nothing more, and ECB 2021–23 is miscalibrated (headline 12 % against 10.6 %); both are said, not forced.
+
 ## 88. Tester round 6, on 8d2ef3ff (2026-12-09) — still far from 9
 
 Four new testers, TESTERS.md verbatim. **Interface 7 / 7 / 6 / 7; able to act 5 / 5 / 4 / 5** (novice, designer, student, strategist). Full reports: `scratchpad/testers/r6/<profile>/REPORT.md`.

@@ -186,11 +186,11 @@ export function buildTheStandard(
       endedAs: replaySession.outcome.label,
       meetings: replaySession.state.meetingIndex,
       finalInflation:
-        replaySession.state.history.at(-1)?.latent.inflationHeadline ?? 0,
+        replaySession.state.history.at(-1)?.latent.inflationCore ?? 0,
       peakUnemployment: peak(replaySession.state.history),
     },
     yours: {
-      finalInflation: session.state.history.at(-1)?.latent.inflationHeadline ?? 0,
+      finalInflation: session.state.history.at(-1)?.latent.inflationCore ?? 0,
       peakUnemployment: peak(session.state.history),
     },
   }

@@ -1,4 +1,5 @@
 import { decisiveMeetingOf, type RunSession } from '../../simulation/index.ts'
+import { DECISIVE_SHOWN_AT } from '../game/moveLedger.ts'
 
 /**
  * The meeting the mandate is remembered by, announced before it arrives.
@@ -61,7 +62,7 @@ export function DecisiveBanner({ session }: { readonly session: RunSession }) {
       <p className={`mt-1 text-xs ${soft}`}>
         {isTheMeeting
           ? 'Everything is on the table and the room is open. Whatever you do ' +
-            'here, you will be shown afterwards what the other way would have ' +
+            `here, the report after a meeting will show, within ${DECISIVE_SHOWN_AT} meetings, what the other way would have ` +
             'produced.'
           : 'Nothing is being predicted about the economy. The committee ' +
             'simply has a decision in front of it, and it has known for some ' +

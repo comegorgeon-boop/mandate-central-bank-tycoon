@@ -1,6 +1,9 @@
 import {
   advanceArm,
   bankLedger,
+  creditFor,
+  handoverCredit,
+  termCredit,
   isMajorEvent,
   isScheduledMajor,
   startRun,
@@ -182,8 +185,18 @@ export function buildAgainstNothing(session: RunSession): AgainstNothing | null 
 
   const you = bankLedger(session.state)
   const nothing = bankLedger(arm)
-  const youBanked = Math.round(you.at(-1)?.running ?? 0)
-  const nothingBanked = Math.round(nothing.at(-1)?.running ?? 0)
+  // An early win hands the rest of the term over at the closing meeting's
+  // rate (#65); doing nothing hands over its own economy at the same meeting,
+  // at its own rate, so the two are compared over the same term.
+  const credit = termCredit(session.state)
+  const nothingCredit =
+    credit === null || watch.ended !== null
+      ? null
+      : credit.kind === 'term'
+        ? creditFor(nothing, credit.meetings)
+        : handoverCredit(arm)
+  const youBanked = Math.round((you.at(-1)?.running ?? 0) + (credit?.points ?? 0))
+  const nothingBanked = Math.round((nothing.at(-1)?.running ?? 0) + (nothingCredit?.points ?? 0))
   const outlasted = session.outcome.status === 'failed' && watch.ended === null
   return {
     nothing: arm,

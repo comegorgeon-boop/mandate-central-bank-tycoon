@@ -2396,3 +2396,88 @@ B. Figures, words, votes
 - Not shown yet: a 1987 second vote with no stop after it, and a 2016 exit referendum Britain stays through (only departures are news).
 - Not reproduced: "accession by 13 of 14". The engine has no accession vote; this is most likely a Council law passed by qualified majority.
 - The final list may drop a heavier choice to show a decisive one. That trade is chosen.
+
+## 65. Tester round 6, Mandate mode: one "doing nothing", a forecast that can miss, a finished mandate is still owed its last year, energy out of the score, a pressure with a cause (APPLIED — each part reversible)
+
+The round-6 reports said the same things in four voices. "Doing nothing" meant two things. A move was worth 0.1 pt. The forecast was exact and then wrong. A slow easy win outscored a fast one. Energy was "out of your reach" but scored. Political pressure had no cause and no lever. The decisive meeting promised a comparison it never showed. Each decision below says how to reverse it.
+
+**1. One "doing nothing", and rounding that cannot contradict itself.**
+- "Doing nothing" now means one thing everywhere: the rate you found at meeting 1, never moved, no tools (the result screen and the after-meeting report).
+- The cockpit's ring is a different arm, so it is now named **"if you hold"**: holding from today.
+- The report's caption says what doing nothing is, once (`data-nothing-means`).
+- Every comparison is made on the printed figures. If both sides print the same figure, the line says "under a tenth of a point: that is the lag" and never "+0.0".
+- *Reverse:* `ReactionPanel.tsx` (`shownGap`), `QuickMeeting.tsx` `LaneRow`/`SameLegend`, and the `Projection` label.
+
+**2. What policy buys, measured** (`npx tsx src/simulation/dev/whatPolicyBuys.ts`; 8 seeds each, banked score).
+
+| bucket | nothing (before → after) | sensible (before → after) | history (before → after) |
+|---|---|---|---|
+| fed/easy | 3,392 → 3,718 | tutor 1,918 → 5,980 | – |
+| ecb/easy | – → 1,957 | – → 5,542 | – |
+| fed/medium | 3,733 → 3,733 | 11,872 → 13,366 | – |
+| ecb/medium | 1,579 → 1,579 | 11,138 → 12,589 | – |
+| transitory ECB 2021 | 3,850 → 4,512 | – → 5,408 | 3,995 → 5,459 |
+| transitory Fed 2021 | 1,893 → 1,868 | 2,894 → 4,246 | 2,302 → 3,625 |
+| Volcker 1979 | 1,569 → 1,446 | 773 → 1,130 | 1,002 → 986 |
+
+Two causes flattened the moves; neither was a coefficient.
+- **(a) Easy paid slowness.** It ended on held goals but banked only the meetings served, so the tutor (a win in 8–12 meetings) banked less than a chair who never repaired anything. **Decision:** an early win hands the rest of the term over at the closing meeting's rate (`TermCredit kind: 'term'`, `banked.ts`). On the result screen it reads "Won early: the N meetings left bank X each".
+- **(b) A historical period stops before its last year lands.** A held move keeps building for about two years. On the ECB's 2021–23 the real hikes banked about the same as holding at zero. A year later, on the same model with no new shock, core sits at 1.8 % on the one and 3.6 % on the other. **Decision:** a mandate served to its scheduled end banks one more year: `HANDOVER_MEETINGS = 8` meetings of hold, no new shock, scored by the same rule as every meeting (`kind: 'handover'`). Doing nothing gets its own hand-over year if it was still in office. A mandate ended early hands over nothing. On the result screen it reads "Served to the end: the year after it … banks +X", and the Versus panel says where core would sit a year on.
+- *Reverse:* make `termCredit` return null. Each half can be dropped alone (`servedToEnd`, `creditFor`).
+- **Not fixed, said honestly: Volcker.** Doing nothing still out-banks disinflation (1,446 vs 1,130). Disinflation from 13 % costs 10 % unemployment and banking stress inside the window, and the score's −0.4 floor caps how much 13 % inflation can cost. Changing the floor would bend the score to a result, so it was not done.
+- A trial was also made and **reverted**: the market's Taylor benchmark on core, which helped ECB transitory long rates. On Fed medium it cost the sensible chair 700 points. With no clean reason, it stays on headline.
+
+**3. A forecast that can visibly be wrong.**
+- The projection was the engine run forward, so it was exact on the hold and then wrong when shocks arrived.
+- It now carries a **usual-miss band**: the p68 miss of that projection against what actually happened, measured per difficulty, at 2–16 meetings ahead (`config/forecastBand.ts`, measured by `dev/forecastError.ts`). A year out, core misses by ±0.2 on easy and ±0.6 on medium/hard.
+- The horizon is now two years (16 meetings, a point every 2). At 8 meetings a +75 move shows −0.45 on Fed medium; at 16 it shows −1.14.
+- *Reverse:* `HORIZON`/`STEP` in `cockpit/readings.ts`. Without a band prop, `Lane` draws no band.
+
+**4. Energy: scored as shown.**
+- The cockpit said energy was "out of your reach" while the price-stability score used headline inflation.
+- The score (price RMSE in `calculateScore`), easy's goal and ending (`tutorialGoal.ts`), the tutor, the standing line, the verdicts, the bulletin, the briefing and the end summaries now all use **inflation without energy**.
+- **What the player can still decide on Friday:** whether easy's goal should be read on headline after all, which is closer to what a real mandate states. Reverse by going back to `inflationHeadline` in `tutorialGoal.ts` and `calculateScore.ts`, and the strings that name it.
+
+**5. Political pressure: a cause, a lever, a warning.**
+- Its target terms are now named (`politics/pressure.ts`), with the same sums in the same order. The engine's output is unchanged except for floating-point noise.
+- The cockpit names the term that raises it most ("high: jobs") and, folded, what eases it. It also says how pressure raises the credibility bar at the hearing.
+- The hearing has a three-word gauge: "Reappointment", then "Hearing soon", then "Hearing next", read with rounded margins that agree with the result.
+- The reappointment is a stamp at the top of the report.
+- If a meeting publishes no credibility or trust figure, the previous one stays on screen.
+- *Reverse:* `QuickMeeting.tsx` `details[data-pressure]`, `hearing.ts` `hearingWord`/`hearingName`, and `ReactionPanel` `data-hearing`.
+
+**6. "THE MEETING" promise: kept.**
+- The decisive comparison is now forced into the report as the landing line, on core, `DECISIVE_SHOWN_AT = 4` meetings later, if no other line has claimed it. If the gap rounds to zero, the line says so ("so far … is where the other way would have put it").
+- The banner says when to look.
+- *Reverse:* set the constant to `Infinity`.
+
+**7. Crisis fork, the cap, parliament, the lags.**
+- If no answer is chosen at a fork, that choice is followed as "Leaving your tools as they were", against the first option.
+- −/+ grey out at the largest move a meeting allows.
+- "Markets expect" says when they price more than a meeting can move.
+- The parliament's demand reads "eased", not "cut".
+- The lag sentence says a move starts reaching prices at the kernel's peak and keeps building while held. It no longer says "lands hardest at 1 meeting".
+
+**8. Contradictions (B).**
+- The tools handle reads "none armed" or "N on from before", not "rate only", while tools stand.
+- The 'vs holding' reference says closer or further.
+- "Market nerves now 15, not 17".
+- The jobs tab says "jobless up/down".
+- The result says "marked N out of 100" instead of "% of the objectives met".
+- When both endings match, the result says "Doing nothing would have ended the same way, at the same meeting".
+- The Standard compares inflation without energy at the end.
+- The brief's footer says the events are real and the headlines' wording is the game's.
+
+**9. ECB 2021–23 figures (C).**
+- The model's headline peaks at 12.0 % in July 2022; the record in `docs/SCENARIOS.md` is 10.6 % in October. It ends at −0.1 % against 5.3 %.
+- The repo has **no core series** for that period. The student's 5.7 % core is outside the repo's data and was not typed in.
+- Scripted events fire inside a meeting's step and are seen a meeting later.
+- This is calibration (energy pass-through and its decay), not display. It is not re-estimated here.
+
+**Still weak / not done:**
+- Volcker (above).
+- ECB 2021–23 calibration.
+- Press questions can repeat, and "Backs your decision" can follow opposite answers.
+- Interval dates are not taken from the scenario calendar.
+- The "first rise in eleven years" dispatch can repeat after rises.
+- The ECB vote still counts camps, not the 25-member Council.
