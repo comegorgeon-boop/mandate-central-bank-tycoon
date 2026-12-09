@@ -38,7 +38,10 @@ import {
 
 export type MeetingVerdict = 'better' | 'worse' | 'mixed'
 
-function value(observation: ObservationSet, id: 'headline_inflation' | 'unemployment'): number | null {
+function value(observation: ObservationSet, id: 'core_inflation' | 'unemployment'): number | null {
+  // Inflation without energy, the one the mandate is judged on everywhere
+  // (QUESTIONS #65); headline only where core is not yet published.
+  if (id === 'core_inflation') return observation.indicators.core_inflation?.value ?? observation.indicators.headline_inflation?.value ?? null
   return observation.indicators[id]?.value ?? null
 }
 
@@ -58,8 +61,8 @@ export function meetingVerdict(
   const target = inflationTargetFor(config)
   const sustainable = sustainableRateFor(config)
 
-  const priceBefore = miss(value(before, 'headline_inflation'), target)
-  const priceAfter = miss(value(after, 'headline_inflation'), target)
+  const priceBefore = miss(value(before, 'core_inflation'), target)
+  const priceAfter = miss(value(after, 'core_inflation'), target)
   const jobsBefore = miss(value(before, 'unemployment'), sustainable)
   const jobsAfter = miss(value(after, 'unemployment'), sustainable)
 

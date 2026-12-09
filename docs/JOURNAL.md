@@ -2439,6 +2439,10 @@ The doing-nothing arm now stops where its own mandate would have ended, so a wre
 
 The final screen takes the total apart stop by stop from history's road (telescoping, exact), names best and worst, eras included; the founding chart draws output per head and says plainly when the model cannot part from history before 1974. Exits, entries and second votes are shown in their year; Skip lands on the last year. 1950 is a treaty. Weak: the student's road is still level with history before 1974 (the model's, now said); the 1999 handover is said, not modelled; the record marker stays the model (no annual series in the repo).
 
+## 87. Round 6 in a mandate: one "doing nothing", a forecast that can miss, a finished mandate owed its last year (2026-12-09)
+
+**QUESTIONS #65.** "Doing nothing" means the rate you found, never moved; the cockpit's ring is now "if you hold", and no comparison can print "+0.0". Easy's win credits the rest of the term, and a period served to its end banks the year its last decisions land in: the tutor went from 1,918 to 5,980 against doing nothing's 3,718, ECB 2021–23 history from 3,995 to 5,459 against 4,512. Energy is out of the score as it is out of reach. The projection runs two years with its usual miss drawn. Pressure names its cause, and the decisive meeting's comparison now arrives. Volcker still pays doing nothing more, and ECB 2021–23 is miscalibrated (headline 12 % against 10.6 %); both are said, not forced.
+
 ## 88. Tester round 6, on 8d2ef3ff (2026-12-09) — still far from 9
 
 Four new testers, TESTERS.md verbatim. **Interface 7 / 7 / 6 / 7; able to act 5 / 5 / 4 / 5** (novice, designer, student, strategist). Full reports: `scratchpad/testers/r6/<profile>/REPORT.md`.

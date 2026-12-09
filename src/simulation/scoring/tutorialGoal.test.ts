@@ -46,7 +46,7 @@ function at(
   unemployment: number,
   meetings: number,
 ): SimulationState {
-  const latent = { ...state.latent, inflationHeadline: inflation, unemployment }
+  const latent = { ...state.latent, inflationHeadline: inflation, inflationCore: inflation, unemployment }
   return {
     ...state,
     latent,
@@ -126,7 +126,7 @@ describe('the tutorial goal', () => {
     const held = getDifficulty('easy').tutorialGoal!.heldForMeetings
     const oneGoodMeeting: SimulationState = {
       ...state,
-      latent: { ...state.latent, inflationHeadline: 2.0, unemployment: 4.0 },
+      latent: { ...state.latent, inflationHeadline: 2.0, inflationCore: 2.0, unemployment: 4.0 },
       meetingIndex: 4,
     }
     const progress = tutorialProgress(oneGoodMeeting)!
@@ -162,7 +162,7 @@ describe('the tutorial goal', () => {
     expect(outcome.status).toBe('completed')
     expect(outcome.triggered).toBe('objective_missed')
     // The summary has to say what was still wrong, not just that time ran out.
-    expect(outcome.summary).toMatch(/inflation with energy at/)
+    expect(outcome.summary).toMatch(/inflation without energy at/)
   })
 
   it('lets a catastrophe outrank the objective', () => {

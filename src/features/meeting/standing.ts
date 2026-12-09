@@ -95,20 +95,22 @@ export function readStanding(
     concerns.push(line)
   }
 
-  const headline = value(observation, 'headline_inflation')
+  // Inflation without energy: the one the gauge shows and the mandate is
+  // judged on (#65). Headline is information, not a concern of its own.
+  const headline = value(observation, 'core_inflation') ?? value(observation, 'headline_inflation')
   if (headline !== null) {
     const gap = headline - target
     if (Math.abs(gap) <= ON_TARGET) {
       achievements.push(
-        `Inflation is at ${headline.toFixed(2)} %, within a quarter-point of the ` +
+        `Inflation without energy is at ${headline.toFixed(2)} %, within a quarter-point of the ` +
           `${target.toFixed(1)} % objective.`,
       )
     } else if (Math.abs(gap) > 1.5) {
       // Headline, energy included: named as such, the pair of the gauge's
       // "inflation without energy", so it is not read as the gauge's figure.
       concern(
-        `inflation with energy ${gap > 0 ? 'too high' : 'too low'}`,
-        `Inflation with energy is ${Math.abs(gap).toFixed(2)} pp ` +
+        `inflation ${gap > 0 ? 'too high' : 'too low'}`,
+        `Inflation without energy is ${Math.abs(gap).toFixed(2)} pp ` +
           `${gap > 0 ? 'above' : 'below'} the objective.`,
       )
     }

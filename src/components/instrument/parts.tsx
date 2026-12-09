@@ -297,14 +297,17 @@ export function Knob({
 }
 
 /**
- * One lane of the projection: a column per meeting ahead. Your path is a
- * solid dot; doing nothing is a dashed ring drawn larger than the dot, so
- * where the two coincide the ring still shows around yours — never hidden.
- * The magenta stem between them is what your hand changed.
+ * One lane of the projection: a column per step ahead. Your path is a
+ * solid dot; holding is a dashed ring drawn larger than the dot, so where the
+ * two coincide the ring still shows around yours — never hidden. The magenta
+ * stem between them is what your hand changed. The shaded bar behind your
+ * dot, where given, is the projection's usual miss (QUESTIONS #65): the
+ * outcome lands inside it two times in three.
  */
 export function Lane({
   withYou,
   without,
+  band,
   min,
   max,
   low,
@@ -314,6 +317,8 @@ export function Lane({
 }: {
   readonly withYou: readonly number[]
   readonly without: readonly number[]
+  /** Half-width of the usual miss at each column, in the lane's units. */
+  readonly band?: readonly number[]
   readonly min: number
   readonly max: number
   readonly low: number
@@ -342,6 +347,12 @@ export function Lane({
         const delay = peel ? { transitionDelay: `${i * 70}ms` } : {}
         return (
           <div key={i} className={`in-lane-col ${i === 0 ? 'in-lane-now' : ''}`}>
+            {band !== undefined && (band[i] ?? 0) > 0 && (
+              <span
+                className="in-band"
+                style={{ top: `${f(value + band[i]!) * 100}%`, height: `${Math.max(0, f(value - band[i]!) - f(value + band[i]!)) * 100}%` }}
+              />
+            )}
             <div className="in-carrier" style={{ transform: `translateY(${top * 100}%)`, ...delay }}>
               <span className="in-stem" style={{ transform: `scaleY(${Math.abs(y - g)})`, ...delay }} />
             </div>
@@ -370,8 +381,23 @@ export function LaneLegend() {
       </span>
       <span>
         <span className="in-key-nothing" aria-hidden="true" />
-        doing nothing
+        if you hold
       </span>
+      <BandKey />
+    </span>
+  )
+}
+
+/**
+ * The band's key: the projection can be wrong, and by how much it usually is
+ * (QUESTIONS #65). "The forecast solves the game, and it is wrong" (tester
+ * round 6): it now shows where it usually lands rather than a single point.
+ */
+export function BandKey() {
+  return (
+    <span>
+      <span className="in-key-band" aria-hidden="true" />
+      usual miss
     </span>
   )
 }

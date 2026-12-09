@@ -89,6 +89,14 @@ const MAX_FOLLOWED = 4
 const FOLLOW_FOR = 16
 /** A later line waits this many meetings after the move. */
 const LANDS_FROM = 2
+/**
+ * When the decisive meeting's other way is shown even if it made little
+ * difference (#65): half a year on, the order line's own horizon. Its banner
+ * promised "you will be shown afterwards what the other way would have
+ * produced", and a comparison under the landing bar was never shown (tester
+ * round 6).
+ */
+export const DECISIVE_SHOWN_AT = 4
 
 /** What a tool part's own reading is, so it leads its line when it moved. */
 const OWN: Readonly<Partial<Record<InstrumentId, SeriesId>>> = {
@@ -211,6 +219,20 @@ export function movesOf(before: RunSession, pkg: PolicyPackage): readonly Part[]
         without: replace(pkg, handled, alternative.actions),
       })
     }
+  }
+  // No answer chosen is an answer too (#65): the crisis was "passed with Hold
+  // and no choice" and never mentioned again (tester round 6). It is followed
+  // against the first answer offered, as a chosen one is against the other.
+  if (fork !== null && chosen === null) {
+    const first = fork.options[0]!
+    parts.push({
+      kind: 'fork',
+      label: `Leaving your tools as they were at meeting ${meeting}`,
+      against: GERUND[first.id],
+      own: fork.series,
+      follow: true,
+      without: replace(pkg, new Set(first.actions.map((action) => action.instrument)), first.actions),
+    })
   }
 
   // The tools: every crisis tool or promise this package moves off where it stood.
@@ -365,6 +387,20 @@ export function advanceLedger(ledger: MoveLedger, before: RunSession, after: Run
       landing = effect(found, move)
     }
   }
+  // The decisive meeting's promise, kept: if its comparison has not been
+  // said by half a year on, it is said now, on inflation without energy,
+  // however small.
+  if (landing === null || stepped[owner]?.kind !== 'decisive') {
+    const index = stepped.findIndex((move) => move.kind === 'decisive' && move.claimed.length === 0 && meeting - move.meeting === DECISIVE_SHOWN_AT)
+    const move = index < 0 ? undefined : stepped[index]
+    const face = FACES[0]!
+    const a = readSeries(after.state, face.series)
+    const b = move === undefined ? null : readSeries(move.arm, face.series)
+    if (move !== undefined && a !== null && b !== null) {
+      owner = index
+      landing = effect({ face, delta: a - b }, move)
+    }
+  }
   const claimed = stepped.map((move, index) =>
     index === owner && landing !== null ? { ...move, claimed: [...move.claimed, landing.series] } : move,
   )
@@ -402,11 +438,19 @@ export function immediateLine(entry: MoveEffect, now: number | null): string {
   // One more decimal where the two would round to the same figure: "2.8, not
   // 2.8" says nothing moved when something did.
   const decimals = shown(now, entry.decimals) === shown(now - entry.delta, entry.decimals) ? entry.decimals + 1 : entry.decimals
-  return `${name} ${shown(now, decimals)}, not ${shown(now - entry.delta, decimals)}: ${whose}.`
+  // "Now": at this meeting, not on the day the tape beside it reads ("Market
+  // nerves 15, not 17" beside "13.2 → 13.3", tester round 6).
+  return `${name} now ${shown(now, decimals)}, not ${shown(now - entry.delta, decimals)}: ${whose}.`
 }
 
 /** "Your +50 at meeting 3 is landing now: inflation without energy 0.4 pt lower than without it." */
 export function landingLine(entry: MoveEffect): string {
-  const verb = entry.kind === 'rate' || entry.kind === 'decisive' ? 'is landing now' : entry.against === 'without them' ? 'are still at work' : 'is still at work'
+  // "At work", not "landing now": a held move keeps building for two years,
+  // and "your −25 at meeting 4 is landing now" at meeting 15 read against the
+  // briefing's lag as a second story (tester round 6).
+  const verb = entry.against === 'without them' ? 'are still at work' : 'is still at work'
+  if (shown(entry.delta, entry.decimals) === shown(0, entry.decimals)) {
+    return `${entry.label}, against ${entry.against}: so far ${entry.name} is where the other way would have put it.`
+  }
   return `${entry.label} ${verb}: ${entry.name} ${shown(Math.abs(entry.delta), entry.decimals)}${entry.unit} ${entry.delta > 0 ? 'higher' : 'lower'} than ${entry.against}.`
 }

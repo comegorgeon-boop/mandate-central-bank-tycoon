@@ -145,7 +145,7 @@ export default function BriefingPage() {
                 <h3 className="in-label text-ink">What ends it</h3>
                 <ul className="mt-1 space-y-0.5 text-sm text-ink">
                   <li>
-                    Inflation with energy below <span className="font-semibold tabular-nums">{tutorial.inflationBelow.toFixed(1)} %</span>
+                    Inflation without energy below <span className="font-semibold tabular-nums">{tutorial.inflationBelow.toFixed(1)} %</span>
                   </li>
                   <li>
                     Unemployment below <span className="font-semibold tabular-nums">{tutorial.unemploymentBelow.toFixed(1)} %</span>

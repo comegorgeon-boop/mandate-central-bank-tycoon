@@ -42,15 +42,20 @@ const TOPICS: readonly Topic[] = [
 ]
 
 /** Latest and previous published values of a series, if it was published. */
-function reading(observation: ObservationSet, id: SeriesId): { now: number | null; before: number | null } {
+function reading(observation: ObservationSet, id: SeriesId, last: ObservationSet | null = null): { now: number | null; before: number | null } {
   const indicator = observation.indicators[id]
   if (indicator === undefined) return { now: null, before: null }
-  return { now: indicator.value, before: indicator.previous }
+  // Against the last meeting's figure when there is one: the cockpit's arrows
+  // and "4.0 down from 4.6" compare meeting to meeting, and a tab comparing
+  // against the last monthly print said "Prices easing" beside a core figure
+  // that had risen since the last meeting (tester round 6).
+  const then = last?.indicators[id]?.value
+  return { now: indicator.value, before: then ?? indicator.previous }
 }
 
 /** Which way a series moved since the last print, in a word. */
-function drift(observation: ObservationSet, id: SeriesId, rising: string, falling: string): string {
-  const { now, before } = reading(observation, id)
+function drift(observation: ObservationSet, id: SeriesId, rising: string, falling: string, last: ObservationSet | null = null): string {
+  const { now, before } = reading(observation, id, last)
   if (now === null) return 'unpublished'
   if (before === null) return 'first print'
   if (now - before > 0.05) return rising
@@ -67,18 +72,22 @@ function mood(observation: ObservationSet): string {
   return 'calm'
 }
 
-export function topicState(topic: TopicId, observation: ObservationSet): string {
+export function topicState(topic: TopicId, observation: ObservationSet, last: ObservationSet | null = null): string {
   switch (topic) {
     case 'prices':
-      return drift(observation, 'headline_inflation', 'rising', 'easing')
+      // Inflation without energy, the gauge's figure (QUESTIONS #65): the tab
+      // said "easing" on headline while core rose (tester round 6).
+      return drift(observation, observation.indicators.core_inflation?.value == null ? 'headline_inflation' : 'core_inflation', 'rising', 'easing', last)
     case 'jobs':
       // Which way the figure went, not a judgement: unemployment falling below
       // its sustainable rate is not "improving", and the tab said so beside an
       // effect tag reading "jobs further" from target (naive tester, round 4).
       // Closer or further is the verdict tag's job, against the target.
-      return drift(observation, 'unemployment', 'unemployment up', 'unemployment down')
+      // Short enough for a phone's two columns: "unemployment do…" was cut
+      // off (tester round 6).
+      return drift(observation, 'unemployment', 'jobless up', 'jobless down', last)
     case 'growth':
-      return drift(observation, 'real_growth', 'quickening', 'slowing')
+      return drift(observation, 'real_growth', 'quickening', 'slowing', last)
     case 'markets':
       return mood(observation)
   }
@@ -92,9 +101,12 @@ function formatted(value: number, unit: string): string {
 
 export function TopicTabs({
   observation,
+  last = null,
   extra,
 }: {
   readonly observation: ObservationSet
+  /** The last meeting's figures, which the cockpit's arrows compare against. */
+  readonly last?: ObservationSet | null
   /** Something only one topic draws, such as the prices cause bar. */
   readonly extra?: Partial<Record<TopicId, ReactNode>>
 }) {
@@ -122,7 +134,7 @@ export function TopicTabs({
               <span className="font-display font-bold text-ink">
                 {topic.title} {selected ? '▴' : '▾'}
               </span>
-              <span className="truncate font-semibold text-ink-soft">{topicState(topic.id, observation)}</span>
+              <span className="truncate font-semibold text-ink-soft">{topicState(topic.id, observation, last)}</span>
             </button>
           )
         })}

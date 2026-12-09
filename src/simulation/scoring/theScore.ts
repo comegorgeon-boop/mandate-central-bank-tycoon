@@ -1,5 +1,5 @@
 import type { SimulationState } from '../types/state.ts'
-import { bankedTotal } from './banked.ts'
+import { bankedTotal, type TermCredit } from './banked.ts'
 
 /**
  * **The score. There is one.**
@@ -56,6 +56,8 @@ export interface TheScore {
   readonly perMeeting: number
   /** Meetings served. */
   readonly meetings: number
+  /** An early win's rest of the term, already in `total` (QUESTIONS #65). */
+  readonly credit: TermCredit | null
 }
 
 /**
@@ -72,5 +74,6 @@ export function theScore(state: SimulationState): TheScore {
     total: banked.total,
     perMeeting: banked.perMeeting,
     meetings: banked.meetings,
+    credit: banked.credit,
   }
 }

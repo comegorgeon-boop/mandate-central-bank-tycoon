@@ -146,7 +146,7 @@ describe('the playable loop', () => {
     for (const fold of ['why', 'points', 'charts']) {
       const details = document.querySelector(`[data-fold="${fold}"]`) as HTMLDetailsElement
       expect(details.open, fold).toBe(false)
-      expect(details.querySelector('summary')?.textContent, fold).toMatch(/penalty|% of the objectives met|inflation ended at/)
+      expect(details.querySelector('summary')?.textContent, fold).toMatch(/penalty|% of the objectives met|marked \d+ out of 100|inflation ended at/)
     }
     expect(screen.getByRole('row', { name: /Price stability/ })).toBeInTheDocument()
     expect(screen.getByRole('row', { name: /Tenure/ })).toBeInTheDocument()

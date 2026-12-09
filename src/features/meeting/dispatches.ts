@@ -88,8 +88,11 @@ function guidance(session: RunSession, index: number): readonly Dispatch[] {
         // Easy and medium: about a meeting (BRIEF, PHASE 2bis, point 5).
         if (lag <= 1.5) {
           return (
-            'Your rate reaches prices hardest about a meeting later. The next ' +
-            'meeting shows what this one did — so steer, and watch the answer come back.'
+            // Starts, not "hardest": a held move keeps building for two
+            // years, and the old wording contradicted the "still landing"
+            // lines that follow a move for months (tester round 6, #65).
+            'Your rate starts reaching prices about a meeting later and keeps ' +
+            'building while you hold it: the two-year projection shows how far.'
           )
         }
         return (

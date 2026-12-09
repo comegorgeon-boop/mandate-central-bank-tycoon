@@ -22,19 +22,21 @@ import { TOLERANCE, inflationTargetFor, sustainableRateFor, type ObservationSet,
 const NOISE = 0.05
 
 const NAMES = {
-  headline_inflation: 'inflation with energy',
+  core_inflation: 'inflation',
   unemployment: 'jobs',
 } as const
 
 export function verdictWords(before: ObservationSet, after: ObservationSet, config: RunConfig): string {
-  const objective = { headline_inflation: inflationTargetFor(config), unemployment: sustainableRateFor(config) }
+  const objective = { core_inflation: inflationTargetFor(config), unemployment: sustainableRateFor(config) }
   const closer: string[] = []
   const further: string[] = []
   let read = 0
   let inside = 0
-  for (const id of ['unemployment', 'headline_inflation'] as const) {
-    const then = before.indicators[id]?.value ?? null
-    const now = after.indicators[id]?.value ?? null
+  for (const id of ['unemployment', 'core_inflation'] as const) {
+    // Inflation without energy, as the gauge and the score read it (#65).
+    const read1 = (o: ObservationSet) => o.indicators[id]?.value ?? (id === 'core_inflation' ? (o.indicators.headline_inflation?.value ?? null) : null)
+    const then = read1(before)
+    const now = read1(after)
     if (then === null || now === null) continue
     read += 1
     const band = id === 'unemployment' ? TOLERANCE.unemployment : TOLERANCE.inflation

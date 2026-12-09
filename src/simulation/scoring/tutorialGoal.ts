@@ -49,7 +49,7 @@ export function tutorialProgress(state: SimulationState): TutorialProgress | nul
     institution.initial.naturalUnemployment + goal.unemploymentAboveNaturalBy
 
   const meets = (latent: SimulationState['latent']): boolean =>
-    latent.inflationHeadline < inflationBelow &&
+    latent.inflationCore < inflationBelow &&
     latent.unemployment < unemploymentBelow
 
   // Walk backwards from the current meeting for as long as both hold. The
@@ -68,7 +68,7 @@ export function tutorialProgress(state: SimulationState): TutorialProgress | nul
     passed: meetingsHeld >= goal.heldForMeetings,
     meetingsPlayed: state.meetingIndex,
     maxMeetings: goal.maxMeetings,
-    inflation: state.latent.inflationHeadline,
+    inflation: state.latent.inflationCore,
     inflationBelow,
     unemployment: state.latent.unemployment,
     unemploymentBelow,

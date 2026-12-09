@@ -31,10 +31,12 @@ const SWAP: PolicyPackage = { actions: [{ instrument: 'swap_lines', magnitude: 2
 const HIKE: PolicyPackage = { actions: [{ instrument: 'policy_rate', magnitude: 75 }], communication: null }
 
 describe('what each move did (QUESTIONS #60)', () => {
-  it('a hold opens nothing and says nothing', () => {
+  it('a hold opens nothing and says nothing, except at a crisis where choosing no answer is followed (#65)', () => {
     const { ledgers } = play([HOLD, HOLD])
-    expect(ledgers[2]!.followed).toEqual([])
-    expect(ledgers[2]!.immediate).toEqual([])
+    // Meeting 1 of this seed opens on a bank failure with a fork: no answer
+    // chosen is followed against lending freely.
+    expect(ledgers[1]!.followed.map((move) => move.label)).toEqual(['Leaving your tools as they were at meeting 1'])
+    expect(ledgers[2]!.followed.map((move) => move.label)).toEqual(['Leaving your tools as they were at meeting 1'])
     expect(ledgers[2]!.landing).toBeNull()
   })
 
@@ -44,19 +46,21 @@ describe('what each move did (QUESTIONS #60)', () => {
     expect(line).toBeDefined()
     expect(line!.series).toBe('market_volatility')
     expect(line!.delta).toBeLessThan(0)
-    expect(immediateLine(line!, sessions[2]!.observation.indicators.market_volatility?.value ?? null)).toMatch(/^Market nerves [\d.]+, not [\d.]+: your swap lines\.$/)
+    expect(immediateLine(line!, sessions[2]!.observation.indicators.market_volatility?.value ?? null)).toMatch(/^Market nerves now [\d.]+, not [\d.]+: your swap lines\.$/)
   })
 
   it('follows a notable rate move and ties a later difference back to it, once per reading', () => {
     const { ledgers } = play([HIKE, HOLD, HOLD, HOLD, HOLD, HOLD, HOLD, HOLD, HOLD])
-    expect(ledgers[1]!.followed.map((move) => move.label)).toEqual(['Your +75 at meeting 1'])
+    expect(ledgers[1]!.followed.map((move) => move.label)).toEqual(['Leaving your tools as they were at meeting 1', 'Your +75 at meeting 1'])
     // Nothing "lands" before two meetings have passed.
     expect(ledgers[1]!.landing).toBeNull()
     expect(ledgers[2]!.landing).toBeNull()
     const landings = ledgers.map((ledger) => ledger.landing).filter((entry) => entry !== null)
     expect(landings.length).toBeGreaterThan(0)
-    for (const entry of landings) expect(landingLine(entry)).toMatch(/^Your \+75 at meeting 1 is landing now: .+ (higher|lower) than without it\.$/)
-    const said = landings.map((entry) => entry.series)
+    const mine = landings.filter((entry) => entry.label === 'Your +75 at meeting 1')
+    expect(mine.length).toBeGreaterThan(0)
+    for (const entry of mine) expect(landingLine(entry)).toMatch(/^Your \+75 at meeting 1 is still at work: .+ (higher|lower) than without it\.$/)
+    const said = mine.map((entry) => entry.series)
     expect(new Set(said).size).toBe(said.length)
   })
 

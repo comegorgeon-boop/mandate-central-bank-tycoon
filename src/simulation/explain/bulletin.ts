@@ -139,8 +139,11 @@ function adriftCrossing(
   before: LatentState,
   target: number,
 ): 'inflation' | 'unemployment' | null {
-  const wasInflation = Math.abs(before.inflationHeadline - target) >= ADRIFT.inflation
-  const isInflation = Math.abs(now.inflationHeadline - target) >= ADRIFT.inflation
+  // Inflation without energy, the gauge's (QUESTIONS #65): on headline the
+  // alarm "Inflation has come badly adrift" rose over a gauge reading "2.0 %
+  // on target" (tester round 6).
+  const wasInflation = Math.abs(before.inflationCore - target) >= ADRIFT.inflation
+  const isInflation = Math.abs(now.inflationCore - target) >= ADRIFT.inflation
   if (isInflation && !wasInflation) return 'inflation'
 
   const wasJobs = Math.abs(unemploymentGap(before)) >= ADRIFT.unemployment
@@ -276,7 +279,7 @@ export function readBulletin(
         : 'Employment has come badly adrift of its sustainable rate',
       readings: boardReadings(state, now, before),
       meaning: inflation
-        ? `Headline inflation is now more than ${ADRIFT.inflation} points from ` +
+        ? `Inflation without energy is now more than ${ADRIFT.inflation} points from ` +
           `the ${format(target)} objective. At this distance expectations start ` +
           'to follow the number rather than the objective, and an anchor that ' +
           'has moved is the expensive thing to repair — far more expensive than ' +
