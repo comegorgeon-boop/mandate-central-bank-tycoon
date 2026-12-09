@@ -615,7 +615,7 @@ function MomentRow({ moment }: { readonly moment: Moment }) {
         {moment.title}
         {moment.kind === 'shock' && (
           <span className="rs-moment-how">
-            {moment.swing > 0 ? 'you held' : moment.swing < 0 ? 'you lost ground' : 'no different from doing nothing'}
+            {moment.swing > 0 ? 'you came out ahead' : moment.swing < 0 ? 'you lost ground' : 'no different from doing nothing'}
           </span>
         )}
       </span>
@@ -661,7 +661,7 @@ function Moments({ against }: { readonly against: AgainstNothing }) {
         </>
       )}
       <p className="rs-moments-note">
-        Points against doing nothing over the {MOMENT_HORIZON === 4 ? 'four' : MOMENT_HORIZON} meetings after.
+        Points against doing nothing over the {MOMENT_HORIZON === 4 ? 'four' : MOMENT_HORIZON} meetings after each, or until the mandate ended.
       </p>
     </section>
   )

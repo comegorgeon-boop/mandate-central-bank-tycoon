@@ -46,7 +46,7 @@ import { ObjectivePanel } from './panels/ObjectivePanel.tsx'
 import { StandingPanel } from './panels/StandingPanel.tsx'
 import { OrderBanner } from '../../components/terminal/Explain.tsx'
 import { leadingOrder } from './order.ts'
-import { EMPTY_LEDGER, immediateLine, landingLine, type MoveLedger } from '../game/moveLedger.ts'
+import { EMPTY_LEDGER, immediateLine, landingLine, toolName, type MoveLedger } from '../game/moveLedger.ts'
 import { AimDisclosure } from './AimDisclosure.tsx'
 import { BulletinFlash } from './BulletinFlash.tsx'
 import { TutorialGoalPanel } from './panels/TutorialGoalPanel.tsx'
@@ -518,6 +518,11 @@ export function MeetingScreen({
             compact={quick}
             goal={goal}
             {...(follow === null ? {} : { onFollow: () => onConfirm(quick ? followWithKeys(follow, extras) : follow) })}
+            followAlso={
+              quick && follow !== null
+                ? [...new Set(extras.actions.flatMap((action) => toolName(action.instrument) ?? []))]
+                : []
+            }
             warnings={severeWarnings.map((warning) => warning.message)}
             early={early.map((entry) =>
               quick

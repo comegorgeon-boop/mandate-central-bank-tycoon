@@ -45,6 +45,11 @@ const TOOLS: Readonly<Partial<Record<InstrumentId, string>>> = {
   forward_guidance: 'promise',
 }
 
+/** A crisis tool's name in words ("discount window"), or null for the rate and the rest. */
+export function toolName(instrument: InstrumentId): string | null {
+  return TOOLS[instrument] ?? null
+}
+
 /** How a tool is switched off, in words: "Closing the discount window". */
 const STOPPED: Readonly<Partial<Record<InstrumentId, string>>> = {
   discount_window: 'Closing the discount window',

@@ -67,6 +67,7 @@ export function OrderBanner({
   warnings = [],
   early = [],
   onFollow,
+  followAlso = [],
 }: {
   readonly command: string
   readonly detail: string
@@ -95,6 +96,12 @@ export function OrderBanner({
   }[]
   /** Easy's tutor: one tap does exactly what the order says. */
   readonly onFollow?: () => void
+  /**
+   * The crisis tools "Do it" carries besides the rate, named on the key: the
+   * round-6 novice pressed "Do it" and was then thanked for "your discount
+   * window", a tool they never saw themselves choose.
+   */
+  readonly followAlso?: readonly string[]
 }) {
   return (
     <section aria-label="What this meeting is for" data-order="" data-severity={severity} className="in-order">
@@ -107,7 +114,7 @@ export function OrderBanner({
       )}
       {onFollow !== undefined && (
         <button type="button" data-follow-tutor="" onClick={onFollow} className="in-key in-key--you mt-1.5 self-start text-sm">
-          Do it
+          {followAlso.length === 0 ? 'Do it' : `Do it + ${followAlso.join(' + ')}`}
         </button>
       )}
       {early.length > 0 && (
