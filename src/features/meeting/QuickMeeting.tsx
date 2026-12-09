@@ -61,6 +61,7 @@ import {
   TrendArrow,
   Verdict,
   fmt,
+  shown,
 } from '../../components/instrument/parts.tsx'
 import {
   HORIZON,
@@ -930,12 +931,15 @@ function LaneRow({
   const held = path.without.at(-1)!
   // The gap between the two figures as printed: "1.8 % = doing nothing" beside
   // a hold that had printed 1.7 compared unrounded values (tester round 6).
-  const delta = Number(fmt(end)) - Number(fmt(held))
+  // `fmt` prints a typographic minus, which Number() reads as NaN: "−1.1 % ·
+  // NaN · further" on every negative projection (tester round 7).
+  const printed = (value: number): number => shown(value)
+  const delta = printed(end) - printed(held)
   const same = fmt(end) === fmt(held)
   // Toward the objective or away, said in words: the same pink badge read as
   // alarm on "+0.5" unemployment moving toward its target (tester round 6).
   const objective = (zone.low + zone.high) / 2
-  const closer = Math.abs(Number(fmt(end)) - objective) < Math.abs(Number(fmt(held)) - objective)
+  const closer = Math.abs(printed(end) - objective) < Math.abs(printed(held) - objective)
   return (
     <div className={kind === 'infl' ? 'ck-lane-row ck-lane-row--infl' : 'ck-lane-row ck-lane-row--jobs'}>
       <span className="ck-lane-name">{name}</span>

@@ -13,7 +13,7 @@ import { buildReaction, splitTape } from './reaction.ts'
 import { verdictWords } from './verdictWords.ts'
 import { biggestMoves } from './marketMoves.ts'
 import { RealisedEffectPanel } from './RealisedEffectPanel.tsx'
-import { Odometer, TrendArrow, Verdict, fmt } from '../../components/instrument/parts.tsx'
+import { Odometer, TrendArrow, Verdict, fmt, shown } from '../../components/instrument/parts.tsx'
 import { useReducedMotion } from '../../components/engraving/motion.tsx'
 
 /**
@@ -107,7 +107,7 @@ export function ReactionPanel({
   // compared unrounded values (tester round 6). When both print the same,
   // nothing visible has arrived yet, and the line says the lag instead.
   const youShown = publishedLead ?? candidate?.actual ?? null
-  const shownGap = candidate === null || youShown === null ? 0 : Number(fmt(youShown)) - Number(fmt(youShown - candidate.value))
+  const shownGap = candidate === null || youShown === null ? 0 : shown(youShown) - shown(youShown - candidate.value)
   const figure = candidate === null || Math.abs(shownGap) < 0.05 ? null : { ...candidate, value: shownGap }
 
   // Held when the two figures print the same: "1.9 % up from 1.9" and
@@ -237,7 +237,7 @@ export function ReactionPanel({
                   measured big figure ("3.3 % up from 2.9" over "with you
                   3.2", round 5), the same move read on two different
                   numbers. */}
-              <Versus actual={publishedLead ?? figure.actual} without={Number(fmt(publishedLead ?? figure.actual)) - figure.value} />
+              <Versus actual={publishedLead ?? figure.actual} without={shown(publishedLead ?? figure.actual) - figure.value} />
               {/* One meaning of "doing nothing" everywhere (QUESTIONS #65):
                   the cockpit's ring is "if you hold", from today; this one
                   never moved from the first meeting, so a hold today does not

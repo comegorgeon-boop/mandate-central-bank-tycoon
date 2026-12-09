@@ -20,6 +20,15 @@ export function fmt(value: number, { decimals = 1, sign = false }: { decimals?: 
   return body
 }
 
+/**
+ * A value as `fmt` prints it, back as a number: what the reader compares.
+ * `Number(fmt(x))` is NaN for every negative, because of the typographic minus
+ * (tester round 7: "−1.1 % · NaN · further").
+ */
+export function shown(value: number, decimals = 1): number {
+  return Number(value.toFixed(decimals)) + 0
+}
+
 /** A figure that rolls in from below each time its text changes. */
 export function Roll({ text, className = '' }: { readonly text: string; readonly className?: string }) {
   return (
