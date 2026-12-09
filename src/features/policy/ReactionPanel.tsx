@@ -276,9 +276,14 @@ export function ReactionPanel({
                   <span className="in-effect-move-name">The committee voted</span>
                   <span className="in-num tabular-nums">
                     {vote.inFavour}–{vote.against}
-                    {/* A tie carried by the chair (round 6: "voted 2–2" and the move passed). */}
-                    {vote.inFavour === vote.against && ' · your vote decides'}
                   </span>
+                </li>
+              )}
+              {/* A tie carried by the chair (round 6: "voted 2–2" and the move passed), on a row of its own:
+                  beside the score it overprinted the label on a phone (round 7). */}
+              {voted && vote.inFavour === vote.against && (
+                <li className="in-effect-move" data-vote-tie="">
+                  <span className="in-effect-move-name">A tie: your vote decided it</span>
                 </li>
               )}
             </ul>
