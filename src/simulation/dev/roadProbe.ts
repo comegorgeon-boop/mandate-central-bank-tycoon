@@ -5,7 +5,7 @@
  * the final screen's counted choices and the total against history.
  */
 import { cardAvailable, cardsOn, nextStop, historyDecision, scoreOfRun, historyRun, historyRecord, playEurope, type EuropeRun, type EuropeDecision } from '../euro/europe.ts'
-import { immediateLines, countedChoices, crisisFork, priceOf, departuresFromHistory, outlookOf, riskLine } from '../euro/consequences.ts'
+import { immediateLines, countedChoices, crisisFork, priceOf, departuresFromHistory, outlookAgainstNothing, riskLine } from '../euro/consequences.ts'
 
 const process = (globalThis as unknown as { process: { argv: string[] } }).process
 const which = process.argv[2] ?? 'student'
@@ -38,12 +38,12 @@ for (let guard = 0; guard < 40; guard += 1) {
   console.log(`   keys: ${keys.map((c) => `${c.id} [${priceOf(view, c.id) ?? '-'}]`).join(' / ')}`)
   if (fork !== null) console.log(`   fork ${fork.who}: ${fork.options.map((o) => `${o.id} ${o.outcome.toFixed(1)} score${o.score.toFixed(1)}`).join(' / ')}`)
   for (const id of d.cards) {
-    const o = outlookOf(view, run, d.cards, id)
+    const o = outlookAgainstNothing(view, run, d.cards, id)
     if (o !== null) console.log(`   outlook ${id}: score ${o.score.toFixed(1)} slump ${o.slump?.toFixed(1) ?? '-'} against ${typeof o.against === 'string' ? o.against : o.against.id}${o.risk ? ' ' + riskLine(o.risk) : ''}`)
   }
   for (const c of keys) {
     if (d.cards.includes(c.id)) continue
-    const o = outlookOf(view, run, d.cards, c.id)
+    const o = outlookAgainstNothing(view, run, d.cards, c.id)
     if (o !== null && o.risk !== null) console.log(`   key ${c.id}: ${riskLine(o.risk)}`)
   }
   run = { ...run, decisions: [...run.decisions, d] }

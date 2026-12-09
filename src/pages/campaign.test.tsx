@@ -125,7 +125,8 @@ describe('a stop, screen by screen (part 3)', () => {
     click('[data-primary]')
     expect(all('[data-advised]').length).toBeGreaterThan(0)
     expect(q('[data-adviser-line]')?.textContent).toMatch(/^The adviser: pick “/)
-    expect(q('[data-projection]')).toBeNull()
+    // Easy may advise (QUESTIONS #67): each key says how its package compares with history's choice.
+    expect(all('[data-projection]').every((e) => /^(As history chose|Long run: .*history’s choice)$/.test(e.textContent ?? ''))).toBe(true)
     // The odds stay on the keys, a figure with its word (judges, wave 3).
     expect(q('[data-option="euro"] [data-card-odds]')?.textContent).toMatch(/^Passes: [<>]?\d+\u00a0% · [a-z]/)
   })
@@ -249,7 +250,7 @@ describe('a stop, screen by screen (part 3)', () => {
     expect(phase()).toBe('cards')
   })
 
-  it('runs the years on their own', () => {
+  it('runs the years on their own, and waits on the last for the player', () => {
     vi.useFakeTimers()
     toMaastricht()
     click('[data-primary]')
@@ -257,11 +258,15 @@ describe('a stop, screen by screen (part 3)', () => {
     click('[data-primary]')
     click('[data-primary]') // effect → run
     expect(phase()).toBe('run')
-    for (let step = 0; step < 6; step += 1) {
+    for (let step = 0; step < 12; step += 1) {
       act(() => {
-        vi.advanceTimersByTime(1_100)
+        vi.advanceTimersByTime(3_000)
       })
     }
+    // The last year waits (tester round 7: the years moved on while they read).
+    expect(phase()).toBe('run')
+    expect(q('[data-skip]')?.textContent).toBe('Continue')
+    click('[data-skip]')
     expect(phase()).toBe('moment')
   })
 })

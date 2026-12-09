@@ -82,7 +82,7 @@ export function lessonsOf(
     found.push({
       id: 'walters',
       name: 'One rate for all is too low where prices rise fastest (Walters)',
-      line: `In ${walters.year} the ECB set ${walters.rate.toFixed(1)} %; ${nameOf(walters.member)} would have needed ${walters.own.toFixed(1)} %. Where inflation is highest, one rate is loosest.`,
+      line: `In ${walters.year} the model’s one rate stood at ${walters.rate.toFixed(1)} %; ${nameOf(walters.member)} would have needed ${walters.own.toFixed(1)} %. Where inflation is highest, one rate is loosest.`,
       weight: walters.gap,
     })
   }

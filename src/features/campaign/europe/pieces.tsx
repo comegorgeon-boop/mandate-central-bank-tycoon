@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { LADDER, foundingRung, ladderShown, rungOf, type Architecture, type FoundingStanding } from '../../../simulation/index.ts'
+import { LADDER, MONETARY_UNION, foundingRung, ladderShown, rungOf, type Architecture, type FoundingStanding } from '../../../simulation/index.ts'
 import { Meter, Roll } from '../../../components/instrument/parts.tsx'
 import { sovereigntyShare } from './europeView.ts'
 
@@ -88,8 +88,9 @@ function sovereigntyWord(share: number): string {
   if (share <= 0) return 'None yet'
   if (share < 0.08) return 'Little'
   // "Most" over a bar at seven twelfths read wrong (tester round 6): the word follows the bar.
-  if (share < 0.25) return 'Some'
-  if (share < 0.6) return 'A lot'
+  // The word follows the twelve segments, in thirds (tester round 7: "A lot" over three or four segments of twelve).
+  if (share < 1 / 3) return 'Some'
+  if (share < 2 / 3) return 'A lot'
   return 'Most'
 }
 
@@ -102,8 +103,13 @@ const FOUNDING_RUNG_WORD: Readonly<Record<string, string>> = { '-1': 'National m
 
 export function BalassaGauge({ architecture, founding = null }: { readonly architecture: Architecture; readonly founding?: FoundingStanding | null }) {
   // Before 1991 the ladder is read from the founding union; after, from the euro's levers.
-  const position = founding === null ? ladderShown(architecture) : foundingRung(founding)
-  const word = founding === null ? rungOf(architecture) : (FOUNDING_RUNG_WORD[String(position)] ?? LADDER[Math.min(LADDER.length - 1, Math.floor(position))] ?? LADDER[0])
+  // Balassa's ladder is economic (round 4): a government above the nations is said beside the rung, never instead of
+  // it, before 1991 and after alike (tester round 7: "Coal and steel" after the political community passed, then
+  // "Political union" over a Europe entering 1999 without one money).
+  const political = founding === null ? architecture.politicalUnion >= 1 : founding.political
+  const position = founding === null ? (architecture.nationalCurrency >= 1 ? Math.min(MONETARY_UNION - 0.01, ladderShown(architecture)) : ladderShown(architecture)) : foundingRung(founding)
+  const rung = founding === null ? (LADDER[Math.min(LADDER.length - 1, Math.floor(position + 1e-9))] ?? rungOf(architecture)) : (FOUNDING_RUNG_WORD[String(position)] ?? LADDER[Math.min(LADDER.length - 1, Math.floor(position))] ?? LADDER[0])
+  const word = political && rung !== 'Political union' ? `${rung} + a government` : rung
   return <Gauge label="How far integration goes" share={(position + 1.5) / (LADDER.length + 0.5)} word={word} colour="var(--color-growth)" />
 }
 

@@ -2511,3 +2511,6 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 6; able to act 5 
 - the early-win arithmetic;
 - a pause on Europe's years.
 
+## 91. Build Europe after tester round 7 (QUESTIONS #67)
+
+One arithmetic, from the key to the final screen: each choice against history's choice at its stop, history's choices after. The line after the vote is the final row's figure; the years' lines carry its sign. Easy says better or worse; medium shows the stakes and the risks, never the verdict (medium verdict lines: 75–80 % → 0 %); hard shows neither. Forks read the figure the answers move (one figure under every answer: 15 % → 0 % on random roads). The roads without a euro, the smaller core, the 1986 enlargement and the refused votes get their own words (contradicting texts: 2 % → 0 %). "In history" is now named "history's choices, in the model", and the record is printed only where the repo holds it. No coefficient moved.
