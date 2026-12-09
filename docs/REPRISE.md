@@ -28,7 +28,11 @@ The plan, in order (JOURNAL 79 for what is done):
 - **Live: 8d2ef3ff** (main 65bf1db): the round-5 fix wave, mandate #62 (JOURNAL 84) and Build Europe #63 (JOURNAL 85). Finish line green; offline clean against the site.
   - #63's own measures: choices whose effect shows went from 33 % to 59 % on the adviser's road, and "nothing changed" screens from 32 % to 8 %.
   - **Round 5 (JOURNAL 83): interface 6/6/6/6, able to act 5/4/4/4.**
-  - **Now: tester round 6** with four NEW testers (two at a time), reports in `scratchpad/testers/r6/`.
+  - **Now: tester round 6** (reports in `scratchpad/testers/r6/<profile>/REPORT.md`). Novice 7/5, designer 7/5, student 6/4; the strategist is still playing.
+    - The Build Europe fix wave (#64, JOURNAL 86) is running in a worktree.
+    - The mandate fix wave (#65, JOURNAL 87) starts after the strategist's report.
+    - Committed on the branch but NOT deployed: replay keeps its seed; "Do it + tool" names the tools; "you came out ahead"; committee "won sooner"; the briefings' true-vs-late contradiction; "your vote decides" on a tie. Deploy them with the fix waves.
+    - JOURNAL for round 6's words: write it as ## 88 when merging.
   - Leftovers named in #62: repeated newswire/press, "Do it" committing before the crisis choice, lag stories, a promise delivered then broken, "Belief 0 % holding", a red 2.4 beside "both on target".
   - Leftovers named in #63: the model's own historical road is off (Germany 7–8 % jobless 2018–23 against about 3–4 %, Spain 23–26 % against 13–15 %; re-estimating it is not done); "everyone at once" is still the best road; a 1987 second vote and a 2016 exit referendum that Britain stays through have no result shown.
   - Open for the player: QUESTIONS #57 (one inflation for easy's ending).
