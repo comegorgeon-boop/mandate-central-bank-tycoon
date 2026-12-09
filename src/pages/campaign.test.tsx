@@ -299,7 +299,7 @@ describe('the eras and the grand recap', () => {
     expect(phase()).toBe('final')
     expect(q('[data-final-verdict]')?.textContent).toMatch(/^Better than/)
     expect(q('[data-lessons]')).not.toBeNull()
-    expect(q('[data-gauge="Balassa’s ladder"]')).not.toBeNull()
+    expect(q('[data-gauge="How far integration goes"]')).not.toBeNull()
     expect(q('[data-open-sandbox]')).not.toBeNull()
     // The primary key replays this mode; the chair is the other mode, secondary (test round 4).
     expect(primary().textContent).toBe('Play again from 1991')
@@ -323,7 +323,8 @@ describe('the eras and the grand recap', () => {
     const seen = playThrough('fifty', 'easy', 1950)
     expect(seen.filter((p) => p === 'recap')).toHaveLength(3)
     expect(q('[data-story-year]')?.textContent).toBe('1950–2024')
-    expect(q('[data-era="1950"]')?.textContent).toMatch(/Market [+−]?\d+\u00a0%/)
+    // Each era's share of the total against history, in points (tester round 6).
+    expect(q('[data-era="1950"]')?.textContent).toMatch(/[+−]?\d+ points/)
     expect(q('[data-era="1950"]')?.textContent).not.toMatch(/\+-|\+−/)
     // The trade theory was the 1990 recap's; the final does not tell it twice (QUESTIONS #55).
     expect(q('[data-lesson="viner"]')).toBeNull()
@@ -333,11 +334,18 @@ describe('the eras and the grand recap', () => {
     // One theory open, the rest folded under a header that says how many.
     expect(q('[data-more-lessons] summary')?.textContent).toMatch(/^More theories you lived(One|Two|Three|Four|Five)$/)
     expect(q('[data-final-score]')?.getAttribute('data-gap')).toMatch(/^-?\d+$/)
-    // The final names the choices that moved the score, each against history's at its stop.
+    // The final takes the total apart where the run left history's road, each against history's choice
+    // there, and the rows add up to the total, as the eras do (tester round 6: "+141 in all, +536 for one").
     const movers = all('[data-mover]')
     expect(movers.length).toBeGreaterThan(0)
-    expect(movers.length).toBeLessThanOrEqual(3)
-    for (const li of movers) expect(li.textContent).toMatch(/^\d{4} · .+[+−]\d+$/)
+    const value = (text: string): number => {
+      const m = /([+−]?)(\d+)(?: points)?$/.exec(text.trim())
+      return m === null ? NaN : (m[1] === '−' ? -1 : 1) * Number(m[2])
+    }
+    for (const li of movers) expect(li.textContent).toMatch(/^\d{4} · .+[+−]?\d+$/)
+    const gap = Number(q('[data-final-score]')?.getAttribute('data-gap'))
+    expect(movers.reduce((sum, li) => sum + value(li.textContent ?? ''), 0)).toBe(gap)
+    expect(all('[data-era]').reduce((sum, li) => sum + value((li.textContent ?? '').split(' · ')[0]!.replace(/^\d{4}–\d{4}/, '')), 0)).toBe(gap)
   }, 60_000)
 
   it('1950: cards that exclude each other wear round marks, and the line says so', () => {
@@ -570,7 +578,9 @@ describe('round 4 again: Build Europe after the fourth naive tester', () => {
   it('a reload remembers that the 1950–1990 recap was seen', () => {
     stateAt('run', round4('pact'), ['founding', 'maastricht'])
     open()
+    // Skip lands on the last year first (tester round 6), then goes on.
     click('[data-skip]')
+    if (phase() === 'run') click('[data-skip]')
     // Before, "founding" was dropped on load and the recap came back at nearly every "Next stop".
     expect(phase()).toBe('moment')
   }, 30_000)

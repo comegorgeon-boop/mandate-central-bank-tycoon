@@ -56,7 +56,7 @@ export function lessonsOf(
   outcome: HistoryOutcome,
   from: number,
   to: number,
-  built: { readonly federalBudget: number; readonly unemploymentReinsurance: number },
+  built: { readonly federalBudget: number; readonly unemploymentReinsurance: number; readonly lastResort?: number },
   alreadyNamed: ReadonlySet<LessonId> = new Set(),
 ): readonly Lesson[] {
   const years = membersIn(outcome, from, to)
@@ -81,7 +81,7 @@ export function lessonsOf(
   if (walters.gap > 1.5) {
     found.push({
       id: 'walters',
-      name: 'One rate for all — the Walters critique',
+      name: 'One rate for all is too low where prices rise fastest (Walters)',
       line: `In ${walters.year} the ECB set ${walters.rate.toFixed(1)} %; ${nameOf(walters.member)} would have needed ${walters.own.toFixed(1)} %. Where inflation is highest, one rate is loosest.`,
       weight: walters.gap,
     })
@@ -126,7 +126,12 @@ export function lessonsOf(
     found.push({
       id: 'fragility',
       name: 'A debt in a currency you do not issue — fragility (De Grauwe)',
-      line: `${nameOf(top.m.id)} paid ${Math.round(top.m.spread)} bp over Germany in ${top.y}. A member cannot print the euros it owes, so fear alone can push it toward default.`,
+      // With a lender of last resort the panic is capped: what is left is the debt itself (tester round 6:
+      // "fear alone" in a Europe that had one since 1992).
+      line:
+        (built.lastResort ?? 0) >= 1
+          ? `${nameOf(top.m.id)} paid ${Math.round(top.m.spread)} bp over Germany in ${top.y}, with a lender of last resort behind it: the panic was capped, the debt was not.`
+          : `${nameOf(top.m.id)} paid ${Math.round(top.m.spread)} bp over Germany in ${top.y}. A member cannot print the euros it owes, so fear alone can push it toward default.`,
       weight: 3 + top.m.spread / 300,
     })
   }

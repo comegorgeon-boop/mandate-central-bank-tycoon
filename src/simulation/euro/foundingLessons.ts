@@ -41,7 +41,7 @@ export function foundingLessons(outcome: FoundingOutcome, lastYear = 1990): read
     const first = underFree[0]
     found.push({
       id: 'quartet',
-      name: 'The incompatible quartet (Padoa-Schioppa)',
+      name: 'Four goals that cannot all hold (Padoa-Schioppa)',
       line: `In ${first.year}, with capital free and the band fixed, markets attacked ${nameOf(first.id)}. Fixed rates, free capital, free trade and national policies cannot all last together.`,
       weight: 4 + underFree.length,
     })
@@ -70,7 +70,7 @@ export function foundingLessons(outcome: FoundingOutcome, lastYear = 1990): read
   if (worst.inflation > 12) {
     found.push({
       id: 'barro_gordon',
-      name: 'Rules against discretion (Barro and Gordon)',
+      name: 'A central bank nobody believes cannot hold prices (Barro and Gordon)',
       line: `With no anchor, inflation in ${nameOf(worst.id)} reached ${worst.inflation.toFixed(0)} % in ${worst.year}. A central bank free to surprise is expected to, and prices run ahead of it.`,
       weight: 2 + worst.inflation / 10,
     })
@@ -173,7 +173,7 @@ export function tradeTheory(trade: TradeLevel, mine: number, past: number): { re
   }
   return {
     id: 'balassa',
-    name: 'Balassa’s ladder',
+    name: 'Integration, one step at a time (Balassa)',
     line: 'Without a customs union, Europe stays on the lowest rungs: each market keeps its barriers, and the gains of scale and competition (Krugman) stay small.',
   }
 }
