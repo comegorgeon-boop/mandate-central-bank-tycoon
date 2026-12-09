@@ -361,6 +361,7 @@ export {
   FIRST_YEAR,
   LAST_YEAR,
   runHistory,
+  inForce,
   memberPath,
 } from './euro/history.ts'
 export type { HistoryOutcome, HistoryMemberId, HistoryChoices, AreaYear, MemberYear } from './euro/history.ts'
@@ -372,7 +373,7 @@ export type { EraPreview, EraReading, TableAdvice } from './euro/tutor.ts'
 export { lessonsOf, ownRate } from './euro/lessons.ts'
 export type { Lesson, LessonId } from './euro/lessons.ts'
 export { economicChain, lessonsInChain, refusalLink } from './euro/causes.ts'
-export { crisisFork, immediateLines, ledgerOf, momentTieBack, priceOf, tiedBackLines } from './euro/consequences.ts'
+export { countedChoices, crisisFork, immediateLines, ledgerOf, momentTieBack, priceOf, tiedBackLines } from './euro/consequences.ts'
 export type { CrisisFork, ImmediateLine, TiedLine } from './euro/consequences.ts'
 export { foundingLessons, tradeTheory } from './euro/foundingLessons.ts'
 export type { FoundingLesson, FoundingLessonId } from './euro/foundingLessons.ts'
@@ -406,6 +407,9 @@ export {
   isBandOver,
   runBand,
   startBand,
+  cornersOf,
+  REALIGNMENT,
+  pressureParts,
   stepBand,
 } from './euro/band.ts'
 export type { BandAction, BandChapter, BandChapterId, BandDecision, BandRun, BandState, Corners } from './euro/band.ts'
@@ -458,7 +462,11 @@ export {
   premiseHolds,
   weightiestChoices,
   historyDecision,
+  historyRecord,
   historyRun,
+  titleOf,
+  futureOf,
+  scoreOfResult,
   nextStop,
   playBy,
   playEurope,
@@ -496,3 +504,4 @@ export {
 export type { FoundingMove, FoundingRoad, FoundingStanding } from './euro/foundingRoad.ts'
 export { FOUNDING_STOPS, startOf } from './euro/europe.ts'
 export type { EuropeResult } from './euro/europe.ts'
+export { hearingOutlook, councilStrain, type HearingOutlook, type CouncilStrain } from './explain/hearing.ts'

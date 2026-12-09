@@ -13,11 +13,15 @@ const set = (values: Partial<Record<SeriesId, number>>): ObservationSet =>
   }) as unknown as ObservationSet
 
 describe('the day after names what a move is measured against', () => {
-  it('gives market nerves the level now and the calm level', () => {
+  it('gives market nerves both ends of the move and the calm level', () => {
     const [move] = biggestMoves(set({ market_volatility: 11 }), set({ market_volatility: 13.9 }), 'ecb')
     expect(move?.name).toBe('Markets more nervous')
-    expect(move?.text).toBe('+2.9 pts')
-    expect(move?.reference).toBe(`now 13.9, calm is about ${VOLATILITY.base}`)
+    expect(move?.text).toBe('11.0 → 13.9')
+    expect(move?.reference).toBe(`on the day, against ${VOLATILITY.base} when calm`)
+    // The word follows the two ends printed beside it (round 5).
+    const [calmer] = biggestMoves(set({ market_volatility: 54.4 }), set({ market_volatility: 50.4 }), 'ecb')
+    expect(calmer?.name).toBe('Markets calmer')
+    expect(calmer?.text).toBe('54.4 → 50.4')
   })
 
   it('reads the currency index as a per cent change of its value', () => {

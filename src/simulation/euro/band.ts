@@ -138,8 +138,39 @@ export interface Corners {
 export const SUSTAINABLE_UNEMPLOYMENT = 4
 const OKUN = 0.5
 const NEUTRAL_REAL = 1.5
-const REALIGNMENT = 6
+export const REALIGNMENT = 6
 const FORCED_DEVALUATION = 12
+
+/**
+ * Okun's law, bounded: unemployment falls by `OKUN` a point of output gap near
+ * the sustainable rate, and ever more slowly far above it, never under zero.
+ * The straight line gave negative unemployment past a gap of 8 (tester round
+ * 5, QUESTIONS #63); the two forms agree in level and slope at a gap of zero.
+ */
+export function joblessAt(gap: number): number {
+  return gap <= 0 ? SUSTAINABLE_UNEMPLOYMENT - OKUN * gap : SUSTAINABLE_UNEMPLOYMENT * Math.exp((-OKUN * gap) / SUSTAINABLE_UNEMPLOYMENT)
+}
+
+/**
+ * The three corners as a decision leaves them: inside the band, capital
+ * controls buy back a rate of your own (Bretton Woods' bargain); outside it,
+ * the rate is yours and capital is free. One is always given up. The panel
+ * used to read the corners of the period just played, so the switch did not
+ * move it, and showed two given up with controls on (tester round 5).
+ */
+export function cornersOf(chapter: BandChapter, inBand: boolean, controls: boolean): Corners {
+  const closed = chapter.controlsAllowed && controls && inBand
+  return { fixedRate: inBand, freeCapital: !closed, ownPolicy: !inBand || closed }
+}
+
+/** What feeds the attack on the band, part by part (their sum is `bandPressure` before the premium). */
+export function pressureParts(state: Pick<BandState, 'overvaluation' | 'unemployment' | 'credibility'>): { readonly overvaluation: number; readonly slump: number; readonly doubt: number } {
+  return {
+    overvaluation: 0.5 * Math.max(0, state.overvaluation),
+    slump: 0.9 * Math.max(0, state.unemployment - SUSTAINABLE_UNEMPLOYMENT),
+    doubt: 4 * (1 - state.credibility),
+  }
+}
 
 export function startBand(chapter: BandChapter): BandState {
   const { start } = chapter
@@ -147,7 +178,7 @@ export function startBand(chapter: BandChapter): BandState {
     period: 0,
     inflation: start.inflation,
     gap: start.gap,
-    unemployment: SUSTAINABLE_UNEMPLOYMENT - OKUN * start.gap,
+    unemployment: joblessAt(start.gap),
     reserves: start.reserves,
     credibility: start.credibility,
     overvaluation: start.overvaluation,
@@ -155,7 +186,7 @@ export function startBand(chapter: BandChapter): BandState {
     inBand: true,
     ended: null,
     realignments: 0,
-    corners: { fixedRate: true, freeCapital: !chapter.controlsAllowed, ownPolicy: false },
+    corners: cornersOf(chapter, true, chapter.controlsAllowed),
   }
 }
 
@@ -167,12 +198,8 @@ export function bandPressure(
   // Overvaluation: the trade the market sees coming. Unemployment: the doubt
   // that a government will keep paying for the band in a slump — the second
   // kind of attack, where the fundamentals are fine and the will is not.
-  return (
-    0.5 * Math.max(0, state.overvaluation) +
-    0.9 * Math.max(0, state.unemployment - SUSTAINABLE_UNEMPLOYMENT) +
-    4 * (1 - state.credibility) -
-    0.9 * premium
-  )
+  const parts = pressureParts(state)
+  return parts.overvaluation + parts.slump + parts.doubt - 0.9 * premium
 }
 
 export function isBandOver(chapter: BandChapter, state: BandState): boolean {
@@ -209,7 +236,10 @@ export function stepBand(chapter: BandChapter, state: BandState, decision: BandD
 
   let pressure = 0
   if (inBand) {
-    pressure = bandPressure(state, decision.premium)
+    // The attack meets the band as this period's move leaves it: a realignment answered the
+    // market only one period late, so "Realign, 6 % lower" could not save the band it was
+    // meant to save (tester round 5, QUESTIONS #63).
+    pressure = bandPressure({ overvaluation, unemployment: state.unemployment, credibility }, decision.premium)
     const drain = controls ? 0.35 : 1.4
     reserves = reserves - Math.max(0, pressure) * drain * dt * 2 + (pressure < 0 ? 0.6 * dt : 0)
     reserves = Math.min(8, reserves)
@@ -256,7 +286,7 @@ export function stepBand(chapter: BandChapter, state: BandState, decision: BandD
     period: t + 1,
     inflation,
     gap,
-    unemployment: SUSTAINABLE_UNEMPLOYMENT - OKUN * gap,
+    unemployment: joblessAt(gap),
     reserves,
     credibility,
     overvaluation,
@@ -264,7 +294,7 @@ export function stepBand(chapter: BandChapter, state: BandState, decision: BandD
     inBand,
     ended,
     realignments,
-    corners: { fixedRate: inBand, freeCapital: !controls, ownPolicy: !inBand },
+    corners: cornersOf(chapter, inBand, controls),
   }
 }
 

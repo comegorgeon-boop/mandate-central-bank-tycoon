@@ -4,6 +4,7 @@ import {
   BALANCE_SHEET,
   BANKING,
   EXCHANGE,
+  EXPECTATIONS,
   FINANCIAL_CONDITIONS,
   FRAGMENTATION,
   MARKET_EXPECTATIONS,
@@ -67,9 +68,29 @@ export function feltRateGap(latent: LatentState, reference: number | null): numb
  *
  * Against realised inflation the same stance reads +3.4 and the trap opens.
  * It also tracks the history it has to: 1979 reads negative, 1981 reads +9.
+ *
+ * Deflated by `anchorPrice`, not by headline (QUESTIONS #62): measured
+ * against an energy-swollen headline, a chair running the funds rate three
+ * points over core inflation read as loose, earned no resolve, and watched the
+ * anchor fall at every hike.
  */
 export function expostRealRateGap(latent: LatentState): number {
-  return latent.policyRate - latent.inflationHeadline - latent.neutralRealRate
+  return latent.policyRate - anchorPrice(latent) - latent.neutralRealRate
+}
+
+/**
+ * The inflation the anchor is judged on (QUESTIONS #62): the bank's own
+ * inflation, plus the share of energy even anchored households carry
+ * (`EXPECTATIONS.energyPassAnchored`, the rule one-year expectations follow
+ * when the anchor holds). Energy's wider reach into the anchor goes through
+ * the expectations it lifts and the core it is let into, which the chair can
+ * answer, not through the energy itself, which no rate removes.
+ */
+export function anchorPrice(latent: LatentState): number {
+  return (
+    latent.inflationCore +
+    EXPECTATIONS.energyPassAnchored * (latent.inflationHeadline - latent.inflationCore)
+  )
 }
 
 /** Unemployment above its natural rate. Positive means slack. */

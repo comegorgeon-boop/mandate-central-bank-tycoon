@@ -410,6 +410,32 @@ function away(record: number, yours: number): number {
   return record + EFFECT_GAIN * (yours - record)
 }
 
+/**
+ * The same amplification for a level that cannot cross zero (a jobless rate,
+ * a borrowing cost, a debt, a positive inflation rate) when the player's road
+ * runs *below* history's: the ratio to history is raised to `EFFECT_GAIN`
+ * instead of the distance multiplied, so a small departure grows by the same
+ * factor (the two agree to first order) and a large one never goes through
+ * zero. Doubled linearly, Spain at 12 % against history's 24 % printed 0.5 %,
+ * Britain at 2.5 % inflation against 10 % printed −5 % (tester round 5,
+ * QUESTIONS #63). Above history the distance is doubled as before.
+ */
+export function awayLevel(record: number, yours: number): number {
+  if (yours >= record || record <= 0 || yours <= 0) return away(record, yours)
+  return record * Math.pow(yours / record, EFFECT_GAIN)
+}
+
+/**
+ * An amplified borrowing cost, kept a borrowing cost: past 10 points over
+ * Germany — about where Ireland and Portugal peaked in 2011–12; only Greece
+ * went further, to about 21 — each further point counts half, as `jobless`
+ * does past 25 %. Doubled, a road without a lender printed Italy at 26 points
+ * (tester round 5, QUESTIONS #63). Exits read the model's own spreads, not these.
+ */
+export function borrowing(bp: number): number {
+  return Math.max(0, bp <= 1000 ? bp : 1000 + (bp - 1000) / 2)
+}
+
 function amplifiedAgainst(raw: HistoryOutcome, record: HistoryOutcome): HistoryOutcome {
   const profile = new Map(HISTORY_MEMBERS.map((m) => [m.id, m]))
   const years = raw.years.map((year, index): AreaYear => {
@@ -423,12 +449,12 @@ function amplifiedAgainst(raw: HistoryOutcome, record: HistoryOutcome): HistoryO
         return {
           ...m,
           outputGap: away(r.outputGap, m.outputGap),
-          unemployment: jobless(away(r.unemployment, m.unemployment)),
-          inflation: away(r.inflation, m.inflation),
-          debt: Math.max(0, away(r.debt, m.debt)),
+          unemployment: jobless(awayLevel(r.unemployment, m.unemployment)),
+          inflation: awayLevel(r.inflation, m.inflation),
+          debt: Math.max(0, awayLevel(r.debt, m.debt)),
           deficit: away(r.deficit, m.deficit),
           reportedDeficit: away(r.reportedDeficit, m.reportedDeficit),
-          spread: Math.max(0, away(r.spread, m.spread)),
+          spread: borrowing(awayLevel(r.spread, m.spread)),
           bankStress: Math.min(1, Math.max(0, away(r.bankStress, m.bankStress))),
           competitiveness: away(r.competitiveness, m.competitiveness),
         }
