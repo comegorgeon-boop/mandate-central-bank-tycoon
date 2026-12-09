@@ -100,8 +100,15 @@ export function DoctrineMandatesPanel({
     const record = board.records[entry.doctrine.id]
     return record.tested > 0 && record.right * 2 > record.tested
   }).length
-  const beaten =
-    comparison.beatenBy === 0
+  // Once won, a school beats you only by winning sooner (doctrineMandates.ts),
+  // while the table ranks by points banked, which grow with time served: the
+  // round-6 novice read "two out-banked you" above four bigger totals.
+  const won = session.outcome.triggered === 'objective_met'
+  const beaten = won
+    ? comparison.beatenBy === 0
+      ? 'none won sooner'
+      : `${words[comparison.beatenBy] ?? 'many'} won sooner`
+    : comparison.beatenBy === 0
       ? rightMoreOften === 0
         ? 'you out-banked all'
         : `you out-banked all · ${words[rightMoreOften] ?? 'many'} right more often than not`
