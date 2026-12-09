@@ -218,7 +218,7 @@ export function strikingLine(outcome: HistoryOutcome, record: HistoryOutcome, fr
   const worst = worstOf(outcome, from, to)
   const past = peakOf(record, worst.member, from, to)
   return {
-    text: `In your Europe, unemployment in ${memberName(worst.member)} peaked at ${worst.value.toFixed(0)}\u00a0%. In history: ${past.toFixed(0)}\u00a0%.`,
+    text: `In your Europe, unemployment in ${memberName(worst.member)} peaked at ${worst.value.toFixed(0)}\u00a0%. History’s choices, in the model: ${past.toFixed(0)}\u00a0%.`,
     good: worst.value <= past + 0.5,
   }
 }
@@ -256,7 +256,7 @@ export function theoryOfEra(
         }
       : {
           id: 'triangle',
-          name: 'The impossible trinity (Mundell)',
+          name: 'Fixed rates, free capital, your own policy: only two at once (Mundell)',
           line: 'Without one money, the rates float again: each country keeps its own policy, and the market stays divided by exchange risk.',
         }
   }
@@ -360,7 +360,7 @@ const PART_GAIN: Readonly<Record<keyof ScoreParts, string>> = {
   output: 'it spared output',
   trade: 'it added trade',
   other: 'it kept the union whole',
-  future: 'it braced Europe for the shocks after 2024',
+  future: 'it cushioned the shocks of 2025–2040, the years the score runs on after the last stop',
 }
 
 const PART_LOSS: Readonly<Record<keyof ScoreParts, string>> = {
@@ -398,3 +398,36 @@ export function moverReason(parts: ScoreParts, points: number): string {
 }
 
 const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
+
+/**
+ * The record, where the repo holds it (docs/EURO.md, rounded; QUESTIONS #67):
+ * unemployment in the benchmark years the founding model is held to (AMECO,
+ * OECD) and the two euro-crisis peaks (Eurostat, une_rt_a). Every other year
+ * the screens show is the model, and say so ("history's choices, in the
+ * model"): tester round 7 read Germany's model 8 % in 2019 as the record. No
+ * year is interpolated: a value is printed only for a year listed here.
+ */
+export const RECORD_UNEMPLOYMENT: Readonly<Record<string, Readonly<Record<number, number>>>> = {
+  de: { 1960: 1, 1985: 7, 1993: 8 },
+  fr: { 1960: 2, 1985: 10, 1993: 11 },
+  it: { 1960: 5, 1985: 10, 1993: 10 },
+  uk: { 1960: 2, 1985: 11, 1993: 10 },
+  es: { 1960: 2, 1985: 21, 1993: 22, 2013: 26 },
+  gr: { 1960: 5, 1985: 8, 1993: 9, 2013: 28 },
+}
+
+/** " Record: 26 %." where the repo holds the year's figure, else nothing. */
+export function recordNote(id: string, year: number): string {
+  const value = RECORD_UNEMPLOYMENT[id]?.[year]
+  return value === undefined ? '' : ` Record: ${value}\u00a0%.`
+}
+
+/**
+ * The widest borrowing cost over Germany the record shows per member, annual
+ * average, basis points (docs/EURO.md: Italy about 400 in 2012, Spain about
+ * 435, Greece about 2,100). Twice that is past anything on record: the game's
+ * enlargement of your departure (QUESTIONS #54), said as such, not printed as
+ * a figure (tester round 7: "Italy borrows at 18.0 points over Germany in 2012").
+ */
+export const SPREAD_RECORD_BP: Readonly<Record<string, number>> = { it: 400, es: 435, gr: 2100 }
+export const spreadPastRecord = (id: string, bp: number): boolean => bp > 2 * (SPREAD_RECORD_BP[id] ?? 450)
