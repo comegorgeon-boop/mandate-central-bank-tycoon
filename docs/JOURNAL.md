@@ -2480,3 +2480,34 @@ Four new testers, TESTERS.md verbatim. **Interface 7 / 7 / 6 / 7; able to act 5 
 - "won sooner";
 - the briefings' true-vs-late contradiction;
 - a tie says "your vote decides".
+
+## 89. Tester round 7, on 29eae1e6 (2026-12-10): no better than round 6
+
+Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 6; able to act 5 / 5 / 4 / 4** (novice, designer, student, strategist). Round 6 gave 7/7/6/7 and 5/5/4/5. Reports: `scratchpad/testers/r7/<profile>/REPORT.md`.
+
+**Their words:**
+- Strategist: "Core inflation read 3.5 at meeting 1 and 3.6 at meeting 32. Unemployment stayed between 5.2 and 6.1 while I moved the rate from 4.00 % to 8.50 % and back. The 'if you hold' projection jumped by 3 to 5 points from one meeting to the next, so I could not plan with it… I would stop here."
+- Student: "the game claimed 'Your policy: inflation 9.8 pt lower than if you had never moved the rate', and nothing on screen let me check it… A rate rise raised the forecast."
+- Designer: "The two-year projection, the main thing you steer by, jumped from meeting to meeting… I learned to ignore it." Also: "Three visual languages that don't match."
+- Novice: "too many screens told me two different things."
+
+**The one root, named by all four:** core inflation barely answers the rate; the projection is unstable from one meeting to the next; the counterfactual grows like a counter that nothing on screen confirms.
+
+**In Build Europe:**
+- "Long run: much better/worse" gives the answer away;
+- "0 %" against history before 1974;
+- crisis forks with the same number for every answer;
+- euro texts in a Europe without the euro;
+- history figures still wrong.
+
+**Best moments:** the dial; the "You / Landing" lines; Britain in 1957 making the single currency "<5 %", then opt-outs taking it to "41 % · a coin toss" ("real strategy and the best moment of the session").
+
+**Fixed on the spot, not deployed when they played:**
+- NaN beside negative projections;
+- the chart's scale and the usual-miss band;
+- the tied vote overprinting the committee line;
+- "sign propose nothing";
+- easy's brief;
+- the early-win arithmetic;
+- a pause on Europe's years.
+
