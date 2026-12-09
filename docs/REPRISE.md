@@ -25,7 +25,13 @@ The plan, in order (JOURNAL 79 for what is done):
 5. **Tester rounds** by `docs/TESTERS.md` (four fresh profiles, marks defined in advance, exact words in JOURNAL) until every tester gives 9/10 on the interface AND on agency. Run the first after 2 and 3.
 6. **Friday's page** (thirty seconds): what changed, the variants to compare, the decisions waiting.
 
-- **Live: d8b0e0c8** (round-4 fixes, hidden themes, agency in both modes #60 #61, honest votes #59). **Tester round 5 done (JOURNAL 83): interface 6/6/6/6, able to act 5/4/4/4.** Fix wave running: mandate (#62) and Build Europe (#63), from the four reports in `scratchpad/testers/r5/`. Then round 6 with four new testers. Open for the player: QUESTIONS #55 (superseded by plan item 2), #57 (one inflation for easy's ending).
+- **Live: d8b0e0c8.** Merged on winter/phase-3-euro and passing every local check, awaiting the contrast audit and then the deploy: the round-5 fix wave, mandate #62 (JOURNAL 84) and Build Europe #63.
+  - #63's own measures: choices whose effect shows went from 33 % to 59 % on the adviser's road, and "nothing changed" screens from 32 % to 8 %.
+  - **Round 5 (JOURNAL 83): interface 6/6/6/6, able to act 5/4/4/4.**
+  - **Next: tester round 6** with four NEW testers, after the deploy.
+  - Leftovers named in #62: repeated newswire/press, "Do it" committing before the crisis choice, lag stories, a promise delivered then broken, "Belief 0 % holding", a red 2.4 beside "both on target".
+  - Leftovers named in #63: the model's own historical road is off (Germany 7–8 % jobless 2018–23 against about 3–4 %, Spain 23–26 % against 13–15 %; re-estimating it is not done); "everyone at once" is still the best road; a 1987 second vote and a 2016 exit referendum that Britain stays through have no result shown.
+  - Open for the player: QUESTIONS #57 (one inflation for easy's ending).
 - **Deployed 60ece0ba** (JOURNAL 77, QUESTIONS #56): Build Europe step 3's social and industrial options. Step 3 left: calibration from 1950 (the two misses of #50 stay documented, not bent), the explanations chain, finish. Check the SOCX figures of #56 against a source when online research is allowed.
 - **Earlier, deployed 895992de (main 55ea520 + font fix):** the judges' fix round, the effect's verdict naming what moved, Build Europe's final screen at 8 figures, every font face loaded at start-up. Full finish line green; offline: 0 requests after load on the live site (JOURNAL 74, 75).
 - **Before/after page** (republished after the judges' round, the player notified): https://claude.ai/artifact/H42Y2wZE1qfbjoXCw8jfo5 (slug 81fe6558-a65e-4d25-9222-2c7e60899d48, version 1796665699-72e0, files in `scratchpad/beforeafter/`).
