@@ -1100,7 +1100,7 @@ export function AnchorLine({ session, counterfactual = null }: { readonly sessio
           (QUESTIONS #66, tester round 7: "show the anchor reacting to my
           decisions"); the gloss until then. */}
       {nothingAnchor !== null ? (
-        <span className="text-ink-soft" data-anchor-nothing="">· doing nothing: {nothingAnchor}</span>
+        <span className="text-ink-soft" data-anchor-nothing=""> · doing nothing: {nothingAnchor}</span>
       ) : (
         <span className="text-ink-soft">: people who expect inflation back on target</span>
       )}

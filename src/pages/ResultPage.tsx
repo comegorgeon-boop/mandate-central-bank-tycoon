@@ -202,9 +202,9 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
             <span
               className="in-num rs-score-big"
               data-banked={banked.total}
-              style={{ ['--chars' as string]: Math.max(3, String(banked.total).length) }}
+              style={{ ['--chars' as string]: Math.max(3, Math.round(banked.total).toLocaleString('en-US').length) }}
             >
-              <Odometer from={0} to={banked.total} decimals={0} delay={200} />
+              <Odometer from={0} to={banked.total} decimals={0} delay={200} grouped />
             </span>
             <span className="rs-score-rate">
               {banked.perMeeting} a meeting ·{' '}
