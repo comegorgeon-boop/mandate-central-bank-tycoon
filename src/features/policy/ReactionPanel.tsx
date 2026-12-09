@@ -5,7 +5,7 @@ import { FrontPagesPanel } from './FrontPagesPanel.tsx'
 import type { RealisedEntry } from './instrumentLedger.ts'
 import type { SettledPromise } from './settledPromise.ts'
 import { callTerms, type CallOutcome, type CommitteeVote, type RunConfig } from '../../simulation/index.ts'
-import type { CounterfactualLine } from '../meeting/counterfactualLine.ts'
+import { printedFigure, type CounterfactualLine } from '../meeting/counterfactualLine.ts'
 import { Reveal } from '../meeting/Reveal.tsx'
 import { meetingVerdict, type MeetingVerdict } from '../meeting/verdict.ts'
 import { VotePanel } from '../meeting/VotePanel.tsx'
@@ -106,9 +106,8 @@ export function ReactionPanel({
   // as they are: "0.1 pt lower" beside "with you 2.9 / doing nothing 2.9"
   // compared unrounded values (tester round 6). When both print the same,
   // nothing visible has arrived yet, and the line says the lag instead.
-  const youShown = publishedLead ?? candidate?.actual ?? null
-  const shownGap = candidate === null || youShown === null ? 0 : Number(fmt(youShown)) - Number(fmt(youShown - candidate.value))
-  const figure = candidate === null || Math.abs(shownGap) < 0.05 ? null : { ...candidate, value: shownGap }
+  // One rule with the desk's recap (`printedFigure`, QUESTIONS #66).
+  const figure = printedFigure(candidate, publishedLead)
 
   // Held when the two figures print the same: "1.9 % up from 1.9" and
   // "3.4 % down from 3.4" compared the unrounded values (round 5).

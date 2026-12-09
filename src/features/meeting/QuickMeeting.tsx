@@ -48,7 +48,7 @@ import { readDispatches } from './dispatches.ts'
 import { readConsequence } from './consequence.ts'
 import { projectsInFigures } from './TradeOff.tsx'
 import { TopicTabs } from './TopicTabs.tsx'
-import type { CounterfactualLine } from './counterfactualLine.ts'
+import { printedFigure, type CounterfactualLine } from './counterfactualLine.ts'
 import { RollingNumber, motion, useReducedMotion, useShake, SPRING } from '../../components/engraving/motion.tsx'
 import {
   Gauge,
@@ -969,7 +969,13 @@ function LaneRow({
  */
 function Recap({ session, counterfactual }: { readonly session: RunSession; readonly counterfactual: CounterfactualLine | null }) {
   const ledger = bankLedger(session.state)
-  const figure = counterfactual?.figure ?? null
+  // Printed as the effect screen prints it (`printedFigure`, QUESTIONS #66).
+  const raw = counterfactual?.figure ?? null
+  const published =
+    raw === null ? null : raw.series === 'inflation without energy'
+      ? (session.observation.indicators.core_inflation?.value ?? null)
+      : raw.series === 'unemployment rate' ? (session.observation.indicators.unemployment?.value ?? null) : null
+  const figure = printedFigure(raw, published)
   const index = session.state.meetingIndex
   const year = index > 0 && index % MEETINGS_PER_YEAR === 0 ? index / MEETINGS_PER_YEAR : null
   const yearBanked = ledger.slice(-MEETINGS_PER_YEAR).reduce((sum, entry) => sum + entry.points, 0)

@@ -162,6 +162,8 @@ export {
   PROJECTION_HORIZON,
   projectPackage,
   projectPath,
+  holdForecastShift,
+  type HoldShift,
   projectSeries,
   projectionTarget,
   type PackageProjection,

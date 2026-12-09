@@ -176,6 +176,25 @@ export function counterfactualLine(
 }
 
 /**
+ * The recap's figure as the screens print it (QUESTIONS #66): the gap between
+ * the two figures shown, each rounded as it is printed, read from the
+ * published value. The effect screen and the desk's "Your policy" printed
+ * "0.2 pt lower" and "−0.1 pt" for one meeting (tester round 7): one rounded
+ * the two figures, the other the unrounded gap. Null when both print the same.
+ */
+export function printedFigure(
+  figure: CounterfactualLine['figure'],
+  shown: number | null,
+): CounterfactualLine['figure'] {
+  if (figure === null) return null
+  const you = shown ?? figure.actual
+  const round = (x: number) => Number(x.toFixed(figure.decimals))
+  const gap = round(you) - round(you - figure.value)
+  if (Math.abs(gap) < 10 ** -figure.decimals / 2) return null
+  return { ...figure, value: gap, actual: you, counterfactual: you - figure.value }
+}
+
+/**
  * The same thing for a second series, where one is worth adding.
  *
  * Used only by the postmortem, which has the room. The meeting screen gets one

@@ -1,7 +1,7 @@
 import type { SeriesId } from '../types/observation.ts'
 import type { PolicyPackage } from '../types/policy.ts'
 import type { SimulationState } from '../types/state.ts'
-import { advanceTrueState } from '../engine/advanceTrueState.ts'
+import { advanceExpectedState as advanceTrueState } from '../engine/advanceTrueState.ts'
 import { applyPolicyPackage } from '../engine/applyPolicyPackage.ts'
 import { getSeries } from '../observation/series.ts'
 import { inflationTargetFor } from '../scenarios/scenarios.ts'
@@ -30,6 +30,14 @@ import { inflationTargetFor } from '../scenarios/scenarios.ts'
  * discipline `testing/harness.ts` uses for every calibration measurement in
  * this project. The copy says so: this is *ceteris paribus*, and the economy
  * will not oblige.
+ *
+ * **It is the expected path, not one draw of the weather** (QUESTIONS #66).
+ * Every random innovation is at its mean (`advanceExpectedState`): the shocks
+ * already in the economy fade at their own pace and nothing new arrives. It
+ * used to run the live generator forward, which made each meeting's figure a
+ * fresh draw of the next two years, moving by points from one meeting to the
+ * next with nothing new in the economy. The usual-miss band says how far the
+ * weather usually takes the outcome from it.
  *
  * **It never touches the live run.** Both arms are advanced from copies, and
  * the states they produce are discarded. The player's own random sequence is
@@ -182,4 +190,46 @@ export function projectPackage(
 /** The inflation objective this projection should be read against. */
 export function projectionTarget(state: SimulationState): number {
   return inflationTargetFor(state.config)
+}
+
+/** What moved the two-year "if you hold" figure since the last meeting (QUESTIONS #66). */
+export interface HoldShift {
+  /** The figure the last meeting showed for holding, `horizon` meetings out. */
+  readonly before: number
+  /** The figure this meeting shows. */
+  readonly now: number
+  /** The last decision's part: its effect on that date, against holding then. */
+  readonly move: number
+  /** Everything else: what happened since (shocks, events) and the window moving on a meeting. */
+  readonly news: number
+}
+
+/**
+ * Takes the change in the hold forecast apart (QUESTIONS #66).
+ *
+ * Tester round 7: "A rate rise raised the forecast"; "a projection that holds
+ * still, or names what moved it ('+2.1 pt since last meeting: wage round')".
+ * The projection is the expected path now, so it moves only when something
+ * moves it: the decision taken (`move`, the with-package path against the
+ * hold path a meeting further out, from the state it was taken on), or the
+ * news since (`news`, the rest). A rise can raise the hold figure only
+ * through `news`, and then the cockpit says which news.
+ */
+export function holdForecastShift(
+  previous: SimulationState,
+  pkg: PolicyPackage,
+  current: SimulationState,
+  seriesId: SeriesId,
+  horizon: number,
+): HoldShift | null {
+  const then = projectPath(previous, pkg, [seriesId], horizon + 1)?.[seriesId]
+  const nowPath = projectPath(current, { actions: [], communication: null }, [seriesId], horizon)?.[seriesId]
+  if (then === undefined || nowPath === undefined) return null
+  const before = then.holding[horizon]
+  const now = nowPath.holding[horizon]
+  const withMove = then.withPackage[horizon + 1]
+  const heldThen = then.holding[horizon + 1]
+  if (before === undefined || now === undefined || withMove === undefined || heldThen === undefined) return null
+  const move = withMove - heldThen
+  return { before, now, move, news: now - before - move }
 }
