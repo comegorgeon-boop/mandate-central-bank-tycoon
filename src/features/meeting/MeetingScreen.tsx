@@ -517,7 +517,19 @@ export function MeetingScreen({
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
             goal={goal}
-            {...(follow === null ? {} : { onFollow: () => onConfirm(quick ? followWithKeys(follow, extras) : follow) })}
+            {...(follow === null
+              ? {}
+              : {
+                  onFollow: () => {
+                    // An open "Your call" is answered first (QUESTIONS #66).
+                    if (quick && extras.forkOpen === true) {
+                      document.querySelector('[data-fork-keys]')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+                      return
+                    }
+                    onConfirm(quick ? followWithKeys(follow, extras) : follow)
+                  },
+                })}
+            followFirst={quick && follow !== null && extras.forkOpen === true ? 'answer the call first' : null}
             followAlso={
               quick && follow !== null
                 ? [...new Set(extras.actions.flatMap((action) => toolName(action.instrument) ?? []))]

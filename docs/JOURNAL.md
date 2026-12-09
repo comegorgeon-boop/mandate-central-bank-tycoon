@@ -2511,6 +2511,12 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 6; able to act 5 
 - the early-win arithmetic;
 - a pause on Europe's years.
 
+## 90. Round 7 in a mandate: the anchor answers the player, a hold forecast that holds still (2026-12-09)
+
+Core did answer the rate: easy and medium move 3–4 times the standard 0.2–0.5 pt per 100 bp, and hard moves the standard amount. What the testers saw was a fragile anchor drifting +2.9 pt under hold, and pressure *about prices* draining the anchor through the independence term. Now only pressure for easier money threatens the anchor (Binder 2021; Bianchi et al. 2023).
+The hold forecast was one random draw of the weather. It is now the expected path: jumps at meetings with no event fell from 0.72 to 0.23 pt on fed/medium, and the screen says what moved it and what doing nothing does with its rate. Promises are now counted once.
+Still to do: the press, cut-off texts, and the empty desktop panel on hard (QUESTIONS #66).
+
 ## 91. Build Europe after tester round 7 (QUESTIONS #67)
 
 One arithmetic, from the key to the final screen: each choice against history's choice at its stop, history's choices after. The line after the vote is the final row's figure; the years' lines carry its sign. Easy says better or worse; medium shows the stakes and the risks, never the verdict (medium verdict lines: 75–80 % → 0 %); hard shows neither. Forks read the figure the answers move (one figure under every answer: 15 % → 0 % on random roads). The roads without a euro, the smaller core, the 1986 enlargement and the refused votes get their own words (contradicting texts: 2 % → 0 %). "In history" is now named "history's choices, in the model", and the record is printed only where the repo holds it. No coefficient moved.

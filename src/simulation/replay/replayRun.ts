@@ -57,6 +57,13 @@ export interface RunSession {
    * the intervening economy mixed in.
    */
   readonly onTheDay: ObservationSet | null
+  /**
+   * The state the last decision was taken on, before it was applied. Null at
+   * the first meeting. Kept so the cockpit can say what moved its forecast
+   * since then — the decision, or what happened (QUESTIONS #66,
+   * `holdForecastShift`). Never advanced.
+   */
+  readonly previousState?: SimulationState | null
   readonly outcome: EndConditionResult
   /**
    * The end conditions as they stood at the *previous* meeting. Null at the
@@ -322,6 +329,7 @@ export function submitMeeting(
       observation,
       previousObservation: session.observation,
       previousOutcome: session.outcome,
+      previousState: session.state,
       onTheDay,
       outcome,
       bulletin,

@@ -139,11 +139,16 @@ describe('a settled promise is reported on the meeting it settles', () => {
   })
 
   it('reports a delivery, with the credit it earned', () => {
-    // Publish a tightening path, then deliver a step towards it.
+    // Publish a tightening path, deliver it, and hold until it comes due: a
+    // step is judged once, at maturity (QUESTIONS #66), not at every step.
     let session = play(open('deliver'), promise(75))
-    const before = session.state.guidance
-    session = play(session, rateMove(50))
-    const settled = settledPromise(before, session.state.guidance, 'medium')
+    session = play(session, rateMove(75))
+    let settled: ReturnType<typeof settledPromise> = null
+    for (let i = 0; i < 6 && settled === null; i += 1) {
+      const before = session.state.guidance
+      session = play(session, rateMove(0))
+      settled = settledPromise(before, session.state.guidance, 'medium')
+    }
 
     expect(settled).not.toBeNull()
     expect(settled!.kept).toBe(true)

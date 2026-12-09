@@ -105,7 +105,7 @@ export function DebatePanel({
     <section aria-labelledby="debate-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 id="debate-heading" className="rm-title text-ink">
-          The committee
+          The advisers
         </h3>
         <span className="in-label text-ink-soft">
           {debate.disagreement === 0
@@ -113,7 +113,11 @@ export function DebatePanel({
             : `${debate.disagreement} bp apart`}
         </span>
       </div>
-      <p className="rm-cost">Tap a seat to hear its case.</p>
+      {/* Not the vote (QUESTIONS #66): "the hawk +350" here beside "the
+          hawkish wing wanted +75" in the vote read as one person saying two
+          things (tester round 7). These are schools naming the whole move
+          their rule wants; the committee votes on this meeting's step. */}
+      <p className="rm-cost">Schools of thought, not voters: each names the whole move its rule wants. Tap one to hear its case.</p>
 
       <ul className="mt-1">
         {debate.speakers.map((speaker) => (

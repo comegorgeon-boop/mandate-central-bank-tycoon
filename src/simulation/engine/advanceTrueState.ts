@@ -1,7 +1,7 @@
 import type { DiagnosticEvent } from '../types/core.ts'
 import type { EventEffect, PendingEventEffect } from '../types/events.ts'
 import type { LatentState, SimulationState } from '../types/state.ts'
-import { restorePrng } from '../rng/prng.ts'
+import { restorePrng, type Prng } from '../rng/prng.ts'
 import { LATENT_BOUNDS, clamp, clampLatentState } from '../config/bounds.ts'
 import { getInstitution } from '../config/institutions.ts'
 import { DT, SUBSTEPS_PER_MEETING, YEARS_PER_MEETING } from '../config/time.ts'
@@ -105,12 +105,38 @@ export function advanceTrueState(state: SimulationState): SimulationState {
 }
 
 /**
+ * The same advance with every random innovation at its mean: the economy's
+ * *expected* path from here, the shocks already in it fading at their own
+ * pace and the event consequences already queued landing when due.
+ *
+ * What a forecast is (QUESTIONS #66). The cockpit's "if you hold" ran the
+ * live generator forward, so each meeting's two-year figure was one draw of
+ * sixteen meetings of weather, a different draw at every meeting: on Fed
+ * medium it moved by 2.4 points a meeting with nothing new in the economy
+ * (tester round 7: "2.4 → 4.6 → 3.3 → 5.2 → 1.6 → 0.5 → 5.5"), and a hike
+ * could raise it. Never used by the live run.
+ */
+export function advanceExpectedState(state: SimulationState): SimulationState {
+  return advanceTrueStateTraced(state, true).state
+}
+
+/** A generator whose every normal draw is its mean. */
+function quietPrng(prng: Prng): Prng {
+  return {
+    ...prng,
+    gaussian: (mean = 0) => mean,
+    getState: () => prng.getState(),
+    fork: (label: string) => prng.fork(label),
+  }
+}
+
+/**
  * The same advance, keeping the sub-steps it passed through.
  *
  * `advanceTrueState` is this with the trace discarded, so there is exactly one
  * implementation and the animation can never drift from the simulation.
  */
-export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
+export function advanceTrueStateTraced(state: SimulationState, expected = false): AdvanceResult {
   const institution = getInstitution(state.config.institution)
   // `measurementRegime`, not `getDifficulty`: a scenario may carry its own
   // ambient shock scale, and the substep reads `difficulty.shockScale` for
@@ -139,7 +165,8 @@ export function advanceTrueStateTraced(state: SimulationState): AdvanceResult {
     1,
     state.meetingIndex / Math.max(1, state.config.meetingCount),
   )
-  const prng = restorePrng(state.rng)
+  const live = restorePrng(state.rng)
+  const prng = expected ? quietPrng(live) : live
   // What the chair's grip is measured from: see `gripExtra`.
   const rateReference = rateReferenceFor(state.config, state.meetingIndex)
 

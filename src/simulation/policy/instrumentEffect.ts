@@ -52,7 +52,8 @@ const CHANNEL_SERIES: Readonly<Record<TransmissionChannel, readonly SeriesId[]>>
  * about the instrument the player needs, and it is only legible if the row is
  * there to be read.
  */
-const MANDATE_SERIES: readonly SeriesId[] = ['headline_inflation', 'unemployment']
+// Inflation without energy, the measure the mandate is scored on (QUESTIONS #66).
+const MANDATE_SERIES: readonly SeriesId[] = ['core_inflation', 'unemployment']
 
 /** How many channel series to report before the two mandate rows. */
 const MAX_CHANNEL_SERIES = 3
@@ -149,7 +150,8 @@ export function projectInstrument(
     const delta = entry.withPackage - entry.holding
     lines.push({
       seriesId: entry.seriesId,
-      label: entry.label,
+      // Named as the desk names it (QUESTIONS #66).
+      label: entry.seriesId === 'core_inflation' ? 'Inflation without energy' : entry.label,
       unit: entry.unit,
       decimals: entry.decimals,
       now: entry.now,

@@ -124,6 +124,12 @@ describe('speaking keeps you in the job', () => {
        * fed/medium it fell to 2.8 % (59.2 against 57.6), under the 3 % this
        * once asked. Speaking must still lose fewer meetings than silence, and
        * bank more (below).
+       *
+       * QUESTIONS #66: once pressure from high prices stopped eroding the
+       * anchor, the silent ECB committee serves all 64 meetings too (64.0
+       * against 64.0). At that ceiling there is no meeting left to save, so
+       * equality is accepted there and only there; the banked claim below
+       * stays strict.
        */
       const horizon = createRunConfig({
         institution,
@@ -137,7 +143,7 @@ describe('speaking keeps you in the job', () => {
           `${spokenTenure.toFixed(1)} meetings against ${silentTenure.toFixed(1)} for the ` +
           'same committee saying nothing. Communication is the second instrument: if ' +
           'speaking stops saving meetings it has become decorative.',
-      ).toBeLessThan(horizon - silentTenure)
+      ).toBeLessThan(horizon - silentTenure + (silentTenure >= horizon ? 1e-9 : 0))
 
       // And it must not be buying tenure by banking worse meetings: a chair
       // who survives longer on a worse economy is not a chair the score should

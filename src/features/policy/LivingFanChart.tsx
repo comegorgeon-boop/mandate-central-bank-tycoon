@@ -36,13 +36,13 @@ function describe(fan: LivingFan): string {
   const from = fan.now === null ? 'no reading published yet' : `${fan.now.toFixed(1)} now`
   if (Math.abs(move) < 0.05) {
     return (
-      `${fan.label}: the published forecast runs from ${from} ` +
+      `${fan.label}: the projection runs from ${from} ` +
       `to ${last.held.toFixed(1)} in ${horizon}. The move currently selected ` +
       `does not shift it measurably.`
     )
   }
   return (
-    `${fan.label}: the published forecast ends at ${last.held.toFixed(1)} in ` +
+    `${fan.label}: the projection, if you hold, ends at ${last.held.toFixed(1)} in ` +
     `${horizon}. The move currently selected takes it to ${last.moved.toFixed(1)}, ` +
     `${Math.abs(move).toFixed(2)} points ${move > 0 ? 'higher' : 'lower'}.`
   )
@@ -96,7 +96,7 @@ export function LivingFanChart({ fan }: { readonly fan: LivingFan }) {
   const moved = Math.abs(last.moved - last.held) >= 0.02
   // One colour per variable (DESIGN-SYSTEM §1): the band and the do-nothing
   // path take the variable's colour; your path stays magenta, your hand.
-  const inflation = fan.seriesId === 'headline_inflation'
+  const inflation = fan.seriesId === 'headline_inflation' || fan.seriesId === 'core_inflation'
 
   return (
     <figure className={inflation ? 'rm-chart--infl m-0' : 'rm-chart--jobs m-0'} data-fan={fan.seriesId}>

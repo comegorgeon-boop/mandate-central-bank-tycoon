@@ -547,6 +547,7 @@ export function applyPolicyPackage(
       ? []
       : committeeViews(observation, institution, state.config.difficulty),
     chairMoveOf(pkg),
+    institution,
   )
 
   // How keyed-up markets already are, judged from what the committee
@@ -758,7 +759,12 @@ export function applyPolicyPackage(
         // fresh promise, not a second break of the same one — which it was,
         // counted and charged twice for a single cut.
         carried = { ...prior, impliedRatePath: null }
-      } else keptPromises += 1
+      }
+      // A step toward the path is not yet a promise kept (QUESTIONS #66): it
+      // was counted as one here and again at maturity, so one promise read
+      // "You delivered the path you published" at two meetings running and
+      // banked its credit twice (tester round 7). It is judged once, when it
+      // comes due, or when a new statement replaces it after arrival.
     }
   }
 

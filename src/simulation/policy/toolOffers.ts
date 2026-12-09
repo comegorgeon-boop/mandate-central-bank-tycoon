@@ -8,6 +8,7 @@ import { validatePolicyPackage } from '../engine/applyPolicyPackage.ts'
 import { inflationTargetFor } from '../scenarios/scenarios.ts'
 import { promiseHorizon } from '../config/promiseHorizon.ts'
 import { BANKING, VOLATILITY } from '../config/model.ts'
+import { POLICY_RATE_FLOOR } from '../config/instruments.ts'
 
 /**
  * The tools worth a key on the cockpit at this meeting, and the decisive fork
@@ -318,12 +319,18 @@ function candidates(session: RunSession): readonly Candidate[] {
   if (core !== null && longRun !== null && !pathStands) {
     const miss = core - target
     const drift = longRun - target
-    if (Math.abs(miss) > MATERIAL_MISS && Math.abs(drift) > DRIFT_BAR && Math.sign(miss) === Math.sign(drift)) {
+    // A point lower a year out must be a rate the bank can set (QUESTIONS
+    // #66): at −0.75 % the key offered a promise no path could keep, and its
+    // breaking cost the chair credibility (tester round 7).
+    const reachable = miss > 0 || state.stance.targetRate - 1 >= POLICY_RATE_FLOOR[state.config.institution] - 1e-9
+    if (reachable && Math.abs(miss) > MATERIAL_MISS && Math.abs(drift) > DRIFT_BAR && Math.sign(miss) === Math.sign(drift)) {
       const up = miss > 0
       out.push({
         id: 'guide',
         name: 'Promise the path',
-        does: up ? 'Say the rate will be a point higher a year out.' : 'Say the rate will be a point lower a year out.',
+        // When it comes due, in meetings (QUESTIONS #66): "a year out" was
+        // judged three meetings later on medium (tester round 7).
+        does: `Say the rate will be a point ${up ? 'higher' : 'lower'} in ${promiseHorizon(state.config.difficulty)} meetings.`,
         fallback: 'Not delivered, it costs credibility.',
         actions: [{ instrument: 'forward_guidance', magnitude: up ? 100 : -100 }],
         communication: { tone: up ? 'hawkish' : 'dovish', emphasis: 'inflation', commitment: 'conditional_path', channel: 'statement' },

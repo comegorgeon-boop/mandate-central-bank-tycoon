@@ -3,8 +3,8 @@ import type { Difficulty } from '../types/core.ts'
 /**
  * How far the cockpit's projection usually misses (QUESTIONS #65).
  *
- * The projection runs the engine from a copy of today's state with no new
- * shocks, so by construction it leaves out every shock and event still to
+ * The projection runs the engine from a copy of today's state with every
+ * random innovation at its mean, so by construction it leaves out every shock and event still to
  * come. A tester read it as a promise and watched it miss ("holding said about
  * 2.4; it went 2.5, 2.8, 3.0, 3.4"). The band drawn around it is that miss,
  * measured: `npx tsx src/simulation/dev/forecastError.ts 16` plays mandates
@@ -16,20 +16,23 @@ import type { Difficulty } from '../types/core.ts'
  * hundredths and share one row. The bias (outcome above the projection on
  * average) is under 0.2 pt on easy and medium and is not corrected for.
  *
+ * Re-measured for QUESTIONS #66, when the projection became the expected
+ * path (every innovation at its mean) instead of one draw of the weather.
+ *
  * Re-measure after any change to the shocks, the events or the noise.
  */
 export const FORECAST_MISS: Readonly<Record<Difficulty, { readonly core: readonly number[]; readonly jobs: readonly number[] }>> = {
   easy: {
-    core: [0.05, 0.1, 0.2, 0.2, 0.25, 0.3, 0.3, 0.35],
-    jobs: [0.0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4],
+    core: [0.05, 0.1, 0.15, 0.2, 0.25, 0.25, 0.25, 0.3],
+    jobs: [0.0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.35],
   },
   medium: {
-    core: [0.2, 0.4, 0.5, 0.65, 0.8, 0.9, 1.0, 1.15],
-    jobs: [0.05, 0.15, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+    core: [0.2, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95],
+    jobs: [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75],
   },
   hard: {
-    core: [0.2, 0.45, 0.6, 0.65, 0.7, 0.8, 0.9, 0.95],
-    jobs: [0.0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.45, 0.55],
+    core: [0.2, 0.4, 0.55, 0.65, 0.7, 0.75, 0.8, 0.9],
+    jobs: [0.0, 0.1, 0.15, 0.25, 0.3, 0.35, 0.4, 0.5],
   },
 }
 
