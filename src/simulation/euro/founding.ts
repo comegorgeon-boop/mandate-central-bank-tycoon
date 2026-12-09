@@ -36,7 +36,7 @@
  */
 
 import { EFFECT_GAIN } from '../config/amplification.ts'
-import { jobless } from './history.ts'
+import { awayLevel, jobless } from './history.ts'
 
 export type FoundingId = 'de' | 'fr' | 'it' | 'nl' | 'rest' | 'uk' | 'es' | 'gr'
 
@@ -376,13 +376,13 @@ export function runFounding(choices: FoundingChoices = HISTORICAL_FOUNDING, last
         members: year.members.map((m): FoundingMemberYear => {
           const r = past.years[index]?.members.find((candidate) => candidate.id === m.id)
           if (r === undefined) return m
-          const inflation = commonPrices !== null && bank !== undefined && m.member ? commonPrices + (m.inflation - bank.inflation) : away(r.inflation, m.inflation)
+          const inflation = commonPrices !== null && bank !== undefined && m.member ? commonPrices + (m.inflation - bank.inflation) : awayLevel(r.inflation, m.inflation)
           return {
             ...m,
-            income: Math.max(0.05, away(r.income, m.income)),
+            income: Math.max(0.05, awayLevel(r.income, m.income)),
             growth: away(r.growth, m.growth),
             outputGap: away(r.outputGap, m.outputGap),
-            unemployment: jobless(away(r.unemployment, m.unemployment)),
+            unemployment: jobless(awayLevel(r.unemployment, m.unemployment)),
             inflation,
             tradeGain: away(r.tradeGain, m.tradeGain),
             transfer: away(r.transfer, m.transfer),

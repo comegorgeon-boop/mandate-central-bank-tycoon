@@ -12,12 +12,14 @@
  *    moments would show on that road and on history's (`consequences.ts`).
  */
 import { adviserDecision, cardAvailable, cardsOn, historyDecision, playBy, scoreOfRun, type EuropeDecision, type EuropeRun, type StopView } from '../euro/europe.ts'
-import { crisisFork, immediateLines, segmentsOf, tiedBackLines, momentTieBack } from '../euro/consequences.ts'
+import { crisisFork, immediateLines, ledgerOf, played, segmentsOf, strongestGap, tiedBackLines, momentTieBack } from '../euro/consequences.ts'
+import { createPrng } from '../rng/prng.ts'
+import { toggleCard } from '../euro/europe.ts'
 
 const process = (globalThis as unknown as { process: { argv: string[] } }).process
 const N = Number(process.argv[2] ?? 40)
 const START = Number(process.argv[3] ?? 1950) === 1991 ? 1991 : 1950
-const ROAD = process.argv[4] === 'history' ? 'history' : 'adviser'
+const ROAD = process.argv[4] === 'history' ? 'history' : process.argv[4] === 'random' ? 'random' : 'adviser'
 const THRESHOLD = 5
 const seeds = Array.from({ length: N }, (_, i) => `ag${i}`)
 
@@ -34,6 +36,11 @@ let moments = 0
 let forks = 0
 let forkSpread = 0
 const forkByStop = new Map<string, { n: number; spread: number }>()
+// Each choice in the ledger at the stop just decided: does the economy show it (a gap past its bar, to 2024)?
+let choices = 0
+let economic = 0
+let saidNothing = 0
+const byCard = new Map<string, { n: number; econ: number }>()
 
 for (const seed of seeds) {
   const views: StopView[] = []
@@ -41,7 +48,15 @@ for (const seed of seeds) {
     seed,
     (view) => {
       views.push(view)
-      return ROAD === 'history' ? historyDecision(view.stop, view.facts) : adviserDecision(view)
+      if (ROAD === 'history') return historyDecision(view.stop, view.facts)
+      if (ROAD === 'adviser') return adviserDecision(view)
+      // A player who picks: one to three cards at random among those on the table, toggled as the screen does.
+      const rng = createPrng(`pick:${seed}:${view.stop.id}`)
+      const options = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding, view.state) && c.kind !== 'union' && c.kind !== 'nothing')
+      let cards: string[] = []
+      const n = rng.nextInt(3) + (rng.next() < 0.15 ? 0 : 1)
+      for (let i = 0; i < n && options.length > 0; i += 1) cards = toggleCard(view.stop, cards, options[rng.nextInt(options.length)]!.id)
+      return { stop: view.stop.id, cards: cards.length === 0 ? ['nothing'] : cards, onRefusal: rng.next() < 0.5 ? 'optOut' : 'revote' }
     },
     START,
   )
@@ -74,6 +89,16 @@ for (const seed of seeds) {
     }
     const sofar: EuropeRun = { ...run, decisions: run.decisions.slice(0, index + 1) }
     const lines = immediateLines(sofar, view.stop.id)
+    const yours = played(sofar)
+    for (const entry of ledgerOf(sofar, view.stop.id)) {
+      const gap = strongestGap(yours, played(entry.arm), entry.card.effective ?? view.stop.effective ?? view.stop.year, 2024)
+      choices += 1
+      if (gap !== null) economic += 1
+      const key = `${view.stop.id}:${entry.kind === 'declined' ? 'not-' : ''}${entry.card.id}`
+      const c = byCard.get(key) ?? { n: 0, econ: 0 }
+      byCard.set(key, { n: c.n + 1, econ: c.econ + (gap !== null ? 1 : 0) })
+    }
+    if (lines.length === 0) saidNothing += 1
     immediateDecisions += 1
     if (lines.length > 0) immediate += 1
     const before: EuropeRun = { ...run, decisions: run.decisions.slice(0, index) }
@@ -94,3 +119,6 @@ for (const [id, f] of forkByStop) console.log(`  fork ${id.padEnd(14)} ${f.n} ·
 console.log(`decisions with an immediate tied line: ${pct(immediate, immediateDecisions)}`)
 console.log(`tied-back lines on the years' screens: ${tied} in ${N} runs (${(tied / N).toFixed(1)} a run; runs with at least one: ${tiedRuns})`)
 console.log(`moments with a tie-back line: ${moments}`)
+console.log(`choices (ledger entries at the stop decided) with a visible economic effect: ${pct(economic, choices)}`)
+console.log(`decisions whose effect screen says nothing changed: ${pct(saidNothing, immediateDecisions)}`)
+for (const [key, c] of [...byCard].sort((a, b) => a[1].econ / a[1].n - b[1].econ / b[1].n).slice(0, 30)) console.log(`  ${key.padEnd(34)} economic ${pct(c.econ, c.n)}`)

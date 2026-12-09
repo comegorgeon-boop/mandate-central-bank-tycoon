@@ -29,7 +29,10 @@ import { LEVERS } from './architecture.ts'
 import type { MoneyRegime } from './founding.ts'
 import { HISTORY_1990 } from './foundingRoad.ts'
 import { admitted } from './strategies.ts'
-import { HISTORICAL_SHOCKS, LAST_YEAR, inForce, runHistory, type HistoryMemberId } from './history.ts'
+import { HISTORICAL_SHOCKS, LAST_YEAR, inForce, runHistory, type HistoryMemberId, type HistoryOutcome } from './history.ts'
+import { HISTORICAL_FOUNDING, runFounding, type FoundingOutcome } from './founding.ts'
+import { HISTORICAL_CHOICES } from './record.ts'
+import { readFuture, type FutureReading } from './future.ts'
 import {
   BEFORE_MAASTRICHT,
   NO_CRISIS,
@@ -103,6 +106,12 @@ export interface ReformCard {
   /** Countries let in earlier than the record, and when. */
   readonly admitAt?: Readonly<Partial<Record<PolityId, number>>>
   /**
+   * The card's words on a road with no single currency: "National banks answer
+   * to Frankfurt", "A euro in a bank", "Eurobonds" were read on roads that had
+   * kept their national currencies (tester round 5, QUESTIONS #63).
+   */
+  readonly noEuro?: { readonly label?: string; readonly brings?: string; readonly costs?: string }
+  /**
    * Only on a road where its premise holds: a card that names a country, a
    * band or the ECB is not offered where that country is out, that band
    * floats, or there is no euro.
@@ -168,6 +177,8 @@ export interface EuropeStop {
   readonly when?: (facts: StoryFacts) => boolean
   /** The moment as this road lives it, where the record's would contradict the player's choices. */
   readonly momentOn?: (facts: StoryFacts) => string
+  /** The stop's title as this road lives it ("The EMS crisis" on a road that floated in 1979: tester round 5). */
+  readonly titleOn?: (facts: StoryFacts) => string
   /**
    * When the stop is not played on this road, what this road lived instead
    * that year, in one sentence (the years' screen says it), or null to say
@@ -365,9 +376,9 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     momentOn: (f) =>
       f.money === 'single'
         ? 'A second oil shock. Prices jump in every member, and one central bank answers for all.'
-        : isIn(f, 'uk')
-          ? 'A second oil shock. Inflation is in double digits from Rome to London.'
-          : 'A second oil shock. Inflation is in double digits from Rome to Dublin.',
+        : // Not "double digits from Rome to London": that is the record's inflation, and this road's
+          // figures, a screen later, may say otherwise (tester round 5). The shock itself is common.
+          'A second oil shock: the Iranian revolution doubles the price of oil. Each currency meets it its own way.',
     record: 'History chose a band anchored, in fact, on the German mark, and let Greece in (1981).',
     era: 'founding',
     crisis: true,
@@ -436,6 +447,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
     // One money signed before 1991: there is no band left to attack.
     when: (f) => f.money !== 'single',
     skippedOn: (f) => (f.money === 'single' ? 'No band to attack: the members have shared one money since the 1970s.' : null),
+    // Floating since 1979: no system to break, only a plan to doubt.
+    titleOn: (f) => (f.money === 'float' ? 'Speculators test the plan' : 'The EMS crisis'),
     momentOn: (f) =>
       f.money === 'float'
         ? 'The currencies float, and speculators bet against the single-currency plan.'
@@ -473,6 +486,9 @@ const LATER_STOPS: readonly EuropeStop[] = [
       { id: 'strict', label: 'Rules with automatic fines', brings: 'Markets believe the rules will bite.', costs: 'Budgets tighten in every recession at once.', raise: { fiscalRules: 2 }, group: 'rules' },
       { id: 'mobility', label: 'Portable social rights', brings: 'Workers can follow the jobs across borders.', costs: 'Pensions and benefits answer to common rules.', raise: { mobility: 1 } },
       { id: 'social', label: 'A social chapter', brings: 'Minimum standards at work, by majority: no member can undercut the others’ rules.', costs: 'Members below the floor lose part of their cost edge.', history: true, social: { out: [] }, group: 'social' },
+      // Refused at Maastricht, the single currency may return five years on: the vote screen said
+      // "It can return in 1997", and no later stop offered it (tester round 5, QUESTIONS #63).
+      { id: 'euro-late', label: 'A single currency, after all', brings: 'No more devaluations inside the market; one money from 1999.', costs: 'Each country gives up its own currency and its own rate.', cap: { nationalCurrency: 0 }, when: (f) => !f.euro && f.money !== 'single' },
       // Maastricht's protocol of 1992: Britain stays out (QUESTIONS #56).
       { id: 'social-protocol', label: 'A social chapter without London', brings: 'Minimum standards at work for all but Britain, which keeps its own labour law.', costs: 'One market, two sets of rules on work.', social: { out: ['uk'] }, group: 'social', when: (f) => isIn(f, 'uk') },
     ],
@@ -565,7 +581,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     crisis: true,
     cards: [
       { id: 'national', label: 'National rescues', brings: 'Each state saves its own banks, fast.', costs: 'The bank’s losses land on its own state.', history: true },
-      { id: 'supervisor', label: 'A common supervisor', brings: 'One watcher for the big banks.', costs: 'National banks answer to Frankfurt.', raise: { bankingUnion: 1 } },
+      { id: 'supervisor', label: 'A common supervisor', brings: 'One watcher for the big banks.', costs: 'National banks answer to Frankfurt.', raise: { bankingUnion: 1 }, noEuro: { costs: 'National banks answer to a European watcher.' } },
       { id: 'banking', label: 'Banking union now', brings: 'Supervision and a common fund to wind banks down.', costs: 'Every member answers for the others’ banks.', raise: { bankingUnion: 2 } },
       { id: 'stimulus', label: 'A common stimulus', brings: 'Money borrowed together, spent where the slump is.', costs: 'The payers fund a crisis blamed on others’ banks.', raise: { commonDebt: 1 } },
     ],
@@ -583,7 +599,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     crisis: true,
     cards: [
       { id: 'esm', label: 'Loans with conditions', brings: 'A member that loses its market can still borrow.', costs: 'The loans come with cuts the lenders write.', history: true, raise: { lastResort: 1 } },
-      { id: 'eurobonds', label: 'Eurobonds', brings: 'Every member borrows at the same safe rate.', costs: 'Each answers for the others’ debts — in a crisis blamed on some.', raise: { commonDebt: 2 } },
+      { id: 'eurobonds', label: 'Eurobonds', brings: 'Every member borrows at the same safe rate.', costs: 'Each answers for the others’ debts — in a crisis blamed on some.', raise: { commonDebt: 2 }, noEuro: { label: 'Common bonds' } },
       { id: 'ecb', label: 'The ECB buys the debt', brings: 'No panic can force a member out.', costs: 'The central bank carries governments’ risk.', raise: { lastResort: 2 }, when: (f) => f.euro },
       { id: 'reinsurance', label: 'Unemployment reinsurance', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
       { id: 'banking', label: 'Banking union', brings: 'Failing banks no longer drag their state down.', costs: 'Every member answers for the others’ banks.', raise: { bankingUnion: 2 } },
@@ -610,7 +626,10 @@ const LATER_STOPS: readonly EuropeStop[] = [
       { id: 'backstop', label: 'A conditional backstop', brings: '“Whatever it takes”: the ECB stands behind a state in a programme.', costs: 'Governments may lean on the promise.', history: true, raise: { lastResort: 1 }, when: (f) => f.euro },
       // No euro, no ECB: the same promise, made by the central banks there are.
       { id: 'backstop-national', label: 'A conditional backstop', brings: 'The central banks stand behind a state in a programme.', costs: 'Governments may lean on the promise.', history: true, raise: { lastResort: 1 }, when: (f) => !f.euro },
-      { id: 'deposits', label: 'Common deposit insurance', brings: 'A euro in a bank is safe everywhere.', costs: 'Savers in the North insure banks in the South.', raise: { bankingUnion: 3 } },
+      // The central bank's own answer, where the conditional backstop already stands (the 2010 loans):
+      // without it, "Whatever it takes?" had no central-bank card on a road that signed the loans (tester round 5).
+      { id: 'ecb', label: 'The ECB buys without conditions', brings: 'No panic can force a member out, programme or not.', costs: 'The central bank carries governments’ risk, and governments may lean on it.', raise: { lastResort: 2 }, when: (f) => f.euro },
+      { id: 'deposits', label: 'Common deposit insurance', brings: 'A euro in a bank is safe everywhere.', costs: 'Savers in the North insure banks in the South.', raise: { bankingUnion: 3 }, noEuro: { brings: 'Savings in any member’s bank are safe everywhere.' } },
       { id: 'reinsurance', label: 'Unemployment reinsurance', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
       { id: 'fiscal', label: 'A fiscal union', brings: 'A federal budget that pays out in a slump.', costs: 'A tax power in Brussels, asked of the peoples.', raise: { federalBudget: 1 } },
     ],
@@ -715,7 +734,14 @@ export const premiseHolds = (card: ReformCard, facts: StoryFacts): boolean => ca
 
 /** The cards on the table at a stop on this road: those whose premise holds. */
 export function cardsOn(view: StopView): readonly ReformCard[] {
-  return cardsOf(view.stop).filter((card) => premiseHolds(card, view.facts))
+  return cardsOf(view.stop)
+    .filter((card) => premiseHolds(card, view.facts))
+    .map((card) => (card.noEuro === undefined || view.facts.euro ? card : { ...card, ...card.noEuro }))
+}
+
+/** The stop's title on this road. */
+export function titleOf(view: StopView): string {
+  return view.stop.titleOn?.(view.facts) ?? view.stop.title
 }
 
 /**
@@ -1264,10 +1290,57 @@ export function historyRun(seed: string, start: 1950 | 1991 = 1991): EuropeRun {
   return playBy(seed, (view) => historyDecision(view.stop, view.facts), start)
 }
 
-/** The run's score, lower is better (`roadVerdict`). */
+/**
+ * What happened, as every screen's "history" reads it: the model run on the
+ * reforms actually made, at their actual dates (`HISTORICAL_CHOICES` from
+ * 1999, `HISTORICAL_FOUNDING` from 1950), the same for every seed. It used to
+ * be history's cards replayed through this seed's votes, which from 1950
+ * built the euro on 11 seeds of 40: "history" then printed Germany at 12 %
+ * jobless in 2018 and Spain at 1 % (tester round 5, QUESTIONS #63). The score
+ * a run is held against is still the replay (`historyRun`): same seed, same
+ * luck at the polls.
+ */
+export function historyRecord(start: 1950 | 1991 = 1991): { readonly outcome: HistoryOutcome; readonly founding: FoundingOutcome | null } {
+  const key = start
+  const hit = RECORD.get(key)
+  if (hit !== undefined) return hit
+  const value = { outcome: runHistory(HISTORICAL_CHOICES), founding: start === 1950 ? runFounding(HISTORICAL_FOUNDING) : null }
+  RECORD.set(key, value)
+  return value
+}
+const RECORD = new Map<number, { readonly outcome: HistoryOutcome; readonly founding: FoundingOutcome | null }>()
+
+/**
+ * Europe after the last stop. The arrival promises it ("your Europe will live
+ * on to 2040, crises included", CAMPAGNE-EUROPE part 3) and the plan's last
+ * row is "2025–40: shocks nobody saw, on what the player built". The economy
+ * runs on, on what stands at the end of the road, through the seed's future
+ * (`future.ts`: none to five episodes — a shared recession, a slump in one
+ * member, an energy shock, a property bust, a deficit revealed), and what
+ * those years cost is added to the score on the same prices. Without it a
+ * reform signed in 2020, 2022 or 2024 took effect after the score stopped
+ * counting, and signing nothing was the best answer at every late stop
+ * (tester round 5, QUESTIONS #63).
+ */
+export function futureOf(result: RoadResult, seed: string): FutureReading {
+  const key = `${seed}|${JSON.stringify(result.choices)}`
+  const hit = FUTURES.get(key)
+  if (hit !== undefined) return hit
+  const reading = readFuture(result.choices, seed)
+  if (FUTURES.size > 600) FUTURES.delete(FUTURES.keys().next().value!)
+  FUTURES.set(key, reading)
+  return reading
+}
+const FUTURES = new Map<string, FutureReading>()
+
+/** A played road's score, lower is better: 1950 (or 1991) to 2024, and the future to 2040. */
+export function scoreOfResult(result: EuropeResult, seed: string): number {
+  return roadVerdict(result) + (result.founding?.verdict ?? 0) + futureOf(result, seed).cost
+}
+
+/** The run's score, lower is better (`roadVerdict`, the founding decades, the years after 2024). */
 export function scoreOfRun(run: EuropeRun): number {
-  const result = playEurope(run)
-  return roadVerdict(result) + (result.founding?.verdict ?? 0)
+  return scoreOfResult(playEurope(run), run.seed)
 }
 
 /** Where a run's score comes from, each part on the score's scale (lower is better). */
@@ -1282,6 +1355,8 @@ export interface ScoreParts {
   readonly trade: number
   /** The rest: exits, a breakup, the sovereignty a road ends on. */
   readonly other: number
+  /** What the years after the last stop cost, 2025–2040 (`futureOf`). */
+  readonly future: number
 }
 
 /** The run's score taken apart: the parts add up to `scoreOfRun`. */
@@ -1294,7 +1369,7 @@ export function scorePartsOf(run: EuropeRun): ScoreParts {
   const prices = 0.5 * ((early?.inflationCost ?? 0) + euro.inflationCost)
   const trade = -(early?.tradeGain ?? 0) - euro.tradeGain - admitted(euro)
   const total = roadVerdict(result) + (result.founding?.verdict ?? 0)
-  return { output, jobs, prices, trade, other: total - output - jobs - prices - trade }
+  return { output, jobs, prices, trade, other: total - output - jobs - prices - trade, future: futureOf(result, run.seed).cost }
 }
 
 /** One of the player's choices, weighed against history's at the same stop. */
@@ -1310,6 +1385,12 @@ export interface WeighedChoice {
    * prices down and cost jobs says both (QUESTIONS #58).
    */
   readonly parts: ScoreParts
+  /** How the final screen names it, where it is not the cards' labels ("Turning down “Cohesion funds”"). */
+  readonly label?: string
+  /** A key unique on the run. */
+  readonly key?: string
+  /** It decided whether the euro held or a member stayed (always listed). */
+  readonly fate?: boolean
 }
 
 const sameCards = (a: readonly string[], b: readonly string[]): boolean => {
@@ -1342,6 +1423,7 @@ export function weightiestChoices(run: EuropeRun, limit = 3): WeighedChoice[] {
       prices: theirs.prices - mineParts.prices,
       trade: theirs.trade - mineParts.trade,
       other: theirs.other - mineParts.other,
+      future: theirs.future - mineParts.future,
     }
     const cards = picked(stop, decision.cards).filter((c) => c.kind !== 'nothing')
     weighed.push({ stop, cards: cards.length === 0 ? [NOTHING] : cards, points, parts })

@@ -2281,3 +2281,118 @@ These round-5 items are still open:
 - "Belief 0 % holding";
 - a red 2.4 beside "both on target";
 - the committee meter against the real vote: no mismatch reproduced in 3 seeds × 40 meetings. The headline wording is fixed; the reported case is not reproduced.
+
+## 63. Build Europe after the fifth playtest: why half the choices "changed nothing", wrong figures, votes that miscounted their members (APPLIED — each part reversible)
+
+**The complaint** (tester round 5, BRIEF point 1):
+- Half the effect screens said "No change the model sees".
+- "Your Europe" equalled "history" in the yearly tables.
+- 2020, 2022 and 2024 did nothing.
+- The final screen credited +6 to a choice called "no change", left out "A smaller core", and scored history's own package −13 against history.
+- Then a list of wrong figures, contradictory lines and votes that miscounted their members.
+
+**Causes found, and what was done.** No coefficient was moved; each new parameter was chosen before measuring and is named with its source.
+
+A. Agency
+1. *The "history" marker was not history.*
+   - `historyRun(seed)` replays history's cards through this seed's votes. From 1950 it builds the euro on 11 seeds of 40, so "history" showed Germany at 12 % and Spain at 0.5 %.
+   - One screen also compared a 1950 run against a run from 1991, which is why France's figure differed between screens.
+   - The marker is now `historyRecord(start)`: the model fed history's own choices (`HISTORICAL_CHOICES`, `HISTORICAL_FOUNDING`), the same on every seed. The *score* against history still uses the replay, as in #59.
+   - *Reverse:* `historyOn` in europeView.ts returns `historyRun(seed, start)`'s outcome.
+2. *The amplifier crossed zero.*
+   - The road shown is history plus 2 × the distance (#54). Done linearly, this printed Spain at 0.5 % jobless and Britain at −5 % inflation.
+   - Below the record, the amplifier now works on the ratio: `awayLevel` = `record × (yours/record)^2`. It equals the old rule at the record and stays positive.
+   - Spreads past 10 points are shown at half their excess (`borrowing`; the record's widest is Greece at about 30 points in 2012), which removes "Italy at 26.1 points".
+   - *Reverse:* `away` again in `amplifiedAgainst` and `runFounding`.
+3. *Trade, the CAP and enlargement move output, not jobless rates.*
+   - The gaps read only unemployment, inflation and spreads, so these choices read "no change".
+   - Output per head before 1999 is now a gap too. The bar is 2 %, about a year of growth per head after 1973 (Maddison).
+   - The years' sentence for 1950–1990 names this gap when the jobless rates are history's.
+   - *Reverse:* remove `'output'` from `gapWithin`.
+4. *A card that changes nothing alone was weighed against "without it", the same road.*
+   - Cards affected: admit, widen, promise, veto, bands, eleven, national, wait.
+   - Such a card (`inert`) is now weighed *rather than* the road not taken at its stop: the effective alternative that moves the score most. Example: "“Admit Greece”, 2001, rather than “Keep Greece out”".
+   - A card chosen over history's in the same "Pick one" now makes one entry, against history's card. "Aids to farm incomes" used to read Better against prices and Worse against no CAP on one screen: the 1962 contradiction.
+   - *Reverse:* drop the `instead` branches in `ledgerOf`.
+5. *Reforms in force after 2024 were never scored, so the late stops did nothing.*
+   - The score now adds `readFuture(...).cost`: the seeded shocks of 2025–2040 that already existed for the epilogue.
+   - Screens say "by 2040".
+   - A choice with no economic gap says what it moves on the score: market gained, shocks after 2024 cushioned, or sovereignty kept or given up.
+   - *Reverse:* drop `futureOf(...).cost` from `scoreOfResult`.
+6. *The final screen used another arm than the effect screen.*
+   - It now lists `countedChoices`: each ledger entry against the same arm as on its own screen.
+   - A choice that decided whether the euro held or a member stayed (a "fate", judged on the road up to its stop, as on its screen) is always listed. That is how "A smaller core" appears.
+   - History's package is no longer weighed against itself.
+   - *Reverse:* `weightiestChoices` again in the final screen.
+7. *Late-stop wording.*
+   - "Waits until 2025" at 2024 now reads "not again before 2025, after the last stop".
+   - "Nothing is left to sign" now names each card left and why: comes with your European government, already in force, or no rules to relax.
+   - *Reverse:* `heldLine`, `nothingLeftLine` in BuildEurope.tsx.
+
+B. Figures, words, votes
+- *Votes count countries.*
+  - Belgium carries Luxembourg (2 countries) and the East is 10.
+  - Rows read "Belgium & Lux." and "The East (10)". The tally is in countries, so "12 of 12" after 2004 becomes "21 of 22" (`seatsOf`).
+- *Members outside the euro do not vote on its measures.*
+  - A member kept out ("Keep Greece out", "A smaller core") or gone (Grexit) is treated like an opt-out for euro-area measures: no vote, no cost (`PolityState.outsideEuro`, set in `playRoad`).
+  - The vote screen names who is not voting: "Not voting, outside the euro: Britain, Denmark".
+  - Britain's absence from 2008, 2010 and 2020 and its return in 2024 (a union-wide measure) were correct, and are now said.
+  - *Reverse:* remove `outsideEuro` from `participants` and `takesPart`.
+- *Referendums by date.*
+  - The Netherlands held its first national referendum in 2005 (`referendumFrom: 2005`).
+  - France's Fourth Republic had none on treaties; article 11 of the 1958 constitution opened the way (`referendumFrom: 1958`).
+  - The EDC died in the National Assembly (319–264, 30 August 1954). Before 1958, France's vote is therefore shown as "Parliament", but a *swayed* one: it weighs the people's mood with the referendum rule and the same hidden lean (`swayedParliament`).
+  - Without the swayed rule, the parliament threshold would pass the EDC almost always, and history's road would lose its 1954 failure. Measured: history's score went from −27.7 to +35.1, so the rule was kept.
+  - The comment "no treaty ever lost in a parliament" now names the EDC as the exception.
+  - *Reverse:* delete both fields.
+- *A government's refusal is not a referendum.* When a government refuses to sign, the rows read Signs/Refuses under "Government". Before, they showed referendum results under "Not reached".
+- *An opt-out offered twice.* For a country that already keeps its currency, "Grant an opt-out" says it also stays out of the rest.
+- *One remedy left* (give up): one plain key, "Drop the treaty, and go on", with the reason there is no second vote. Before: a one-option radio list under a disabled key.
+- *A Europe without the euro.*
+  - `noEuro` card words: "a European watcher", not Frankfurt; "Common bonds"; "Savings in any member's bank".
+  - The recap reads "The national currencies kept", not "The euro's first twenty years".
+  - On a road that floated in 1979, the 1993 stop is "Speculators test the plan", not "The EMS crisis", and Maastricht's lesson drops "1992–93 proved it".
+  - 1997 now offers "A single currency, after all" where the euro was refused (`euro-late`), so "It can return in 1997" is true.
+  - The break line reads "Your union did not survive" when there is no euro.
+- *2012 had no central-bank card on a road that had signed the 2010 loans* (the conditional backstop was already in force). "The ECB buys without conditions" (lastResort 2) is now on the table where the euro runs.
+- *Support arithmetic.*
+  - The headline rounds the levels shown, then subtracts: 74→76 reads "rises by 2".
+  - The recap reads support as the years just run left it, so "Holding" is no longer followed by "Strong".
+- *1979.* The line "Inflation in double digits from Rome to London" was the record's figure. It is now "A second oil shock: the Iranian revolution doubles the price of oil. Each currency meets it its own way."
+- *1951 chart.* No treaty was in force yet, so there were no members and the chart showed a legend with no bars. It now shows the economies.
+- *Snake and EMS mini-game.*
+  - Unemployment follows Okun's law, bounded: the same level and slope at a zero gap, never below zero (`joblessAt`).
+  - A realignment met the market one period late, because pressure was read on the state before the move. It now meets the band as the move leaves it.
+  - If the selling goes on, the screen says why: slump, doubt or overvaluation, whichever weighs most (`pressureParts`).
+  - The trilemma panel follows the switch. Controls inside the band hold a rate of your own, so exactly one corner is given up (`cornersOf`).
+  - *Reverse:* each function in band.ts.
+- *Grammar.* Plural verbs ("the Baltic states borrow") and possessives, in `gapText`.
+
+**Measured** (seeds ag0…ag39, from 1950, `agencyEurope.ts`):
+
+| road | named immediate line | choices with a visible economic effect | effect screens saying nothing |
+|---|---|---|---|
+| adviser | 68 % → 92 % | 416/1258 (33 %) → 672/1138 (59 %) | 32 % → 8 % |
+| history | 56 % → 89 % | 316/1057 (30 %) → 553/1048 (53 %) | 44 % → 11 % |
+| random | 70 % → 82 % | 357/1212 (29 %) → 480/993 (48 %) | 30 % → 18 % |
+
+`sixRoads.ts`, before → after (lower is better; the score now runs to 2040):
+- history: −51.2 → −27.8
+- adviser: −111.2 → −95.7
+- federation 1954: −91.9 → −74.0
+- customs union: −66.5 → −27.8
+- bare euro: 20.4 → 165.6 (broke 32/40)
+- everyone at once: −166.2 → −150.6
+- The adviser beats history on 40/40. From 1991: 24.5 against 41.2.
+
+`calibration.ts`: shown odds against votes passed stay within 1–10 per 10,000 in every bucket.
+
+**Still weak.**
+- *The record road itself.*
+  - Fed history's choices, the model gives Germany 7–8 % jobless in 2018–23 and Spain 23–26 %. The real figures are about 3–4 % and 13–15 %.
+  - The founding model gives Britain 3.3 % jobless and 9.8 % inflation in 1986, and Italy 12 % jobless in 1979.
+  - This is calibration, not display. It needs re-estimation, not done here.
+- "Everyone at once" is still the best road, as #61 noted.
+- Not shown yet: a 1987 second vote with no stop after it, and a 2016 exit referendum Britain stays through (only departures are news).
+- Not reproduced: "accession by 13 of 14". The engine has no accession vote; this is most likely a Council law passed by qualified majority.
+- The final list may drop a heavier choice to show a decisive one. That trade is chosen.

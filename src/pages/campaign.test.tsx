@@ -467,7 +467,8 @@ describe('round 4: what a naive tester tripped on', () => {
     stateAt('cards', testerRun(seed!, 'draghi').run, ['founding', 'maastricht', 'euro', 'future'])
     open()
     expect(q('[data-only-nothing]')).not.toBeNull()
-    expect(q('[data-story-line]')?.textContent).toMatch(/Nothing is left to sign/)
+    // Each card left says why it changes nothing (tester round 5, QUESTIONS #63).
+    expect(q('[data-story-line]')?.textContent).toMatch(/Nothing (is left to sign|here would change your Europe: .+(comes? with your European government|already in force|no rules to relax))/)
     expect(primary()).not.toBeDisabled()
     expect(primary().textContent).toBe('Propose nothing')
     click('[data-primary]')

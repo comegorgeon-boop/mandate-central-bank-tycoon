@@ -75,8 +75,18 @@ function shockOf(event: FutureEvent): Record<number, YearShock> {
   }
 }
 
-/** The record to 2024, then the seed's future. */
+/** The record to 2024, then the seed's future (one object per seed, so history's road under it is run once). */
 export function futureShocks(seed: string): ShockHistory {
+  const hit = SHOCKS.get(seed)
+  if (hit !== undefined) return hit
+  const shocks = drawShocks(seed)
+  if (SHOCKS.size > 200) SHOCKS.delete(SHOCKS.keys().next().value!)
+  SHOCKS.set(seed, shocks)
+  return shocks
+}
+const SHOCKS = new Map<string, ShockHistory>()
+
+function drawShocks(seed: string): ShockHistory {
   const merged: Record<number, YearShock> = { ...HISTORICAL_SHOCKS }
   for (const event of futureEvents(seed)) {
     for (const [year, shock] of Object.entries(shockOf(event))) {

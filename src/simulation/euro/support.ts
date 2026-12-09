@@ -104,6 +104,22 @@ export interface Polity {
    */
   readonly referendum: 'always' | 'by choice' | 'never'
   /**
+   * The first year a European treaty can go to this people (tester round 5,
+   * QUESTIONS #63): France's Fourth Republic had no such referendum, the EDC
+   * died in the National Assembly in 1954, and article 11 of the 1958
+   * constitution opened the way (Pompidou's of 1972 on enlargement); the
+   * Netherlands held its first national referendum in 2005, under the
+   * temporary act passed for the constitutional treaty.
+   */
+  readonly referendumFrom?: number
+  /**
+   * Before `referendumFrom`, its parliament weighs a treaty that gives up
+   * sovereignty as its people would: the Fourth Republic's shifting
+   * coalitions split on the EDC and the Assembly rejected it, 319 to 264, on
+   * 30 August 1954, the one European treaty a parliament killed for good.
+   */
+  readonly swayedParliament?: boolean
+  /**
    * From -1 (draws from the common budget) to +1 (pays into it): the net
    * positions of the 1990s and 2000s, rounded.
    */
@@ -117,9 +133,9 @@ export interface Polity {
  */
 export const POLITIES: readonly Polity[] = [
   { id: 'de', name: 'Germany', population: 82, joins: 1957, economy: 'de', temperament: -0.3, referendum: 'never', payer: 1 },
-  { id: 'fr', name: 'France', population: 60, joins: 1957, economy: 'fr', temperament: 0.35, referendum: 'by choice', payer: 0.4 },
+  { id: 'fr', name: 'France', population: 60, joins: 1957, economy: 'fr', temperament: 0.35, referendum: 'by choice', referendumFrom: 1958, swayedParliament: true, payer: 0.4 },
   { id: 'it', name: 'Italy', population: 57, joins: 1957, economy: 'it', temperament: -0.6, referendum: 'never', payer: 0.1 },
-  { id: 'nl', name: 'the Netherlands', population: 16, joins: 1957, economy: 'nl', temperament: -0.1, referendum: 'by choice', payer: 0.9 },
+  { id: 'nl', name: 'the Netherlands', population: 16, joins: 1957, economy: 'nl', temperament: -0.1, referendum: 'by choice', referendumFrom: 2005, payer: 0.9 },
   { id: 'be', name: 'Belgium', population: 10, joins: 1957, economy: 'rest', temperament: -0.7, referendum: 'never', payer: 0.3 },
   { id: 'uk', name: 'Britain', population: 59, joins: 1973, economy: null, temperament: 1, referendum: 'never', payer: 0.6 },
   { id: 'dk', name: 'Denmark', population: 5, joins: 1973, economy: null, temperament: 0.8, referendum: 'by choice', payer: 0.5 },
@@ -175,8 +191,9 @@ export const SUPPORT = {
   outvoted: 3,
   /**
    * A ratification by parliament: the support where it is a coin toss, and
-   * its spread. Low: no European treaty has ever been lost in a national
-   * parliament for good — it is referendums that sink treaties.
+   * its spread. Low: one European treaty only was lost in a national
+   * parliament for good, the EDC in France's Fourth Republic (`swayedParliament`)
+   * — it is referendums that sink treaties.
    */
   parliament: { threshold: 25, spread: 5 },
   /** A referendum asks the people, not their government. */
@@ -369,6 +386,13 @@ export interface PolityState {
    * was above them, so the same question at the same odds gets the same no.
    */
   readonly revealed?: Readonly<Partial<Record<PolityId, Readonly<Record<string, readonly [number, number]>>>>>
+  /**
+   * Members kept out of the single currency by the player ("Keep Greece out",
+   * "A smaller core"): like an opt-out, they neither vote on nor pay for the
+   * euro area's own measures. Greece kept out in 2001 used to vote on the
+   * 2010 loans and the 2012 banking union (tester round 5, QUESTIONS #63).
+   */
+  readonly outsideEuro?: readonly PolityId[]
 }
 
 /**
@@ -464,7 +488,7 @@ export function hasOptOut(state: PolityState, id: PolityId, lever: Lever): boole
 export function takesPart(state: PolityState, id: PolityId, lever: Lever, architecture: Architecture): boolean {
   if (!state.members.includes(id) || hasOptOut(state, id, lever)) return false
   if (UNION_LEVERS.includes(lever) || architecture.nationalCurrency === 1) return true
-  return !hasOptOut(state, id, 'nationalCurrency')
+  return !hasOptOut(state, id, 'nationalCurrency') && !(state.outsideEuro ?? []).includes(id)
 }
 
 /** Sovereignty one step of a lever costs, in tenths (`architecture.ts` is the price list). */
@@ -587,7 +611,7 @@ export function isTreaty(from: Architecture, to: Architecture, adoptsMajority = 
 export function participants(state: PolityState, from: Architecture, to: Architecture, adoptsMajority = false, social: SocialMove | null = null): PolityId[] {
   const moved = LEVERS.filter((lever) => from[lever] !== to[lever])
   const unionWide = adoptsMajority || social !== null || moved.some((lever) => UNION_LEVERS.includes(lever)) || to.nationalCurrency === 1
-  return state.members.filter((id) => unionWide || !hasOptOut(state, id, 'nationalCurrency'))
+  return state.members.filter((id) => unionWide || (!hasOptOut(state, id, 'nationalCurrency') && !(state.outsideEuro ?? []).includes(id)))
 }
 
 export type Method = 'parliament' | 'referendum' | 'council'
@@ -762,14 +786,20 @@ export function oddsFor(
     if (!treaty) {
       return { polity: id, method: 'council', cost, supportAfter, odds: government ? 1 : 0, government, refusedPart, partCosts, ratification: 1, rawRatification: 1, question: headline.question, revealed: false }
     }
-    const asks = polity(id).referendum
+    const p = polity(id)
+    const early = p.referendumFrom !== undefined && state.year < p.referendumFrom
+    const asks = early ? 'never' : p.referendum
     const method: Method =
       constitutional && (asks === 'always' || (asks === 'by choice' && !parliamentary)) ? 'referendum' : 'parliament'
-    const rule = method === 'referendum' ? SUPPORT.referendum : SUPPORT.parliament
+    // A parliament with no stable majority votes the people's mood, not the government's whip: the
+    // Fourth Republic's Assembly, where the EDC died for good in 1954 (`swayedParliament`).
+    const swayed = method === 'parliament' && constitutional && early && p.swayedParliament === true
+    const rule = method === 'referendum' || swayed ? SUPPORT.referendum : SUPPORT.parliament
     const odds = logistic((supportAfter - rule.threshold) / rule.spread)
     // A government whips its majority for a treaty that pays its country.
     const raw = method === 'parliament' && cost <= 0 ? Math.max(odds, 0.95) : odds
-    const question = `${headline.question}#${method}`
+    // A swayed parliament answers the people's question, and its mind is theirs (`leanOf`, `revealed`).
+    const question = `${headline.question}#${swayed ? 'referendum' : method}`
     const bounds = state.revealed?.[id]?.[question]
     const ratification = conditioned(raw, bounds)
     return {
@@ -1439,6 +1469,14 @@ export function playRoad(
       }
     }
     state = { ...state, year }
+    // Kept out of the currency once it runs, or gone from it: out of its votes too.
+    if ((refused.size > 0 || departures.length > 0) && year >= FIRST_YEAR) {
+      const outside = state.members.filter((id) => {
+        const economy = polity(id).economy
+        return economy !== null && (refused.has(economy) || departures.some((d) => d.member === economy && d.year < year))
+      })
+      if (outside.join() !== (state.outsideEuro ?? []).join()) state = { ...state, outsideEuro: outside }
+    }
 
     const due = [
       ...revotes.splice(0).map((r) => ({ ...r, attempt: 1 })),
