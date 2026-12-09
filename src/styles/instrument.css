@@ -560,9 +560,11 @@
 .in-band {
   position: absolute;
   left: 50%;
-  width: 14px;
-  margin-left: -7px;
-  border-radius: 7px;
+  /* Wider than the dot, so a short band still shows around it (round 7: the
+     legend promised a band nobody ever saw). */
+  width: 22px;
+  margin-left: -11px;
+  border-radius: 11px;
   background: color-mix(in srgb, var(--lane-colour, var(--color-ink-black)) 24%, transparent);
   pointer-events: none;
   transition: top 220ms var(--ease-out), height 220ms var(--ease-out);
@@ -935,7 +937,7 @@
   .ck-legend { font-size: 0.6875rem; gap: 8px; margin-left: 0; }
   .ck-lane-row { grid-template-columns: minmax(0, 1fr) 92px; column-gap: 6px; }
   .ck-axis { grid-template-columns: minmax(0, 1fr) 92px; gap: 6px; }
-  .in-lane { min-height: 50px; }
+  .in-lane { min-height: 70px; } /* 50 px left a 30 px sweep: "the two-year chart does not scale" (round 7) */
   .ck-lanes { gap: 6px; }
   .in-dot { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-width: 2px; }
   .in-ghost { width: 19px; height: 19px; margin: -9.5px 0 0 -9.5px; }

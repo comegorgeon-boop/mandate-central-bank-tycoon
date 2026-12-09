@@ -352,14 +352,18 @@ export function QuickMeeting({
   )
   const scales = useMemo(() => {
     if (!figures) return null
-    const ends = [minBp, 0, range.max].map((bp) => projectionOf(session, ratePackage(bp), now))
+    // A point either way, not the largest move allowed: scaled to ±500 bp the
+    // projection drew 7.8 % barely off the target line and its usual miss
+    // vanished behind the dots (tester round 7). A bigger move pins its dots to
+    // the lane's edge, which `Lane` already clamps to.
+    const ends = [Math.max(minBp, -100), 0, Math.min(range.max, 100)].map((bp) => projectionOf(session, ratePackage(bp), now))
     if (ends.some((p) => p === null)) return null
     const zoneOf = (id: ReadingId) => fullBoard.readings.find((r) => r.id === id)?.zone ?? { low: 0, high: 0 }
     const iz = zoneOf('inflation')
     const uz = zoneOf('unemployment')
     return {
-      inflation: scaleOf(ends.flatMap((p) => [p!.inflation.withYou, p!.inflation.without]), iz.low, iz.high ?? iz.low),
-      jobs: scaleOf(ends.flatMap((p) => [p!.jobs.withYou, p!.jobs.without]), uz.low, uz.high ?? uz.low),
+      inflation: scaleOf(ends.flatMap((p) => [p!.inflation.withYou, p!.inflation.without, p!.inflation.withYou.map((v, i) => v + (p!.inflation.band[i] ?? 0)), p!.inflation.withYou.map((v, i) => v - (p!.inflation.band[i] ?? 0))]), iz.low, iz.high ?? iz.low),
+      jobs: scaleOf(ends.flatMap((p) => [p!.jobs.withYou, p!.jobs.without, p!.jobs.withYou.map((v, i) => v + (p!.jobs.band[i] ?? 0)), p!.jobs.withYou.map((v, i) => v - (p!.jobs.band[i] ?? 0))]), uz.low, uz.high ?? uz.low),
     }
     // The scale is fixed for the meeting so nothing jumps while the knob turns.
     // eslint-disable-next-line react-hooks/exhaustive-deps
