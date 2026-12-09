@@ -35,6 +35,7 @@ import {
   cardAvailable,
   cardsOn,
   cardsOf,
+  continueWithHistory,
   historyDecision,
   nextStop,
   playEurope,
@@ -43,6 +44,7 @@ import {
   standingOf,
   startOf,
   toggleCard,
+  type EuropeDecision,
   type EuropeResult,
   type EuropeRun,
   type EuropeStop,
@@ -120,6 +122,8 @@ export interface Gap {
   readonly series: 'jobs' | 'inflation' | 'spread' | 'exit' | 'break' | 'output'
   /** Who: a member of the economy ("Spain"). */
   readonly who: string
+  /** The member's id in its economy (founding or euro years); absent for a breakup. */
+  readonly id?: string
   /** Below this, an unemployment rate is the amplifier's, not an economy's: half the member's structural rate. */
   readonly floor?: number
   readonly year: number
@@ -325,10 +329,18 @@ export function ledgerOf(run: EuropeRun, onlyStop: string | null = null): Ledger
  * up to 2040, with the run's `seed`), the years after the last stop
  * (`futureOf`): read only where nothing passes its bar by 2024.
  */
-export function strongestGap(yours: EuropeResult, arm: EuropeResult, from: number, to: number, seed: string | null = null, want: boolean | null = null): Gap | null {
-  const shown = gapWithin(yours.founding?.outcome ?? null, arm.founding?.outcome ?? null, yours.outcome, arm.outcome, from, Math.min(to, LAST_YEAR), want)
+export function strongestGap(
+  yours: EuropeResult,
+  arm: EuropeResult,
+  from: number,
+  to: number,
+  seed: string | null = null,
+  want: boolean | null = null,
+  accept: ((gap: Gap) => boolean) | null = null,
+): Gap | null {
+  const shown = gapWithin(yours.founding?.outcome ?? null, arm.founding?.outcome ?? null, yours.outcome, arm.outcome, from, Math.min(to, LAST_YEAR), want, accept)
   if (shown !== null || seed === null || to <= LAST_YEAR) return shown
-  return gapWithin(null, null, futureOf(yours, seed).outcome, futureOf(arm, seed).outcome, Math.max(from, LAST_YEAR + 1), Math.min(to, FUTURE_LAST), want)
+  return gapWithin(null, null, futureOf(yours, seed).outcome, futureOf(arm, seed).outcome, Math.max(from, LAST_YEAR + 1), Math.min(to, FUTURE_LAST), want, accept)
 }
 
 /**
@@ -356,10 +368,11 @@ function gapWithin(
   from: number,
   to: number,
   want: boolean | null = null,
+  accept: ((gap: Gap) => boolean) | null = null,
 ): Gap | null {
   let best: Gap | null = null
   const offer = (gap: Gap): void => {
-    if (!quotable(gap) || (want !== null && gap.good !== want)) return
+    if (!quotable(gap) || (want !== null && gap.good !== want) || (accept !== null && !accept(gap))) return
     if (best === null || gap.strength > best.strength) best = gap
   }
   // Output per head: what trade, the CAP and enlargement move (to 1998, the founding economy's end), member or not.
@@ -370,7 +383,7 @@ function gapWithin(
       const a = other.members.find((x) => x.id === m.id)
       if (a === undefined || a.income <= 0) continue
       const rel = Math.round((m.income / a.income - 1) * 100)
-      if (Math.abs(rel) >= BARS.output) offer({ series: 'output', who: foundingName(m.id), year: year.year, yours: m.income, theirs: a.income, strength: Math.abs(rel) / BARS.output, good: rel > 0 })
+      if (Math.abs(rel) >= BARS.output) offer({ series: 'output', id: m.id, who: foundingName(m.id), year: year.year, yours: m.income, theirs: a.income, strength: Math.abs(rel) / BARS.output, good: rel > 0 })
     }
   }
   // The founding economy, as the years' screen draws it (to 1990).
@@ -382,10 +395,10 @@ function gapWithin(
       if (a === undefined || !m.member || !a.member) continue
       const jobs = Math.round(m.unemployment) - Math.round(a.unemployment)
       if (Math.abs(jobs) >= BARS.jobs)
-        offer({ series: 'jobs', who: foundingName(m.id), year: year.year, yours: m.unemployment, theirs: a.unemployment, strength: Math.abs(jobs) / BARS.jobs, good: jobs < 0, floor: (FOUNDING_MEMBERS.find((f) => f.id === m.id)?.natural ?? 2) / 2 })
+        offer({ series: 'jobs', id: m.id, who: foundingName(m.id), year: year.year, yours: m.unemployment, theirs: a.unemployment, strength: Math.abs(jobs) / BARS.jobs, good: jobs < 0, floor: (FOUNDING_MEMBERS.find((f) => f.id === m.id)?.natural ?? 2) / 2 })
       const prices = Math.round(m.inflation) - Math.round(a.inflation)
       if (Math.abs(prices) >= BARS.inflation)
-        offer({ series: 'inflation', who: foundingName(m.id), year: year.year, yours: m.inflation, theirs: a.inflation, strength: Math.abs(prices) / BARS.inflation, good: prices < 0 })
+        offer({ series: 'inflation', id: m.id, who: foundingName(m.id), year: year.year, yours: m.inflation, theirs: a.inflation, strength: Math.abs(prices) / BARS.inflation, good: prices < 0 })
     }
   }
   // The euro years' economy.
@@ -401,19 +414,19 @@ function gapWithin(
       const a = other.members.find((x) => x.id === m.id)
       if (a === undefined) continue
       if (m.exited !== a.exited && m.joined && a.joined) {
-        offer({ series: 'exit', who: euroName(m.id), year: year.year, yours: m.exited ? 1 : 0, theirs: a.exited ? 1 : 0, strength: 4, good: !m.exited })
+        offer({ series: 'exit', id: m.id, who: euroName(m.id), year: year.year, yours: m.exited ? 1 : 0, theirs: a.exited ? 1 : 0, strength: 4, good: !m.exited })
         continue
       }
       if (!m.inArea || !a.inArea) continue
       const jobs = Math.round(m.unemployment) - Math.round(a.unemployment)
       if (Math.abs(jobs) >= BARS.jobs)
-        offer({ series: 'jobs', who: euroName(m.id), year: year.year, yours: m.unemployment, theirs: a.unemployment, strength: Math.abs(jobs) / BARS.jobs, good: jobs < 0, floor: (HISTORY_MEMBERS.find((h) => h.id === m.id)?.naturalUnemployment ?? 4) / 2 })
+        offer({ series: 'jobs', id: m.id, who: euroName(m.id), year: year.year, yours: m.unemployment, theirs: a.unemployment, strength: Math.abs(jobs) / BARS.jobs, good: jobs < 0, floor: (HISTORY_MEMBERS.find((h) => h.id === m.id)?.naturalUnemployment ?? 4) / 2 })
       const spread = m.spread - a.spread
       if (Math.abs(spread) >= BARS.spreadBp && Math.max(m.spread, a.spread) >= 200)
-        offer({ series: 'spread', who: euroName(m.id), year: year.year, yours: m.spread, theirs: a.spread, strength: Math.abs(spread) / BARS.spreadBp, good: spread < 0 })
+        offer({ series: 'spread', id: m.id, who: euroName(m.id), year: year.year, yours: m.spread, theirs: a.spread, strength: Math.abs(spread) / BARS.spreadBp, good: spread < 0 })
       const prices = Math.round(m.inflation) - Math.round(a.inflation)
       if (Math.abs(prices) >= BARS.inflation)
-        offer({ series: 'inflation', who: euroName(m.id), year: year.year, yours: m.inflation, theirs: a.inflation, strength: Math.abs(prices) / BARS.inflation, good: prices < 0 })
+        offer({ series: 'inflation', id: m.id, who: euroName(m.id), year: year.year, yours: m.inflation, theirs: a.inflation, strength: Math.abs(prices) / BARS.inflation, good: prices < 0 })
     }
   }
   return best
@@ -427,11 +440,19 @@ function gapWithin(
  * cost past the record's widest. Such a pair is not
  * quoted as a consequence (QUESTIONS #61); the next strongest gap is.
  */
+/** 1.25 × the record's worst jobless year in the model's members (Greece 2013, 27.5 %). */
+const JOBS_QUOTABLE = 34
+
+const SPREAD_RECORD: Readonly<Record<string, number>> = { it: 400, es: 435, gr: 2100 }
+
 function quotable(gap: Gap): boolean {
-  if (gap.series === 'jobs') return Math.min(gap.yours, gap.theirs) >= (gap.floor ?? 2)
+  // Above a quarter over the record's worst year (Greece, 27.5 % in 2013, docs/EURO.md) a jobless rate is the
+  // amplifier's level, not a figure to quote (tester round 7's random roads: "Spain at 52 % jobless").
+  if (gap.series === 'jobs') return Math.min(gap.yours, gap.theirs) >= (gap.floor ?? 2) && Math.max(gap.yours, gap.theirs) <= JOBS_QUOTABLE
   if (gap.series === 'inflation') return Math.min(gap.yours, gap.theirs) >= 0
-  // Greece's own peak in 2012, about 30 points over Germany, is the record's widest.
-  if (gap.series === 'spread') return Math.max(gap.yours, gap.theirs) <= 3000
+  // Past twice a member's widest on record (docs/EURO.md: Italy about 400 bp in 2012, Spain 435, Greece 2,100) the
+  // level is the amplifier's (tester round 7: "Italy borrows at 18.0 points over Germany in 2012").
+  if (gap.series === 'spread') return Math.max(gap.yours, gap.theirs) <= 2 * (SPREAD_RECORD[gap.id ?? ''] ?? 450)
   return true
 }
 
@@ -462,8 +483,8 @@ function otherOf(kind: LedgerEntry['kind']): string {
  * the union has no single currency, an exit or a breakup is the union's, not
  * "the euro's" (tester round 5: a Europe without the euro still talked of it).
  */
-function gapText(gap: Gap, kind: LedgerEntry['kind'], yours: EuropeResult, arm: EuropeResult): string {
-  const other = otherOf(kind)
+function gapText(gap: Gap, kind: LedgerEntry['kind'] | { readonly other: string }, yours: EuropeResult, arm: EuropeResult): string {
+  const other = typeof kind === 'string' ? otherOf(kind) : kind.other
   const money = (result: EuropeResult): boolean => result.outcome.years.some((y) => y.currency === 'euro')
   const thing = money(yours) || money(arm) ? 'the euro' : 'the union'
   switch (gap.series) {
@@ -483,8 +504,13 @@ function gapText(gap: Gap, kind: LedgerEntry['kind'], yours: EuropeResult, arm: 
         ? `${gap.who} ${stay} in ${thing}; ${other}, ${it} ${leave} in ${firstYear(arm, gap)}.`
         : `${gap.who} ${leave} ${thing} in ${firstYear(yours, gap)}; ${other}, ${it} ${stay}.`
     }
-    case 'break':
+    case 'break': {
+      // A road without the euro cannot "hold" it (tester round 7: "The euro holds; with it, it breaks apart in 2013"
+      // on a road that refused it): it is the other road's euro that breaks, or holds.
+      if (gap.good && !money(yours)) return `There is no euro to break; ${other}, it breaks apart in ${firstYear(arm, gap)}.`
+      if (!gap.good && !money(arm)) return `${capital(thing)} breaks apart in ${firstYear(yours, gap)}; ${other}, there is none to break.`
       return gap.good ? `${thing} holds; ${other}, it breaks apart in ${firstYear(arm, gap)}.` : `${thing} breaks apart in ${firstYear(yours, gap)}; ${other}, it holds.`
+    }
   }
 }
 
@@ -754,7 +780,7 @@ export function countedChoices(run: EuropeRun, limit = 3): WeighedChoice[] {
 export interface ForkOption {
   readonly id: string
   readonly label: string
-  /** The worst jobless rate among the members to the horizon, if it passes. */
+  /** The fork's reading if it passes: the member's worst jobless rate (%) or worst borrowing cost over Germany (basis points) to the horizon. */
   readonly outcome: number
   /** The chance it passes (1 for a card that goes to no vote). */
   readonly passes: number
@@ -774,8 +800,23 @@ export interface CrisisFork {
   readonly horizon: number
   /** The member the fork is read on. */
   readonly who: string
+  /**
+   * What the bars read: the worst jobless rate, or the worst borrowing cost
+   * over Germany, whichever the answers move most past its bar (tester round
+   * 7: "9 %" under all five answers in 2008, when what they moved was Greece's
+   * borrowing cost).
+   */
+  readonly series: 'jobs' | 'spread'
   readonly options: readonly ForkOption[]
 }
+
+/** A fork's figure as its bar prints it: "9 %" jobless, "5.5 pts" over Germany. */
+export function forkFigure(series: CrisisFork['series'], value: number): string {
+  return series === 'jobs' ? pct(value) : `${points(value)}\u00a0pts`
+}
+
+/** The figure as printed, for telling whether two answers show the same. */
+const printed = (series: CrisisFork['series'], value: number): number => (series === 'jobs' ? Math.round(value) : Math.round(Math.max(0, value) / 10))
 
 /**
  * The decisive moment at a crisis stop from 1991 (QUESTIONS #61): each card
@@ -795,10 +836,16 @@ export function crisisFork(view: StopView, run: EuropeRun): CrisisFork | null {
   // Played to 2024: the fork reads the horizon, and the score to 2024 says what each answer costs later.
   const base = played(nothingRun)
   const supportNow = mean(view.state.support)
+  // Each member's worst jobless rate and worst borrowing cost to the horizon: keys `es:jobs`, `gr:spread`.
   const peaks = (outcome: HistoryOutcome): Map<string, number> => {
     const out = new Map<string, number>()
     for (const year of outcome.years.filter((y) => y.year >= Math.max(1999, stop.year + 1) && y.year <= horizon)) {
-      for (const m of year.members) if ((m.inArea || m.exited) && m.id !== 'rest') out.set(m.id, Math.max(out.get(m.id) ?? 0, m.unemployment))
+      for (const m of year.members) {
+        if (!(m.inArea || m.exited) || m.id === 'rest') continue
+        out.set(`${m.id}:jobs`, Math.max(out.get(`${m.id}:jobs`) ?? 0, m.unemployment))
+        // A borrowing cost past the record's widest is the amplifier's, not a reading (`quotable`).
+        if (m.inArea && m.spread <= 2 * (SPREAD_RECORD[m.id] ?? 450)) out.set(`${m.id}:spread`, Math.max(out.get(`${m.id}:spread`) ?? 0, m.spread))
+      }
     }
     return out
   }
@@ -829,33 +876,37 @@ export function crisisFork(view: StopView, run: EuropeRun): CrisisFork | null {
     const later = (c: HistoryChoices): number => readFuture(c, run.seed).cost
     raw.push({ card, peaks: peaks(outcome), passes, support, score: verdict(outcome, choices) + later(choices) - verdict(base.outcome, base.choices) - futureOf(base, run.seed).cost })
   }
-  // The reading: the member whose worst year the answers move most (Greece at its third programme,
-  // Spain in the banking crisis), so the fork shows where the choice bites; ties go to the deepest slump.
-  const ids = [...new Set(raw.flatMap((r) => [...r.peaks.keys()]))].filter((id) => raw.every((r) => r.peaks.has(id)))
-  const spreadOf = (id: string): number => {
-    const values = raw.map((r) => r.peaks.get(id)!)
-    return Math.max(...values) - Math.min(...values)
+  // The reading: the member and the figure the answers move most, each in units of its bar (3 points of
+  // jobless, 1.5 points of borrowing cost), so the fork shows where the choice bites (tester round 7: the
+  // 2008, 2010 and 2012 forks printed one jobless rate under every answer). Ties go to the deepest.
+  const keys = [...new Set(raw.flatMap((r) => [...r.peaks.keys()]))].filter((key) => raw.every((r) => r.peaks.has(key)))
+  const seriesOf = (key: string): CrisisFork['series'] => (key.endsWith(':spread') ? 'spread' : 'jobs')
+  const bar = (key: string): number => (seriesOf(key) === 'jobs' ? BARS.jobs : BARS.spreadBp)
+  const spreadOf = (key: string): number => {
+    const values = raw.map((r) => r.peaks.get(key)!)
+    return (Math.max(...values) - Math.min(...values)) / bar(key)
   }
-  const deepest = (id: string): number => Math.max(...raw.map((r) => r.peaks.get(id)!))
-  const member = [...ids].sort((a, b) => spreadOf(b) - spreadOf(a) || deepest(b) - deepest(a))[0]
-  if (member === undefined) return null
-  const who = euroName(member)
+  const distinct = (key: string): number => new Set(raw.map((r) => printed(seriesOf(key), r.peaks.get(key)!))).size
+  const deepest = (key: string): number => Math.max(...raw.map((r) => r.peaks.get(key)!)) / bar(key)
+  const chosen = [...keys].filter((key) => distinct(key) > 1).sort((a, b) => spreadOf(b) - spreadOf(a) || deepest(b) - deepest(a))[0]
+  if (chosen === undefined) return null
+  const series = seriesOf(chosen)
+  const who = euroName(chosen.split(':')[0]!)
   const options: ForkOption[] = raw.map((r) => ({
     id: r.card.id,
     label: r.card.label,
-    outcome: r.peaks.get(member)!,
+    outcome: r.peaks.get(chosen)!,
     passes: r.passes,
     support: r.support,
     score: r.score,
     history: r.card.history === true,
   }))
   if (options.length < 2) return null
-  // A real fork: the answers part by the bar a tied-back line needs (3 points of the worst jobless
-  // rate), or by the cards' "much" on the score to 2024 (5 points). Below both, no fork is drawn.
-  const values = options.map((o) => o.outcome)
-  const scores = options.map((o) => o.score)
-  if (Math.max(...values) - Math.min(...values) < BARS.jobs && Math.max(...scores) - Math.min(...scores) < FORK_SCORE) return null
-  return { horizon, who, options }
+  // A real fork: the answers part on the figure shown by its bar. Below it, a fork that printed one
+  // figure under every answer offered a choice on a figure the choice does not move: none is drawn,
+  // and the keys say what each answer does instead (QUESTIONS #67).
+  if (spreadOf(chosen) < 1) return null
+  return { horizon, who, series, options }
 }
 
 function mean(support: Readonly<Partial<Record<PolityId, number>>>): number {
@@ -924,15 +975,9 @@ export interface Departures {
 
 const norm = (ids: readonly string[]): string => [...ids].filter((id) => id !== 'nothing').sort().join('+')
 
-/** The run's first `k` decisions, then history's choices at every stop after (`historyDecision` on each view). */
+/** The run's first `k` decisions, then history's choices at every stop after (`continueWithHistory`). */
 function thenHistory(run: EuropeRun, k: number): EuropeRun {
-  let out: EuropeRun = { ...run, decisions: run.decisions.slice(0, k) }
-  for (let guard = 0; guard < STOPS.length; guard += 1) {
-    const view = viewBefore(out, out.decisions.length)
-    if (view === null) break
-    out = { ...out, decisions: [...out.decisions, historyDecision(view.stop, view.facts)] }
-  }
-  return out
+  return continueWithHistory({ ...run, decisions: run.decisions.slice(0, k) })
 }
 
 /**
@@ -972,17 +1017,11 @@ export function departuresFromHistory(run: EuropeRun): Departures {
       other: before.other - after.other,
       future: before.future - after.future,
     }
-    const added = cardsOf(stop).filter((c) => decision.cards.includes(c.id) && !record.cards.includes(c.id) && c.kind !== 'nothing')
-    const dropped = cardsOf(stop).filter((c) => record.cards.includes(c.id) && !decision.cards.includes(c.id) && c.kind !== 'nothing')
-    const names = (cards: readonly ReformCard[]): string => cards.map((c) => c.label).join(', ')
-    const label =
-      added.length > 0
-        ? dropped.length > 0
-          ? `${names(added)}, not “${dropped[0]!.label}”`
-          : names(added)
-        : dropped.length > 0
-          ? `Turning down “${names(dropped)}”`
-          : 'Another answer to the no'
+    // The road's words: no "Eurobonds" on a road that kept its currencies (tester round 7).
+    const words = wordsOn(view, stop)
+    const added = cardsOf(stop).filter((c) => decision.cards.includes(c.id) && !record.cards.includes(c.id) && c.kind !== 'nothing').map(words)
+    const dropped = cardsOf(stop).filter((c) => record.cards.includes(c.id) && !decision.cards.includes(c.id) && c.kind !== 'nothing').map(words)
+    const label = departureLabel(added, dropped)
     items.push({ stop, added, dropped, points, parts, label, key: `${stop.id}|${index}` })
   })
   return { total: signed(previous) - start, items }
@@ -1011,7 +1050,8 @@ export function roundedParts(values: readonly number[], total: number): number[]
 export const RISK_STRENGTH = 2
 
 /** What a key says before the vote, on the same arms as the line after it (tester round 6). */
-export interface Outlook {
+/** The #64 outlook (against nothing or your other picks, nothing signed after): kept for the harness's "before". */
+export interface OutlookAgainstNothing {
   /** The other road: signing nothing, your other picks without it, or the road not taken. */
   readonly against: 'nothing' | 'without' | ReformCard
   /** The score to 2040 with it, against the other road, if it passes (positive: better). */
@@ -1045,7 +1085,7 @@ function worstJobless(outcome: HistoryOutcome, from: number, to: number): number
   return worst
 }
 
-const OUTLOOKS = new Map<string, Outlook | null>()
+const OUTLOOKS = new Map<string, OutlookAgainstNothing | null>()
 
 /**
  * A card before the vote, against the road the line after the vote will
@@ -1055,13 +1095,13 @@ const OUTLOOKS = new Map<string, Outlook | null>()
  * 6: "Admit them in 2004 · No change the model sees", when "Deepen first"
  * would have cost ten points). If it passes: the vote's draw is the odds'.
  */
-export function outlookOf(view: StopView, run: EuropeRun, selected: readonly string[], cardId: string): Outlook | null {
+export function outlookAgainstNothing(view: StopView, run: EuropeRun, selected: readonly string[], cardId: string): OutlookAgainstNothing | null {
   const stop = view.stop
   const card = cardsOf(stop).find((c) => c.id === cardId)
   if (card === undefined || card.kind === 'nothing') return null
   const key = `${keyOf(run, -2)}|${stop.id}|${[...selected].sort().join('+')}|${cardId}`
   if (OUTLOOKS.has(key)) return OUTLOOKS.get(key) ?? null
-  const remember = (value: Outlook | null): Outlook | null => {
+  const remember = (value: OutlookAgainstNothing | null): OutlookAgainstNothing | null => {
     if (OUTLOOKS.size > 600) OUTLOOKS.delete(OUTLOOKS.keys().next().value!)
     OUTLOOKS.set(key, value)
     return value
@@ -1071,7 +1111,7 @@ export function outlookOf(view: StopView, run: EuropeRun, selected: readonly str
   const early = stop.year < 1991
   const yours = ifPasses(view, run, withIds)
   let other: EuropeResult
-  let against: Outlook['against']
+  let against: OutlookAgainstNothing['against']
   if (inert(card)) {
     const onTable = cardsOn(view).filter((c) => cardAvailable(c, view.standing, view.founding, view.state))
     const grouped = card.group !== undefined && onTable.some((o) => o.group === card.group && o.id !== card.id)
@@ -1119,16 +1159,327 @@ export function outlookOf(view: StopView, run: EuropeRun, selected: readonly str
 export function riskLine(gap: Gap): string {
   switch (gap.series) {
     case 'jobs':
-      return `Risk: far more jobless in ${gap.who} by ${gap.year}`
+      return `Risk: far more jobless in ${midSentence(gap.who)} by ${gap.year}`
     case 'inflation':
-      return `Risk: far higher prices in ${gap.who} by ${gap.year}`
+      return `Risk: far higher prices in ${midSentence(gap.who)} by ${gap.year}`
     case 'spread':
-      return `Risk: far dearer borrowing for ${gap.who} by ${gap.year}`
+      return `Risk: far dearer borrowing for ${midSentence(gap.who)} by ${gap.year}`
     case 'output':
-      return `Risk: lower output per head in ${gap.who} by ${gap.year}`
+      return `Risk: lower output per head in ${midSentence(gap.who)} by ${gap.year}`
     case 'exit':
       return `Risk: ${gap.who} ${verb(gap.who, 'leaves', 'leave')} the euro`
     case 'break':
       return 'Risk: the euro breaks apart'
+  }
+}
+
+// ---------------------------------------------------------------- one arithmetic: against history's choice, history after (QUESTIONS #67)
+
+/**
+ * Tester round 7: a key read "much worse than signing nothing", the line
+ * after the vote "Better", and the final screen −28, for the same choice:
+ * three arms (signing nothing with nothing after; the rest of your road kept;
+ * history's choice with history after). From #67 every figure about a choice
+ * is the final screen's: the choice against history's choice at the same
+ * stop, the earlier decisions yours, and history's choices at every stop
+ * after (`continueWithHistory`). The key reads it if the vote passes, the line
+ * after the vote with the vote as drawn, the final screen sums the same
+ * steps. A choice made as history made it counts nothing, and is said so.
+ */
+
+/** The road a decision is read on: the run before it, the decision, then history's choices. */
+function onHistory(before: EuropeRun, decision: EuropeDecision): EuropeRun {
+  return continueWithHistory({ ...before, decisions: [...before.decisions, decision] })
+}
+
+/** The cards on a stop's table as this road words them (no "euro" where there is none). */
+export function wordsOn(view: StopView | null, stop: EuropeStop): (card: ReformCard) => ReformCard {
+  if (view === null || view.stop.id !== stop.id) return (card) => card
+  const shown = cardsOn(view)
+  return (card) => shown.find((c) => c.id === card.id) ?? (card.noEuro === undefined || view.facts.euro ? card : { ...card, ...card.noEuro })
+}
+
+/** The stop as it opened for the decision at `index`, for the words its cards wore. */
+export function viewOfDecision(run: EuropeRun, index: number): StopView | null {
+  return viewBefore(run, index)
+}
+
+/**
+ * The final screen's name for a decision against history's: "Aids to farm
+ * incomes, not “Guaranteed prices”" where the two exclude each other; "Full
+ * portability of rights; “Admit them in 2004” left out" where they do not
+ * (tester round 7: two cards of different groups read as alternatives).
+ */
+export function departureLabel(added: readonly ReformCard[], dropped: readonly ReformCard[]): string {
+  const names = (cards: readonly ReformCard[]): string => cards.map((c) => c.label).join(', ')
+  const quoted = (cards: readonly ReformCard[]): string => cards.map((c) => `“${c.label}”`).join(', ')
+  if (added.length === 0) return dropped.length > 0 ? `Turning down ${quoted(dropped)}` : 'Another answer to the no'
+  if (dropped.length === 0) return names(added)
+  const rivals = dropped.length === 1 && added.some((a) => a.group !== undefined && a.group === dropped[0]!.group)
+  return rivals ? `${names(added)}, not ${quoted(dropped)}` : `${names(added)}; ${quoted(dropped)} left out`
+}
+
+/** One decision against history's at the same stop, on the one continuation. */
+export interface AgainstHistory {
+  readonly stop: EuropeStop
+  readonly index: number
+  /** As the final screen names it. */
+  readonly label: string
+  /** The player chose as history did here (and answered a no the same way). */
+  readonly same: boolean
+  /** Points against history's choice (positive: better): the final screen's row for this stop, exactly. */
+  readonly points: number
+  /** The run's decisions through this stop, then history's. */
+  readonly yours: EuropeRun
+  /** The run's decisions before this stop, history's here and after. */
+  readonly theirs: EuropeRun
+}
+
+const AGAINST = new Map<string, AgainstHistory | null>()
+
+/** The decision at `index` of the run against history's there (null past the run's decisions). */
+export function againstHistoryAt(run: EuropeRun, index: number): AgainstHistory | null {
+  const decision = run.decisions[index]
+  if (decision === undefined) return null
+  const key = keyOf({ ...run, decisions: run.decisions.slice(0, index + 1) }, -3)
+  if (AGAINST.has(key)) return AGAINST.get(key) ?? null
+  const stop = stopById(decision.stop)
+  const view = viewBefore(run, index)
+  if (stop === undefined || view === null) return null
+  const before: EuropeRun = { ...run, decisions: run.decisions.slice(0, index) }
+  const record = historyDecision(view.stop, view.facts)
+  const same = norm(decision.cards) === norm(record.cards) && (decision.onRefusal ?? 'abandon') === (record.onRefusal ?? 'abandon')
+  const yours = onHistory(before, decision)
+  const theirs = onHistory(before, record)
+  const words = wordsOn(view, stop)
+  const added = cardsOf(stop).filter((c) => decision.cards.includes(c.id) && !record.cards.includes(c.id) && c.kind !== 'nothing').map(words)
+  const dropped = cardsOf(stop).filter((c) => record.cards.includes(c.id) && !decision.cards.includes(c.id) && c.kind !== 'nothing').map(words)
+  const value: AgainstHistory = { stop, index, label: departureLabel(added, dropped), same, points: same ? 0 : scoreOf(theirs) - scoreOf(yours), yours, theirs }
+  if (AGAINST.size > 400) AGAINST.delete(AGAINST.keys().next().value!)
+  AGAINST.set(key, value)
+  return value
+}
+
+/** The word for a score against history's choice: what the run is judged on. */
+export function historyWord(points: number): 'better' | 'worse' | 'same' {
+  return Math.abs(points) < SCORE_WORD.little ? 'same' : points > 0 ? 'better' : 'worse'
+}
+
+/** A line about one decision, against history's choice there. */
+export interface HistoryLine {
+  readonly reading: AgainstHistory
+  /** "1992 · A single currency; “Cohesion funds” left out". */
+  readonly lead: string
+  readonly text: string
+  /** The score's word, the same as the final screen's sign for this stop. */
+  readonly word: 'better' | 'worse' | 'same'
+  readonly gap: Gap | null
+}
+
+const OTHER = { other: 'with history’s choice' } as const
+
+/**
+ * The effect screen of the stop just decided: the decision against history's
+ * there, its points (the figure the final screen will count), and the
+ * strongest gap that agrees with them, to 2040; where none passes its bar, the
+ * part of the score that moved. A gap in a year past the next stop depends on
+ * what is signed there: said "if history's choices follow".
+ */
+export function choiceLine(run: EuropeRun, index: number, nextYear: number = Number.POSITIVE_INFINITY): HistoryLine | null {
+  const reading = againstHistoryAt(run, index)
+  if (reading === null) return null
+  const lead = `${reading.stop.year} · ${reading.label}`
+  if (reading.same) return { reading, lead: `${reading.stop.year} · As history chose`, text: 'Nothing to count against history here: your Europe stays on its road.', word: 'same', gap: null }
+  const word = historyWord(reading.points)
+  const yours = played(reading.yours)
+  const theirs = played(reading.theirs)
+  const from = reading.stop.effective ?? reading.stop.year
+  const gap = word === 'same' ? null : strongestGap(yours, theirs, from, FUTURE_LAST, run.seed, word === 'better')
+  if (gap !== null) {
+    const later = gap.year >= nextYear ? ', if history’s choices follow' : ''
+    return { reading, lead, text: `${capital(gapText(gap, OTHER, yours, theirs).replace(/\.$/, ''))}${later}.`, word, gap }
+  }
+  const clause = scoreClause(reading.yours, reading.theirs)
+  return { reading, lead, text: clause === null ? 'About the same as history’s choice, on every reading.' : `${capital(clause)}.`, word, gap: null }
+}
+
+/** The value a chart shows for a gap's member and year on the run as played (null where it shows none). */
+function chartValue(result: EuropeResult, gap: Gap): number | null {
+  if (gap.series === 'break') return result.outcome.years.find((y) => y.year === gap.year)?.broken === true ? 1 : 0
+  if (gap.series === 'output' || ((gap.series === 'jobs' || gap.series === 'inflation') && gap.year < 1999)) {
+    const m = result.founding?.outcome.years.find((y) => y.year === gap.year)?.members.find((x) => x.id === gap.id)
+    if (m === undefined) return null
+    return gap.series === 'output' ? m.income : gap.series === 'jobs' ? m.unemployment : m.inflation
+  }
+  const m = result.outcome.years.find((y) => y.year === gap.year)?.members.find((x) => x.id === gap.id)
+  if (m === undefined) return null
+  return gap.series === 'exit' ? (m.exited ? 1 : 0) : gap.series === 'jobs' ? m.unemployment : gap.series === 'inflation' ? m.inflation : m.spread
+}
+
+/** Whether a gap's "yours" is what the chart of the run as played shows, as printed. */
+function onChart(result: EuropeResult, gap: Gap): boolean {
+  const value = chartValue(result, gap)
+  if (value === null) return false
+  if (gap.series === 'output') return Math.abs(value / gap.yours - 1) < 0.005
+  if (gap.series === 'spread') return Math.abs(value - gap.yours) < 5
+  if (gap.series === 'exit' || gap.series === 'break') return value === gap.yours
+  return Math.round(value) === Math.round(gap.yours)
+}
+
+/** Every earlier departure's strongest gap from `from` to `to` that agrees with its points and that the chart shows. */
+function departureGaps(run: EuropeRun, from: number, to: number): HistoryLine[] {
+  const chart = played(run)
+  const out: HistoryLine[] = []
+  run.decisions.forEach((d, index) => {
+    const stop = stopById(d.stop)
+    if (stop === undefined || stop.year > to) return
+    const reading = againstHistoryAt(run, index)
+    if (reading === null || reading.same) return
+    const word = historyWord(reading.points)
+    if (word === 'same') return
+    const yours = played(reading.yours)
+    const theirs = played(reading.theirs)
+    const gap = strongestGap(yours, theirs, Math.max(from, stop.effective ?? stop.year), to, null, word === 'better', (g) => onChart(chart, g))
+    if (gap === null) return
+    out.push({ reading, lead: `${stop.year} · ${reading.label}`, text: capital(gapText(gap, OTHER, yours, theirs)), word, gap })
+  })
+  return out
+}
+
+const keyOfReading = (line: HistoryLine): string => `${line.reading.stop.id}|${line.reading.index}`
+
+function strongestLines(lines: readonly HistoryLine[], limit: number): HistoryLine[] {
+  const out: HistoryLine[] = []
+  for (const line of [...lines].sort((a, b) => (b.gap?.strength ?? 0) - (a.gap?.strength ?? 0) || a.reading.stop.year - b.reading.stop.year)) {
+    if (out.some((o) => keyOfReading(o) === keyOfReading(line) || (o.gap?.who === line.gap?.who && o.gap?.series === line.gap?.series))) continue
+    out.push(line)
+    if (out.length >= limit) break
+  }
+  return out
+}
+
+/**
+ * The years' screen: the one or two strongest gaps the player's departures
+ * from history make in those years, each against history's choice with
+ * history after, its word the final screen's sign for that stop, its "yours"
+ * the figure the chart shows. A choice the screen before named is passed over
+ * once, as before (`fresh`).
+ */
+export function historyTieBacks(run: EuropeRun, from: number, to: number, limit = 2): HistoryLine[] {
+  const lines = departureGaps(run, from, to)
+  const years = run.decisions.map((d) => stopById(d.stop)?.year ?? 0)
+  const seen = new Set<string>()
+  if (years.length >= 2) {
+    const before: EuropeRun = { ...run, decisions: run.decisions.slice(0, -1) }
+    for (const line of strongestLines(departureGaps(before, years.at(-2)!, years.at(-1)! - 1), 2)) seen.add(keyOfReading(line))
+  }
+  const fresh = strongestLines(lines.filter((line) => !seen.has(keyOfReading(line))), limit)
+  return fresh.length > 0 ? fresh : strongestLines(lines, 1)
+}
+
+/** At a crisis stop from 1999: the strongest gap a departure makes in the crisis ahead (the three years after the stop). */
+export function historyMomentTieBack(run: EuropeRun, view: StopView): HistoryLine | null {
+  if (!view.stop.crisis || view.stop.year < 1999) return null
+  const to = Math.min(view.stop.year + 3, LAST_YEAR)
+  const last = stopById(run.decisions.at(-1)?.stop ?? '')?.year
+  const seen = new Set(last === undefined ? [] : historyTieBacks(run, last, view.stop.year - 1).map(keyOfReading))
+  const lines = departureGaps(run, view.stop.year + 1, to).filter((line) => !seen.has(keyOfReading(line)))
+  return strongestLines(lines, 1)[0] ?? null
+}
+
+/** What a key says before the vote (QUESTIONS #67): the package it would make, against history's choice, if both pass. */
+export interface Outlook {
+  /** The package is history's choice: nothing to count. */
+  readonly same: boolean
+  /** The score to 2040 against history's choice, history's choices after, if both pass (positive: better). */
+  readonly score: number
+  /** The strongest gap against it, past `RISK_STRENGTH`, to 2024. */
+  readonly risk: Gap | null
+  /** The strongest gap for it, past `RISK_STRENGTH`, to 2024: medium shows both sides, never the sum. */
+  readonly upside: Gap | null
+}
+
+const OUTLOOK_CACHE = new Map<string, Outlook>()
+
+/**
+ * A package before the vote, on the final screen's arm: the run so far, these
+ * cards (the vote held, passing whatever its draw: `EuropeDecision.forced`),
+ * then history's choices; against history's choice here, passing too. The
+ * line after the vote is the same figure with the draw as it fell.
+ */
+export function packageOutlook(view: StopView, run: EuropeRun, ids: readonly string[]): Outlook {
+  const stop = view.stop
+  const cards = ids.filter((id) => id !== 'nothing')
+  const key = `${keyOf(run, -4)}|${stop.id}|${[...cards].sort().join('+')}`
+  const hit = OUTLOOK_CACHE.get(key)
+  if (hit !== undefined) return hit
+  const record = historyDecision(stop, view.facts)
+  const same = norm(cards) === norm(record.cards)
+  const mine: EuropeDecision = { stop: stop.id, cards: cards.length === 0 ? ['nothing'] : cards, onRefusal: 'abandon', forced: true }
+  const theirs: EuropeDecision = { ...record, onRefusal: 'abandon', forced: true }
+  const a = played(onHistory(run, mine))
+  const b = same ? a : played(onHistory(run, theirs))
+  const from = stop.effective ?? stop.year
+  const risk = same ? null : strongestGap(a, b, from, LAST_YEAR, null, false)
+  const upside = same ? null : strongestGap(a, b, from, LAST_YEAR, null, true)
+  const value: Outlook = {
+    same,
+    score: same ? 0 : scoreOfResult(b, run.seed) - scoreOfResult(a, run.seed),
+    risk: risk !== null && risk.strength >= RISK_STRENGTH ? risk : null,
+    upside: upside !== null && upside.strength >= RISK_STRENGTH ? upside : null,
+  }
+  if (OUTLOOK_CACHE.size > 600) OUTLOOK_CACHE.delete(OUTLOOK_CACHE.keys().next().value!)
+  OUTLOOK_CACHE.set(key, value)
+  return value
+}
+
+/** The package a key makes if pressed now (pressed: the package as it stands), read by `packageOutlook`. */
+export function outlookOf(view: StopView, run: EuropeRun, selected: readonly string[], cardId: string): Outlook | null {
+  const card = cardsOf(view.stop).find((c) => c.id === cardId)
+  if (card === undefined) return null
+  const mine = selected.filter((id) => id !== 'nothing')
+  const ids = card.kind === 'nothing' ? [] : mine.includes(cardId) ? mine : toggleCard(view.stop, mine, cardId)
+  return packageOutlook(view, run, ids)
+}
+
+/**
+ * The line under a key, by difficulty (QUESTIONS #67). Easy may advise: the
+ * verdict against history's choice. Medium shows what is at stake and both
+ * sides, never the sum: the player weighs. Hard shows neither (the polls and
+ * the advisers' debate). Null: nothing to say.
+ */
+export function keyLine(outlook: Outlook | null, difficulty: 'easy' | 'medium' | 'hard'): string | null {
+  if (outlook === null || difficulty === 'hard') return null
+  if (outlook.same) return 'As history chose'
+  const size = Math.abs(outlook.score)
+  if (difficulty === 'easy') {
+    if (size < SCORE_WORD.little) return 'Long run: about as history’s choice'
+    return `Long run: ${size >= SCORE_WORD.much ? 'much ' : ''}${outlook.score > 0 ? 'better' : 'worse'} than history’s choice`
+  }
+  if (size < SCORE_WORD.little) return 'At stake: little, against history’s choice'
+  return size >= SCORE_WORD.much ? 'At stake: a lot, against history’s choice' : 'At stake: some, against history’s choice'
+}
+
+/** Whether a key's line names a verdict (better or worse): the measure of #67 (medium: never). */
+export const namesVerdict = (line: string | null): boolean => line !== null && /\b(better|worse)\b/i.test(line)
+
+/** The gain a key carries, in words, beside its risk on medium: "Upside: far fewer jobless in Spain by 2010". */
+/** "the Baltic states" inside a sentence ("for The Baltic states by 2023", tester round 7). */
+const midSentence = (who: string): string => who.replace(/^The /, 'the ')
+
+export function upsideLine(gap: Gap): string {
+  switch (gap.series) {
+    case 'jobs':
+      return `Upside: far fewer jobless in ${midSentence(gap.who)} by ${gap.year}`
+    case 'inflation':
+      return `Upside: far steadier prices in ${midSentence(gap.who)} by ${gap.year}`
+    case 'spread':
+      return `Upside: far cheaper borrowing for ${midSentence(gap.who)} by ${gap.year}`
+    case 'output':
+      return `Upside: higher output per head in ${midSentence(gap.who)} by ${gap.year}`
+    case 'exit':
+      return `Upside: ${gap.who} ${verb(gap.who, 'stays', 'stay')} in`
+    case 'break':
+      return 'Upside: the currency holds'
   }
 }

@@ -2548,3 +2548,169 @@ Two causes flattened the moves; neither was a coefficient.
 - Interval dates are not taken from the scenario calendar.
 - The "first rise in eleven years" dispatch can repeat after rises.
 - The ECB vote still counts camps, not the 25-member Council.
+
+## 66. Tester round 7, Mandate mode: the anchor answers the player, a hold forecast that moves only when something moved it, doing nothing checkable, one figure per quantity (APPLIED — each part reversible)
+
+Round 7 scored the interface 6/6/6/6 and "able to act" 5/5/4/4. The testers were the strategist (fed/medium 39EV-Z2EQ) and the student (ecb/medium X42U-74DW, AFY5-KTNK). They said:
+- core "barely answers the rate";
+- the hold projection jumps 3–5 pt;
+- doing nothing "grows like a counter".
+
+This entry is a modelling investigation first. Every change below has a mechanism or a source, and says how to reverse it.
+
+**1. Does core answer the rate? Measured, not assumed.**
+
+Tool: `npx tsx src/simulation/dev/policyResponse.ts 20`. The engine only, no events, a sustained +100 or +200 bp from meeting 1, Δ against hold.
+
+| bucket | +100: core @4 / @8 / @16 | +100: u @4 / @8 / @16 | +200: core @16 |
+|---|---|---|---|
+| fed/easy | −0.18 / −0.58 / −1.36 | +0.14 / +0.50 / +1.11 | −2.66 |
+| medium, fragile anchor | −0.18 / −0.62 / −1.56 | +0.15 / +0.53 / +1.15 | about −3.1 |
+| hard | −0.01 / −0.08 / −0.44 | — / — / +0.28 | — |
+
+- **Standard estimates.** A sustained 100 bp lowers inflation by about 0.2–0.5 pt and raises unemployment by about 0.2–0.5 pt over 1–2 years. Sources:
+  - Ramey (2016), "Macroeconomic Shocks and Their Propagation", *Handbook of Macroeconomics* vol. 2: the survey of VAR and narrative estimates;
+  - Brayton, Laubach & Reifschneider (2014), "The FRB/US Model: A Tool for Macroeconomic Policy Analysis", FEDS Notes. The model's simulated funds-rate responses sit in that range.
+- **Easy and medium are 3–4 times the standard values, by design:** the ×2 effect gain (#54) and the ×3 tempo. Hard is standard. **Transmission is not the cause**, and no coefficient was touched.
+- **What holds core up.** Tool: `npx tsx src/simulation/dev/coreHold.ts fed/medium:39EV-Z2EQ staff`.
+  - All three tester seeds have a fragile anchor: fragility 2.53, 2.38 and 2.42, on a range of 0.05–3.0.
+  - Under hold, core drifts +2.9 pt in 16 meetings. Almost all of it comes through one-year expectations (eS − 2 = +2.5).
+  - So a hike buys "not rising", and on screen that reads as "nothing happens".
+- **Why the anchor did not answer.** On 39EV the anchor's independence term sat at −0.41 for 25 meetings, with pressure at 100.
+  - It was driven by the *prices* term of pressure. That term is headline, which is energy.
+  - This is the energy → expectations loop that #62 closed, reopened through politics.
+  - It cancelled the credit a firm player earns (resolve), so the player's hikes could not move the anchor.
+
+**2. D1: only pressure for easier money threatens the anchor** (`engine/dynamics.ts`, `easingShare`).
+- **The change.** The independence penalty is now scaled by the share of pressure that asks for easier money: calm, jobs, credit, trust, protection.
+- **Why.** Pressure *about high prices* is a demand to tighten, and markets do not read it as a threat to independence. Sources:
+  - Binder (2021), "Political Pressure on Central Banks", *JMCB*: pressure is overwhelmingly for easier policy, and that is what threatens credibility;
+  - Bianchi, Gómez-Cram, Kind & Kung (2023), "Threats to central bank independence: High-frequency identification with Twitter", *JME*: pressure for cuts moves expected rates down and expected inflation up.
+- **Effect.** The response table is almost unchanged, because the mechanism is not transmission. The anchor now answers the player: on 39EV, the lean rule keeps it near 0.5, while hold lets it fall to 0.1.
+- *Reverse:* set `easingShare = 1` in `dynamics.ts`. The `guidanceValue` test then needs its strict inequality back.
+
+**3. The hold projection is the expected path, not one draw of the weather** (`advanceExpectedState`, `policy/projection.ts`).
+- **Cause.** `projectPath` ran `advanceTrueState` with the live PRNG. Each meeting's "if you hold" was one random future, so it jumped with the draw.
+- **The change.** The projection now runs the same engine with a quiet generator: every gaussian returns its mean. The handover credit uses it too, so "no new shock" is literal.
+- **Stability.** Tool: `dev/projectionStability.ts`. Mean |Δ hold16 − own move| on meetings with no event, old → new:
+
+  | bucket | old | new |
+  |---|---|---|
+  | fed/easy | 0.22 | 0.16 |
+  | ecb/easy | 0.20 | 0.16 |
+  | fed/medium | 0.72 | 0.23 |
+  | ecb/medium | 0.57 | 0.28 |
+  | fed/hard | 0.70 | 0.27 |
+  | ecb/hard | 0.53 | 0.45 |
+  | 39EV, staff rule | 2.40 | 0.80 |
+
+- **A hike followed by a higher hold figure.** fed/medium: 16 → 9, and all 9 are now attributed to news on screen. ecb/medium: 12 → 4, all news.
+- **Saying what moved it.** `holdShiftLine` prints, for example, "If you hold: up since last meeting, the economy ran hotter than expected, against your last move". The line uses words, not figures: the lane above it already prints both hold figures, and the phone screen has a budget of 13.
+  - The decision's own share is the previous package's effect at the shifted horizon.
+  - The rest is the news, named after the event when there was one.
+  - Nothing under 0.25 pt is printed.
+- **The forecast band** (`config/forecastBand.ts`) was re-measured against the expected path, on 16 seeds. The p68 miss now carries the weather that the projection no longer draws.
+- *Reverse:* import `advanceTrueState` again in `projection.ts` and `banked.ts`, and remove `holdShiftLine` from `QuickMeeting.tsx`.
+
+**4. Doing nothing, checkable.**
+- The do-nothing arm spirals because its real rate goes negative while expectations climb. That is the model's own result, not a counter.
+- It is now shown with its causes:
+  - the recap reads "inflation without energy against doing nothing: 4.7 %, its rate never moved";
+  - the belief line reads "· doing nothing: lower", which compares its anchor. It uses words because the anchor figure and the rate pushed the phone screen to 14–16 figures.
+- *Reverse:* `withNothing` in `counterfactualLine.ts`.
+
+**5. One measure, one forecast, one number.**
+- The room's fans, the mandate chart and the instrument-effect panel now read *inflation without energy* (core), the scored series, through `projectionOf`. Before, some read headline from a separate `livingFan`.
+- The recap and the reaction panel print the gap of the printed figures (`printedFigure`).
+- *Reverse:* the fans in `PolicyDeskPanel.tsx`, and `MANDATE_SERIES` in `instrumentEffect.ts`.
+
+**6. What policy buys.** Tool: `dev/whatPolicyBuys.ts`, 8 seeds, banked score, before → after.
+
+| bucket | doing nothing | sensible | other |
+|---|---|---|---|
+| fed/medium | 3733 → 3376 | 13366 → 13542 | hawk 8657 → 9673 |
+| ecb/medium | 1579 → 1595 | 12589 → 12488 | — |
+| fed/easy | 3718 → 3732 | 5980 (unchanged) | — |
+| Transitory ECB | 4512 → 4732 | 5408 → 5437 | — |
+| Volcker | 1446 → 1459 | 1130 → 1157 | — |
+
+- On fed/medium, the gap between sensible and doing nothing went 9633 → 10166.
+- Volcker still pays doing nothing more than the sensible rule. This weakness is unchanged; see #65.
+- `orderOnly` gives 40/40 and 40/40 on easy, identical to before.
+
+**7. The rest of the round's mandate list.**
+- **"Do it" with an open "Your call" card** scrolls to the card and reads "Do it: answer the call first". It no longer commits.
+- **"None chosen yet"** shows only when nothing is chosen.
+- **The promise ledger.**
+  - A step toward a published path no longer counts as a promise kept. It used to be counted at each step and again at maturity, so one promise was credited two or three times.
+  - A promise is now judged once, when it comes due.
+  - The meeting it comes due says what was promised and where the rate is.
+  - The offer says "in N meetings", not "a year out".
+  - *Reverse:* the `else keptPromises += 1` in `applyPolicyPackage.ts`, and `tempo.ts`.
+- **The confirm screen** lists the answer to the government's or the legislature's demand. If there is none, it says that silence counts as resisting, at a discount.
+- **The decisive banner** says it is this meeting's *rate decision*, and what the report will compare.
+- **The newswire.** A repeated story says "the second time this mandate". The political-crisis story no longer talks of replacing the bank's leadership; it questions independence, so "Nobody can remove you" stands.
+- **The shock panel** says in words what the shock does now ("unwinding: its push on prices fades").
+- **The committee.** The panel is now "The advisers": schools of thought, not voters. The ECB vote line is worded in camps, not "Outvoted 1–3".
+- **The floor.** "below its floor of −0.5 %" replaces "below zero". "A point lower" is not offered when it would take the rate below the floor.
+- **The result page.**
+  - The largest gap is named with its gist, not the third copy of the paragraph.
+  - "Engine v…" is gone.
+  - Plurals are written out.
+  - Rate-path promises and the dated inflation pledge are told apart.
+  - On phone, the action bar no longer sticks over the chart.
+- **Energy.** Still out of the score (#65), and every mandate surface now names the scored series "inflation without energy".
+  - *The student's objection, noted:* "The ECB and the Fed target headline." This is true: the ECB's target is HICP, and the Fed's is headline PCE.
+  - The game scores core because the rate cannot remove an energy shock, and #65 showed that scoring headline punished the player for the weather.
+  - Making the score headline again is one switch (#65, section 4), with that cost.
+
+**Not done:**
+- the press: "Backs your decision" after opposite answers, and a repeated "gone soft";
+- cut-off texts beyond the shock title;
+- the empty "Two years out" panel on desktop Fed hard;
+- the tutor's "further";
+- the Volcker and ECB 2021–23 calibration, as in #65.
+
+## 67. Build Europe after tester round 7: one arithmetic from the key to the final screen, what each difficulty may reveal, forks on the figure they move, a Europe's words for the Europe built (APPLIED — each part reversible)
+
+**The complaint** (tester round 7; marks interface 6/6/6/6, able to act 5/5/4/4). All four: "Long run: much better / much worse than …" gave the answer away, and from 2008 "Propose nothing" won every table. The final screen then contradicted the cards: the euro refused in 1992 read "much worse" on its key, "Better … Italy 6.9 not 18.0" after, and −28 at the end; deposit insurance "better", then −12; a regional fund with "No economic effect" whose refusal cost −10. Crisis forks printed one figure under every answer (2008: 9 % ×5; 2010: 8 %; 2012: 4 %). Euro words on roads without a euro; "Spain and Portugal join this year" above "Keep Spain and Portugal waiting"; a second vote whose result came screens later; "In history: 8 %" for Germany in 2019 read as the record.
+
+**Rule kept.** No coefficient, cost or effect of the model was added or moved. `sixRoads.ts` is identical to #64 (history −27.8, adviser −95.7, the adviser beats history 40/40 from 1950 and from 1991). The only engine addition is `continueWithHistory` (europe.ts), a faster equivalent of playing history's choices after a run (checked equal to `historyRun` on 10 seeds); the rest is words, readings and screens.
+
+**A. One arithmetic, and what each difficulty may reveal.**
+- *Cause.* Three arms for one choice: the key weighed the card against signing nothing (or your other picks) with nothing signed after; the line after the vote, and every later line, against the same road with all your later decisions kept (a euro added in 1992 to a road whose later choices had no euro in mind broke in 2013, so refusing it read "Better"); the final screen against history's choice at the stop, history's choices after. Each true, three answers.
+- *Decision: the final screen's arm everywhere.* A choice is weighed against history's choice at the same stop, your earlier decisions kept and history's choices after (`againstHistoryAt`, `packageOutlook`, consequences.ts). The key reads it if both votes pass (`forced`, as in #64), the line after the vote with the draw as it fell, and that line's figure is the final screen's row for the stop, exactly (the effect screen prints it: "+12 on your final score"). Years' lines are the same departures: their word is the final row's sign, frozen when the choice is made (a refused army can no longer read Better in 1954 and Worse in 1997), and a line is said only where its "yours" is the figure the chart shows. A choice made as history made it counts nothing and says so ("As history chose"); that also ends "+18 %" lines over a chart reading "0 % against history".
+- *A key's line is its package:* the cards ticked with this key, against history's choice. Pressing "Cohesion funds" alone at Maastricht reads "much worse than history's choice" because that package has no euro; the note says "your package with it".
+- *By difficulty (`keyLine`):* **easy** may advise: "Long run: (much) better / worse than history's choice", "As history chose", plus the risk. **Medium** shows the stakes, never the verdict: "At stake: a lot / some / little, against history's choice", the largest risk and the largest upside side by side (`upsideLine`), and the odds. **Hard**: neither (the polls and the advisers' debate, as before). The projection plate no longer says "the long run is better": the slump only.
+- *Easy's adviser never advises against its own card:* where its package reads worse than history's choice (12–14 % of its stops), the screen advises history's cards. The final's "easy's adviser scores +N" is its fixed road on this run's draws, now said ("on this run's draws": +15 on one run, +136 on another was the draws).
+- *Late game:* with the arm fixed, "Propose nothing" is no longer weighed against nothing; whether it wins is what the model says against history's choice, not a framing.
+- *Reverse:* `outlookAgainstNothing` and `immediateLines`/`tiedBackLines`/`momentTieBack` are kept (the harness's "before"); point `CardsScreen`, `EffectScreen`, `RunScreen`, `MomentScreen` back at them, and `projectionLine` for medium.
+
+**B. Forks on the figure they move.** *Cause:* the fork always read the worst jobless rate, and was drawn when the score parted by 5 even where the jobless rates did not. *Fix* (`crisisFork`): it reads, per member, the worst jobless rate and the worst borrowing cost over Germany, picks the one the answers move most in units of its bar (3 points; 1.5 points), and is drawn only if the answers part by that bar on the figure printed; otherwise no fork, and the keys say what each answer does. The rows are no longer buttons (a tap to read signed the card). *Reverse:* the `peaks` keys and the last test in `crisisFork`; the old row buttons.
+
+**C. A Europe's words for the Europe built.** Titles: "Common limits on deficits" (1997) and "Can every state still borrow?" (2012) without a euro; "Deficit limits" for the Pact there; the spread shield's "central banks stand behind their states". The effect screen's gains, and every label on the final screen, wear the road's words (`wordsOn`). A breakup line on a road without a euro: "There is no euro to break; with history's choice, it breaks apart in …". 1986: "due to join this year" and "Hold back Spain and Portugal" (their entry is put off). 2001 after a smaller core: Greece asks to join "the smaller core that left Italy outside". Opt-outs are listed once, as granted ("Austria and Finland stay out of it" is the engine's `granted`: both blocked). "Britain's government said no" / "parliament" / "voters" as the vote went. Eurobonds: "New debt borrowed together, at a safer rate; each member's old debt still pays its own" (the model halves the debt channel, it does not equalise rates). "Keep the veto" no longer claims "the market stalls for twenty years" (no channel in the model). "How far integration goes" stays economic (Balassa, round 4) and adds "+ a government" where one stands, before 1991 and after; "Sovereignty given up" words follow the segments in thirds. A referendum on leaving that a country survives is shown in its year ("2017: Britain votes to stay in the union"). *Reverse:* each text in europe.ts / BuildEurope.tsx.
+
+**D. Votes and years.** A second vote is shown on the effect screen where it was asked; its tally counts countries (Belgium carries Luxembourg). "Propose nothing" stands alone under "Or", out of "Pick any". A card that goes to no vote commits with "Decide it: no vote". The years' last year waits for "Continue", and Skip lands there and stops the clock (the Pause key is kept). *Reverse:* the `year >= to` guard in `RunScreen`'s timer.
+
+**E. The record and the model, named.** The repo holds the record only as benchmark years (docs/EURO.md): unemployment 1960, 1985, 1993 for six economies, and Spain's and Greece's 2013 peaks; spreads in 2012. "In history: X %" was the model fed history's choices; it now reads "History's choices, in the model: X %", and " Record: X %." is added in a year the repo holds (`RECORD_UNEMPLOYMENT`); no year is interpolated. A borrowing cost past twice a member's widest on record (Italy ≈ 400 bp, Spain 435, Greece 2,100) is the amplifier's (#54): it is no longer quoted as a consequence nor drawn on a fork, and the years' sentence says "more than twice its worst on record … the game enlarges your departure" ("Italy 18.0 points in 2012"). The Walters lesson says "the model's one rate stood at 3.3 %", not "the ECB set". The 2020 cards carry the record's names (SURE, NextGenerationEU). Germany's 7–8 % jobless after 2018, France 2023, Italy 1974, Germany 1951 are the model's known misses (#63, docs/EURO.md), now labelled as the model; re-estimating needs an annual series not in the repo.
+
+**F. Smaller.** Plain words first in the lessons ("Fixed rates, free capital, your own policy: only two at once (Mundell)", "A union adds trade inside and diverts some from outside (Viner)", "Markets, nations, democracy: only two at once (Rodrik)", Giavazzi–Pagano, Bruno–Sachs, Triffin). "The Baltic states’". The arrival says the score runs to 2040. "It braced Europe…" is named after its choice. A final row of two cards from different groups: "Full portability of rights; “Admit them in 2004” left out". The era rows carry the final's scale ("history's road 0, easy's adviser +N"). Country names wrap instead of truncating ("Belgium & Lu…"), and the year numeral lost its negative margin (the clipped "1952"). The fork rows lost their key frame. A line every key repeats (one package, one risk, one upside, one "a lot") is said once above the keys, "Every key here: …", and dropped from them. The commit key says "Propose the treaty" or "Put it to the Council", never "the law".
+
+**Measured** (`npx tsx src/simulation/dev/agencyEurope7.ts 12 <road>`, 12 seeds from 1950; "before" is the code before #67 on the same runs):
+
+| 12 seeds, road | forks, one figure under every answer | medium keys naming the verdict | line after the vote = final row | years' lines = final row | texts contradicting the road |
+| --- | --- | --- | --- | --- | --- |
+| random choices | 7/48 (15 %) → 0/27 | 80 % → 0 % | 80 % → 100 % | 74 % → 100 % | 34/1955 → 4/1909 |
+| history | 1/52 → 0/42 | 75 % → 0 % | — | — | 38/2178 → 0 |
+| easy's adviser | 0/54 → 0/28 | 78 % → 0 % | 86 % → 100 % | 84 % → 100 % | 36/2259 → 0 |
+| no euro | 0/48 → 0/36 | 74 % → 0 % | 75 % → 100 % | 74 % → 100 % | 46/2065 → 0 |
+| Britain in 1957 | 1/52 → 0/42 | 75 % → 0 % | 100 % → 100 % | 100 % → 100 % | 38/2199 → 0 |
+
+Fewer forks are drawn (a fork that would have printed one figure, or parted under a bar, is now no fork). The key read alone agrees in sign with the final row 97–100 % (the rest: a vote that failed). The 4 texts left on random roads were jobless rates past the record's worst ("Spain at 52 %"), since held back from quoting (`JOBS_QUOTABLE`). Easy's adviser's package reads worse than history's choice at 11–27 % of its stops; there the screen advises history's cards. `sixRoads.ts` unchanged: history −27.8, adviser −95.7, 40/40.
+
+**Still weak.**
+- The key reads the package against history's choice; a player who builds a package card by card sees early keys read "worse" (the package without the rest). Said in the note, not redesigned.
+- The adviser's score on the final is its fixed road; the screen's adviser falls back to history's cards where its package reads worse, so the two can differ a little.
+- The model's history is still off where #63 said (Germany 2018–23, Spain); an annual record file is the way, not done.
+- Not reproduced: "Britain vanishing from the chart" after "Bring Britain in now" (on the seeds probed Britain stays a member from 1958); the entry still goes to no vote of the six.
+- The cards screen now plays one continuation per key (about 15–40 ms each in node); on a phone a seven-key table takes about a second to open.

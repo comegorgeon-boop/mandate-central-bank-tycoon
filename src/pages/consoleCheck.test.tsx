@@ -206,14 +206,14 @@ describe('the toolkit each difficulty actually reaches', () => {
     // The case bench opens by default, and carries the committee arguing —
     // at every difficulty. An argument about what to do with a reading is not
     // a reading, so the information ladder has no claim on it.
-    expect(screen.getByRole('heading', { name: 'The committee' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'The advisers' })).toBeTruthy()
     openBench('The words')
     expect(screen.queryByText('In what tone?')).toBeNull()
   })
 
   it('opens the balance sheet at medium, with the advice still on the table', () => {
     openTheDesk('medium', 2)
-    expect(screen.getByRole('heading', { name: 'The committee' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'The advisers' })).toBeTruthy()
     openBench('The toolkit')
     expect(screen.getByRole('heading', { name: 'Standing settings' })).toBeTruthy()
     expect(screen.getByText('Securities purchases')).toBeTruthy()
@@ -229,7 +229,7 @@ describe('the toolkit each difficulty actually reaches', () => {
     // schools arguing. What the ladder still withdraws at hard is the shock's
     // *name*, not the argument about what to do with it.
     expect(screen.queryByRole('heading', { name: /The services recommend/ })).toBeNull()
-    expect(screen.getByRole('heading', { name: 'The committee' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'The advisers' })).toBeTruthy()
     openBench('The toolkit')
     expect(screen.getByRole('heading', { name: 'Standing settings' })).toBeTruthy()
     expect(screen.getByText('Interest on reserve balances')).toBeTruthy()
@@ -264,7 +264,7 @@ describe('the toolkit each difficulty actually reaches', () => {
     // Both halves of the mandate are always reported, even where the effect
     // rounds to nothing over the horizon: "this does not move unemployment
     // within a year" is a fact about the instrument the player needs.
-    expect(within(panel!).getByText('Headline inflation')).toBeTruthy()
+    expect(within(panel!).getByText('Inflation without energy')).toBeTruthy()
     expect(within(panel!).getByText('Unemployment rate')).toBeTruthy()
   })
 

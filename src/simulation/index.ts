@@ -162,6 +162,8 @@ export {
   PROJECTION_HORIZON,
   projectPackage,
   projectPath,
+  holdForecastShift,
+  type HoldShift,
   projectSeries,
   projectionTarget,
   type PackageProjection,
@@ -375,7 +377,7 @@ export type { EraPreview, EraReading, TableAdvice } from './euro/tutor.ts'
 export { lessonsOf, ownRate } from './euro/lessons.ts'
 export type { Lesson, LessonId } from './euro/lessons.ts'
 export { economicChain, lessonsInChain, refusalLink } from './euro/causes.ts'
-export { countedChoices, crisisFork, departuresFromHistory, immediateLines, ledgerOf, momentTieBack, outlookOf, priceOf, riskLine, roundedParts, tiedBackLines } from './euro/consequences.ts'
+export { choiceLine, countedChoices, crisisFork, departuresFromHistory, forkFigure, historyMomentTieBack, historyTieBacks, immediateLines, keyLine, ledgerOf, momentTieBack, outlookOf, priceOf, riskLine, roundedParts, tiedBackLines, upsideLine, viewOfDecision, wordsOn } from './euro/consequences.ts'
 export type { CrisisFork, Departure, Departures, ImmediateLine, Outlook, TiedLine } from './euro/consequences.ts'
 export { foundingLessons, tradeTheory } from './euro/foundingLessons.ts'
 export type { FoundingLesson, FoundingLessonId } from './euro/foundingLessons.ts'

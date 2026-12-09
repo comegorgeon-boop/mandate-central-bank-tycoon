@@ -1274,10 +1274,13 @@ export const EVENT_CATALOG: readonly GameEvent[] = [
     family: 'domestic_political',
     title: "Government loses its majority in a snap vote",
     newswire:
+      // No talk of replacing the bank's leadership (QUESTIONS #66): the brief
+      // says "Nobody can remove you", and for the ECB the treaty says so too
+      // (tester round 7). What a political crisis does is question the bank's
+      // independence, which is the channel the engine models.
       "A confidence vote has stripped the governing coalition of its majority, " +
-      "throwing fiscal policy and the central bank's own leadership into question. " +
-      "Opposition leaders have called for an emergency session and floated replacing " +
-      "the bank's leadership within the year.",
+      "throwing fiscal policy into question. Opposition leaders have called for " +
+      "an emergency session and openly questioned the central bank's independence.",
     clue: "Coalition whips have failed to guarantee the numbers for next week's budget vote.",
     institutions: ['fed', 'ecb'],
     minDifficulty: 'easy',

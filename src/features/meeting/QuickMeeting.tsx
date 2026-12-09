@@ -48,7 +48,7 @@ import { readDispatches } from './dispatches.ts'
 import { readConsequence } from './consequence.ts'
 import { projectsInFigures } from './TradeOff.tsx'
 import { TopicTabs } from './TopicTabs.tsx'
-import type { CounterfactualLine } from './counterfactualLine.ts'
+import { printedFigure, type CounterfactualLine } from './counterfactualLine.ts'
 import { RollingNumber, motion, useReducedMotion, useShake, SPRING } from '../../components/engraving/motion.tsx'
 import {
   Gauge,
@@ -61,6 +61,7 @@ import {
   TrendArrow,
   Verdict,
   fmt,
+  shown,
 } from '../../components/instrument/parts.tsx'
 import {
   HORIZON,
@@ -68,6 +69,7 @@ import {
   headingOf,
   likelyVote,
   projectionOf,
+  holdShiftLine,
   ratePackage,
   reserveWord,
   scaleOf,
@@ -183,6 +185,13 @@ export interface CockpitExtras {
   readonly count: number
   /** The instruments a key or the fork offers at this meeting. */
   readonly offered: readonly InstrumentId[]
+  /**
+   * A "Your call" fork on screen with no answer chosen (QUESTIONS #66): "Do
+   * it" then takes the player to it instead of committing the meeting past
+   * it (tester round 7: "Do it committed the meeting, crisis cards never
+   * asked").
+   */
+  readonly forkOpen?: boolean
 }
 
 const NO_ACTIONS: readonly PolicyAction[] = []
@@ -331,6 +340,7 @@ export function QuickMeeting({
     communication: armedOffers.find((offer) => offer.communication !== null)?.communication ?? null,
     count: armedOffers.length + (chosenOption === null ? 0 : 1),
     offered: [...offers.flatMap((offer) => offer.actions), ...(fork?.options.flatMap((option) => option.actions) ?? [])].map((action) => action.instrument),
+    forkOpen: fork !== null && chosenOption === null,
   }
   const extrasKey = JSON.stringify(extras)
   useEffect(() => {
@@ -349,16 +359,22 @@ export function QuickMeeting({
     () => (figures ? projectionOf(session, ratePackage(move), now) : null),
     [figures, session, move, now],
   )
+  // What moved the hold figure since the last meeting (QUESTIONS #66).
+  const shiftLine = useMemo(() => (figures ? holdShiftLine(session) : null), [figures, session])
   const scales = useMemo(() => {
     if (!figures) return null
-    const ends = [minBp, 0, range.max].map((bp) => projectionOf(session, ratePackage(bp), now))
+    // A point either way, not the largest move allowed: scaled to ±500 bp the
+    // projection drew 7.8 % barely off the target line and its usual miss
+    // vanished behind the dots (tester round 7). A bigger move pins its dots to
+    // the lane's edge, which `Lane` already clamps to.
+    const ends = [Math.max(minBp, -100), 0, Math.min(range.max, 100)].map((bp) => projectionOf(session, ratePackage(bp), now))
     if (ends.some((p) => p === null)) return null
     const zoneOf = (id: ReadingId) => fullBoard.readings.find((r) => r.id === id)?.zone ?? { low: 0, high: 0 }
     const iz = zoneOf('inflation')
     const uz = zoneOf('unemployment')
     return {
-      inflation: scaleOf(ends.flatMap((p) => [p!.inflation.withYou, p!.inflation.without]), iz.low, iz.high ?? iz.low),
-      jobs: scaleOf(ends.flatMap((p) => [p!.jobs.withYou, p!.jobs.without]), uz.low, uz.high ?? uz.low),
+      inflation: scaleOf(ends.flatMap((p) => [p!.inflation.withYou, p!.inflation.without, p!.inflation.withYou.map((v, i) => v + (p!.inflation.band[i] ?? 0)), p!.inflation.withYou.map((v, i) => v - (p!.inflation.band[i] ?? 0))]), iz.low, iz.high ?? iz.low),
+      jobs: scaleOf(ends.flatMap((p) => [p!.jobs.withYou, p!.jobs.without, p!.jobs.withYou.map((v, i) => v + (p!.jobs.band[i] ?? 0)), p!.jobs.withYou.map((v, i) => v - (p!.jobs.band[i] ?? 0))]), uz.low, uz.high ?? uz.low),
     }
     // The scale is fixed for the meeting so nothing jumps while the knob turns.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -439,7 +455,7 @@ export function QuickMeeting({
 
         {/* The detail: what is happening, by topic. Under the tools on a phone. */}
         <div className="ck-detail">
-          <AnchorLine session={session} />
+          <AnchorLine session={session} counterfactual={counterfactual} />
           {has('shocks') && (shocks.length > 0 || dispatches.length > 0 || shock !== null) && (
             <section className="in-plate overflow-hidden" aria-label="What is happening">
               {shock !== null && (
@@ -507,6 +523,11 @@ export function QuickMeeting({
               <>
                 <div className="ck-lanes">
                   <LaneRow kind="infl" name="Inflation without energy" path={projection.inflation} scale={scales.inflation} zone={zoneOf('inflation')} />
+                  {shiftLine !== null && (
+                    <p className="px-2 text-xs text-ink-soft" data-hold-shift="">
+                      {shiftLine}
+                    </p>
+                  )}
                   {has('employment') && (
                     <LaneRow kind="jobs" name="Unemployment" path={projection.jobs} scale={scales.jobs} zone={zoneOf('unemployment')} />
                   )}
@@ -673,7 +694,8 @@ export function QuickMeeting({
                   {/* Said when they price more than one meeting can move (#65):
                       four presses of + stayed at +75 with no word beside
                       "markets expect +150 bp" (tester round 6). */}
-                  {priced !== null && (priced > range.max || priced < minBp) && <span> · more than a meeting can move</span>}
+                  {priced !== null && priced < minBp && minBp === 0 && <span> · the rate is at its floor</span>}
+                  {priced !== null && (priced > range.max || (priced < minBp && minBp < 0)) && <span> · more than a meeting can move</span>}
                 </span>
               )}
               <span className="ck-steppers">
@@ -930,12 +952,15 @@ function LaneRow({
   const held = path.without.at(-1)!
   // The gap between the two figures as printed: "1.8 % = doing nothing" beside
   // a hold that had printed 1.7 compared unrounded values (tester round 6).
-  const delta = Number(fmt(end)) - Number(fmt(held))
+  // `fmt` prints a typographic minus, which Number() reads as NaN: "−1.1 % ·
+  // NaN · further" on every negative projection (tester round 7).
+  const printed = (value: number): number => shown(value)
+  const delta = printed(end) - printed(held)
   const same = fmt(end) === fmt(held)
   // Toward the objective or away, said in words: the same pink badge read as
   // alarm on "+0.5" unemployment moving toward its target (tester round 6).
   const objective = (zone.low + zone.high) / 2
-  const closer = Math.abs(Number(fmt(end)) - objective) < Math.abs(Number(fmt(held)) - objective)
+  const closer = Math.abs(printed(end) - objective) < Math.abs(printed(held) - objective)
   return (
     <div className={kind === 'infl' ? 'ck-lane-row ck-lane-row--infl' : 'ck-lane-row ck-lane-row--jobs'}>
       <span className="ck-lane-name">{name}</span>
@@ -969,7 +994,14 @@ function LaneRow({
  */
 function Recap({ session, counterfactual }: { readonly session: RunSession; readonly counterfactual: CounterfactualLine | null }) {
   const ledger = bankLedger(session.state)
-  const figure = counterfactual?.figure ?? null
+  // Printed as the effect screen prints it (`printedFigure`, QUESTIONS #66).
+  const raw = counterfactual?.figure ?? null
+  const published =
+    raw === null ? null : raw.series === 'inflation without energy'
+      ? (session.observation.indicators.core_inflation?.value ?? null)
+      : raw.series === 'unemployment rate' ? (session.observation.indicators.unemployment?.value ?? null) : null
+  const figure = printedFigure(raw, published)
+  const nothing = raw !== null && raw.series === 'inflation without energy' ? counterfactual?.nothing : undefined
   const index = session.state.meetingIndex
   const year = index > 0 && index % MEETINGS_PER_YEAR === 0 ? index / MEETINGS_PER_YEAR : null
   const yearBanked = ledger.slice(-MEETINGS_PER_YEAR).reduce((sum, entry) => sum + entry.points, 0)
@@ -983,8 +1015,12 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
             <span className="in-num shrink-0 whitespace-nowrap rounded-sm bg-accent px-1.5 py-0.5 text-base text-on-accent">
               {fmt(figure.value, { sign: true })} {figure.unit}
             </span>
-            <p className="min-w-0 text-xs text-ink-soft">
-              {figure.series} {figure.value > 0 ? 'higher' : 'lower'} than if you had never moved the rate
+            {/* Checkable (QUESTIONS #66): doing nothing's own figure and the
+                rate it sat at, not a gap alone that grows like a counter. */}
+            <p className="min-w-0 text-xs text-ink-soft" data-nothing-figure="">
+              {nothing === undefined
+                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than if you had never moved the rate`
+                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %, its rate never moved`}
             </p>
           </>
         ) : (
@@ -1043,19 +1079,31 @@ export function EnergyLine({
  * The anchor, where it is the question (QUESTIONS #39, point 2): one figure
  * and one word. Exact up to medium; on hard, a survey with its noise.
  */
-export function AnchorLine({ session }: { readonly session: RunSession }) {
+export function AnchorLine({ session, counterfactual = null }: { readonly session: RunSession; readonly counterfactual?: CounterfactualLine | null }) {
   const anchor = session.observation.indicators.expectations_anchor
   if (anchor === undefined || anchor.value === null) return null
   const change = anchor.previous === null ? 0 : anchor.value - anchor.previous
   const word = change < -1 ? 'slipping' : change > 1 ? 'recovering' : 'holding'
   const survey = anchor.uncertainty > 0
+  const armAnchor = counterfactual?.nothing?.anchor
+  const nothingAnchor =
+    !survey && armAnchor !== undefined && Math.round(armAnchor) !== Math.round(anchor.value)
+      ? (armAnchor < anchor.value ? 'lower' : 'higher')
+      : null
   return (
     <p data-anchor-line={word} className="in-plate px-3 py-1.5 text-sm text-ink">
       {/* Named for what it measures (test round 3: "the anchor" was never explained). */}
       {survey ? 'Belief in the target, surveyed' : 'Belief in the target'}{' '}
       <span className="in-num tabular-nums">{Math.round(anchor.value)} %</span>{' '}
       <span className={word === 'slipping' ? 'font-bold text-bad' : 'font-semibold text-ink'}>{word}</span>
-      <span className="text-ink-soft">: people who expect inflation back on target</span>
+      {/* Beside doing nothing's, once there is a difference to show
+          (QUESTIONS #66, tester round 7: "show the anchor reacting to my
+          decisions"); the gloss until then. */}
+      {nothingAnchor !== null ? (
+        <span className="text-ink-soft" data-anchor-nothing="">· doing nothing: {nothingAnchor}</span>
+      ) : (
+        <span className="text-ink-soft">: people who expect inflation back on target</span>
+      )}
     </p>
   )
 }
@@ -1130,7 +1178,7 @@ function ForkKeys({
   return (
     <div className="ck-fork" role="radiogroup" aria-label={`Your answer to: ${fork.event}`} data-fork-keys="">
       <span className="ck-fork-title">
-        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now. None chosen: tools stay as they are.
+        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{choice === null ? ' None chosen yet: tools stay as they are.' : ''}
       </span>
       {fork.options.map((option) => (
         <button

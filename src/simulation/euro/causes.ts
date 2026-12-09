@@ -149,7 +149,7 @@ export function refusalLink(country: string, asked: number, support: number, bui
   if (asked > 8 && built < 0.35 && year < 1990) {
     return { text: `${country} said no: you asked for a great deal of sovereignty from countries that had built little together yet.`, theory: 'Monnet’s method: concrete achievements first' }
   }
-  if (support < 45) return { text: `${country} said no: its people had already turned against the union.`, theory: 'from permissive consensus to constraining dissensus (Hooghe and Marks)' }
+  if (support < 45) return { text: `${country} said no: its voters had already turned against the union.`, theory: 'from permissive consensus to constraining dissensus (Hooghe and Marks)' }
   if (asked > 8) return { text: `${country} said no: it was asked to give up more than it would.`, theory: 'intergovernmentalism (Moravcsik)' }
   return { text: `${country} said no, by a narrow margin.`, theory: '' }
 }

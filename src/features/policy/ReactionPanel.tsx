@@ -5,7 +5,7 @@ import { FrontPagesPanel } from './FrontPagesPanel.tsx'
 import type { RealisedEntry } from './instrumentLedger.ts'
 import type { SettledPromise } from './settledPromise.ts'
 import { callTerms, type CallOutcome, type CommitteeVote, type RunConfig } from '../../simulation/index.ts'
-import type { CounterfactualLine } from '../meeting/counterfactualLine.ts'
+import { printedFigure, type CounterfactualLine } from '../meeting/counterfactualLine.ts'
 import { Reveal } from '../meeting/Reveal.tsx'
 import { meetingVerdict, type MeetingVerdict } from '../meeting/verdict.ts'
 import { VotePanel } from '../meeting/VotePanel.tsx'
@@ -13,7 +13,7 @@ import { buildReaction, splitTape } from './reaction.ts'
 import { verdictWords } from './verdictWords.ts'
 import { biggestMoves } from './marketMoves.ts'
 import { RealisedEffectPanel } from './RealisedEffectPanel.tsx'
-import { Odometer, TrendArrow, Verdict, fmt } from '../../components/instrument/parts.tsx'
+import { Odometer, TrendArrow, Verdict, fmt, shown } from '../../components/instrument/parts.tsx'
 import { useReducedMotion } from '../../components/engraving/motion.tsx'
 
 /**
@@ -106,9 +106,8 @@ export function ReactionPanel({
   // as they are: "0.1 pt lower" beside "with you 2.9 / doing nothing 2.9"
   // compared unrounded values (tester round 6). When both print the same,
   // nothing visible has arrived yet, and the line says the lag instead.
-  const youShown = publishedLead ?? candidate?.actual ?? null
-  const shownGap = candidate === null || youShown === null ? 0 : Number(fmt(youShown)) - Number(fmt(youShown - candidate.value))
-  const figure = candidate === null || Math.abs(shownGap) < 0.05 ? null : { ...candidate, value: shownGap }
+  // One rule with the desk's recap (`printedFigure`, QUESTIONS #66).
+  const figure = printedFigure(candidate, publishedLead)
 
   // Held when the two figures print the same: "1.9 % up from 1.9" and
   // "3.4 % down from 3.4" compared the unrounded values (round 5).
@@ -237,7 +236,7 @@ export function ReactionPanel({
                   measured big figure ("3.3 % up from 2.9" over "with you
                   3.2", round 5), the same move read on two different
                   numbers. */}
-              <Versus actual={publishedLead ?? figure.actual} without={Number(fmt(publishedLead ?? figure.actual)) - figure.value} />
+              <Versus actual={publishedLead ?? figure.actual} without={shown(publishedLead ?? figure.actual) - figure.value} />
               {/* One meaning of "doing nothing" everywhere (QUESTIONS #65):
                   the cockpit's ring is "if you hold", from today; this one
                   never moved from the first meeting, so a hold today does not
@@ -276,9 +275,14 @@ export function ReactionPanel({
                   <span className="in-effect-move-name">The committee voted</span>
                   <span className="in-num tabular-nums">
                     {vote.inFavour}–{vote.against}
-                    {/* A tie carried by the chair (round 6: "voted 2–2" and the move passed). */}
-                    {vote.inFavour === vote.against && ' · your vote decides'}
                   </span>
+                </li>
+              )}
+              {/* A tie carried by the chair (round 6: "voted 2–2" and the move passed), on a row of its own:
+                  beside the score it overprinted the label on a phone (round 7). */}
+              {voted && vote.inFavour === vote.against && (
+                <li className="in-effect-move" data-vote-tie="">
+                  <span className="in-effect-move-name">A tie: your vote decided it</span>
                 </li>
               )}
             </ul>

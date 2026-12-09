@@ -55,7 +55,7 @@ export function foundingLessons(outcome: FoundingOutcome, lastYear = 1990): read
       const [id, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]
       found.push({
         id: 'realignments',
-        name: 'The impossible trinity (Mundell)',
+        name: 'Fixed rates, free capital, your own policy: only two at once (Mundell)',
         line: `${nameOf(id)} had to devalue inside the band ${n === 1 ? 'once' : `${n} times`}. Capital controls bought time for national policies; they did not make the rates hold.`,
         weight: 2 + realigned.length / 2,
       })
@@ -90,7 +90,7 @@ export function foundingLessons(outcome: FoundingOutcome, lastYear = 1990): read
     if (best.from - best.to > 4) {
       found.push({
         id: 'credibility',
-        name: 'Tying one’s hands (Giavazzi and Pagano)',
+        name: 'Borrowing a strict central bank’s word (Giavazzi and Pagano)',
         line: `Tied to the mark, ${nameOf(best.id)}’s inflation fell from ${best.from.toFixed(0)} % in ${start.year} to ${best.to.toFixed(0)} % in ${end.year}: it borrowed the Bundesbank’s credibility.`,
         weight: 2.5 + (best.from - best.to) / 5,
       })
@@ -124,7 +124,7 @@ export function foundingLessons(outcome: FoundingOutcome, lastYear = 1990): read
     if (rise.to - rise.from > 3) {
       found.push({
         id: 'bruno_sachs',
-        name: 'Wages, oil and jobs (Bruno and Sachs)',
+        name: 'When oil rises, wages that chase prices cost jobs (Bruno and Sachs)',
         line: `Unemployment in ${nameOf(rise.id)} rose from ${rise.from.toFixed(0)} % in 1973 to ${rise.to.toFixed(0)} % in 1985: wages kept pace with oil prices, and the jobs went — and stayed gone.`,
         weight: 1.5 + (rise.to - rise.from) / 5,
       })
@@ -138,7 +138,7 @@ export function foundingLessons(outcome: FoundingOutcome, lastYear = 1990): read
   if (de65 !== undefined && de71 !== undefined && de71 - de65 > 1) {
     found.push({
       id: 'triffin',
-      name: 'The end of Bretton Woods (Triffin)',
+      name: 'The dollar system could not last (Triffin)',
       line: `Germany's inflation rose from ${de65.toFixed(0)} % in 1965 to ${de71.toFixed(0)} % in 1971, imported with the dollars it had to buy. The world needed ever more dollars, and the more there were, the less their gold could be believed; in 1971 it ended.`,
       weight: 1.5 + (de71 - de65) / 2,
     })
@@ -169,7 +169,7 @@ export function tradeTheory(trade: TradeLevel, mine: number, past: number): { re
         : mine >= 0
           ? `In your Europe it barely did: by 1990 the market adds ${mine.toFixed(0)} %, ${against}.`
           : `In your Europe it did not: by 1990 the market stands at ${signed(mine)} % of output, ${against}.`
-    return { id: 'viner', name: 'Trade creation and diversion (Viner)', line: `${rule} ${yours}` }
+    return { id: 'viner', name: 'A union adds trade inside and diverts some from outside (Viner)', line: `${rule} ${yours}` }
   }
   return {
     id: 'balassa',

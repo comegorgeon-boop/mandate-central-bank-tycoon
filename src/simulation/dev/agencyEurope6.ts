@@ -9,17 +9,17 @@
  *    jobless or inflation; new: also output per head, 1 % or more).
  * 2. Preview against result, one sign: each choice made, the sign its key
  *    gave before the vote (old: the card alone against nothing, the vote
- *    played; new: `outlookOf`) against the sign of its line after (old: the
+ *    played; new: `outlookAgainstNothing`) against the sign of its line after (old: the
  *    gap quoted; new: the score), where both speak.
  * 3. The final screen: runs where one listed choice outweighs the total
  *    (old: `countedChoices`), and runs whose worst choice is named.
  * 4. Keys from 2003 that say "no change" (old: the card alone against
- *    nothing; new: `outlookOf`).
+ *    nothing; new: `outlookAgainstNothing`).
  * 5. Choices whose line after the vote quotes a gap against them past twice
  *    its bar: share whose key had warned (old: none did).
  */
 import { historyRecord, adviserDecision, cardAvailable, cardsOn, historyDecision, historyRun, playBy, scoreOfRun, toggleCard, type EuropeDecision, type EuropeRun, type StopView } from '../euro/europe.ts'
-import { countedChoices, crisisFork, departuresFromHistory, ledgerOf, outlookOf, played, strongestGap, RISK_STRENGTH } from '../euro/consequences.ts'
+import { countedChoices, crisisFork, departuresFromHistory, ledgerOf, outlookAgainstNothing, played, strongestGap, RISK_STRENGTH } from '../euro/consequences.ts'
 import { createPrng } from '../rng/prng.ts'
 import { FUTURE_LAST } from '../euro/future.ts'
 
@@ -80,7 +80,7 @@ for (const seed of seeds) {
         const alone: EuropeDecision = { stop: view.stop.id, cards: [card.id] }
         const oldScore = scoreOfRun({ ...before, decisions: [...before.decisions, alone] }) - nothing
         if (Math.abs(oldScore) < 1) c.lateOld += 1
-        const o = outlookOf(view, before, [], card.id)
+        const o = outlookAgainstNothing(view, before, [], card.id)
         if (o === null || (Math.abs(o.score) < 1 && Math.round(o.slump ?? 0) === 0)) c.lateNew += 1
       }
     }
@@ -93,7 +93,7 @@ for (const seed of seeds) {
       // Old preview: the fork's "alone against nothing" at a crisis, else the key's (card alone, vote played).
       const forkRow = fork?.options.find((o) => o.id === entry.card.id)
       const oldPreview = forkRow !== undefined ? -forkRow.score : nothing - scoreOfRun({ ...before, decisions: [...before.decisions, { stop: view.stop.id, cards: [entry.card.id] }] })
-      const o = outlookOf(view, before, decision.cards, entry.card.id)
+      const o = outlookAgainstNothing(view, before, decision.cards, entry.card.id)
       if (gap !== null && Math.abs(oldPreview) >= 1) {
         c.pairs += 1
         if (Math.sign(oldPreview) === (gap.good ? 1 : -1)) c.agreeOld += 1

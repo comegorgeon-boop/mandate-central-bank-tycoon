@@ -309,8 +309,32 @@ export function advanceSubstep(
   // A visible threat to the institution's independence weakens the anchor on
   // its own, whatever the bank's record: the anchor is a belief about what the
   // bank will be *allowed* to do as much as about what it wants to do.
+  //
+  // Only pressure for *easier money* is such a threat (QUESTIONS #66). The
+  // anchor is a belief that the bank will not be made to accommodate, and the
+  // pressure that markets read as a threat to that is pressure to cut (Binder
+  // 2021, JMCB: political pressure on central banks is overwhelmingly for
+  // lower rates; Bianchi, Gómez-Cram, Kind and Kung 2023, JME: a president's
+  // public criticism lowered the expected funds-rate path). The share of
+  // pressure that comes from prices — voters angry that inflation is high —
+  // pushes the bank the other way and cannot make anyone expect *more*
+  // inflation. Read whole, it closed the loop #62 removed by another door:
+  // energy lifted headline, headline lifted pressure, pressure eroded the
+  // anchor, and a chair tightening into an oil shock watched belief in the
+  // target fall at every hike (tester round 7: "63 % → 5 % while hiking").
+  const pressureNow = pressureTerms(latent, target, stance.transmissionProtection)
+  const pressureAll =
+    Math.max(0, pressureNow.calm) +
+    Math.max(0, pressureNow.jobs) +
+    Math.max(0, pressureNow.credit) +
+    Math.max(0, pressureNow.trust) +
+    Math.max(0, pressureNow.prices) +
+    Math.max(0, pressureNow.protection)
+  const easingShare =
+    pressureAll <= 0 ? 1 : 1 - Math.max(0, pressureNow.prices) / pressureAll
   const independencePressure =
-    Math.max(0, latent.politicalPressure - EXPECTATIONS.independenceTolerance) / 100
+    (Math.max(0, latent.politicalPressure - EXPECTATIONS.independenceTolerance) / 100) *
+    easingShare
   // What a sustained restrictive stance buys back, and the mechanism without
   // which an anchor that has slipped can never be recovered: the miss term
   // above is large precisely when the anchor is gone, so with nothing on the

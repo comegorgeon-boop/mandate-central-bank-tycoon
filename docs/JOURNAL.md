@@ -2480,3 +2480,43 @@ Four new testers, TESTERS.md verbatim. **Interface 7 / 7 / 6 / 7; able to act 5 
 - "won sooner";
 - the briefings' true-vs-late contradiction;
 - a tie says "your vote decides".
+
+## 89. Tester round 7, on 29eae1e6 (2026-12-10): no better than round 6
+
+Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 6; able to act 5 / 5 / 4 / 4** (novice, designer, student, strategist). Round 6 gave 7/7/6/7 and 5/5/4/5. Reports: `scratchpad/testers/r7/<profile>/REPORT.md`.
+
+**Their words:**
+- Strategist: "Core inflation read 3.5 at meeting 1 and 3.6 at meeting 32. Unemployment stayed between 5.2 and 6.1 while I moved the rate from 4.00 % to 8.50 % and back. The 'if you hold' projection jumped by 3 to 5 points from one meeting to the next, so I could not plan with it… I would stop here."
+- Student: "the game claimed 'Your policy: inflation 9.8 pt lower than if you had never moved the rate', and nothing on screen let me check it… A rate rise raised the forecast."
+- Designer: "The two-year projection, the main thing you steer by, jumped from meeting to meeting… I learned to ignore it." Also: "Three visual languages that don't match."
+- Novice: "too many screens told me two different things."
+
+**The one root, named by all four:** core inflation barely answers the rate; the projection is unstable from one meeting to the next; the counterfactual grows like a counter that nothing on screen confirms.
+
+**In Build Europe:**
+- "Long run: much better/worse" gives the answer away;
+- "0 %" against history before 1974;
+- crisis forks with the same number for every answer;
+- euro texts in a Europe without the euro;
+- history figures still wrong.
+
+**Best moments:** the dial; the "You / Landing" lines; Britain in 1957 making the single currency "<5 %", then opt-outs taking it to "41 % · a coin toss" ("real strategy and the best moment of the session").
+
+**Fixed on the spot, not deployed when they played:**
+- NaN beside negative projections;
+- the chart's scale and the usual-miss band;
+- the tied vote overprinting the committee line;
+- "sign propose nothing";
+- easy's brief;
+- the early-win arithmetic;
+- a pause on Europe's years.
+
+## 90. Round 7 in a mandate: the anchor answers the player, a hold forecast that holds still (2026-12-09)
+
+Core did answer the rate: easy and medium move 3–4 times the standard 0.2–0.5 pt per 100 bp, and hard moves the standard amount. What the testers saw was a fragile anchor drifting +2.9 pt under hold, and pressure *about prices* draining the anchor through the independence term. Now only pressure for easier money threatens the anchor (Binder 2021; Bianchi et al. 2023).
+The hold forecast was one random draw of the weather. It is now the expected path: jumps at meetings with no event fell from 0.72 to 0.23 pt on fed/medium, and the screen says what moved it and what doing nothing does with its rate. Promises are now counted once.
+Still to do: the press, cut-off texts, and the empty desktop panel on hard (QUESTIONS #66).
+
+## 91. Build Europe after tester round 7 (QUESTIONS #67)
+
+One arithmetic, from the key to the final screen: each choice against history's choice at its stop, history's choices after. The line after the vote is the final row's figure; the years' lines carry its sign. Easy says better or worse; medium shows the stakes and the risks, never the verdict (medium verdict lines: 75–80 % → 0 %); hard shows neither. Forks read the figure the answers move (one figure under every answer: 15 % → 0 % on random roads). The roads without a euro, the smaller core, the 1986 enlargement and the refused votes get their own words (contradicting texts: 2 % → 0 %). "In history" is now named "history's choices, in the model", and the record is printed only where the repo holds it. No coefficient moved.

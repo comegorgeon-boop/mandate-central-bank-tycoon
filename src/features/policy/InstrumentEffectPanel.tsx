@@ -73,7 +73,7 @@ function EffectRows({ effect }: { readonly effect: InstrumentEffect }) {
  * which is arithmetic the screen can do and the player should not have to.
  */
 function scaleLine(effect: InstrumentEffect, target: number): string | null {
-  const inflation = effect.lines.find((line) => line.seriesId === 'headline_inflation')
+  const inflation = effect.lines.find((line) => line.seriesId === 'core_inflation')
   if (inflation === undefined || inflation.negligible) return null
 
   const miss = inflation.now - target
@@ -86,8 +86,8 @@ function scaleLine(effect: InstrumentEffect, target: number): string | null {
 
   const gap = `${Math.abs(miss).toFixed(2)} pp ${miss > 0 ? 'above' : 'below'} target`
   return closes > 0
-    ? `Inflation is ${gap}. This move closes about ${percent} % of that. A mandate is a run of these, not one of them.`
-    : `Inflation is ${gap}, and this move widens it by about ${percent} % — check that is what you meant.`
+    ? `Inflation without energy is ${gap}. This move closes about ${percent} % of that. A mandate is a run of these, not one of them.`
+    : `Inflation without energy is ${gap}, and this move widens it by about ${percent} % — check that is what you meant.`
 }
 
 export function InstrumentEffectPanel({

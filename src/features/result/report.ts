@@ -160,8 +160,11 @@ function describeWhatWentWell(state: SimulationState, score: ScoreBreakdown): re
 
   if (state.guidance.brokenPromises === 0 && state.guidance.keptPromises > 0) {
     paragraphs.push(
-      `Every guidance commitment made was delivered: ${state.guidance.keptPromises} kept ` +
-        'promise(s) and none broken. Markets learned this institution meant what it said.',
+      // Plurals said, not "(s)", and named as the rate path, so the dated
+      // pledge on inflation further down is not read as the same promise
+      // (tester round 7, QUESTIONS #66).
+      `Every rate path you published was delivered: ${state.guidance.keptPromises === 1 ? 'one kept' : `${state.guidance.keptPromises} kept`}, ` +
+        'none broken. Markets learned this institution meant what it said.',
     )
   }
 
@@ -188,7 +191,7 @@ function describeWhatWentWrong(state: SimulationState, score: ScoreBreakdown): r
 
   if (state.guidance.brokenPromises > 0) {
     paragraphs.push(
-      `${state.guidance.brokenPromises} guidance commitment(s) were broken — moved against, ` +
+      `${state.guidance.brokenPromises === 1 ? 'One published rate path was' : `${state.guidance.brokenPromises} published rate paths were`} broken — moved against, ` +
         'walked back with words, or left undelivered at maturity. Every future statement from ' +
         'this institution is discounted for it.',
     )
@@ -230,7 +233,7 @@ function describeWhyThisScore(
       reasons.push('the statement repeatedly contradicted the decision')
     }
     if (state.guidance.brokenPromises > 0) {
-      reasons.push(`${state.guidance.brokenPromises} guidance promise(s) were broken`)
+      reasons.push(state.guidance.brokenPromises === 1 ? 'a published rate path was broken' : `${state.guidance.brokenPromises} published rate paths were broken`)
     }
     // The gate's third term, churn, has no counter on the state: when it was
     // the cause the list came out empty ("…to the economy: . Erratic…",
@@ -270,8 +273,11 @@ function describeWhyThisScore(
 
   paragraphs.push(
     `${score.conductGate < CONDUCT_GATE_DOMINANT ? 'Among the components, the' : 'The'} largest ` +
-      `single gap between this mandate and a perfect one was ${biggestGap.label.toLowerCase()}: ` +
-      biggestGap.explanation,
+      // The gist, not the paragraph again: "what went wrong" and the table
+      // already carry it, and the same sentence printed three times was the
+      // result page's loudest complaint (tester round 7, QUESTIONS #66).
+      `single gap between this mandate and a perfect one was ${biggestGap.label.toLowerCase()} ` +
+      `(${biggestGap.gist}).`
   )
 
   // The currency area's own line, and only where there is one.
@@ -360,7 +366,7 @@ export function pledgeLine(kept: SettledPledge): string {
     return `You named a date and kept it: inflation was halfway back at meeting ${(kept.metAt ?? kept.by) + 1}, inside the ${kept.by + 1} you promised.`
   }
   if (kept.verdict === 'missed') {
-    return `You named a date and missed it: inflation was not halfway back by meeting ${kept.by + 1}.`
+    return `You named a date for inflation, a pledge apart from any rate path, and missed it: inflation was not halfway back by meeting ${kept.by + 1}.`
   }
   return `You named a date, meeting ${kept.by + 1}, that the mandate did not reach.`
 }

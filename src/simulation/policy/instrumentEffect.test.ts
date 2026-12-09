@@ -96,7 +96,7 @@ describe('what one instrument, on its own, is expected to do', () => {
           // Both halves of the mandate are always reported, whatever channels
           // the instrument declares.
           const reported = effect!.lines.map((line) => line.seriesId)
-          expect(reported, instrument.id).toContain('headline_inflation')
+          expect(reported, instrument.id).toContain('core_inflation')
           expect(reported, instrument.id).toContain('unemployment')
         }
       })
@@ -122,7 +122,7 @@ describe('what one instrument, on its own, is expected to do', () => {
         { instrument: 'policy_rate', magnitude },
         0,
       )
-      const line = effect!.lines.find((l) => l.seriesId === 'headline_inflation')!
+      const line = effect!.lines.find((l) => l.seriesId === 'core_inflation')!
       return line.delta
     }
     // Both tighten, so both should push inflation down, and 100 bp harder.

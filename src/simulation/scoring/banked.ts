@@ -8,7 +8,7 @@ import { unemploymentGap } from '../engine/indices.ts'
 import { hasArrived } from '../opening/opening.ts'
 import { tutorialProgress } from './tutorialGoal.ts'
 import { applyPolicyPackage } from '../engine/applyPolicyPackage.ts'
-import { advanceTrueState } from '../engine/advanceTrueState.ts'
+import { advanceExpectedState } from '../engine/advanceTrueState.ts'
 import type { RunConfig } from '../types/core.ts'
 
 /**
@@ -248,7 +248,7 @@ export function handoverCredit(state: SimulationState): TermCredit | null {
   for (let step = 0; step < HANDOVER_MEETINGS; step += 1) {
     const applied = applyPolicyPackage(current, HOLD)
     if (!applied.ok) break
-    current = advanceTrueState(applied.state)
+    current = advanceExpectedState(applied.state)
     const { quality } = meetingQuality(
       { meetingIndex: current.meetingIndex, timeYears: current.timeYears, latent: current.latent, members: current.members },
       state.config.institution,

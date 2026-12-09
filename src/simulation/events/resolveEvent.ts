@@ -31,6 +31,17 @@ import { measurementRegime, scenarioOf } from '../scenarios/scenarios.ts'
  * that menu consumes randomness.
  */
 
+/**
+ * A headline that has run before says so (QUESTIONS #66). The catalogue lets
+ * an event recur in a long mandate, which is calibration, but the same wire
+ * word for word at meetings 3, 25 and 44 read as a bug (tester round 7).
+ */
+export function repeatedWire(newswire: string, before: number): string {
+  if (before <= 0) return newswire
+  const nth = ['second', 'third', 'fourth', 'fifth'][before - 1] ?? `${before + 1}th`
+  return `${newswire.replace(/[.!]$/, '')}, the ${nth} time this mandate.`
+}
+
 /** Assembles the read-only view handed to event predicates. */
 export function buildEventContext(state: SimulationState): EventContext {
   const occurrences: Record<string, number> = {}
@@ -409,7 +420,7 @@ export function resolveEvent(
     family: event.family,
     meetingIndex: state.meetingIndex,
     title: event.title,
-    newswire: event.newswire,
+    newswire: repeatedWire(event.newswire, state.eventLog.filter((entry) => entry.eventId === event.id).length),
     immediate: [...asymmetric.aggregate, ...immediate],
     delayedStepDelays: delayed.map((spec) => spec.delaySteps),
     // The queue as scaled, so the same world can be replayed without the

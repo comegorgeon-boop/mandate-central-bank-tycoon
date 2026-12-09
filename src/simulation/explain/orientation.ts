@@ -140,9 +140,14 @@ export function orientation(config: RunConfig): readonly OrientationPoint[] {
     },
     {
       title: 'How it ends',
-      body: `${tenureSentence(config)} Nobody hands you a target score — what ` +
-        'you are playing for is to still be here, having held the objectives, ' +
-        'for as long as you can.',
+      // Easy ends on a goal met; "still be here for as long as you can" said
+      // the opposite two lines later (tester round 7).
+      body:
+        getDifficulty(config.difficulty).tutorialGoal !== null && config.scenario === null
+          ? `${tenureSentence(config)} The sooner you get there, the better: the meetings left are banked too.`
+          : `${tenureSentence(config)} Nobody hands you a target score — what ` +
+            'you are playing for is to still be here, having held the objectives, ' +
+            'for as long as you can.',
     },
     {
       /*

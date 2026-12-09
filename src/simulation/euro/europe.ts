@@ -331,7 +331,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     when: (f) => !f.majority,
     skippedOn: (f) => (f.majority ? 'Majority voting already stands: there is no veto left to fight over.' : null),
     cards: [
-      { id: 'veto', label: 'Keep the veto', brings: 'France returns; no country is ever outvoted.', costs: 'Every decision needs all; the market stalls for twenty years.', history: true, group: 'voting' },
+      { id: 'veto', label: 'Keep the veto', brings: 'France returns; no country is ever outvoted.', costs: 'Every law needs every government: one no holds up the rest.', history: true, group: 'voting' },
       { id: 'majority', label: 'Vote by majority, as the treaty says', brings: 'Ordinary laws pass without unanimity.', costs: 'A country can be outvoted on what it cares about.', adoptsMajority: true, found: { adoptsMajority: true }, group: 'voting' },
     ],
     adviser: ['veto'],
@@ -405,7 +405,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     title: 'The Single Act',
     moment: 'Spain and Portugal are at the door. Delors wants one market, without frontiers, by 1993.',
     // They join on 1 January 1986, before the vote: "at the door" over their own rows read wrong (tester round 6).
-    momentOn: (f) => (isIn(f, 'es') ? 'Spain and Portugal join this year. Delors wants one market, without frontiers, by 1993.' : 'Delors wants one market, without frontiers, by 1993.'),
+    momentOn: (f) => (isIn(f, 'es') ? 'Spain and Portugal are due to join this year. Delors wants one market, without frontiers, by 1993.' : 'Delors wants one market, without frontiers, by 1993.'),
     record: 'History chose the single market with majority voting for it (1986), then freed capital, doubled the funds (1988) and policed competition (1989).',
     era: 'founding',
     crisis: false,
@@ -420,7 +420,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
       // Airbus's road made the rule: governments keep their aid and build champions together (QUESTIONS #56).
       { id: 'champions', label: 'Build European champions', brings: 'Governments keep their aid and merge firms into giants, as they did for Airbus.', costs: 'Shielded champions: the market loses the gain that competition brings.', found: { champions: true }, effective: 1990, group: 'industry' },
       { id: 'delors-funds', label: 'Double the cohesion funds', brings: 'The poorer members can face the market.', costs: 'The payers pay twice as much.', history: true, found: { cohesion: 2 }, effective: 1990 },
-      { id: 'south-later', label: 'Keep Spain and Portugal waiting', brings: 'No new receivers of funds.', costs: 'Two young democracies left outside.', refuseEntry: ['es', 'pt'] },
+      { id: 'south-later', label: 'Hold back Spain and Portugal', brings: 'No new receivers of funds.', costs: 'Their entry, due this year, is put off: two young democracies left outside.', refuseEntry: ['es', 'pt'] },
     ],
     adviser: ['market', 'competition', 'delors-funds'],
   },
@@ -487,12 +487,14 @@ const LATER_STOPS: readonly EuropeStop[] = [
         : f.euro
           ? 'Germany wants guarantees before giving up the mark.'
           : 'Without one money, the governments weigh common limits on deficits.',
+    // Without one money there is no currency to stabilise: the same rules, named for what they are (tester round 7).
+    titleOn: (f) => (f.euro || f.money === 'single' ? 'The Stability Pact' : 'Common limits on deficits'),
     record: 'History chose the Pact (deficits under 3 %, debts under 60 %) and wrote the social chapter into the treaty, Britain now in.',
     era: 'maastricht',
     crisis: false,
     effective: 1999,
     cards: [
-      { id: 'pact', label: 'The Pact', brings: 'A ceiling on deficits that everyone signs.', costs: 'A member in a slump must cut when it needs to spend.', history: true, raise: { fiscalRules: 1 }, group: 'rules' },
+      { id: 'pact', label: 'The Pact', brings: 'A ceiling on deficits that everyone signs.', costs: 'A member in a slump must cut when it needs to spend.', history: true, raise: { fiscalRules: 1 }, group: 'rules', noEuro: { label: 'Deficit limits' } },
       { id: 'strict', label: 'Rules with automatic fines', brings: 'Markets believe the rules will bite.', costs: 'Budgets tighten in every recession at once.', raise: { fiscalRules: 2 }, group: 'rules' },
       { id: 'mobility', label: 'Portable social rights', brings: 'Workers can follow the jobs across borders.', costs: 'Pensions and benefits answer to common rules.', raise: { mobility: 1 } },
       { id: 'social', label: 'A social chapter', brings: 'Minimum standards at work, by majority: no member can undercut the others’ rules.', costs: 'Members below the floor lose part of their cost edge.', history: true, social: { out: [] }, group: 'social' },
@@ -532,6 +534,11 @@ const LATER_STOPS: readonly EuropeStop[] = [
     year: 2001,
     title: 'Greece asks to join',
     moment: 'Its debt is far over the line; its deficit, it says, is under it.',
+    // A smaller core kept Italy (and Spain) out in 1998: Greece asks to join that core, not the eleven (tester round 7).
+    momentOn: (f) =>
+      f.inEuro.length > 0 && !f.inEuro.includes('it')
+        ? 'Greece asks to join the smaller core that left Italy outside. Its debt is far over the line; its deficit, it says, is under it.'
+        : 'Its debt is far over the line; its deficit, it says, is under it.',
     // Greece kept waiting in 1979 never joined the union: it cannot ask for the euro.
     // With one money since the 1970s, Greece has shared it since it joined.
     when: (f) => isIn(f, 'gr') && noMoneyYet(f),
@@ -609,7 +616,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     crisis: true,
     cards: [
       { id: 'esm', label: 'Loans with conditions', brings: 'A member that loses its market can still borrow.', costs: 'The loans come with cuts the lenders write.', history: true, raise: { lastResort: 1 } },
-      { id: 'eurobonds', label: 'Eurobonds', brings: 'Every member borrows at the same safe rate.', costs: 'Each answers for the others’ debts — in a crisis blamed on some.', raise: { commonDebt: 2 }, noEuro: { label: 'Common bonds' } },
+      { id: 'eurobonds', label: 'Eurobonds', brings: 'New debt borrowed together, at a safer rate; each member’s old debt still pays its own.', costs: 'Each answers for the others’ debts — in a crisis blamed on some.', raise: { commonDebt: 2 }, noEuro: { label: 'Common bonds' } },
       { id: 'ecb', label: 'The ECB buys the debt', brings: 'No panic can force a member out.', costs: 'The central bank carries governments’ risk.', raise: { lastResort: 2 }, when: (f) => f.euro },
       { id: 'reinsurance', label: 'Unemployment reinsurance', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
       { id: 'banking', label: 'Banking union', brings: 'Failing banks no longer drag their state down.', costs: 'Every member answers for the others’ banks.', raise: { bankingUnion: 2 } },
@@ -620,6 +627,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     id: 'whatever',
     year: 2012,
     title: 'Whatever it takes?',
+    titleOn: (f) => (f.euro || f.money === 'single' ? 'Whatever it takes?' : 'Can every state still borrow?'),
     moment: 'Spreads at records. The currency itself is in question.',
     momentOn: (f) =>
       f.political
@@ -692,8 +700,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
     era: 'future',
     crisis: true,
     cards: [
-      { id: 'sure', label: 'Loans for jobs', brings: 'Workers stay on the payroll everywhere.', costs: 'The loans still add to each member’s debt.', history: true, raise: { unemploymentReinsurance: 1 } },
-      { id: 'ngeu', label: 'A recovery fund', brings: 'Common borrowing, spent where the damage is worst.', costs: 'The first common debt: a precedent the North fears.', history: true, raise: { commonDebt: 1 } },
+      { id: 'sure', label: 'Loans for jobs (SURE)', brings: 'Workers stay on the payroll everywhere.', costs: 'The loans still add to each member’s debt.', history: true, raise: { unemploymentReinsurance: 1 } },
+      { id: 'ngeu', label: 'A recovery fund (NextGenerationEU)', brings: 'Common borrowing, spent where the damage is worst.', costs: 'The first common debt: a precedent the North fears.', history: true, raise: { commonDebt: 1 } },
       { id: 'eurobonds', label: 'Permanent common debt', brings: 'A safe European bond for good.', costs: 'Each answers for the others’ debts, for good.', raise: { commonDebt: 2 } },
       { id: 'budget', label: 'A federal budget', brings: 'Money flows to the next slump on its own.', costs: 'A tax power in Brussels, asked of the peoples.', raise: { federalBudget: 1 } },
       // The crisis's own answer where loans for jobs already stand: make them automatic (QUESTIONS #58).
@@ -711,7 +719,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     era: 'future',
     crisis: true,
     cards: [
-      { id: 'tpi', label: 'A spread shield', brings: 'Rates can rise without one member’s spread exploding.', costs: 'Another promise that the central bank stands behind states.', history: true, raise: { lastResort: 2 } },
+      { id: 'tpi', label: 'A spread shield', brings: 'Rates can rise without one member’s spread exploding.', costs: 'Another promise that the central bank stands behind states.', history: true, raise: { lastResort: 2 }, noEuro: { costs: 'Another promise that the central banks stand behind their states.' } },
       { id: 'wage', label: 'A European minimum wage', brings: 'Low wages rise with prices everywhere.', costs: 'Wages can no longer fall where a member must catch up.', history: true, raise: { wageFloor: 1 } },
       { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'The next slump is cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 } },
     ],
@@ -1314,6 +1322,43 @@ export function playBy(seed: string, decide: (view: StopView) => EuropeDecision,
   }
   return run
 }
+
+/** A stop whose being played, or history's cards at it, depend on the road (`shown`, `premiseHolds`). */
+const readsRoad = (stop: EuropeStop): boolean =>
+  stop.when !== undefined || stop.requiresEuro === true || stop.ukStrained === true || stop.cards.some((c) => c.history === true && c.when !== undefined)
+
+/**
+ * The run's decisions, then history's at every stop after (QUESTIONS #67):
+ * the one continuation every figure about a choice is read on, so that a
+ * card's key, the line after its vote and its row on the final screen are
+ * one arithmetic. The same as calling `nextStop` and `historyDecision` stop
+ * by stop (`playBy`), but a stop that reads nothing of the road is decided
+ * without opening it: a road is replayed only where the story needs its
+ * facts, about half the stops.
+ */
+export function continueWithHistory(run: EuropeRun): EuropeRun {
+  const key = `${run.seed}|${startOf(run)}|${JSON.stringify(run.decisions)}`
+  const hit = CONTINUED.get(key)
+  if (hit !== undefined) return hit
+  const decided = new Set(run.decisions.map((d) => d.stop))
+  const lastDecided = Math.max(-1, ...run.decisions.map((d) => STOPS.findIndex((s) => s.id === d.stop)))
+  let out: EuropeRun = run
+  for (let index = lastDecided + 1; index < STOPS.length; index += 1) {
+    const stop = STOPS[index]!
+    if (decided.has(stop.id) || stop.year < startOf(run)) continue
+    if (!readsRoad(stop)) {
+      out = { ...out, decisions: [...out.decisions, historyDecision(stop)] }
+      continue
+    }
+    const view = viewAt(out, stop)
+    if (!shown(view)) continue
+    out = { ...out, decisions: [...out.decisions, historyDecision(stop, view.facts)] }
+  }
+  if (CONTINUED.size > 300) CONTINUED.delete(CONTINUED.keys().next().value!)
+  CONTINUED.set(key, out)
+  return out
+}
+const CONTINUED = new Map<string, EuropeRun>()
 
 /** History's road on a seed: the comparison every run is held against. */
 export function historyRun(seed: string, start: 1950 | 1991 = 1991): EuropeRun {

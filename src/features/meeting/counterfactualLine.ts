@@ -2,6 +2,7 @@ import {
   FROZEN_LABEL,
   type FrozenSet,
   type SeriesAttribution,
+  type SimulationState,
 } from '../../simulation/index.ts'
 
 /**
@@ -47,6 +48,13 @@ export interface CounterfactualLine {
    */
   readonly nothingEnded?: { readonly meeting: number; readonly label: string }
   /**
+   * Where doing nothing stands today, so the claim can be checked (QUESTIONS
+   * #66): its rate (the one found at meeting 1), its belief in the target and
+   * its real rate. "8.9 pt lower" grew like a counter while the screen's
+   * inflation sat still (tester round 7), with nothing on screen saying why.
+   */
+  readonly nothing?: { readonly rate: number; readonly anchor: number; readonly realRate: number; readonly core: number }
+  /**
    * The recap in one figure (BRIEF 2d): the difference your decisions have
    * made to the series they moved most, and what that series is. Null when
    * nothing has arrived — the recap then says so in words, because "the lag"
@@ -61,6 +69,16 @@ export interface CounterfactualLine {
     readonly actual: number
     readonly counterfactual: number
   } | null
+}
+
+/** The line with doing nothing's own figures beside it (QUESTIONS #66). */
+export function withNothing(line: CounterfactualLine | null, arm: SimulationState | undefined): CounterfactualLine | null {
+  if (line === null || arm === undefined) return line
+  const l = arm.latent
+  return {
+    ...line,
+    nothing: { rate: l.policyRate, anchor: l.anchoring * 100, realRate: l.policyRate - l.expectedInflationShort, core: l.inflationCore },
+  }
 }
 
 /** The line once doing nothing would already have ended the mandate (#62). */
@@ -173,6 +191,25 @@ export function counterfactualLine(
     // A difference between two percentages is in points: "+0.92 %" read as a rate.
     figure: { value: lead.total, decimals: lead.decimals, unit: unit === '%' ? 'pt' : unit, series: noun, actual: lead.actual, counterfactual: lead.counterfactual },
   }
+}
+
+/**
+ * The recap's figure as the screens print it (QUESTIONS #66): the gap between
+ * the two figures shown, each rounded as it is printed, read from the
+ * published value. The effect screen and the desk's "Your policy" printed
+ * "0.2 pt lower" and "−0.1 pt" for one meeting (tester round 7): one rounded
+ * the two figures, the other the unrounded gap. Null when both print the same.
+ */
+export function printedFigure(
+  figure: CounterfactualLine['figure'],
+  shown: number | null,
+): CounterfactualLine['figure'] {
+  if (figure === null) return null
+  const you = shown ?? figure.actual
+  const round = (x: number) => Number(x.toFixed(figure.decimals))
+  const gap = round(you) - round(you - figure.value)
+  if (Math.abs(gap) < 10 ** -figure.decimals / 2) return null
+  return { ...figure, value: gap, actual: you, counterfactual: you - figure.value }
 }
 
 /**

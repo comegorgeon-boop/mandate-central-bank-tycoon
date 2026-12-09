@@ -2,13 +2,14 @@ import {
   committeeViews,
   committeeVote,
   forecastMiss,
+  holdForecastShift,
   projectPath,
   type CommitteeVote,
   type MandateReading,
   type PolicyPackage,
   type RunSession,
 } from '../../../simulation/index.ts'
-import type { State } from '../../../components/instrument/parts.tsx'
+import { fmt, type State } from '../../../components/instrument/parts.tsx'
 
 /**
  * What the cockpit reads off the session, as pure functions. Published
@@ -124,7 +125,7 @@ export function scaleOf(paths: readonly (readonly number[])[], low: number, high
  */
 export function likelyVote(session: RunSession, move: number): CommitteeVote {
   const { institution, difficulty } = session.state.config
-  return committeeVote(committeeViews(session.observation, institution, difficulty), move)
+  return committeeVote(committeeViews(session.observation, institution, difficulty), move, institution)
 }
 
 /** The committee in one word, for the meter's lid. */
@@ -143,4 +144,35 @@ export function reserveWord(value: number): string {
   if (value >= 45) return 'fair'
   if (value >= 25) return 'thin'
   return 'critical'
+}
+
+/**
+ * What moved the two-year "if you hold" figure for inflation since the last
+ * meeting, in one line (QUESTIONS #66): "+2.1 since last meeting: Wage round
+ * settles well above expectations". Null when it moved under a tenth of what
+ * the gauge prints, or at the first meeting. A rise that is followed by a
+ * higher hold figure always names the news that did it, and its own part.
+ */
+export function holdShiftLine(session: RunSession): string | null {
+  const previous = session.previousState ?? null
+  const last = session.decisions.at(-1)
+  if (previous === null || last === undefined) return null
+  const shift = holdForecastShift(previous, last.package, session.state, 'core_inflation', HORIZON)
+  if (shift === null) return null
+  // As the lane prints it: the published figure today, the engine's steps.
+  const shown = (value: number, published: number | undefined, latent: number) => value + (published === undefined ? 0 : published - latent)
+  const before = shown(shift.before, session.previousObservation?.indicators.core_inflation?.value ?? undefined, shift.startBefore)
+  const now = shown(shift.now, session.observation.indicators.core_inflation?.value ?? undefined, shift.startNow)
+  const total = Number(fmt(now)) - Number(fmt(before))
+  if (Math.abs(total) < 0.25) return null
+  const news = total - shift.move
+  const event = session.majorEvent?.title ?? session.minorEvents[0]?.title ?? null
+  // In words, not figures: the lane above already prints both hold figures,
+  // and the phone default screen has a budget of 13 (QUESTIONS #66).
+  const moved = Math.abs(shift.move) >= 0.05
+  // The decision carries it: say so, and nothing else.
+  if (moved && Math.abs(shift.move) >= Math.abs(news)) return `If you hold: ${total > 0 ? 'up' : 'down'} since last meeting, mostly your last move`
+  const cause = event !== null ? event.charAt(0).toLowerCase() + event.slice(1) : (news > 0 ? 'the economy ran hotter than expected' : 'the economy ran cooler than expected')
+  const yours = !moved ? '' : Math.sign(shift.move) === Math.sign(total) ? ', and your last move' : ', against your last move'
+  return `If you hold: ${total > 0 ? 'up' : 'down'} since last meeting, ${cause}${yours}`
 }

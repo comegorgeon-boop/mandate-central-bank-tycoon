@@ -68,6 +68,7 @@ export function OrderBanner({
   early = [],
   onFollow,
   followAlso = [],
+  followFirst = null,
 }: {
   readonly command: string
   readonly detail: string
@@ -102,6 +103,8 @@ export function OrderBanner({
    * window", a tool they never saw themselves choose.
    */
   readonly followAlso?: readonly string[]
+  /** Said on the key when it will not commit yet: an open fork comes first. */
+  readonly followFirst?: string | null
 }) {
   return (
     <section aria-label="What this meeting is for" data-order="" data-severity={severity} className="in-order">
@@ -114,7 +117,7 @@ export function OrderBanner({
       )}
       {onFollow !== undefined && (
         <button type="button" data-follow-tutor="" onClick={onFollow} className="in-key in-key--you mt-1.5 self-start text-sm">
-          {followAlso.length === 0 ? 'Do it' : `Do it + ${followAlso.join(' + ')}`}
+          {followFirst !== null ? `Do it: ${followFirst}` : followAlso.length === 0 ? 'Do it' : `Do it + ${followAlso.join(' + ')}`}
         </button>
       )}
       {early.length > 0 && (
@@ -388,7 +391,7 @@ export function ShockPanel({
           {shocks.map((shock) => (
             <li key={shock.eventId} className="border-b border-edge px-2 py-1.5 last:border-b-0">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate font-mono text-xs font-semibold text-ink">
+                <span className="min-w-0 font-mono text-xs font-semibold text-ink">
                   {shock.title}
                 </span>
                 <span className="shrink-0 font-mono text-2xs uppercase tracking-[0.14em] text-accent-strong">
@@ -397,14 +400,23 @@ export function ShockPanel({
               </div>
 
               <div className="mt-1 flex items-center gap-3 font-mono text-2xs tabular-nums">
+                {/* In words, not the raw sum (QUESTIONS #66): what is still
+                    queued is in the shock's own units, and for a shock that
+                    is unwinding it is negative, so "Energy price spike ·
+                    prices −0.35" read as a spike that lowers prices (tester
+                    round 7). The direction is what the player can use. */}
                 <span className={shock.fading ? 'text-ink-soft' : shock.onInflation >= 0 ? 'text-bad' : 'text-good'}>
-                  {shock.fading ? 'fading, prices ' : 'prices '}{shock.onInflation >= 0 ? '+' : '−'}
-                  {Math.abs(shock.onInflation).toFixed(2)}
+                  {shock.fading
+                    ? 'unwinding: its push on prices fades'
+                    : shock.onInflation >= 0
+                      ? 'still pushing prices up'
+                      : 'still pulling prices down'}
                 </span>
-                <span className={shock.onJobs >= 0 ? 'text-bad' : 'text-good'}>
-                  jobs {shock.onJobs >= 0 ? '+' : '−'}
-                  {Math.abs(shock.onJobs).toFixed(2)}
-                </span>
+                {Math.abs(shock.onJobs) >= 0.05 && (
+                  <span className={shock.onJobs >= 0 ? 'text-bad' : 'text-good'}>
+                    {shock.onJobs >= 0 ? 'costs jobs' : 'adds jobs'}
+                  </span>
+                )}
                 {/* The draining bar. Not a number: a bar a third full is a
                     thing you see, where "4 meetings left" is a thing you have
                     to read and remember. */}

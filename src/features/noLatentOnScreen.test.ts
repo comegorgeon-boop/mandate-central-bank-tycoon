@@ -26,6 +26,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
   '/src/features/records/achievements.ts': 'judged on the finished mandate, after the end',
   '/src/features/result/theStandard.ts': 'replays history internally; shows outcomes, not live readings',
   '/src/features/game/doctrineScoreboard.ts': 'settles the advisers by counterfactual replay on the true loss',
+  '/src/features/meeting/counterfactualLine.ts': 'reads the doing-nothing arm, a replay and not the live economy: its rate, anchor and core, beside the recap that already prints its core (QUESTIONS #66)',
   '/src/features/meeting/MeetingScreen.tsx': 'passes the fiscal block (debt, deficit) to PublicFinancesPanel, and nothing else: fiscal aggregates have no measurement layer in the engine and are published data in life',
 }
 
