@@ -220,7 +220,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
             Each meeting banks up to {BANKED.meetingPoints} points, more the nearer inflation and jobs sit to target, less, or a loss, in a crisis.
             {banked.credit !== null &&
               (banked.credit.kind === 'term'
-                ? ` Won early: the ${banked.credit.meetings} meetings left in the term bank ${Math.round(banked.credit.each)} each, your last meeting's rate (+${Math.round(banked.credit.points).toLocaleString('en-US')}).`
+                ? ` Won early: the ${banked.credit.meetings} meetings left in the term bank about ${Math.round(banked.credit.each)} each, your last meeting's rate (+${Math.round(banked.credit.points).toLocaleString('en-US')}).`
                 : ` Served to the end: the year after it, with the rates left as you set them and no new shock, banks ${banked.credit.points >= 0 ? '+' : '−'}${Math.abs(Math.round(banked.credit.points)).toLocaleString('en-US')}: your last decisions landing.`)}
           </p>
           {verdict !== null && <p className="rs-hero-line">{verdict}</p>}
