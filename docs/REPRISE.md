@@ -32,6 +32,7 @@ The plan, in order (JOURNAL 79 for what is done):
   - Finish line green; offline clean against the site.
   - **Round 7 (JOURNAL 89): interface 6/6/6/6, able to act 5/5/4/4.**
   - **Now: tester round 8** with four new testers (two at a time), reports in `scratchpad/testers/r8/`. Subagents cannot write REPORT.md: save their final message by hand.
+  - **Round 8 so far:** novice 6/5, designer 7/5, student 6/4 (reports saved); strategist resumed. **The weekly limit stopped all work from 9 Dec evening to 15 Dec 9:00**: the Build Europe fix wave (#69, worktree agent, JOURNAL 93) and the strategist were resumed on 15 Dec. On the branch, not deployed: e81a040 ('Do it + close …'), 9ad400c (result thousands separator, anchor space). Then the mandate wave (#68, JOURNAL 94).
   - **Friday's page:** https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449; file `scratchpad/friday/index.html`). Republish after each deploy or round.
   - **Open for the player:** listed on Friday's page.
     - the theme;
