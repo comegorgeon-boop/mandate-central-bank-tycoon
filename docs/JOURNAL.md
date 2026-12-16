@@ -2553,3 +2553,9 @@ Upside and risk lines now belong to each card: the card alone against nothing, o
 One engine rule: laws stand when only the treaty falls (cohesion funds stand after France's no). Because it moves later draws, the champions test now compares forced votes.
 
 Texts now follow the state: euro words, gauges after a second vote, support words by segment, every refuser named, the empty chair, NATO. Facts fixed: the ERM crisis in 1992, one worker in five on the land. Not done: the sovereignty bar and majority voting, Britain's vote at Rome, choosing the concession. No coefficient moved.
+
+## 95. Build Europe, round 8 follow-up (QUESTIONS #69, follow-up)
+
+The score is rounded once: a decision prints the same whole figure on its effect screen, its era recap and the final row; the total is the exact total rounded once; a "Rounding" row closes the gap (1957's +68 had become +67). Maastricht reads "agreed December 1991, signed February 1992" on the setup and at the stop.
+
+Cards are named as what they add: 2012's "A fiscal union" is "A federal budget"; crisis reinsurance says so, and where it stands 2020 offers to make it permanent. The home page carries a Europe on. A refusal names only countries at its table. Political union stays offered and, under 5 %, says why. No coefficient moved.

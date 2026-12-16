@@ -349,8 +349,10 @@ describe('the eras and the grand recap', () => {
     }
     for (const li of movers) expect(li.textContent).toMatch(/^\d{4} · .+[+−]?\d+$/)
     const gap = Number(q('[data-final-score]')?.getAttribute('data-gap'))
-    expect(movers.reduce((sum, li) => sum + value(li.textContent ?? ''), 0)).toBe(gap)
-    expect(all('[data-era]').reduce((sum, li) => sum + value((li.textContent ?? '').split(' · ')[0]!.replace(/^\d{4}–\d{4}/, '')), 0)).toBe(gap)
+    // Each row is its effect screen's figure; what rounding each row leaves over is its own row (QUESTIONS #69, follow-up).
+    const rounding = Number(q('[data-era-rounding]')?.getAttribute('data-era-rounding') ?? 0)
+    expect(movers.reduce((sum, li) => sum + value(li.textContent ?? ''), 0) + rounding).toBe(gap)
+    expect(all('[data-era]').reduce((sum, li) => sum + value((li.textContent ?? '').split(' · ')[0]!.replace(/^\d{4}–\d{4}/, '')), 0) + rounding).toBe(gap)
   }, 60_000)
 
   it('1950: cards that exclude each other wear round marks, and the line says so', () => {
