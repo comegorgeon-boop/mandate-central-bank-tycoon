@@ -693,9 +693,19 @@ export function doctrineContext({
   lastMove,
   meetingIndex,
   maxMove,
+  natural,
+  target,
 }: {
   readonly observation: ObservationSet
   readonly institution: Institution
+  /**
+   * The mandate's own sustainable rate and objective, where a historical
+   * scenario sets them (QUESTIONS #68): read off the invented institution,
+   * the 2010–12 advisers judged an 11 % area against 6.6 % while the desk
+   * said 9.0.
+   */
+  readonly natural?: number
+  readonly target?: number
   readonly currentRate: number
   readonly lastMove: number
   readonly meetingIndex: number
@@ -706,8 +716,8 @@ export function doctrineContext({
     observation,
     institution,
     currentRate,
-    target: config.inflationTarget,
-    natural: config.initial.naturalUnemployment,
+    target: target ?? config.inflationTarget,
+    natural: natural ?? config.initial.naturalUnemployment,
     taylor: observation.taylorBenchmark,
     lastMove,
     meetingIndex,

@@ -188,7 +188,8 @@ export function ReactionPanel({
           {banked !== null && (
             <span className={`in-num self-start rounded-sm px-2 py-1 text-lg ${banked >= 0 ? 'bg-panel text-good' : 'bg-panel text-bad'}`} data-banked="">
               {banked >= 0 ? '+' : '−'}
-              {Math.abs(Math.round(banked)).toLocaleString('en-US')} banked
+              {/* Said what it is (QUESTIONS #68): "banked" alone was jargon. */}
+              {Math.abs(Math.round(banked)).toLocaleString('en-US')} points banked toward your score
             </span>
           )}
 
@@ -272,7 +273,8 @@ export function ReactionPanel({
               )}
               {voted && (
                 <li className="in-effect-move" data-vote-score="">
-                  <span className="in-effect-move-name">The committee voted</span>
+                  {/* The ECB's are camps, not members (QUESTIONS #68): "voted 3–1" read as four governors. */}
+                  <span className="in-effect-move-name">{config.institution === 'ecb' ? 'Council camps, for and against' : 'The committee voted'}</span>
                   <span className="in-num tabular-nums">
                     {vote.inFavour}–{vote.against}
                   </span>

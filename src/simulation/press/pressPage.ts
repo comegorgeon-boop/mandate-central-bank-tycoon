@@ -1,4 +1,5 @@
-import type { Institution } from '../types/core.ts'
+import type { RunConfig } from '../types/core.ts'
+import { inflationTargetFor, mandateSummaryFor, sustainableRateFor } from '../scenarios/scenarios.ts'
 import type { ObservationSet, SeriesId } from '../types/observation.ts'
 import type { ResolvedEventRecord } from '../types/events.ts'
 import type { SimulationState } from '../types/state.ts'
@@ -133,10 +134,11 @@ function movementPhrase(
  */
 function dataStories(
   observation: ObservationSet,
-  institution: Institution,
+  config: RunConfig,
 ): readonly Draft[] {
-  const target = getInstitution(institution).inflationTarget
-  const natural = getInstitution(institution).initial.naturalUnemployment
+  // The mandate's own, where a scenario sets them (QUESTIONS #68).
+  const target = inflationTargetFor(config)
+  const natural = sustainableRateFor(config)
   const drafts: Draft[] = []
 
   const headline = reading(observation, 'headline_inflation')
@@ -359,7 +361,7 @@ function institutionStories(
       id: 'institution-appointment',
       desk: 'institution',
       headline: `A new chair takes office at the ${institution.name}`,
-      standfirst: `${institution.mandateSummary} The first figures of the term are not published yet; the first decision is taken without them.`,
+      standfirst: `${mandateSummaryFor(state.config)} The first figures of the term are not published yet; the first decision is taken without them.`,
       material: true,
       weight: 6,
     })
@@ -598,7 +600,6 @@ export function buildPressPage({
    */
   readonly minorEvents?: readonly ResolvedEventRecord[]
 }): PressPage {
-  const institution = state.config.institution
   const drafts = [
     ...eventStories(
       state,
@@ -606,7 +607,7 @@ export function buildPressPage({
       majorEvent !== null && isMajorEvent(majorEvent.eventId) ? majorEvent : null,
       minorEvents,
     ),
-    ...dataStories(observation, institution),
+    ...dataStories(observation, state.config),
     ...marketStories(observation),
     ...institutionStories(state, observation),
     ...clueStories(observation.clues),

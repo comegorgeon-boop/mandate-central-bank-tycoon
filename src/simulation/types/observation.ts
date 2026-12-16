@@ -84,6 +84,19 @@ export interface SeriesDefinition {
    * fixed amount the player never learns, exactly as in reality.
    */
   readonly persistentError?: boolean
+  /**
+   * The series is a twelve-month rate: each print shares eleven of its twelve
+   * months with the last one (QUESTIONS #68).
+   *
+   * Its measurement error is therefore the average of the error in the
+   * meetings its window covers, not a fresh draw per print. A fresh draw per
+   * print had core inflation on hard and in the historical chairs swinging
+   * 0.4–0.5 points a meeting on measurement alone (the model's own core moved
+   * 0.08–0.26), which no year-over-year core rate does, and which buried the
+   * player's effect. The size of one print's error is unchanged; only its
+   * persistence from print to print is.
+   */
+  readonly twelveMonthRate?: boolean
 }
 
 /**

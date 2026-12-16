@@ -22,6 +22,9 @@ import {
   councilStrain,
   hearingName,
   hearingWord,
+  INSTITUTIONAL,
+  inflationTargetFor,
+  sustainableRateFor,
   type CommunicationChoice,
   type DecisiveFork,
   type ForkOptionId,
@@ -39,6 +42,7 @@ import {
 } from '../../simulation/index.ts'
 import { pricedMoveBp, surpriseStake } from './surprise.ts'
 import { countInWords } from '../result/firstScreen.ts'
+import { toolMoveWords } from '../game/moveLedger.ts'
 import { pledgeQuestion, pressQuestion, type PressQuestion } from './pressConference.ts'
 import { CallPanel } from './CallPanel.tsx'
 import { FoldedPanel } from '../../components/terminal/FoldedPanel.tsx'
@@ -359,6 +363,16 @@ export function QuickMeeting({
     () => (figures ? projectionOf(session, ratePackage(move), now) : null),
     [figures, session, move, now],
   )
+  // Where figures are withheld (hard, and every historical chair), the move's
+  // own effect against holding still is not (QUESTIONS #68): the path's levels
+  // read the true economy, the gap between the two arms is what the lever
+  // does — the confirmation screen already prints it at every difficulty. The
+  // phone showed "A gesture, not a policy" at −25 and at −50 alike.
+  const effect = useMemo(
+    () => (!figures && has('tradeoff') ? projectionOf(session, ratePackage(move), now) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [figures, session, move, now],
+  )
   // What moved the hold figure since the last meeting (QUESTIONS #66).
   const shiftLine = useMemo(() => (figures ? holdShiftLine(session) : null), [figures, session])
   const scales = useMemo(() => {
@@ -416,6 +430,19 @@ export function QuickMeeting({
   }
 
   const moveText = move === 0 ? 'Hold' : fmt(move, { decimals: 0, sign: true })
+  // What the commit key carries besides the rate (QUESTIONS #68): with bond
+  // buying armed it said "Hold", and the interval "You held the rate."
+  const commitTools = [
+    ...new Set(
+      withExtras(ratePackage(move, armed.filter((action) => action.instrument !== 'policy_rate')), extras).actions.flatMap(
+        (action) => toolMoveWords(session, action) ?? [],
+      ),
+    ),
+  ]
+  const commitLabel =
+    commitTools.length === 0
+      ? move === 0 ? 'Hold' : 'Take it'
+      : `${move === 0 ? 'Hold' : 'Take it'} + ${commitTools.length === 1 ? commitTools[0] : `${counted(commitTools.length, 'tool', 'tools')}`}`
   const zoneOf = (id: ReadingId) => {
     const z = fullBoard.readings.find((r) => r.id === id)?.zone ?? { low: 0, high: 0 }
     return { low: z.low, high: z.high ?? z.low }
@@ -542,6 +569,11 @@ export function QuickMeeting({
                   <span />
                 </div>
               </>
+            ) : effect !== null ? (
+              <div className="grid gap-1 px-2 pb-1" data-move-effect="">
+                <EffectRow name="Inflation without energy" path={effect.inflation} zone={zoneOf('inflation')} />
+                {has('employment') && <EffectRow name="Unemployment" path={effect.jobs} zone={zoneOf('unemployment')} />}
+              </div>
             ) : (
               <div className="grid gap-2 px-2 pb-1 sm:grid-cols-2">
                 <div>
@@ -587,7 +619,7 @@ export function QuickMeeting({
                     <li key={ballot.voice} className={ballot.dissents ? 'is-against' : ''}>
                       <span>{ballot.voice}</span>
                       <span className="tabular-nums">
-                        wants {ballot.preferred === 0 ? 'a hold' : `${fmt(ballot.preferred, { decimals: 0, sign: true })} bp`} · {ballot.dissents ? 'against' : 'with you'}
+                        wants {ballot.preferred === 0 ? 'a hold' : `${fmt(ballot.preferred, { decimals: 0, sign: true })} bp`} · {ballotWord(ballot, move)}
                       </span>
                     </li>
                   ))}
@@ -595,7 +627,7 @@ export function QuickMeeting({
               </details>
             )}
             {trust !== null && (
-              <Meter name="Public trust" value={trust} colour={reserveColour(trust)} read={<Reading figure={String(Math.round(trust))} word={reserveWord(trust)} />} />
+              <Meter name="Public trust" value={trust} colour={reserveColour(trust)} read={<Reading figure={String(Math.round(trust))} word={trustWord(trust, seen, config)} />} />
             )}
             {hearing !== null && credibility !== null && (() => {
               // Words that warn before the last meeting (#65): "clears
@@ -630,7 +662,10 @@ export function QuickMeeting({
             )}
             {council !== null && council.held > 0 && (
               <Meter
-                name="Council against you"
+                // Not "against you" (QUESTIONS #68): beside "Committee: all
+                // with you" it read as a contradiction (tester round 8). It
+                // counts earlier meetings the Council's camps opposed.
+                name="Council strain"
                 value={council.held}
                 of={council.toFail}
                 segments={council.toFail}
@@ -686,6 +721,11 @@ export function QuickMeeting({
               <span className="ck-rate-after tabular-nums">
                 {move === 0 ? `stays at ${resulting.toFixed(2)} %` : `${currentRate.toFixed(2)} → ${resulting.toFixed(2)} %`}
               </span>
+              {minBp === 0 && move === 0 && (
+                // Said, not only drawn (QUESTIONS #68): at 0.00 % the "−" key
+                // looked live (tester round 8).
+                <span className="ck-rate-expect" data-at-floor="">the rate is at its floor</span>
+              )}
               {expected !== null && (
                 // The reference for "surprise": the yellow tick on the knob.
                 <span className="ck-rate-expect" data-expected={expected}>
@@ -694,7 +734,6 @@ export function QuickMeeting({
                   {/* Said when they price more than one meeting can move (#65):
                       four presses of + stayed at +75 with no word beside
                       "markets expect +150 bp" (tester round 6). */}
-                  {priced !== null && priced < minBp && minBp === 0 && <span> · the rate is at its floor</span>}
                   {priced !== null && (priced > range.max || (priced < minBp && minBp < 0)) && <span> · more than a meeting can move</span>}
                 </span>
               )}
@@ -842,7 +881,7 @@ export function QuickMeeting({
                 transition={SPRING}
                 className="in-key in-key--you"
               >
-                {move === 0 ? 'Hold' : 'Take it'}
+                {commitLabel}
                 <small>{voters > 0 && has('tradeoff') ? `Committee: ${committeeWord(vote)}` : move === 0 ? 'The rate stays' : 'Put it to the vote'}</small>
               </motion.button>
               {has('advisers') && (
@@ -891,6 +930,41 @@ function SameLegend() {
 /** A reserve's colour follows its word: green segments under "critical" contradicted it (round 5). */
 function reserveColour(value: number): string {
   return value >= 45 ? 'var(--color-led-good)' : value >= 25 ? 'var(--color-led-watch)' : 'var(--color-led-bad)'
+}
+
+/**
+ * A wing's ballot against the move on the knob (QUESTIONS #68): "with you"
+ * only when it wants this move; a wing within the committee's tolerance that
+ * wants another one "goes along" — "+75 · with you" at +25 read as false.
+ */
+export function ballotWord(ballot: { readonly preferred: number; readonly dissents: boolean }, move: number): string {
+  if (ballot.dissents) return 'against'
+  return ballot.preferred === move ? 'with you' : 'goes along'
+}
+
+/**
+ * Public trust in a word, with what is pulling it down once it is below
+ * strong (QUESTIONS #68): the public's own terms, read off the published
+ * figures — prices as people pay them (energy included), jobs, a high rate.
+ * "fair: energy prices" says why it falls while the gauge reads core.
+ */
+export function trustWord(
+  trust: number,
+  seen: { readonly inflationHeadline: number; readonly inflationCore: number; readonly unemployment: number; readonly policyRate: number },
+  config: RunSession['state']['config'],
+): string {
+  const word = reserveWord(trust)
+  if (trust >= 70) return word
+  const pub = INSTITUTIONAL.publicTrust
+  const terms = {
+    prices: pub.inflation * Math.max(0, seen.inflationHeadline - inflationTargetFor(config)),
+    jobs: pub.unemployment * Math.max(0, seen.unemployment - sustainableRateFor(config)),
+    rate: pub.policyRate * Math.max(0, seen.policyRate - pub.policyRateTolerance),
+  }
+  const [cause, size] = (Object.entries(terms) as [keyof typeof terms, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))
+  if (size < 1) return word
+  if (cause === 'prices') return `${word}: ${seen.inflationHeadline - seen.inflationCore >= 0.5 ? 'energy prices' : 'prices'}`
+  return `${word}: ${cause === 'jobs' ? 'jobs' : 'the high rate'}`
 }
 
 /** Political pressure in a word: what the hearing's bar is being raised by. */
@@ -987,6 +1061,29 @@ function LaneRow({
 }
 
 /**
+ * The move against holding, two years out, without the path's levels
+ * (QUESTIONS #68): where the difficulty withholds the economy's own figures,
+ * the lever's effect is still the player's to see.
+ */
+function EffectRow({ name, path, zone }: { readonly name: string; readonly path: Path; readonly zone: { readonly low: number; readonly high: number } }) {
+  const end = path.withYou.at(-1)!
+  const held = path.without.at(-1)!
+  const delta = shown(end) - shown(held)
+  const same = fmt(end) === fmt(held)
+  const objective = (zone.low + zone.high) / 2
+  const closer = Math.abs(end - objective) < Math.abs(held - objective)
+  return (
+    <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-ink" data-effect-row="">
+      <span>{name}</span>
+      <span>
+        <b className="in-num tabular-nums">{same ? '= if you hold' : fmt(delta, { sign: true })}</b>
+        {!same && <span className="text-ink-soft"> vs holding · {closer ? 'closer' : 'further'}</span>}
+      </span>
+    </p>
+  )
+}
+
+/**
  * The recap strip, at the top of every meeting after the first: what your
  * decisions have done so far against doing nothing (the exact counterfactual),
  * and the year's tally on the meeting that closes one. What the last meeting
@@ -1069,7 +1166,11 @@ export function EnergyLine({
     <div className="in-hazard" role="note">
       <p data-energy-line="" className="in-hazard-text">
         Energy {energy > 0 ? 'adds' : 'takes off'} <b className="tabular-nums">{fmt(Math.abs(energy))} pt</b>
-        : not yours, not scored
+        {/* Said whole (QUESTIONS #68): the score and the gauge leave energy
+            out, the public does not — trust and pressure read what people
+            pay (tester round 8: "not yours, not scored" over a trust falling
+            on headline 8 %). */}
+        : not scored; the public feels it
       </p>
     </div>
   )

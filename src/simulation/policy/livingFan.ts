@@ -196,13 +196,14 @@ export function fanReference(
   seriesId: ForecastFan['seriesId'],
   institution: Institution,
   objective: number,
+  natural?: number,
 ): { readonly value: number | null; readonly label: string } {
   if (seriesId === 'headline_inflation') {
     return { value: objective, label: 'objective' }
   }
   if (seriesId === 'unemployment') {
     return {
-      value: getInstitution(institution).initial.naturalUnemployment,
+      value: natural ?? getInstitution(institution).initial.naturalUnemployment,
       label: 'sustainable rate',
     }
   }

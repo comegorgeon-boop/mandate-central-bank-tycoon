@@ -34,6 +34,7 @@ import {
   BANKING,
   COMMUNICATION,
   INSTITUTIONAL,
+  MARKET_EXPECTATIONS,
   RESERVE_TARGETING,
   SPREADS,
   VOLATILITY,
@@ -610,6 +611,14 @@ export function applyPolicyPackage(
   // reward for being erratic. It decays through the ordinary term-premium
   // dynamics, so it is a kick rather than a new level.
   latent.termPremium += INSTITUTIONAL.marketTrust.surpriseReach * surprise
+
+  // The priced path answers the surprise on the day (QUESTIONS #68,
+  // `MARKET_EXPECTATIONS.surprisePassThrough`, Kuttner 2001): the part of the
+  // move the market had not priced reprices the year ahead within the hour.
+  latent.marketExpectedRate = Math.max(
+    pricedPathFloor(institution),
+    latent.marketExpectedRate + MARKET_EXPECTATIONS.surprisePassThrough * surprise,
+  )
 
   // ---- Sovereign spreads, on the day --------------------------------------
   //

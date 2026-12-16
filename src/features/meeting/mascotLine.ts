@@ -42,7 +42,10 @@ export function closingLine({
   fullMarksPerMeeting,
   conductGate,
   supplyRegimeShare,
+  shocks = 0,
 }: {
+  /** Major shocks the mandate met: "a quiet mandate" under "six big shocks" (QUESTIONS #68). */
+  readonly shocks?: number
   readonly completed: boolean
   /** The tutorial's two endings, which are neither "served" nor "lost". */
   readonly objectiveMet?: boolean
@@ -83,6 +86,9 @@ export function closingLine({
   }
 
   const share = perMeeting / fullMarksPerMeeting
+  if (share >= 0.75 && shocks >= 2) {
+    return 'Shock after shock, and the objective held. Nobody writes about the crisis that did not happen.'
+  }
   if (share >= 0.75) {
     return 'A quiet mandate, which is the highest praise this job offers. Nobody writes about the decade the central bank got it right.'
   }

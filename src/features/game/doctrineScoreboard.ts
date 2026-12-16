@@ -10,6 +10,8 @@ import {
   type PolicyPackage,
   type RunSession,
   type SimulationState,
+  inflationTargetFor,
+  sustainableRateFor,
 } from '../../simulation/index.ts'
 
 /**
@@ -202,6 +204,8 @@ export function advanceScoreboard(
   const lastPackage = before.decisions.at(-1)?.package
   const ctx = doctrineContext({
     observation: before.observation,
+    natural: sustainableRateFor(before.state.config),
+    target: inflationTargetFor(before.state.config),
     institution,
     currentRate: before.state.stance.targetRate,
     lastMove: lastPackage === undefined ? 0 : moveOf(lastPackage),

@@ -206,6 +206,7 @@ export function advanceTrueStateTraced(state: SimulationState, expected = false)
         anchorFragility,
         inheritedMiss,
         mandateElapsed,
+        ...(scenario?.structuralNaturalRate === true ? { naturalRateBase: opening.naturalUnemployment } : {}),
         rateReference,
         dt: DT,
       },

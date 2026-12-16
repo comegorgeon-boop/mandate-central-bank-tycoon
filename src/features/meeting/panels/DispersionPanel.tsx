@@ -80,6 +80,9 @@ function Row({
         {member.name}
         <span className="block text-2xs font-normal text-ink-soft">
           {(member.weight * 100).toFixed(0)} % of the area
+          {/* The model carries five economies and the rest (QUESTIONS #68):
+              2010–12's Greece, Ireland and Portugal are in this row, said. */}
+          {member.id === 'rest' && ', Greece, Ireland and Portugal among them'}
         </span>
       </th>
       <td className="px-1 py-1.5 text-right">

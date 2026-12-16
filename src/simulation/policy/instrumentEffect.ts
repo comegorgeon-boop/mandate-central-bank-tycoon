@@ -9,6 +9,7 @@ import type { SimulationState } from '../types/state.ts'
 import { getInstrument } from '../config/instruments.ts'
 import { getSeries } from '../observation/series.ts'
 import { PROJECTION_HORIZON, projectSeries } from './projection.ts'
+import { MEETINGS_PER_YEAR } from '../config/time.ts'
 
 /**
  * What one instrument, on its own, is expected to do.
@@ -69,6 +70,11 @@ const MAX_CHANNEL_SERIES = 3
  * lag; asked at eight, it says something a player can act on.
  */
 function horizonFor(instrument: InstrumentDefinition): number {
+  // The rate is read two years out, as the desk and the cockpit read it
+  // (QUESTIONS #68): at eight meetings the review screen said "+0.02 pp" for
+  // a 50 bp cut while the desk said "−0.4 vs holding" for +25 at sixteen —
+  // the same lever, two horizons, read as two different models.
+  if (instrument.id === 'policy_rate') return 2 * MEETINGS_PER_YEAR
   return Math.max(PROJECTION_HORIZON, instrument.lagMeetings[1])
 }
 

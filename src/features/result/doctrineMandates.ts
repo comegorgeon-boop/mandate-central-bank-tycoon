@@ -11,6 +11,8 @@ import {
   type PolicyPackage,
   type RunConfig,
   type RunSession,
+  inflationTargetFor,
+  sustainableRateFor,
 } from '../../simulation/index.ts'
 
 /**
@@ -104,6 +106,8 @@ function playAs(doctrine: Doctrine, config: RunConfig): DoctrineMandate {
         ?.magnitude ?? 0
     const ctx = doctrineContext({
       observation: session.observation,
+      natural: sustainableRateFor(session.state.config),
+      target: inflationTargetFor(session.state.config),
       institution: config.institution,
       currentRate: session.state.stance.targetRate,
       lastMove,

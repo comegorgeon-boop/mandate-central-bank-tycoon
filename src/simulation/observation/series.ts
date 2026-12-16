@@ -94,6 +94,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     baseNoiseSd: 0.25,
     baseRevisionSd: 0.2,
     decimals: 2,
+    twelveMonthRate: true,
     institutions: BOTH,
   },
   {
@@ -114,6 +115,7 @@ export const SERIES: readonly SeriesDefinition[] = [
     baseNoiseSd: 0.2,
     baseRevisionSd: 0.18,
     decimals: 2,
+    twelveMonthRate: true,
     institutions: BOTH,
   },
   {

@@ -20,6 +20,7 @@ import {
 } from './indices.ts'
 import { createMembers } from './members.ts'
 import { getScenario, rateReferenceFor, scenarioOf } from '../scenarios/scenarios.ts'
+import { getSeries } from '../observation/series.ts'
 
 /**
  * How tightly the opening perturbation clusters around the institution's
@@ -862,6 +863,20 @@ export function createInitialState(
     pricedPathFloor(config.institution),
     scenario === null ? 15 : 30,
   )
+  // The long rate is sourced; the term premium is what is left of it once
+  // the published long rate's own other parts are taken out (QUESTIONS #68).
+  // It was `longRate − eL − 2`, a formula the series never read: the ten-year
+  // the desk prints is 0.6 × the priced year ahead + 0.4 × (eL + r*) + the
+  // premium, so 2010's sourced 3.26 % Bund printed 1.02 %, and the premium,
+  // opened 1.5 points under its rest level, climbed back at every meeting —
+  // the long rate rising through cuts (tester round 8).
+  if (scenario !== null) {
+    const longSeries = getSeries('long_rate')
+    if (longSeries !== undefined) {
+      const withoutPremium = longSeries.read({ ...latentAtOpen, termPremium: 0 })
+      latentAtOpen.termPremium = clamp(scenario.opening.longRate - withoutPremium, -1, 3)
+    }
+  }
 
   // Pre-fill the lag buffers with the opening steady state. Without this the
   // convolution would read an empty history and the economy would behave as

@@ -11,6 +11,7 @@ import {
   fanReference,
   goldFloorAt,
   inflationTargetFor,
+  sustainableRateFor,
   politicalDemand,
   goldLabel,
   rateInstrumentLabel,
@@ -183,6 +184,8 @@ export function PolicyDeskPanel({
     return openDebate(
       doctrineContext({
         observation: session.observation,
+        natural: sustainableRateFor(session.state.config),
+        target: inflationTargetFor(session.state.config),
         institution,
         currentRate: session.state.stance.targetRate,
         lastMove,
@@ -233,7 +236,7 @@ export function PolicyDeskPanel({
     const projection = projectionOf(session, ratePackage(move), { inflation: core, jobs })
     if (projection === null) return []
     const fanOf = (path: Path, seriesId: 'core_inflation' | 'unemployment', label: string, now: number): LivingFan => {
-      const reference = fanReference(seriesId === 'core_inflation' ? 'headline_inflation' : 'unemployment', institution, objective)
+      const reference = fanReference(seriesId === 'core_inflation' ? 'headline_inflation' : 'unemployment', institution, objective, sustainableRateFor(session.state.config))
       return {
         seriesId,
         label,

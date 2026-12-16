@@ -808,6 +808,24 @@ export const MARKET_EXPECTATIONS = {
    * produce that, and the number it produced instead was a clamp warning.
    */
   belowFloorAllowance: 0.5,
+  /**
+   * How much of a policy surprise the one-year rate takes on the day
+   * (QUESTIONS #68).
+   *
+   * The priced path had no reaction on the day of a decision: it moved only
+   * between meetings, toward a blend of the Taylor benchmark and the current
+   * rate, so a cut the market had not priced left the one-year rate where it
+   * was ("You cut the rate." then "Markets expect about the same rate"), and
+   * "markets expect +128 bp" stood unchanged after a +50 hike (tester round
+   * 8). Kuttner (2001), "Monetary policy surprises and interest rates:
+   * evidence from the Fed funds futures market", JME 47: the one-year
+   * Treasury bill moves by roughly two thirds of the surprise component of a
+   * funds-rate change on the day (about 0.79 at three months, falling with
+   * maturity); Gürkaynak, Sack and Swanson (2005, IJCB) find the same order
+   * for the year-ahead path. Only the surprise: a move the market had priced
+   * is already in the rate.
+   */
+  surprisePassThrough: 0.65,
 } as const
 
 /**

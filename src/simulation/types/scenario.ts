@@ -317,6 +317,15 @@ export interface Scenario {
    * faster, and this is that.
    */
   readonly gapMeanReversion: number
+  /**
+   * The opening natural rate is the period's structural rate, and the
+   * natural rate returns to it rather than to the invented institution's
+   * (QUESTIONS #68). Set only where it was measured to fit: 2010–12. On the
+   * other periods the same change took Volcker's resolute path into a
+   * depression (the known IS-block miss, QUESTIONS #3) and moved Burns and
+   * 1929 away from their records, so it waits for their recalibration.
+   */
+  readonly structuralNaturalRate?: boolean
   /** See the note on `GoldStandard`. Null in every period without one. */
   readonly goldStandard: GoldStandard | null
   /**
@@ -328,6 +337,13 @@ export interface Scenario {
    * commitment to a stable price level. See `inflationTargetFor`.
    */
   readonly inflationTarget?: number
+  /**
+   * How this period's institution stated its objective, where it differs
+   * from the institution's today (QUESTIONS #68): the ECB of 2010–12 aimed
+   * at inflation "below, but close to, 2 %" (its 2003 clarification); the
+   * symmetric 2 % dates from its 2021 strategy review.
+   */
+  readonly mandateSummary?: string
   /**
    * What this period's institution called the rate it set.
    *

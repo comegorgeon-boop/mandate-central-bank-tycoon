@@ -12,6 +12,7 @@ import {
   type ScoreBreakdown,
   type ScoreComponent,
   type SimulationState,
+  mandateSummaryFor,
 } from '../../simulation/index.ts'
 
 /**
@@ -325,7 +326,7 @@ function describeWhyThisScore(
     )
   }
 
-  paragraphs.push(inst.mandateSummary)
+  paragraphs.push(mandateSummaryFor(state.config))
 
   if (score.priceStabilityGate < 1) {
     paragraphs.push(

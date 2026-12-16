@@ -241,7 +241,9 @@ describe('in a real mandate', () => {
   it('does bite, when the chair goes to the stop and stays there', () => {
     let voted = 0
     let majorityAgainst = 0
-    for (let seed = 0; seed < 6; seed += 1) {
+    // 6 seeds until QUESTIONS #68: the inflation prints' twelve-month window
+    // left 61 votes at 49 %, one vote from the bar; 24 seeds read the rule.
+    for (let seed = 0; seed < 24; seed += 1) {
       const config = createRunConfig({
         institution: 'fed',
         difficulty: 'hard',

@@ -119,6 +119,32 @@ function historicalBias(
   return bias
 }
 
+/** Meetings a twelve-month rate's window covers. */
+const TWELVE_MONTHS = MEETINGS_PER_YEAR
+
+/**
+ * The measurement error of a twelve-month rate (QUESTIONS #68): one draw per
+ * meeting of the window, averaged, scaled back to `sd`. Two consecutive prints
+ * share seven of their eight draws, so their errors correlate at 7/8, as the
+ * eleven shared months of two consecutive year-over-year prints do; one
+ * print's error has the series' own size.
+ */
+function windowGaussian(
+  sd: number,
+  seed: string,
+  kind: string,
+  seriesId: string,
+  period: number,
+  ...rest: readonly number[]
+): number {
+  if (sd === 0) return 0
+  let sum = 0
+  for (let j = 0; j < TWELVE_MONTHS; j += 1) {
+    sum += hashGaussian(0, 1, seed, kind, seriesId, 'window', period - j, ...rest)
+  }
+  return (sd * sum) / Math.sqrt(TWELVE_MONTHS)
+}
+
 /**
  * The value published for one reference period at one vintage.
  *
@@ -146,18 +172,17 @@ function publishedValue(
   // A persistent error is drawn once for the run, so every period of the
   // series is wrong by the same unknown amount rather than jittering.
   const noisePeriod = series.persistentError === true ? 0 : referencePeriod
-  const noise = hashGaussian(0, noiseSd, seed, 'noise', series.id, noisePeriod, vintage)
+  const noise =
+    series.twelveMonthRate === true
+      ? windowGaussian(noiseSd, seed, 'noise', series.id, noisePeriod, vintage)
+      : hashGaussian(0, noiseSd, seed, 'noise', series.id, noisePeriod, vintage)
 
+  const biasSd = series.baseRevisionSd * difficulty.revisionScale
   const bias =
     vintage === 0
-      ? hashGaussian(
-          0,
-          series.baseRevisionSd * difficulty.revisionScale,
-          seed,
-          'bias',
-          series.id,
-          referencePeriod,
-        )
+      ? series.twelveMonthRate === true
+        ? windowGaussian(biasSd, seed, 'bias', series.id, referencePeriod)
+        : hashGaussian(0, biasSd, seed, 'bias', series.id, referencePeriod)
       : 0
 
   return truth + noise + bias

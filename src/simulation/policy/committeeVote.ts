@@ -98,7 +98,11 @@ function statementFor(preferred: number, chair: number): string {
   // Said once. "Preferring +200 bp: a stance 150 basis points tighter than
   // the one adopted" gave the same fact twice, per dissenter, on the
   // heaviest screen of the turn (ECB first-five walk, phase 5).
-  return `Voted against: wanted ${wanted}, ${gap} bp ${direction}.`
+  // Against the chair's move by name (QUESTIONS #68): "dovish wing wanted
+  // +25 bp, 75 bp tighter" read as a dove asking for tightening, with no
+  // reference for "tighter" (tester round 8).
+  const yours = chair === 0 ? 'a hold' : `${chair > 0 ? '+' : '−'}${Math.abs(chair)} bp`
+  return `Voted against: wanted ${wanted}, not ${yours} (${gap} bp ${direction}).`
 }
 
 /**

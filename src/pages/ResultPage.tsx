@@ -14,6 +14,7 @@ import {
   isScheduledMajor,
   type RunSession,
   type SimulationState,
+  scenarioOf,
 } from '../simulation/index.ts'
 import { LineChart, type ChartSeries } from '../components/LineChart.tsx'
 import { Odometer, Verdict, type State } from '../components/instrument/parts.tsx'
@@ -181,7 +182,8 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
           }
         >
           <p className="rs-kicker">
-            {institution.name}, {config.difficulty}
+            {/* "European Central Bank, hard" in a historical mandate (QUESTIONS #68): it is the period, not a level. */}
+            {institution.name}, {config.scenario === null ? config.difficulty : scenarioOf(config)?.title}
           </p>
           <h1 className="rs-title">{headline}</h1>
           <Verdict state={state} word={word} />
@@ -277,6 +279,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
                       fullMarksPerMeeting: BANKED.meetingPoints,
                       conductGate: score.conductGate,
                       supplyRegimeShare: score.supplyRegimeShare,
+                      shocks,
                     })}
                   </p>
                 </div>
