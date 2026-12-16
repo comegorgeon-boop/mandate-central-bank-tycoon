@@ -1354,6 +1354,30 @@ export interface RoadStep {
   readonly barredParts?: readonly string[]
   /** The second vote the no led to, next year: what it drops, or that it goes through the parliaments. */
   readonly revote?: { readonly dropped: string | null; readonly parliamentary: boolean }
+  /**
+   * The parts that stood as laws although the treaty fell (`lawParts`, QUESTIONS #69): every government
+   * signed, so the Council had them; only the parts that need a treaty waited for the countries.
+   */
+  readonly laws?: readonly string[]
+}
+
+/**
+ * The parts of a failed treaty that stand as Council laws (tester round 8: "Most cards need the Council
+ * alone", and one British no in 1986 sank the capital, competition and funds cards with the single market).
+ * Only where every government signed: a government that refuses a part refuses the package (QUESTIONS #59),
+ * so a law stands only with the Council's unanimity, which the first stage of the treaty has shown. A part
+ * that is a treaty on its own, and a social chapter (written into the treaty at Amsterdam), wait for the
+ * countries.
+ */
+export function lawParts(result: Ratification, parts: readonly ProposalPart[], from: Architecture): ProposalPart[] {
+  if (result.passed || !result.treaty || result.votes.length === 0 || !result.votes.every((v) => v.government)) return []
+  const laws = parts.filter((part) => part.social === undefined && !isTreaty(from, part.move(from), part.adoptsMajority === true))
+  return laws.length === parts.length ? [] : laws
+}
+
+/** A ratification read on a subset of its parts (their indexes): the costs the second vote must answer. */
+export function restrictParts(result: Ratification, keep: readonly number[]): Ratification {
+  return { ...result, votes: result.votes.map((v) => ({ ...v, partCosts: keep.map((i) => v.partCosts[i] ?? 0) })) }
 }
 
 export interface RoadResult {
@@ -1529,22 +1553,40 @@ export function playRoad(
         // 1992: Denmark's were opt-outs) for countries small enough to stay out.
         const smallBlockers = result.blockers.length > 0 && result.blockers.every((id) => canOptOut(withAdvance, id))
         let revote: RoadStep['revote']
+        let laws: ProposalPart[] = []
         if (!passes && smallBlockers && (proposal.onRefusal === 'optOut' || attempt === 1)) {
           granted = [...result.blockers]
           passes = true
         } else if (!passes) {
+          // The parts that need no treaty stand in the Council; the treaty's own parts fall (QUESTIONS #69).
+          laws = lawParts(result, parts, from)
+          const kept = parts.map((_, i) => i).filter((i) => !laws.includes(parts[i]!))
+          const treatyParts = kept.map((i) => parts[i]!)
+          const treatyResult = laws.length === 0 ? result : restrictParts(result, kept)
           // The political price of a defeat, and the refusal a second vote must answer.
-          const partAsks = parts.map((part) => asksOf(from, part.move(from), part.adoptsMajority === true, part.social !== undefined))
-          state = defeat(state, result, asksOf(from, to, adoptsMajority, social !== null), parliamentary, window, objectionOf(result, partAsks))
+          const partAsks = treatyParts.map((part) => asksOf(from, part.move(from), part.adoptsMajority === true, part.social !== undefined))
+          const asked = laws.length === 0 ? asksOf(from, to, adoptsMajority, social !== null) : asksOfParts(treatyParts, from)
+          state = defeat(state, treatyResult, asked, parliamentary, window, objectionOf(treatyResult, partAsks))
+          if (laws.length > 0) {
+            // Signed in the Council: what the laws cost each people, as any law does.
+            const lawTo = composed(laws, from)
+            state = signMove(state, from, lawTo, window, { ...result, votes: result.votes.map((v) => ({ ...v, yes: true })) })
+            standing = lawTo
+            const latest = Math.max(...timeline.map((entry) => entry.from))
+            timeline = [...timeline, { from: Math.max(proposal.effective ?? year, year, latest), architecture: lawTo }]
+          }
           const wants = proposal.onRefusal === 'revote' || proposal.onRefusal === 'optOut'
-          const concession = wants && attempt === 0 ? concessionOf(parts, result, proposal.modestRoute === true, parliamentary) : null
+          const concession = wants && attempt === 0 ? concessionOf(treatyParts, treatyResult, proposal.modestRoute === true, parliamentary) : null
           if (concession !== null) {
-            const left = concession.drop === null ? parts : parts.filter((_, i) => i !== concession.drop)
-            revote = { dropped: concession.drop === null ? null : (parts[concession.drop]?.id ?? null), parliamentary: concession.parliamentary }
-            revotes.push({
-              proposal: { ...proposal, year: year + 1, parts: left, parliamentary: concession.parliamentary },
-              index,
-            })
+            const left = concession.drop === null ? treatyParts : treatyParts.filter((_, i) => i !== concession.drop)
+            revote = { dropped: concession.drop === null ? null : (treatyParts[concession.drop]?.id ?? null), parliamentary: concession.parliamentary }
+            // Nothing left to put once the part refused is dropped: the laws already stand.
+            if (left.length > 0) {
+              revotes.push({
+                proposal: { ...proposal, year: year + 1, parts: left, parliamentary: concession.parliamentary },
+                index,
+              })
+            } else revote = undefined
           }
         }
         if (passes) {
@@ -1574,6 +1616,7 @@ export function playRoad(
           parts: parts.map((p) => p.id ?? 'whole'),
           ...barred,
           ...(revote === undefined ? {} : { revote }),
+          ...(laws.length === 0 ? {} : { laws: laws.map((p) => p.id ?? 'whole') }),
         })
       }
     }

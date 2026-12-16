@@ -2520,3 +2520,15 @@ Still to do: the press, cut-off texts, and the empty desktop panel on hard (QUES
 ## 91. Build Europe after tester round 7 (QUESTIONS #67)
 
 One arithmetic, from the key to the final screen: each choice against history's choice at its stop, history's choices after. The line after the vote is the final row's figure; the years' lines carry its sign. Easy says better or worse; medium shows the stakes and the risks, never the verdict (medium verdict lines: 75–80 % → 0 %); hard shows neither. Forks read the figure the answers move (one figure under every answer: 15 % → 0 % on random roads). The roads without a euro, the smaller core, the 1986 enlargement and the refused votes get their own words (contradicting texts: 2 % → 0 %). "In history" is now named "history's choices, in the model", and the record is printed only where the repo holds it. No coefficient moved.
+
+## 93. Build Europe after tester round 8 (QUESTIONS #69)
+
+The score now follows what stood. Two decisions are the same road when they leave the same votes, laws and opt-outs, so "Another answer to the no" without a no is gone. A refused card is named refused, and "left out" is used only for history's cards that were on the table.
+
+A lost euro still counts 0 against history where history's own Maastricht meets the same no. That is true, so it is now said. Each refusal carries what it cost against passing (p0 from 1950: the euro −54, the 2012 package −28), on the effect screen and in a final fold, beside the total and not in it.
+
+Upside and risk lines now belong to each card: the card alone against nothing, over 15 years, naming only countries at the table.
+
+One engine rule: laws stand when only the treaty falls (cohesion funds stand after France's no). Because it moves later draws, the champions test now compares forced votes.
+
+Texts now follow the state: euro words, gauges after a second vote, support words by segment, every refuser named, the empty chair, NATO. Facts fixed: the ERM crisis in 1992, one worker in five on the land. Not done: the sovereignty bar and majority voting, Britain's vote at Rome, choosing the concession. No coefficient moved.

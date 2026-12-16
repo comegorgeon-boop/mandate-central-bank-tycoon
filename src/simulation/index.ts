@@ -377,8 +377,8 @@ export type { EraPreview, EraReading, TableAdvice } from './euro/tutor.ts'
 export { lessonsOf, ownRate } from './euro/lessons.ts'
 export type { Lesson, LessonId } from './euro/lessons.ts'
 export { economicChain, lessonsInChain, refusalLink } from './euro/causes.ts'
-export { choiceLine, countedChoices, crisisFork, departuresFromHistory, forkFigure, historyMomentTieBack, historyTieBacks, immediateLines, keyLine, ledgerOf, momentTieBack, outlookOf, priceOf, riskLine, roundedParts, tiedBackLines, upsideLine, viewOfDecision, wordsOn } from './euro/consequences.ts'
-export type { CrisisFork, Departure, Departures, ImmediateLine, Outlook, TiedLine } from './euro/consequences.ts'
+export { cardOwnOutlook, historyLosses, refusalLine, refusalsOf, refusedCards, stoodKey, choiceLine, countedChoices, crisisFork, departuresFromHistory, forkFigure, historyMomentTieBack, historyTieBacks, immediateLines, keyLine, ledgerOf, momentTieBack, outlookOf, priceOf, riskLine, roundedParts, tiedBackLines, upsideLine, viewOfDecision, wordsOn } from './euro/consequences.ts'
+export type { CrisisFork, Departure, Departures, ImmediateLine, Outlook, RefusalLine, TiedLine } from './euro/consequences.ts'
 export { foundingLessons, tradeTheory } from './euro/foundingLessons.ts'
 export type { FoundingLesson, FoundingLessonId } from './euro/foundingLessons.ts'
 export type { Link } from './euro/causes.ts'
@@ -504,6 +504,8 @@ export {
   foundingDepth,
   foundingTenths,
   playFounding,
+  FOUNDERS,
+  foundingEconomyOf,
 } from './euro/foundingRoad.ts'
 export type { FoundingMove, FoundingRoad, FoundingStanding } from './euro/foundingRoad.ts'
 export { FOUNDING_STOPS, startOf } from './euro/europe.ts'

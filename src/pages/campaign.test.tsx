@@ -126,7 +126,7 @@ describe('a stop, screen by screen (part 3)', () => {
     expect(all('[data-advised]').length).toBeGreaterThan(0)
     expect(q('[data-adviser-line]')?.textContent).toMatch(/^The adviser: pick “/)
     // Easy may advise (QUESTIONS #67): each key says how its package compares with history's choice.
-    expect(all('[data-projection]').every((e) => /^(As history chose|Long run: .*history’s choice)$/.test(e.textContent ?? ''))).toBe(true)
+    expect(all('[data-projection]').every((e) => /^(As history chose|Part of history’s choice|Long run: .*history’s choice)$/.test(e.textContent ?? ''))).toBe(true)
     // The odds stay on the keys, a figure with its word (judges, wave 3).
     expect(q('[data-option="euro"] [data-card-odds]')?.textContent).toMatch(/^Passes: [<>]?\d+\u00a0% · [a-z]/)
   })

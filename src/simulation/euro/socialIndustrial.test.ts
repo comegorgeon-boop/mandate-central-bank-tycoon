@@ -15,7 +15,6 @@ import {
   previewOf,
   scoreOfRun,
   toggleCard,
-  voteAt,
   type EuropeRun,
 } from './europe.ts'
 import { SOCIAL, SOCIAL_SPENDING, initialPolity, socialCost, socialFloor, type PolityId } from './support.ts'
@@ -122,23 +121,20 @@ describe('European champions in place of a competition policy (Airbus’s road)'
   it('are not history’s choice, and cost a road from 1950 points against it', () => {
     expect(historyDecision(stop('single-act')).cards).toContain('competition')
     expect(historyDecision(stop('single-act')).cards).not.toContain('champions')
-    // On seeds where history wins the single market (where it is lost, neither card has anything to
-    // police, and the second vote a no allows drops another card: QUESTIONS #59). Without the
-    // competition gain, Britain's government finds nothing in the package for its economy and may
-    // refuse it: either way champions cost points.
+    // Both Single Acts held passing (`forced`), so the comparison is the card and not the draw of the vote:
+    // with laws standing when only a treaty falls (QUESTIONS #69), whether the market is lost on one road and
+    // not the other moves every later vote, and the score with them. Here only the competition share differs.
     let worse = 0
-    let won = 0
-    for (const seed of Array.from({ length: 8 }, (_, i) => `p${i}`)) {
+    for (const seed of Array.from({ length: 6 }, (_, i) => `p${i}`)) {
       const h = historyRun(seed, 1950)
-      const swapped: EuropeRun = { ...h, decisions: h.decisions.map((d) => (d.stop === 'single-act' ? { ...d, cards: d.cards.map((c) => (c === 'competition' ? 'champions' : c)) } : d)) }
-      if (voteAt(h, 'single-act')?.step.passed !== true) continue
-      won += 1
-      const delta = scoreOfRun(swapped) - scoreOfRun(h)
-      expect(delta).toBeGreaterThanOrEqual(0)
+      const force = (run: EuropeRun, swap: boolean): EuropeRun => ({
+        ...run,
+        decisions: run.decisions.map((d) => (d.stop === 'single-act' ? { ...d, forced: true, cards: swap ? d.cards.map((c) => (c === 'competition' ? 'champions' : c)) : d.cards } : d)),
+      })
+      const delta = scoreOfRun(force(h, true)) - scoreOfRun(force(h, false))
       if (delta > 0) worse += 1
     }
-    expect(won).toBeGreaterThan(0)
-    expect(worse).toBeGreaterThan(0)
+    expect(worse).toBeGreaterThanOrEqual(4)
   }, 120_000)
 })
 

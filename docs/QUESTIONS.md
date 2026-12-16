@@ -2714,3 +2714,133 @@ Fewer forks are drawn (a fork that would have printed one figure, or parted unde
 - The model's history is still off where #63 said (Germany 2018–23, Spain); an annual record file is the way, not done.
 - Not reproduced: "Britain vanishing from the chart" after "Bring Britain in now" (on the seeds probed Britain stays a member from 1958); the entry still goes to no vote of the six.
 - The cards screen now plays one continuation per key (about 15–40 ms each in node); on a phone a seven-key table takes about a second to open.
+
+## 69. Build Europe after tester round 8: a score that follows what stood, what a no cost, upside and risk per card, laws that survive a fallen treaty (APPLIED — each part reversible)
+
+**The complaint** (tester round 8; marks interface 6/7/6, able to act 5/5/4).
+- *The score:*
+  - a run with no euro read "1991–1998 · 0 points" and "Same · About the same as history's choice";
+  - a refused Single Act read "As history chose";
+  - a 2012 package refused twice scored "+2";
+  - "“Banking union” left out" appeared in 2012 after it passed in 2008;
+  - the final blamed cards never offered (a conditional backstop, SURE, NextGenerationEU);
+  - "Another answer to the no" appeared where there was no no.
+- *Texts against the state:*
+  - euro risks in a Europe without the euro;
+  - "Sovereignty given up: None yet" after coal and steel passed;
+  - "65 · Holding", and "Shaky" over seven lit segments;
+  - "Ireland's voters said no" while Denmark said no too;
+  - "Rearm Germany inside NATO" against history.
+- *Keys and odds:*
+  - every 1986 key, "Propose nothing" included, carried the same Greece and Netherlands lines;
+  - "France would vote the package down", then France voted yes;
+  - "Hold back Spain and Portugal" with odds that still counted them.
+- *Screens and copy:*
+  - the output chart's "0 %" beside bars of different lengths;
+  - countries vanishing between 1951 and 1952;
+  - thin era recaps;
+  - copy that read like a spec.
+- *Facts:* three were wrong.
+
+**Rule kept.** No coefficient, cost or effect was moved, and no cost was invented. One engine rule was added (part D), and it is the Treaties' own: what needs no treaty is not lost with a treaty. `sixRoads.ts` before and after is in the measurements below.
+
+**A. The score follows what stood.**
+- *Cause.* `same` (consequences.ts) meant "the same cards and the same answer to a no".
+  - So a different answer to a no that was never said counted as a departure, worth about 0 and labelled "Another answer to the no".
+  - Labels named the cards ticked, not what happened to them.
+  - "Left out" listed history's cards even where they were not on offer: already passed, or meant for another road.
+- *Decision.* `stoodKey(run, index)` is what a decision left on the road.
+  - It records every vote its package met (attempt, passed, parts, laws, opt-outs granted) and the cards that act without a vote.
+  - Two decisions with the same key are the same road (`againstHistoryAt`, `departuresFromHistory`).
+  - Labels come from what stood (`departureCards`, `departureLabel`):
+    - a card refused at the vote reads "“X” refused";
+    - "left out" is only for history's cards that were on the table and did not fail;
+    - a different answer reads "After the no, a second vote, not an opt-out".
+- *Why a lost euro still counts 0 against history.* The yardstick is history's choices on this run's votes. From 1950, history's own Maastricht meets France's no on most seeds. The founding model has no late-1980s French boom: a missing channel, not faked. That 0 is true, so it is kept, but it is no longer silent:
+  - *What each no cost.* `refusalLine` weighs every refused package against itself passing (`forced`), earlier decisions kept, history's choices after. This is the key's arm, so there is no new arithmetic. On p0 from 1950: the refused euro −54, the 2012 package −28, the Constitution +18.
+  - *Where it shows.* The effect screen's "What the no cost". The final screen's fold "What the votes refused", whose word is Costly, Mixed or Little. It sits beside the total, not in it.
+  - *What history lost too.* `historyLosses` names what history's own choices lose on the same votes: "a reform lost by both roads counts nothing against history".
+  - *"As history chose".* It now says "History’s choice meets the same no on this run’s votes" when it did, and reads "As history ended" where history's own card failed.
+  - *The verdict.* It reads "Better/Worse than history’s choices on this run’s votes".
+- *Reverse.*
+  - Make `same` in `againstHistoryAt` compare `norm(cards)` and `onRefusal` again.
+  - Drop the `offered` filter in `departureCards`.
+  - Remove the refusal plates (`data-refusal`, `data-refusals`).
+
+**B. Texts that contradicted the state.**
+- *Euro words.* `riskLine` and `upsideLine` take the road's euro flag: "leaves the union", "the union breaks apart".
+- *Gauges after a second vote.* The effect screen reads the road through the second vote's year. Coal and steel won in 1951 no longer reads "None yet".
+- *Support words.* `supportWord` follows the twelve segments the gauge lights, from the figure as printed:
+
+  | Lit segments | Word |
+  |---|---|
+  | 8 or more | Strong |
+  | 7 | Holding |
+  | 6 | Shaky |
+  | fewer | Collapsing |
+
+  The lamp follows the word (`supportState`).
+- *Every refuser named.* The vote headline names every country that said no: "Denmark’s voters and Ireland’s voters said no: support for the union in Denmark was already low".
+- *Theory by date.* Before 1992 it reads "a sceptical people at home". Hooghe and Marks' constraining dissensus is post-Maastricht.
+- *The empty chair.* "Under the treaty, majority voting is due from 1966. In history, France left its seat empty…". The card reads "Vote by majority, from 1966". France's no is history's, not a fact of the player's Europe.
+- *NATO.* `packageOutlook` no longer holds history's failed card as passing, and it ignores cards that change nothing, so "Rearm Germany inside NATO" reads "As history chose".
+- *Half a package.* A package that is a strict part of history's choice reads "Part of history’s choice" instead of a verdict.
+- *Minimum wage.* "A European minimum wage" becomes "Minimum-wage rules": the 2022 directive sets criteria, not one wage.
+- *Fragility lesson.* It says "rescue loans" at level 1 and "the central bank" at level 2, never "lender of last resort" for conditional loans. It quotes points, not bp.
+- *Reverse.* Each text in europe.ts, causes.ts, lessons.ts, BuildEurope.tsx and pieces.tsx.
+
+**C. Upside and risk belong to their card** (`cardOwnOutlook`).
+- *Arm.* The card alone, held passing, against signing nothing, with history's choices after both.
+- *Window.* `KEY_HORIZON` = 15 years from the card's effect. It is a new reading parameter, not a model one.
+- *Countries.* Only economies at the table: members at the stop, plus the countries the card names. No Greece in 1950.
+- *One side per country.* One country is never on both sides; the stronger side is said.
+- *No line* on "Propose nothing", or on a card that changes nothing.
+- *Unchanged.* The package verdict (`keyLine`).
+- *Reverse.* Point `risks` and `upsides` in `CardsScreen` back at `outlooks[...]`.
+
+**D. Honest odds and votes.**
+- *Laws survive a fallen treaty* (support.ts `lawParts` and `restrictParts`; foundingRoad.ts).
+  - *Rule.* When a treaty fails although every government signed, the parts that need no treaty (not social, not a treaty by `isTreaty`/`foundingKind`) stand in the Council, with their own costs.
+  - *Second vote.* The concession and second vote cover only the treaty's parts. There is no second vote if nothing is left.
+  - *Example.* Cohesion funds stand after France's no on Maastricht.
+  - *On screen.* The vote screen says "The Council passes what needs no treaty: …". A law card inside a treaty package reads "Passes: >95 % · a law: it stands even if the treaty falls".
+  - *Effect on one test.* `socialIndustrial.test.ts`, "champions cost points", compared drawn votes. With laws standing, whether a market is lost moves the later draws: on p0 a road with champions scored better by the draw (−17.6). The test now holds both Single Acts passing, compares the card itself, and requires the cost on at least 4 of 6 seeds. Nothing was tuned.
+  - *Reverse.* Make `lawParts` return `[]`, and set `candidates = []` in foundingRoad.ts.
+- *A people's vote is a draw.* `bundleBlocker` says "likeliest no: France" for a people. It is certain only for a government.
+- *Crisis note.* A crisis window is said once above the keys: blamed on some members (pooled money costs more support), or blamed on no one (cheaper). This is why reinsurance read >95 % in 2020 and <5 % in 2022.
+- *Odds without the countries kept out.* `previewOf` drops the countries the package keeps out ("Hold back Spain and Portugal").
+- *Copy.*
+  - The draw note: "A long shot can pass and a safe bet can fail."
+  - The rules note: "If only the treaty falls, its laws stand."
+
+**E. Charts and recaps.**
+- *Output per head.* "Output per head, against history" is a chip ("same", "+3 %"), not a bar of the level.
+- *Before the first treaty is in force,* the chart shows only the founders' economies.
+- *Era recaps.* Each lists the era's decisions, weightiest first, three open and the rest folded under a word (`eraDecisions`). Rows read "−12 against history’s choice", "as history", or "refused: −54 against passing".
+- "(a row can stand for several)" is gone.
+
+**F. Facts.**
+- *ERM.* The pound and the lira left the ERM in September 1992. The 1993 stop says they "were forced out … in 1992. Now speculators test the franc".
+- *The land in 1962.* One worker in five, not a third.
+- *Constraining dissensus.* Post-1992 (see B).
+
+**Measured** (`npx tsx src/simulation/dev/sixRoads.ts`, 40 seeds; lower is better; before is HEAD e8fac72; the change is the laws rule of D alone, since A–C are readings):
+
+| Road | Before | After |
+|---|---|---|
+| History, from 1950 | −27.8 (broke 1/40) | −19.7 (broke 0/40) |
+| Adviser, from 1950 | −95.7 | −93.4 |
+| History, from 1991 | 41.2 | 38.4 |
+| Adviser, from 1991 | 24.5 | 24.5 |
+| Federation 1954 | −74.0 | −71.9 |
+| Everyone at once | −150.6 | −144.3 |
+
+The adviser still beats history on 40/40 seeds from both starts. History from 1950 loses a little because a law standing after a failed treaty changes the later draws: the market's laws stand without the Single Act's market rung, and the next votes are drawn on that road.
+
+**Not done, and why.**
+- *The sovereignty bar stays flat through fixed rates, majority voting and the euro.* `sovereigntyShare` counts founding tenths and the currency, not majority voting. Counting it means a new weight, so it is left as an open question.
+- *Britain enters at Rome without a vote.* `admitAt` takes Britain in from 1958 with no British vote. Making Britain vote on Rome would change the founding road on every seed: a design change, not a fix.
+- *The player cannot choose which part to drop at a second vote.* It is still the engine's concession.
+- *"Voted to leave: Greece" never shown.* Not reproduced: exits show in their segment on the seeds probed.
+- *The refusal line can name the Baltic states for 1992.* Its window runs to 2024 and its countries are not filtered.
+- *France says no in 1965, then votes yes by referendum.* The empty chair's words now treat the no as history's (B). The vote itself is the model's.
