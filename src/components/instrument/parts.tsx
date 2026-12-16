@@ -44,11 +44,14 @@ export function Odometer({
   to,
   decimals = 1,
   delay = 250,
+  grouped = false,
 }: {
   readonly from: number
   readonly to: number
   readonly decimals?: number
   readonly delay?: number
+  /** Thousands separators, as every other large figure prints (tester round 8: "15413" beside "+5,162"). */
+  readonly grouped?: boolean
 }) {
   const reduced = useReducedMotion()
   const [shown, setShown] = useState(reduced ? to : from)
@@ -56,10 +59,18 @@ export function Odometer({
     const id = window.setTimeout(() => setShown(to), reduced ? 0 : delay)
     return () => window.clearTimeout(id)
   }, [to, delay, reduced])
-  const a = fmt(from, { decimals })
-  const b = fmt(to, { decimals })
+  const print = (v: number) => {
+    const plain = fmt(v, { decimals })
+    if (!grouped) return plain
+    const [whole, frac] = plain.split('.')
+    const sign = whole.startsWith('−') ? '−' : ''
+    const digits = (sign === '' ? whole : whole.slice(1)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+    return `${sign}${digits}${frac === undefined ? '' : `.${frac}`}`
+  }
+  const a = print(from)
+  const b = print(to)
   const width = Math.max(a.length, b.length)
-  const text = fmt(shown, { decimals }).padStart(width, ' ')
+  const text = print(shown).padStart(width, ' ')
   return (
     <span className="in-odo" role="img" aria-label={b}>
       {[...text].map((ch, i) => {

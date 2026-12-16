@@ -113,11 +113,23 @@ export function BalassaGauge({ architecture, founding = null }: { readonly archi
   return <Gauge label="How far integration goes" share={(position + 1.5) / (LADDER.length + 0.5)} word={word} colour="var(--color-growth)" />
 }
 
+/**
+ * The support's word follows the twelve segments the gauge lights, from the figure as printed (tester round 8:
+ * "65 · Holding" beside a 64.6, and "Shaky" over seven green segments of twelve): eight or more Strong, seven
+ * Holding, six Shaky, fewer Collapsing.
+ */
 export function supportWord(value: number): string {
-  if (value >= 65) return 'Strong'
-  if (value >= 55) return 'Holding'
-  if (value >= 45) return 'Shaky'
+  const lit = Math.round((Math.max(0, Math.min(100, Math.round(value))) / 100) * 12)
+  if (lit >= 8) return 'Strong'
+  if (lit >= 7) return 'Holding'
+  if (lit >= 6) return 'Shaky'
   return 'Collapsing'
+}
+
+/** The lamp beside the support: the word's. */
+export function supportState(value: number): 'good' | 'watch' | 'bad' {
+  const word = supportWord(value)
+  return word === 'Strong' || word === 'Holding' ? 'good' : word === 'Shaky' ? 'watch' : 'bad'
 }
 
 /** The one new figure of Build Europe (part 4): the peoples' support. `before` blinks what the move would spend. */

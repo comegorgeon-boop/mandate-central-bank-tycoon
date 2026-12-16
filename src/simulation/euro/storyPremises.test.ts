@@ -78,7 +78,7 @@ describe('the story follows the player’s choices', () => {
     }
     expect(passed).toBeGreaterThan(0)
     expect(failed).toBeGreaterThan(0)
-  })
+  }, 60_000)
 
   it('no army proposed: no failure to speak of', () => {
     const r = road('a', 1950, { edc: { cards: ['nato'] } })

@@ -50,6 +50,22 @@ export function toolName(instrument: InstrumentId): string | null {
   return TOOLS[instrument] ?? null
 }
 
+/**
+ * What an action does to a tool, in a few words for the "Do it" key: "discount
+ * window" when it opens or raises it, "close discount window" when it ends it,
+ * "less bond buying" when it cuts it; null when it leaves the tool where it
+ * stands (round 8: "Do it + discount window" closed the window).
+ */
+export function toolMoveWords(before: RunSession, action: PolicyAction): string | null {
+  const name = TOOLS[action.instrument]
+  if (name === undefined) return null
+  if (action.instrument === 'forward_guidance') return action.magnitude !== 0 ? name : null
+  const now = standing(before, action.instrument)
+  if (Math.abs(now - action.magnitude) <= 1e-9) return null
+  if (action.magnitude > now) return name
+  return action.magnitude === 0 ? `close ${name}` : `less ${name}`
+}
+
 /** How a tool is switched off, in words: "Closing the discount window". */
 const STOPPED: Readonly<Partial<Record<InstrumentId, string>>> = {
   discount_window: 'Closing the discount window',

@@ -129,8 +129,10 @@ export function lessonsOf(
       // With a lender of last resort the panic is capped: what is left is the debt itself (tester round 6:
       // "fear alone" in a Europe that had one since 1992).
       line:
+        // Level 1 is loans with conditions or a backstop, level 2 the central bank (tester round 8: "lender of last
+        // resort" when only conditional loans were taken).
         (built.lastResort ?? 0) >= 1
-          ? `${nameOf(top.m.id)} paid ${Math.round(top.m.spread)} bp over Germany in ${top.y}, with a lender of last resort behind it: the panic was capped, the debt was not.`
+          ? `${nameOf(top.m.id)} paid ${(top.m.spread / 100).toFixed(1)} points more than Germany in ${top.y}, with ${(built.lastResort ?? 0) >= 2 ? 'the central bank' : 'rescue loans'} behind it: the panic was capped, the debt was not.`
           : `${nameOf(top.m.id)} paid ${Math.round(top.m.spread)} bp over Germany in ${top.y}. A member cannot print the euros it owes, so fear alone can push it toward default.`,
       weight: 3 + top.m.spread / 300,
     })

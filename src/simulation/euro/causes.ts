@@ -145,11 +145,20 @@ export function economicChain(outcome: HistoryOutcome, from: number, to: number,
  * before the vote, `built` how far the union had come (0 nothing yet, 1 a
  * single market and more).
  */
-export function refusalLink(country: string, asked: number, support: number, built: number, year: number): Link {
+export function refusalLink(country: string, asked: number, support: number, built: number, year: number, who: string = country, place: string = country): Link {
+  // `who` is everyone who said no ("Britain’s parliament and Ireland’s voters": tester round 8 read "Ireland’s voters
+  // said no" over a table where Denmark said no too); the reason is the first of them's, by its `place` name.
   if (asked > 8 && built < 0.35 && year < 1990) {
-    return { text: `${country} said no: you asked for a great deal of sovereignty from countries that had built little together yet.`, theory: 'Monnet’s method: concrete achievements first' }
+    return { text: `${who} said no: you asked for a great deal of sovereignty from countries that had built little together yet.`, theory: 'Monnet’s method: concrete achievements first' }
   }
-  if (support < 45) return { text: `${country} said no: its voters had already turned against the union.`, theory: 'from permissive consensus to constraining dissensus (Hooghe and Marks)' }
-  if (asked > 8) return { text: `${country} said no: it was asked to give up more than it would.`, theory: 'intergovernmentalism (Moravcsik)' }
-  return { text: `${country} said no, by a narrow margin.`, theory: '' }
+  // Hooghe and Marks date the end of the permissive consensus to Maastricht: before it, a sceptical people is
+  // just that (tester round 8: "constraining dissensus" applied to 1987). Support is the country's own, not the
+  // union's gauge (it read "Strong" beside it).
+  if (support < 45) {
+    return year >= 1992
+      ? { text: `${who} said no: support for the union in ${place} was already low.`, theory: 'from permissive consensus to constraining dissensus (Hooghe and Marks)' }
+      : { text: `${who} said no: support for the union in ${place} was already low.`, theory: 'a sceptical people at home' }
+  }
+  if (asked > 8) return { text: `${who} said no: ${who === country ? 'it was' : 'they were'} asked to give up more than ${who === country ? 'it' : 'they'} would.`, theory: 'intergovernmentalism (Moravcsik)' }
+  return { text: `${who} said no, by a narrow margin.`, theory: '' }
 }

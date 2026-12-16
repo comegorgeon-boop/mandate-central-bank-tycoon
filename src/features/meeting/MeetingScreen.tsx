@@ -46,7 +46,7 @@ import { ObjectivePanel } from './panels/ObjectivePanel.tsx'
 import { StandingPanel } from './panels/StandingPanel.tsx'
 import { OrderBanner } from '../../components/terminal/Explain.tsx'
 import { leadingOrder } from './order.ts'
-import { EMPTY_LEDGER, immediateLine, landingLine, toolName, type MoveLedger } from '../game/moveLedger.ts'
+import { EMPTY_LEDGER, immediateLine, landingLine, toolMoveWords, type MoveLedger } from '../game/moveLedger.ts'
 import { AimDisclosure } from './AimDisclosure.tsx'
 import { BulletinFlash } from './BulletinFlash.tsx'
 import { TutorialGoalPanel } from './panels/TutorialGoalPanel.tsx'
@@ -532,7 +532,7 @@ export function MeetingScreen({
             followFirst={quick && follow !== null && extras.forkOpen === true ? 'answer the call first' : null}
             followAlso={
               quick && follow !== null
-                ? [...new Set(extras.actions.flatMap((action) => toolName(action.instrument) ?? []))]
+                ? [...new Set(followWithKeys(follow, extras).actions.flatMap((action) => toolMoveWords(session, action) ?? []))]
                 : []
             }
             warnings={severeWarnings.map((warning) => warning.message)}
