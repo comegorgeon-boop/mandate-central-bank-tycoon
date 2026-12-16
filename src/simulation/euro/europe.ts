@@ -42,6 +42,7 @@ import {
   oddsFor,
   canOptOut,
   concessionOf,
+  restrictParts,
   crisisWindow,
   isTreaty,
   optOutLevers,
@@ -309,7 +310,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     id: 'cap',
     year: 1962,
     title: 'The Common Agricultural Policy',
-    moment: 'A third of the Community’s workers are still on the land, and food prices swing.',
+    moment: 'One worker in five in the Community still works the land, and food prices swing.',
     record: 'History chose guaranteed prices.',
     era: 'founding',
     crisis: false,
@@ -323,7 +324,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     id: 'empty-chair',
     year: 1965,
     title: 'The empty chair',
-    moment: 'France leaves its seat empty rather than accept majority voting.',
+    moment: 'Under the treaty, majority voting is due from 1966. In history, France left its seat empty rather than accept it.',
     record: 'History kept every country’s veto in practice (the Luxembourg compromise).',
     era: 'founding',
     crisis: true,
@@ -332,7 +333,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     skippedOn: (f) => (f.majority ? 'Majority voting already stands: there is no veto left to fight over.' : null),
     cards: [
       { id: 'veto', label: 'Keep the veto', brings: 'France returns; no country is ever outvoted.', costs: 'Every law needs every government: one no holds up the rest.', history: true, group: 'voting' },
-      { id: 'majority', label: 'Vote by majority, as the treaty says', brings: 'Ordinary laws pass without unanimity.', costs: 'A country can be outvoted on what it cares about.', adoptsMajority: true, found: { adoptsMajority: true }, group: 'voting' },
+      { id: 'majority', label: 'Vote by majority, from 1966', brings: 'Ordinary laws pass without unanimity.', costs: 'A country can be outvoted on what it cares about.', adoptsMajority: true, found: { adoptsMajority: true }, group: 'voting' },
     ],
     adviser: ['veto'],
   },
@@ -453,7 +454,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     id: 'ems',
     year: 1993,
     title: 'The EMS crisis',
-    moment: 'The pound and the lira are forced out of the band. Speculators test the franc.',
+    moment: 'The pound and the lira were forced out of the band in 1992. Now speculators test the franc.',
     // One money signed before 1991: there is no band left to attack.
     when: (f) => f.money !== 'single',
     skippedOn: (f) => (f.money === 'single' ? 'No band to attack: the members have shared one money since the 1970s.' : null),
@@ -463,8 +464,8 @@ const LATER_STOPS: readonly EuropeStop[] = [
       f.money === 'float'
         ? 'The currencies float, and speculators bet against the single-currency plan.'
         : isIn(f, 'uk')
-          ? 'The pound and the lira are forced out of the band. Speculators test the franc.'
-          : 'The lira is forced out of the band. Speculators test the franc.',
+          ? 'The pound and the lira were forced out of the band in 1992. Now speculators test the franc.'
+          : 'The lira was forced out of the band in 1992. Now speculators test the franc.',
     record: 'History widened the bands to ±15 % and kept the single currency for 1999.',
     era: 'maastricht',
     crisis: true,
@@ -720,7 +721,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     crisis: true,
     cards: [
       { id: 'tpi', label: 'A spread shield', brings: 'Rates can rise without one member’s spread exploding.', costs: 'Another promise that the central bank stands behind states.', history: true, raise: { lastResort: 2 }, noEuro: { costs: 'Another promise that the central banks stand behind their states.' } },
-      { id: 'wage', label: 'A European minimum wage', brings: 'Low wages rise with prices everywhere.', costs: 'Wages can no longer fall where a member must catch up.', history: true, raise: { wageFloor: 1 } },
+      { id: 'wage', label: 'Minimum-wage rules', brings: 'Low wages rise with prices everywhere.', costs: 'Wages can no longer fall where a member must catch up.', history: true, raise: { wageFloor: 1 } },
       { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'The next slump is cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 } },
     ],
     adviser: [],
@@ -1153,8 +1154,12 @@ export function partsOfCards(cards: readonly ReformCard[]): ProposalPart[] {
 }
 
 /** What a selection would ask of each country, before it is put. */
-export function previewOf(view: StopView, ids: readonly string[]): Preview {
-  const all = picked(view.stop, ids)
+export function previewOf(given: StopView, ids: readonly string[]): Preview {
+  const all = picked(given.stop, ids)
+  // A country the package keeps out does not vote on it (tester round 8: "Hold back Spain and Portugal" beside odds
+  // that still counted them; QUESTIONS #69).
+  const out = new Set(all.flatMap((c) => c.refuseEntry ?? []))
+  const view: StopView = out.size === 0 ? given : { ...given, state: { ...given.state, members: given.state.members.filter((id) => !out.has(id)) } }
   const parliamentary = all.some((c) => c.parliamentary === true)
   const advance = all.flatMap((c) => c.optOuts ?? [])
   if (view.founding !== null) {
@@ -1238,7 +1243,7 @@ export function voteAt(run: EuropeRun, stopId: string): { readonly step: RoadSte
       politicalUnion: f.political ? 1 : 0,
     })
     return {
-      step: { index: step.index, year: step.year, attempt: step.attempt, before: step.before, from: asArchitecture(step.from), to: asArchitecture(step.to), window: NO_CRISIS, result: step.result, granted: step.granted, passed: step.passed, after: step.after, ...(step.parts === undefined ? {} : { parts: step.parts }), ...(step.barred === undefined ? {} : { barred: step.barred, barredParts: step.barredParts ?? [] }), ...(step.revote === undefined ? {} : { revote: step.revote }) },
+      step: { index: step.index, year: step.year, attempt: step.attempt, before: step.before, from: asArchitecture(step.from), to: asArchitecture(step.to), window: NO_CRISIS, result: step.result, granted: step.granted, passed: step.passed, after: step.after, ...(step.parts === undefined ? {} : { parts: step.parts }), ...(step.barred === undefined ? {} : { barred: step.barred, barredParts: step.barredParts ?? [] }), ...(step.revote === undefined ? {} : { revote: step.revote }), ...(step.laws === undefined ? {} : { laws: step.laws }) },
       road,
       depth: foundingDepth(step.from.policy),
     }
@@ -1259,11 +1264,16 @@ export function voteAt(run: EuropeRun, stopId: string): { readonly step: RoadSte
 export function revoteOffer(step: RoadStep): { readonly dropped: string | null; readonly parliamentary: boolean } | null {
   if (step.passed || step.result.votes.length === 0) return null
   const count = step.result.votes[0]?.partCosts.length ?? 1
-  const ids = step.parts !== undefined && step.parts.length === count ? step.parts : Array.from({ length: count }, (_, i) => `part-${i}`)
+  const all = step.parts !== undefined && step.parts.length === count ? step.parts : Array.from({ length: count }, (_, i) => `part-${i}`)
+  // The laws that stood in the Council are not voted again: only the treaty's own parts (QUESTIONS #69).
+  const keep = all.map((_, i) => i).filter((i) => !(step.laws ?? []).includes(all[i]!))
+  const ids = keep.map((i) => all[i]!)
   const parts = ids.map((id) => ({ id, move: (standing: Architecture) => standing }))
   const modest = step.parts?.some((id) => EUROPE_CARDS_MODEST.has(id)) === true
-  const concession = concessionOf(parts, step.result, modest, false)
+  const concession = concessionOf(parts, keep.length === all.length ? step.result : restrictParts(step.result, keep), modest, false)
   if (concession === null) return null
+  // Nothing left to put once the refused part is dropped: no second vote.
+  if (concession.drop !== null && ids.length <= 1) return null
   return { dropped: concession.drop === null ? null : (ids[concession.drop] ?? null), parliamentary: concession.parliamentary }
 }
 

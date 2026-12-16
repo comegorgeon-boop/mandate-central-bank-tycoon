@@ -54,6 +54,7 @@ import {
   type Ratification,
   concessionOf,
   objectionOf,
+  restrictParts,
   NO_CRISIS as NO_CRISIS_FOUNDING,
   unanimous,
 } from './support.ts'
@@ -360,6 +361,8 @@ export interface FoundingStep {
   readonly barredParts?: readonly string[]
   /** The second vote the no led to, next year (`concessionOf`). */
   readonly revote?: { readonly dropped: string | null; readonly parliamentary: boolean }
+  /** The parts that stood as Council laws although the treaty fell (`support.ts`, `lawParts`; QUESTIONS #69). */
+  readonly laws?: readonly string[]
 }
 
 export interface FoundingRoad {
@@ -545,21 +548,47 @@ export function playFounding(
       let granted: PolityId[] = []
       let passes = result.passed
       let revote: FoundingStep['revote']
+      let laws: Array<{ readonly id?: string; readonly move: FoundingMove }> = []
       // An opt-out asked for, or a second vote's opt-out for countries small enough to stay out.
       const smallBlockers = result.blockers.length > 0 && result.blockers.every((id) => canOptOut(withAdvance, id))
       if (!passes && smallBlockers && (proposal.onRefusal === 'optOut' || attempt === 1)) {
         granted = [...result.blockers]
         passes = true
       } else if (!passes) {
+        // The parts that need no treaty stand in the Council where every government signed; the treaty's
+        // own parts fall (QUESTIONS #69, as `lawParts` after 1991).
+        const everySigned = result.treaty && result.votes.length > 0 && result.votes.every((v) => v.government)
+        const candidates = everySigned ? parts.filter((part) => !foundingKind(from, part.move).treaty) : []
+        laws = candidates.length === parts.length ? [] : candidates
+        const kept = parts.map((_, i) => i).filter((i) => !laws.includes(parts[i]!))
+        const treatyParts = kept.map((i) => parts[i]!)
+        const treatyResult = laws.length === 0 ? result : restrictParts(result, kept)
         // The political price of a defeat, and the refusal a second vote must answer.
-        state = defeat(state, result, foundingAsks(from, move), parliamentary, NO_CRISIS_FOUNDING, objectionOf(result, parts.map((part) => foundingAsks(from, part.move))))
+        state = defeat(state, treatyResult, foundingAsks(from, laws.length === 0 ? move : summed(treatyParts)), parliamentary, NO_CRISIS_FOUNDING, objectionOf(treatyResult, treatyParts.map((part) => foundingAsks(from, part.move))))
+        if (laws.length > 0) {
+          // Signed in the Council: what the laws cost each people, as any law does.
+          const lawMove = summed(laws)
+          const lawTo = applyMove(from, lawMove)
+          const next = { ...state.support }
+          for (const v of result.votes) next[v.polity] = Math.max(0, Math.min(100, (next[v.polity] ?? 0) - foundingCosts(state, v.polity, from, lawMove).total))
+          state = { ...state, support: next }
+          standing = lawTo
+          const main = proposal.effective ?? year + 1
+          const staged = new Set((proposal.stages ?? []).flatMap((st) => Object.keys(st.move)))
+          const rest = Object.fromEntries(Object.entries(lawMove).filter(([k]) => !staged.has(k))) as FoundingMove
+          const stages = (proposal.stages ?? []).filter((st) => Object.keys(st.move).some((k) => k in lawMove))
+          signed.push({ effective: main, move: rest }, ...stages)
+          if (foundedIn === null) foundedIn = main
+        }
         const wants = proposal.onRefusal === 'revote' || proposal.onRefusal === 'optOut'
-        const asParts = parts.map((part) => ({ id: part.id ?? 'whole', move: () => BEFORE_MAASTRICHT }))
-        const concession = wants && attempt === 0 ? concessionOf(asParts, result, false, parliamentary) : null
+        const asParts = treatyParts.map((part) => ({ id: part.id ?? 'whole', move: () => BEFORE_MAASTRICHT }))
+        const concession = wants && attempt === 0 ? concessionOf(asParts, treatyResult, false, parliamentary) : null
         if (concession !== null) {
-          const left = concession.drop === null ? parts : parts.filter((_, i) => i !== concession.drop)
-          revote = { dropped: concession.drop === null ? null : (parts[concession.drop]?.id ?? null), parliamentary: concession.parliamentary }
-          revotes.push({ proposal: { ...proposal, year: year + 1, parts: left, move: summed(left), parliamentary: concession.parliamentary }, index })
+          const left = concession.drop === null ? treatyParts : treatyParts.filter((_, i) => i !== concession.drop)
+          revote = { dropped: concession.drop === null ? null : (treatyParts[concession.drop]?.id ?? null), parliamentary: concession.parliamentary }
+          // Nothing left to put once the part refused is dropped: the laws already stand.
+          if (left.length > 0) revotes.push({ proposal: { ...proposal, year: year + 1, parts: left, move: summed(left), parliamentary: concession.parliamentary }, index })
+          else revote = undefined
         }
       }
       if (passes) {
@@ -592,6 +621,7 @@ export function playFounding(
         parts: parts.map((p) => p.id ?? 'whole'),
         ...barred,
         ...(revote === undefined ? {} : { revote }),
+        ...(laws.length === 0 ? {} : { laws: laws.map((p) => p.id ?? 'whole') }),
       })
     }
 

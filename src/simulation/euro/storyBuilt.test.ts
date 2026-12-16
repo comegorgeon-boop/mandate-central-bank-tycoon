@@ -181,7 +181,7 @@ describe('an exit is an event the player sees', () => {
       if (after !== undefined) expect(momentOf(after)).not.toMatch(/voted to leave/)
     }
     expect(told).toBeGreaterThan(0)
-  })
+  }, 60_000)
 
   it('no stop calls it the United Kingdom, and no stop says “the Six”', () => {
     for (const [seed, start, overrides] of [

@@ -52,6 +52,7 @@ import {
   type StopView,
 } from './europe.ts'
 import { POLITIES, roadVerdict, type PolityId } from './support.ts'
+import { foundingEconomyOf } from './foundingRoad.ts'
 import { admitted as admittedGain } from './strategies.ts'
 
 /**
@@ -223,8 +224,42 @@ function stands(run: EuropeRun, result: EuropeResult, index: number, card: Refor
   const stop = stopById(run.decisions[index]!.stop)!
   const own = stop.year < 1991 ? (foundingOf[index] ?? -1) : (proposalOf[index] ?? -1)
   if (own === -1) return false
-  const steps: ReadonlyArray<{ index: number; passed: boolean; parts?: readonly string[] }> = stop.year < 1991 ? (result.founding?.steps ?? []) : result.steps
-  return steps.some((s) => s.index === own && s.passed && (s.parts === undefined || s.parts.includes(card.id)))
+  const steps: ReadonlyArray<{ index: number; passed: boolean; parts?: readonly string[]; laws?: readonly string[] }> = stop.year < 1991 ? (result.founding?.steps ?? []) : result.steps
+  return steps.some((s) => s.index === own && ((s.passed && (s.parts === undefined || s.parts.includes(card.id))) || (s.laws?.includes(card.id) ?? false)))
+}
+
+/**
+ * What a decision left standing on a played road, as one key (QUESTIONS #69): every vote its package met
+ * (first and second, passed or not, what stood as a law, the opt-outs granted), and the cards that change the
+ * road without a vote (an entry refused, a member pushed out). Two decisions with the same key leave the same
+ * road: "Another answer to the no" when no no was said, or when both answers led to the same second vote,
+ * was the same road under two names (tester round 8).
+ */
+export function stoodKey(run: EuropeRun, index: number): string {
+  const result = played(run)
+  const decision = run.decisions[index]
+  if (decision === undefined) return ''
+  const stop = stopById(decision.stop)
+  if (stop === undefined) return ''
+  const { proposalOf, foundingOf } = proposalsOf(run.decisions)
+  const own = stop.year < 1991 ? (foundingOf[index] ?? -1) : (proposalOf[index] ?? -1)
+  const steps: ReadonlyArray<{ index: number; attempt: number; passed: boolean; parts?: readonly string[]; laws?: readonly string[]; granted: readonly string[] }> =
+    stop.year < 1991 ? (result.founding?.steps ?? []) : result.steps
+  const votes = own === -1 ? [] : steps.filter((st) => st.index === own).map((st) => `${st.attempt}:${st.passed}:${[...(st.parts ?? [])].sort().join('+')}:${[...(st.laws ?? [])].sort().join('+')}:${[...st.granted].sort().join('+')}`)
+  const unvoted = cardsOf(stop)
+    .filter((c) => decision.cards.includes(c.id) && !moves(c) && !inert(c) && c.optOuts === undefined && c.kind !== 'nothing')
+    .map((c) => c.id)
+    .sort()
+  return `${votes.join('|')}#${unvoted.join('+')}`
+}
+
+/** The cards of a decision that did not stand on the run: refused at the vote (and not saved by a second one). */
+export function refusedCards(run: EuropeRun, index: number): ReformCard[] {
+  const decision = run.decisions[index]
+  const stop = decision === undefined ? undefined : stopById(decision.stop)
+  if (decision === undefined || stop === undefined) return []
+  const result = played(run)
+  return cardsOf(stop).filter((c) => decision.cards.includes(c.id) && moves(c) && !stands(run, result, index, c))
 }
 
 /** Whether the first vote at that decision's stop passed on the run (null: nothing went to a vote there). */
@@ -1000,13 +1035,14 @@ export function departuresFromHistory(run: EuropeRun): Departures {
     const view = viewBefore(run, index)
     if (stop === undefined || view === null) return
     const record = historyDecision(view.stop, view.facts)
-    const sameAnswer = (decision.onRefusal ?? 'abandon') === (record.onRefusal ?? 'abandon')
-    if (norm(decision.cards) === norm(record.cards) && sameAnswer) return
+    // The same cards and the same answer to a no: the same road, nothing to replay.
+    if (norm(decision.cards) === norm(record.cards) && (decision.onRefusal ?? 'abandon') === (record.onRefusal ?? 'abandon')) return
     const next = thenHistory(run, index + 1)
     const prior = previous
     const points = signed(next) - signed(prior)
     previous = next
-    if (norm(decision.cards) === norm(record.cards) && Math.abs(points) < 0.5) return
+    // The same road at this stop (what stood, QUESTIONS #69): nothing to count, and the walk stays exact.
+    if (stoodKey(next, index) === stoodKey(prior, index) && Math.abs(points) < 0.5) return
     const before = partsOf(prior)
     const after = partsOf(next)
     const parts: ScoreParts = {
@@ -1018,10 +1054,8 @@ export function departuresFromHistory(run: EuropeRun): Departures {
       future: before.future - after.future,
     }
     // The road's words: no "Eurobonds" on a road that kept its currencies (tester round 7).
-    const words = wordsOn(view, stop)
-    const added = cardsOf(stop).filter((c) => decision.cards.includes(c.id) && !record.cards.includes(c.id) && c.kind !== 'nothing').map(words)
-    const dropped = cardsOf(stop).filter((c) => record.cards.includes(c.id) && !decision.cards.includes(c.id) && c.kind !== 'nothing').map(words)
-    const label = departureLabel(added, dropped)
+    const { added, dropped, refused } = departureCards(view, stop, decision, record, next, index)
+    const label = departureLabel(added, dropped, refused, answerWords(decision, record))
     items.push({ stop, added, dropped, points, parts, label, key: `${stop.id}|${index}` })
   })
   return { total: signed(previous) - start, items }
@@ -1156,7 +1190,7 @@ export function outlookAgainstNothing(view: StopView, run: EuropeRun, selected: 
 }
 
 /** The warning on a key, in words and one year: "Risk: lower output per head in Italy by 1998". */
-export function riskLine(gap: Gap): string {
+export function riskLine(gap: Gap, euro = true): string {
   switch (gap.series) {
     case 'jobs':
       return `Risk: far more jobless in ${midSentence(gap.who)} by ${gap.year}`
@@ -1167,9 +1201,11 @@ export function riskLine(gap: Gap): string {
     case 'output':
       return `Risk: lower output per head in ${midSentence(gap.who)} by ${gap.year}`
     case 'exit':
-      return `Risk: ${gap.who} ${verb(gap.who, 'leaves', 'leave')} the euro`
+      // A road without the euro: the member leaves the union (tester round 8: "The Baltic states leave the euro"
+      // in 1997 and 2008 on a road that had none).
+      return `Risk: ${gap.who} ${verb(gap.who, 'leaves', 'leave')} ${euro ? 'the euro' : 'the union'}`
     case 'break':
-      return 'Risk: the euro breaks apart'
+      return euro ? 'Risk: the euro breaks apart' : 'Risk: the union breaks apart'
   }
 }
 
@@ -1210,13 +1246,55 @@ export function viewOfDecision(run: EuropeRun, index: number): StopView | null {
  * portability of rights; “Admit them in 2004” left out" where they do not
  * (tester round 7: two cards of different groups read as alternatives).
  */
-export function departureLabel(added: readonly ReformCard[], dropped: readonly ReformCard[]): string {
-  const names = (cards: readonly ReformCard[]): string => cards.map((c) => c.label).join(', ')
+export function departureLabel(added: readonly ReformCard[], dropped: readonly ReformCard[], refused: readonly ReformCard[] = [], answer: string | null = null): string {
   const quoted = (cards: readonly ReformCard[]): string => cards.map((c) => `“${c.label}”`).join(', ')
-  if (added.length === 0) return dropped.length > 0 ? `Turning down ${quoted(dropped)}` : 'Another answer to the no'
-  if (dropped.length === 0) return names(added)
-  const rivals = dropped.length === 1 && added.some((a) => a.group !== undefined && a.group === dropped[0]!.group)
-  return rivals ? `${names(added)}, not ${quoted(dropped)}` : `${names(added)}; ${quoted(dropped)} left out`
+  const names = (cards: readonly ReformCard[]): string => cards.map((c) => c.label).join(', ')
+  const lost = added.filter((c) => refused.some((r) => r.id === c.id))
+  const kept = added.filter((c) => !lost.includes(c))
+  const parts: string[] = []
+  // A card is named for what happened to it (tester round 8: "Propose political union" read as a choice that
+  // stood after France's no had dropped it; a package refused twice was credited by its cards' names).
+  if (kept.length > 0) {
+    const rivals = dropped.length === 1 && kept.some((a) => a.group !== undefined && a.group === dropped[0]!.group)
+    if (rivals) return `${names(kept)}, not ${quoted(dropped)}${lost.length > 0 ? `; ${quoted(lost)} refused` : ''}`
+    parts.push(names(kept))
+  }
+  if (lost.length > 0) parts.push(`${quoted(lost)} refused`)
+  if (dropped.length > 0) parts.push(kept.length === 0 && lost.length === 0 ? `Turning down ${quoted(dropped)}` : `${quoted(dropped)} left out`)
+  if (parts.length === 0) return answer ?? 'Another answer to the no'
+  const text = parts.join('; ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** What the player answered a no with, against history's answer: "After the no, a second vote, not an opt-out". */
+function answerWords(decision: EuropeDecision, record: EuropeDecision): string | null {
+  const word: Readonly<Record<string, string>> = { abandon: 'giving up', revote: 'a second vote', optOut: 'an opt-out' }
+  const a = decision.onRefusal ?? 'abandon'
+  const b = record.onRefusal ?? 'abandon'
+  if (a === b) return null
+  return `After the no, ${word[a]!}, not ${word[b]!}`
+}
+
+/**
+ * The cards that make a decision differ from history's there, in the road's words: the player's that
+ * history did not sign, and history's that were on the table (on offer and still changing something:
+ * tester round 8 read "“Banking union” left out" in 2012 after it passed in 2008, and a "conditional
+ * backstop" that was never offered), and which of the player's did not stand.
+ */
+function departureCards(
+  view: StopView,
+  stop: EuropeStop,
+  decision: EuropeDecision,
+  record: EuropeDecision,
+  yours: EuropeRun,
+  index: number,
+): { readonly added: ReformCard[]; readonly dropped: ReformCard[]; readonly refused: ReformCard[] } {
+  const words = wordsOn(view, stop)
+  const offered = (c: ReformCard): boolean => cardsOn(view).some((o) => o.id === c.id) && cardAvailable(c, view.standing, view.founding, view.state)
+  const added = cardsOf(stop).filter((c) => decision.cards.includes(c.id) && !record.cards.includes(c.id) && c.kind !== 'nothing').map(words)
+  const dropped = cardsOf(stop).filter((c) => record.cards.includes(c.id) && !decision.cards.includes(c.id) && c.kind !== 'nothing' && c.failed !== true && offered(c)).map(words)
+  const refused = refusedCards(yours, index).map(words)
+  return { added, dropped, refused }
 }
 
 /** One decision against history's at the same stop, on the one continuation. */
@@ -1233,6 +1311,10 @@ export interface AgainstHistory {
   readonly yours: EuropeRun
   /** The run's decisions before this stop, history's here and after. */
   readonly theirs: EuropeRun
+  /** The player's cards that did not stand: refused at the vote. */
+  readonly refused: readonly ReformCard[]
+  /** History's own card here failed (the army of 1954): "as history ended", not "as history chose". */
+  readonly historyFailed: boolean
 }
 
 const AGAINST = new Map<string, AgainstHistory | null>()
@@ -1248,13 +1330,22 @@ export function againstHistoryAt(run: EuropeRun, index: number): AgainstHistory 
   if (stop === undefined || view === null) return null
   const before: EuropeRun = { ...run, decisions: run.decisions.slice(0, index) }
   const record = historyDecision(view.stop, view.facts)
-  const same = norm(decision.cards) === norm(record.cards) && (decision.onRefusal ?? 'abandon') === (record.onRefusal ?? 'abandon')
   const yours = onHistory(before, decision)
   const theirs = onHistory(before, record)
-  const words = wordsOn(view, stop)
-  const added = cardsOf(stop).filter((c) => decision.cards.includes(c.id) && !record.cards.includes(c.id) && c.kind !== 'nothing').map(words)
-  const dropped = cardsOf(stop).filter((c) => record.cards.includes(c.id) && !decision.cards.includes(c.id) && c.kind !== 'nothing').map(words)
-  const value: AgainstHistory = { stop, index, label: departureLabel(added, dropped), same, points: same ? 0 : scoreOf(theirs) - scoreOf(yours), yours, theirs }
+  // The same road, not the same words: the same key of what stood (QUESTIONS #69).
+  const same = stoodKey(yours, index) === stoodKey(theirs, index)
+  const { added, dropped, refused } = departureCards(view, stop, decision, record, yours, index)
+  const value: AgainstHistory = {
+    stop,
+    index,
+    label: departureLabel(added, dropped, refused, answerWords(decision, record)),
+    same,
+    points: same ? 0 : scoreOf(theirs) - scoreOf(yours),
+    yours,
+    theirs,
+    refused,
+    historyFailed: record.cards.some((id) => cardsOf(stop).find((c) => c.id === id)?.failed === true),
+  }
   if (AGAINST.size > 400) AGAINST.delete(AGAINST.keys().next().value!)
   AGAINST.set(key, value)
   return value
@@ -1289,7 +1380,16 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   const reading = againstHistoryAt(run, index)
   if (reading === null) return null
   const lead = `${reading.stop.year} · ${reading.label}`
-  if (reading.same) return { reading, lead: `${reading.stop.year} · As history chose`, text: 'Nothing to count against history here: your Europe stays on its road.', word: 'same', gap: null }
+  if (reading.same) {
+    const as = reading.historyFailed ? 'As history ended' : 'As history chose'
+    // A choice made as history made it, and refused as history's would have been on this run's votes: said,
+    // not "your Europe stays on its road" after a no (tester round 8). What the no cost is `refusalLine`'s.
+    const text =
+      reading.refused.length > 0
+        ? `History’s choice meets the same no on this run’s votes: nothing to count against history.`
+        : 'Nothing to count against history here: your Europe stays on its road.'
+    return { reading, lead: `${reading.stop.year} · ${as}`, text, word: 'same', gap: null }
+  }
   const word = historyWord(reading.points)
   const yours = played(reading.yours)
   const theirs = played(reading.theirs)
@@ -1397,6 +1497,11 @@ export interface Outlook {
   readonly risk: Gap | null
   /** The strongest gap for it, past `RISK_STRENGTH`, to 2024: medium shows both sides, never the sum. */
   readonly upside: Gap | null
+  /**
+   * The package is part of history's choice, not all of it (tester round 8: "Tie the currencies in a band ·
+   * What history chose · much worse than history's choice", pressed alone): no verdict until it is whole.
+   */
+  readonly partOfHistory?: boolean
 }
 
 const OUTLOOK_CACHE = new Map<string, Outlook>()
@@ -1414,9 +1519,17 @@ export function packageOutlook(view: StopView, run: EuropeRun, ids: readonly str
   const hit = OUTLOOK_CACHE.get(key)
   if (hit !== undefined) return hit
   const record = historyDecision(stop, view.facts)
-  const same = norm(cards) === norm(record.cards)
+  // History's card that failed (the army of 1954) is not held passing: history's road there is its refusal,
+  // and "Rearm Germany inside NATO" read "much better than history's choice" against an army that never
+  // stood (tester round 8). A card that changes nothing by itself counts as nothing.
+  const all = cardsOf(stop)
+  const effective = (ids: readonly string[]): string => norm(ids.filter((id) => { const c = all.find((x) => x.id === id); return c !== undefined && !inert(c) && c.failed !== true }))
+  const recordCards = record.cards.filter((id) => all.find((c) => c.id === id)?.failed !== true)
+  const same = effective(cards) === effective(record.cards)
+  const historyIds = recordCards.filter((id) => id !== 'nothing')
+  const partOfHistory = !same && cards.length > 0 && cards.every((id) => historyIds.includes(id)) && cards.length < historyIds.length
   const mine: EuropeDecision = { stop: stop.id, cards: cards.length === 0 ? ['nothing'] : cards, onRefusal: 'abandon', forced: true }
-  const theirs: EuropeDecision = { ...record, onRefusal: 'abandon', forced: true }
+  const theirs: EuropeDecision = { ...record, cards: recordCards.length === 0 ? ['nothing'] : recordCards, onRefusal: 'abandon', forced: true }
   const a = played(onHistory(run, mine))
   const b = same ? a : played(onHistory(run, theirs))
   const from = stop.effective ?? stop.year
@@ -1427,6 +1540,7 @@ export function packageOutlook(view: StopView, run: EuropeRun, ids: readonly str
     score: same ? 0 : scoreOfResult(b, run.seed) - scoreOfResult(a, run.seed),
     risk: risk !== null && risk.strength >= RISK_STRENGTH ? risk : null,
     upside: upside !== null && upside.strength >= RISK_STRENGTH ? upside : null,
+    ...(partOfHistory ? { partOfHistory } : {}),
   }
   if (OUTLOOK_CACHE.size > 600) OUTLOOK_CACHE.delete(OUTLOOK_CACHE.keys().next().value!)
   OUTLOOK_CACHE.set(key, value)
@@ -1451,6 +1565,7 @@ export function outlookOf(view: StopView, run: EuropeRun, selected: readonly str
 export function keyLine(outlook: Outlook | null, difficulty: 'easy' | 'medium' | 'hard'): string | null {
   if (outlook === null || difficulty === 'hard') return null
   if (outlook.same) return 'As history chose'
+  if (outlook.partOfHistory === true) return 'Part of history’s choice'
   const size = Math.abs(outlook.score)
   if (difficulty === 'easy') {
     if (size < SCORE_WORD.little) return 'Long run: about as history’s choice'
@@ -1467,7 +1582,7 @@ export const namesVerdict = (line: string | null): boolean => line !== null && /
 /** "the Baltic states" inside a sentence ("for The Baltic states by 2023", tester round 7). */
 const midSentence = (who: string): string => who.replace(/^The /, 'the ')
 
-export function upsideLine(gap: Gap): string {
+export function upsideLine(gap: Gap, euro = true): string {
   switch (gap.series) {
     case 'jobs':
       return `Upside: far fewer jobless in ${midSentence(gap.who)} by ${gap.year}`
@@ -1478,8 +1593,159 @@ export function upsideLine(gap: Gap): string {
     case 'output':
       return `Upside: higher output per head in ${midSentence(gap.who)} by ${gap.year}`
     case 'exit':
-      return `Upside: ${gap.who} ${verb(gap.who, 'stays', 'stay')} in`
+      return `Upside: ${gap.who} ${verb(gap.who, 'stays', 'stay')} in ${euro ? 'the euro' : 'the union'}`
     case 'break':
-      return 'Upside: the currency holds'
+      return euro ? 'Upside: the currency holds' : 'Upside: the union holds'
   }
+}
+
+// ---------------------------------------------------------------- what a no cost (QUESTIONS #69)
+
+/** What a refusal took from the run: the same decision, had it passed, history's choices after. */
+export interface RefusalLine {
+  readonly stop: EuropeStop
+  readonly index: number
+  /** The cards that did not stand, in the road's words. */
+  readonly refused: readonly ReformCard[]
+  /** "The euro refused" or "“A” and “B” refused". */
+  readonly lead: string
+  readonly text: string
+  /** Points the no cost against the package passing (negative: it cost; positive: the no spared the run). */
+  readonly points: number
+  readonly word: 'better' | 'worse' | 'same'
+  readonly gap: Gap | null
+}
+
+const REFUSALS = new Map<string, RefusalLine | null>()
+
+/**
+ * Tester round 8: "losing the euro counted for nothing" (history's own choices met the same no on that run,
+ * so against history it was 0), and a rejected Single Act read "As history chose". The score against history
+ * stays what it is; what a no took is said beside it, on the arm the key used before the vote: the same
+ * decision held passing (`forced`), the earlier decisions kept, history's choices after. Large where the
+ * model makes it large, small where it does not: no figure is added.
+ */
+export function refusalLine(run: EuropeRun, index: number): RefusalLine | null {
+  const decision = run.decisions[index]
+  if (decision === undefined) return null
+  const key = keyOf({ ...run, decisions: run.decisions.slice(0, index + 1) }, -5)
+  if (REFUSALS.has(key)) return REFUSALS.get(key) ?? null
+  const remember = (value: RefusalLine | null): RefusalLine | null => {
+    if (REFUSALS.size > 300) REFUSALS.delete(REFUSALS.keys().next().value!)
+    REFUSALS.set(key, value)
+    return value
+  }
+  const stop = stopById(decision.stop)
+  const view = viewBefore(run, index)
+  if (stop === undefined || view === null) return remember(null)
+  const before: EuropeRun = { ...run, decisions: run.decisions.slice(0, index) }
+  const yours = onHistory(before, decision)
+  const refused = refusedCards(yours, index).map(wordsOn(view, stop))
+  if (refused.length === 0) return remember(null)
+  const passed = onHistory(before, { ...decision, onRefusal: 'abandon', forced: true })
+  const points = scoreOf(passed) - scoreOf(yours)
+  const word = historyWord(points)
+  const a = played(yours)
+  const b = played(passed)
+  const from = stop.effective ?? stop.year
+  const gap = word === 'same' ? strongestGap(a, b, from, FUTURE_LAST, run.seed) : strongestGap(a, b, from, FUTURE_LAST, run.seed, word === 'better')
+  const lead = `${stop.year} · ${refused.map((c) => `“${c.label}”`).join(', ')} refused`
+  const clause = scoreClause(yours, passed)
+  const text =
+    gap !== null
+      ? `${capital(gapText(gap, { other: 'had it passed' }, a, b))}${clause === null ? '' : ` ${capital(clause.replace(/^long run, /, 'Long run without it, '))}.`}`
+      : clause === null
+        ? 'Had it passed, about the same: the model sees no change.'
+        : `${capital(clause.replace(/^long run, /, 'Long run without it, '))}.`
+  return remember({ stop, index, refused, lead, text, points, word, gap })
+}
+
+/** Every refusal on the run that cost or spared more than the cards' "a little", strongest first. */
+export function refusalsOf(run: EuropeRun): RefusalLine[] {
+  return run.decisions
+    .map((_, index) => refusalLine(run, index))
+    .filter((line): line is RefusalLine => line !== null && Math.abs(line.points) >= SCORE_WORD.little)
+    .sort((a, b) => Math.abs(b.points) - Math.abs(a.points))
+}
+
+/**
+ * What history's own choices lost on this run's votes (the score's yardstick is history's choices played on
+ * the run's draws): the reforms history signed that do not stand there. Said on the final screen, so that
+ * "0 points" for a euro lost to France's no reads as what it is (tester round 8).
+ */
+export function historyLosses(seed: string, start: 1950 | 1991): Array<{ readonly year: number; readonly cards: readonly ReformCard[] }> {
+  const run = historyRunCached(seed, start)
+  const out: Array<{ year: number; cards: ReformCard[] }> = []
+  run.decisions.forEach((decision, index) => {
+    const stop = stopById(decision.stop)
+    if (stop === undefined) return
+    const lost = refusedCards(run, index).filter((c) => c.history === true && c.failed !== true)
+    if (lost.length > 0) out.push({ year: stop.year, cards: lost })
+  })
+  return out
+}
+
+const HISTORY_RUNS = new Map<string, EuropeRun>()
+function historyRunCached(seed: string, start: 1950 | 1991): EuropeRun {
+  const key = `${seed}|${start}`
+  const hit = HISTORY_RUNS.get(key)
+  if (hit !== undefined) return hit
+  const run = continueWithHistory(start === 1950 ? { seed, decisions: [], start } : { seed, decisions: [] })
+  HISTORY_RUNS.set(key, run)
+  return run
+}
+
+// ---------------------------------------------------------------- a card's own upside and risk (QUESTIONS #69)
+
+/** How far ahead a key's upside and risk look: fifteen years from the card's effect (a decade and a half). */
+export const KEY_HORIZON = 15
+
+/** The members of the currency or founding economies at the table: those a key may name. */
+function economiesAtTable(view: StopView, card: ReformCard): Set<string> {
+  const ids = new Set<string>([...view.state.members, ...(card.refuseEntry ?? []), ...(Object.keys(card.admitAt ?? {}) as PolityId[])])
+  const out = new Set<string>()
+  for (const id of ids) {
+    const economy = POLITIES.find((p) => p.id === id)?.economy
+    if (economy !== null && economy !== undefined) out.add(economy)
+    const early = foundingEconomyOf(id as PolityId)
+    if (early !== null) out.add(early)
+  }
+  return out
+}
+
+const OWN = new Map<string, { readonly upside: Gap | null; readonly risk: Gap | null }>()
+
+/**
+ * A card's own upside and risk (tester round 8: in 1986 every key, "Propose nothing" included, carried the
+ * same Greece and Netherlands lines; Greece from 1950; "Pays: Belgium gains" beside "Risk: … in Belgium").
+ * Read on the card's own arm: the card alone, held passing, against signing nothing, history's choices
+ * after both; within `KEY_HORIZON` years of its effect; naming only countries at the table (or the ones the
+ * card names). One country is never both the upside and the risk: the stronger is said. None for "Propose
+ * nothing", and none for a card that changes nothing by itself.
+ */
+export function cardOwnOutlook(view: StopView, run: EuropeRun, cardId: string): { readonly upside: Gap | null; readonly risk: Gap | null } {
+  const none = { upside: null, risk: null }
+  const card = cardsOf(view.stop).find((c) => c.id === cardId)
+  if (card === undefined || card.kind === 'nothing' || inert(card)) return none
+  const key = `${keyOf(run, -6)}|${view.stop.id}|${cardId}`
+  const hit = OWN.get(key)
+  if (hit !== undefined) return hit
+  const a = played(onHistory(run, { stop: view.stop.id, cards: [cardId], onRefusal: 'abandon', forced: true }))
+  const b = played(onHistory(run, { stop: view.stop.id, cards: ['nothing'] }))
+  const from = card.effective ?? view.stop.effective ?? view.stop.year
+  const to = Math.min(LAST_YEAR, from + KEY_HORIZON)
+  const table = economiesAtTable(view, card)
+  const accept = (gap: Gap): boolean => gap.id === undefined || table.has(gap.id)
+  let upside = strongestGap(a, b, from, to, null, true, accept)
+  let risk = strongestGap(a, b, from, to, null, false, accept)
+  upside = upside !== null && upside.strength >= RISK_STRENGTH ? upside : null
+  risk = risk !== null && risk.strength >= RISK_STRENGTH ? risk : null
+  if (upside !== null && risk !== null && upside.who === risk.who) {
+    if (upside.strength >= risk.strength) risk = null
+    else upside = null
+  }
+  const value = { upside, risk }
+  if (OWN.size > 600) OWN.delete(OWN.keys().next().value!)
+  OWN.set(key, value)
+  return value
 }
