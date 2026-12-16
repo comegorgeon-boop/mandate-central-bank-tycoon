@@ -2521,6 +2521,27 @@ Still to do: the press, cut-off texts, and the empty desktop panel on hard (QUES
 
 One arithmetic, from the key to the final screen: each choice against history's choice at its stop, history's choices after. The line after the vote is the final row's figure; the years' lines carry its sign. Easy says better or worse; medium shows the stakes and the risks, never the verdict (medium verdict lines: 75–80 % → 0 %); hard shows neither. Forks read the figure the answers move (one figure under every answer: 15 % → 0 % on random roads). The roads without a euro, the smaller core, the 1986 enlargement and the refused votes get their own words (contradicting texts: 2 % → 0 %). "In history" is now named "history's choices, in the model", and the record is printed only where the repo holds it. No coefficient moved.
 
+## 92. Tester round 8, on bffe5781 (2026-12-09 to 12-16): one step up from the designer and the strategist, still far from 9
+
+Four new testers, TESTERS.md verbatim. **Interface 6 / 7 / 6 / 6; able to act 5 / 5 / 4 / 6** (novice, designer, student, strategist). Round 7 gave 6/6/6/6 and 5/5/4/4. Reports: `scratchpad/testers/r8/<profile>/REPORT.md`. The weekly limit stopped the round from 9 to 15 Dec.
+
+**Their words:**
+- Designer: "The verdict and the play disagree. The end said I did well (+5,162), but during play I did not feel it." Also: "Energy 'not scored' but scored."
+- Student: "in one meeting the same idea appears in four or five places with four or five different numbers. By meeting 5 I no longer trusted any of them… I spent more effort auditing the game than playing it."
+- Strategist: "The 'doing nothing' comparison and the 'now that their lags have run' panel are the best things in the game… But in the Fed game unemployment never moved: 5.3 → 5.0 across 24 meetings while every forecast said it was coming down. In Europe the odds shown did not match what happened, and one 1957 choice is two thirds of my score."
+- Novice: 6/5 (report in its folder).
+
+**The roots, named by three or four:**
+- the player's effect drowned in noise (core inflation swinging a point per meeting; "Your policy: 0.1 pt" frozen through 100 bp, QE and LTRO);
+- one figure with several values across screens (markets priced, neutral rate, sustainable unemployment, end inflation);
+- energy "not yours, not scored" while trust, pressure and the Council read headline;
+- markets pricing hikes whatever the player does, and the same three press answers;
+- Build Europe: the record crediting refused cards, "Another answer to the no" without a no, the same upside/risk lines on every card, odds that do not match outcomes.
+
+**Best moments:** the result screen and "The moments that mattered"; "with you / doing nothing"; the 1957 Britain choice closing doors decades later; the ECB 2010–12 newswire and "What prevailed"; the closing lines on Mundell and Rodrik.
+
+**Fixed on the spot:** "Do it + close discount window" (e81a040); the result hero's thousands separator and the anchor line's space (9ad400c). Fix waves: Build Europe #69 (JOURNAL 93), mandate #68 (JOURNAL 94).
+
 ## 93. Build Europe after tester round 8 (QUESTIONS #69)
 
 The score now follows what stood. Two decisions are the same road when they leave the same votes, laws and opt-outs, so "Another answer to the no" without a no is gone. A refused card is named refused, and "left out" is used only for history's cards that were on the table.
