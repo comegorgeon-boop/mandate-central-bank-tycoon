@@ -65,9 +65,14 @@ export interface PressAnswer {
   readonly pledge?: Pledge | null
 }
 
-/** Whether words back or fight a rate move, as the engine charges them. */
+/**
+ * Whether words back or fight a rate move, as the engine charges them
+ * (`detectContradictions`: a tone against a move of more than 10 bp). A hold
+ * is contradicted by nothing (QUESTIONS #68): "Backs your decision" sat under
+ * both the hawkish and the dovish answer after a hold (tester round 8).
+ */
 export function stanceOf(tone: CommunicationChoice['tone'], move: number): Exclude<PressStance, 'pledge'> {
-  if (tone === 'neutral') return 'none'
+  if (tone === 'neutral' || Math.abs(move) <= 10) return 'none'
   if ((tone === 'dovish' && move > 0) || (tone === 'hawkish' && move < 0)) return 'fights'
   return 'backs'
 }
@@ -81,7 +86,8 @@ const STAKE_LINE: Readonly<Record<Exclude<PressStance, 'pledge'>, string>> = {
 /** A surprise answer: its words, and what they do next to this move. */
 function spoken(id: PressAnswer['id'], say: string, communication: CommunicationChoice, move: number): PressAnswer {
   const stance = stanceOf(communication.tone, move)
-  return { id, label: say, say, stake: { stance, line: STAKE_LINE[stance] }, communication }
+  const line = stance === 'none' && communication.tone !== 'neutral' ? 'Moves expectations. A hold contradicts no words.' : STAKE_LINE[stance]
+  return { id, label: say, say, stake: { stance, line }, communication }
 }
 
 export interface PressQuestion {
@@ -112,26 +118,51 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
   if (Math.abs(surprise) < NEWSWORTHY) return null
   const gap = `${Math.abs(Math.round(surprise))} basis points`
 
+  // Asked of the move actually made, and of the economy it was made in
+  // (QUESTIONS #68): "Is this the start of more?" after a cut that was only
+  // shallower than priced; "Have you gone soft on inflation?" at core 0.3 %.
+  const core = session.observation.indicators.core_inflation?.value ?? null
+  const target = inflationTargetFor(session.state.config)
+  const deflation = core !== null && core < target - 1
+  const ecb = session.state.config.institution === 'ecb'
+  const hawk = (words: string) => spoken('more', words, say('hawkish', 'inflation', 'weak_bias'), move)
+  const neutral = spoken('meeting', 'We decide meeting by meeting.', say('neutral', 'data_dependence', 'none'), move)
+  // Price-first at the ECB: its mandate does not let jobs weigh "as much as prices".
+  const dove = (words: string) => spoken('enough', words, say('dovish', ecb ? 'growth' : 'employment', 'weak_bias'), move)
+
   if (surprise > 0) {
+    const question =
+      move > 0
+        ? `You went ${gap} further than the market expected. Is this the start of more?`
+        : move === 0
+          ? `The market expected a cut of ${Math.abs(Math.round(priced))} basis points and you held. Is easing over?`
+          : `The market expected a cut ${gap} deeper. Is easing nearly over?`
     return {
       surprise,
       note: FIGHT,
-      question: `You went ${gap} further than the market expected. Is this the start of more?`,
-      answers: [
-        spoken('more', 'There is more to come.', say('hawkish', 'inflation', 'weak_bias'), move),
-        spoken('meeting', 'We decide meeting by meeting.', say('neutral', 'data_dependence', 'none'), move),
-        spoken('enough', 'This should be enough for now.', say('dovish', 'growth', 'weak_bias'), move),
-      ],
+      question,
+      answers: move > 0
+        ? [hawk('There is more to come.'), neutral, dove('This should be enough for now.')]
+        : [hawk('Easing is over for now.'), neutral, dove('We will ease further if the economy needs it.')],
     }
   }
+  const question = deflation
+    ? `Inflation without energy is ${core.toFixed(1)} %. The market expected ${gap} more from you: are you doing enough against deflation?`
+    : move < 0
+      ? `You cut ${gap} more than the market expected. Have you gone soft on inflation?`
+      : `The market expected ${gap} more from you. Have you gone soft on inflation?`
   return {
     surprise,
     note: FIGHT,
-    question: `The market expected ${gap} more from you. Have you gone soft on inflation?`,
+    question,
     answers: [
-      spoken('more', 'We will tighten if inflation does not turn.', say('hawkish', 'inflation', 'weak_bias'), move),
-      spoken('meeting', 'We decide meeting by meeting.', say('neutral', 'data_dependence', 'none'), move),
-      spoken('enough', 'Jobs matter as much as prices right now.', say('dovish', 'employment', 'weak_bias'), move),
+      hawk(deflation ? 'Prices will turn; we will not overreact.' : 'We will tighten if inflation does not turn.'),
+      neutral,
+      dove(deflation
+        ? 'We will do what it takes to bring inflation back up.'
+        : ecb
+          ? 'Price stability is not at risk; this supports the recovery.'
+          : 'Jobs matter as much as prices right now.'),
     ],
   }
 }

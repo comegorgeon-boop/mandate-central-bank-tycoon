@@ -410,6 +410,12 @@ export function MeetingScreen({
             frames={session.interval}
             onDone={() => setPlayingInterval(false)}
             before={session.previousObservation}
+            dateLabel={dated}
+            tools={
+              lastDecision === undefined || session.previousState == null
+                ? []
+                : [...new Set(lastDecision.package.actions.flatMap((action) => toolMoveWords({ state: session.previousState! }, action) ?? []))]
+            }
             move={
               lastDecision === undefined
                 ? null

@@ -2,6 +2,18 @@ import type { RunSession } from '../../simulation/index.ts'
 import { LineChart } from '../../components/LineChart.tsx'
 import type { TheStandard } from './theStandard.ts'
 
+/**
+ * "tighter at 12 meetings and easier at 3"; "easier at 19 meetings, never
+ * tighter" (QUESTIONS #68: "never tighter and easier at 19 meetings" read as
+ * one garbled clause, tester round 8).
+ */
+function sideWords(tighter: number, easier: number): string {
+  if (tighter === 0 && easier === 0) return 'never tighter, never easier'
+  if (tighter === 0) return `${meetingsWord('easier', easier)}, never tighter`
+  if (easier === 0) return `${meetingsWord('tighter', tighter)}, never easier`
+  return `${meetingsWord('tighter', tighter)} and ${meetingsWord('easier', easier)}`
+}
+
 /** "tighter at 12 meetings", "tighter at 1 meeting", "never tighter". */
 function meetingsWord(word: string, count: number): string {
   if (count === 0) return `never ${word}`
@@ -80,8 +92,7 @@ export function TheStandardPanel({
             served" under a header of 19 read as an error. */}
         Meeting for meeting, your rate sat an average of{' '}
         {meanGap.toFixed(2)} points from the one that actually
-        prevailed — {meetingsWord('tighter', standard.tighter)} and{' '}
-        {meetingsWord('easier', standard.easier)}.
+        prevailed — {sideWords(standard.tighter, standard.easier)}.
       </p>
 
       <div className="mt-4 overflow-x-auto">
@@ -129,7 +140,10 @@ export function TheStandardPanel({
             </tr>
             <tr className="border-b border-edge">
               <th scope="row" className="py-2 pr-2 font-medium text-ink">
-                Inflation without energy at the end
+                {/* The true economy, not the print (QUESTIONS #68): "worst
+                    10.2" beside a 10.3 % the desk had printed read as two
+                    values for one figure (tester round 8). */}
+                Inflation without energy at the end, true figure
               </th>
               <td className="py-2 pr-2 text-right tabular-nums text-ink">
                 {yours.finalInflation.toFixed(1)} %
@@ -140,7 +154,7 @@ export function TheStandardPanel({
             </tr>
             <tr className="border-b border-edge">
               <th scope="row" className="py-2 pr-2 font-medium text-ink">
-                Worst unemployment
+                Worst unemployment, true figure
               </th>
               <td className="py-2 pr-2 text-right tabular-nums text-ink">
                 {yours.peakUnemployment.toFixed(1)} %

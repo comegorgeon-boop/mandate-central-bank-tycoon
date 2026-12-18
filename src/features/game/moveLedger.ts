@@ -56,7 +56,7 @@ export function toolName(instrument: InstrumentId): string | null {
  * "less bond buying" when it cuts it; null when it leaves the tool where it
  * stands (round 8: "Do it + discount window" closed the window).
  */
-export function toolMoveWords(before: RunSession, action: PolicyAction): string | null {
+export function toolMoveWords(before: Pick<RunSession, 'state'>, action: PolicyAction): string | null {
   const name = TOOLS[action.instrument]
   if (name === undefined) return null
   if (action.instrument === 'forward_guidance') return action.magnitude !== 0 ? name : null
@@ -184,7 +184,7 @@ function rateOf(pkg: PolicyPackage): number {
   return pkg.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0
 }
 
-function standing(session: RunSession, instrument: InstrumentId): number {
+function standing(session: Pick<RunSession, 'state'>, instrument: InstrumentId): number {
   const stance = session.state.stance
   switch (instrument) {
     case 'discount_window':

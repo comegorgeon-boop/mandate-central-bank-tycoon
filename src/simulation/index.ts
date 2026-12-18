@@ -217,6 +217,7 @@ export {
   measurementRegime,
   rateInstrumentLabel,
   sustainableRateFor,
+  mandateSummaryFor,
   meetingLabel,
   thresholdsFor,
   scenarioOf,

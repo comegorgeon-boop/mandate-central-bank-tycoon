@@ -61,7 +61,7 @@ describe('the press conference: each answer shows its price', () => {
     expect(stanceOf('dovish', 50)).toBe('fights')
     expect(stanceOf('hawkish', -50)).toBe('fights')
     expect(stanceOf('hawkish', 50)).toBe('backs')
-    expect(stanceOf('hawkish', 0)).toBe('backs')
+    expect(stanceOf('hawkish', 0)).toBe('none') // a hold contradicts no words (#68)
     expect(stanceOf('neutral', 50)).toBe('none')
   })
 

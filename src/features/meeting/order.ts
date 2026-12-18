@@ -84,6 +84,33 @@ export interface MeetingOrder {
 const MATERIAL = 0.5
 
 /**
+ * Where a print sits against its zone, judged as the gauge's chip judges it
+ * (`verdictOf`): on the figure as printed, one decimal, the edges inclusive.
+ * +1 above the zone, −1 below, 0 inside (QUESTIONS #68). The order read the
+ * unrounded miss against 0.5 and the chip the printed figure against the
+ * printed zone, so 2.54 % read "Bring inflation back down." over a chip
+ * saying "on target" (tester round 8).
+ */
+export function zoneSide(value: number, objective: number, tolerance = MATERIAL): -1 | 0 | 1 {
+  const printed = (x: number) => Math.round(x * 10) / 10
+  const v = printed(value)
+  if (v > printed(objective + tolerance)) return 1
+  if (v < printed(objective - tolerance)) return -1
+  return 0
+}
+
+/**
+ * How far inside its zone a price order still stands once it was given
+ * (QUESTIONS #68): the order's hysteresis. A print flickering about the
+ * zone's edge — 2.6, 2.4, 2.6 — flipped the order at every meeting between
+ * "Bring inflation back down." and something else (tester round 8: "the
+ * order line flips almost every meeting"). The order now leaves a price
+ * objective only once the print is back inside by more than this, or has
+ * been inside for two prints running.
+ */
+const STICKY = 0.3
+
+/**
  * Easy's order: the tutor's instruction, exactly (BRIEF, PHASE 2bis, point
  * 3 — "un conseiller me dit absolument tout ce qu'il faut faire"). The
  * command is the move; the detail says what it buys, in meetings.
@@ -117,6 +144,15 @@ export function readOrder(session: RunSession): MeetingOrder {
   const priceMiss = latent.inflationCore - target
   const absPrice = Math.abs(priceMiss)
   const absJobs = Math.abs(jobsGap)
+  // Where the chips stand (QUESTIONS #68): the order never commands against
+  // what the gauge's own word says.
+  const priceSide = zoneSide(latent.inflationCore, target)
+  const jobsSide = zoneSide(latent.unemployment, latent.naturalUnemployment)
+  // The order's hysteresis: last meeting's print, on the same side, keeps a
+  // price order standing a little inside the zone (`STICKY`).
+  const before = session.previousObservation === null ? null : publishedView(state, session.previousObservation)
+  const priceSideBefore = before === null ? 0 : zoneSide(before.inflationCore, target)
+  const sticky = priceSide === 0 && priceSideBefore !== 0 && Math.sign(priceMiss) === priceSideBefore && absPrice > STICKY
 
   // Which objective is further out, in its own units. Unemployment is scaled
   // because a point of unemployment gap and a point of inflation miss are not
@@ -150,8 +186,17 @@ export function readOrder(session: RunSession): MeetingOrder {
   const ecb = config.institution === 'ecb'
 
   /* ── Inflation is the problem ─────────────────────────────────────────── */
-  if ((priceUrgency >= jobsUrgency || ecb) && absPrice > MATERIAL) {
+  if ((priceUrgency >= jobsUrgency || ecb || sticky) && (priceSide !== 0 || sticky)) {
     const rising = priceMiss > 0
+    // Inside the zone the chip reads "on target": the order keeps its
+    // direction without saying the figure is off it.
+    if (sticky) {
+      return {
+        command: rising ? 'Keep inflation coming down.' : 'Keep inflation coming up.',
+        detail: `Without energy, ${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective: back inside its zone, not yet on it.`,
+        severity: 'calm',
+      }
+    }
     const command = rising
       ? 'Bring inflation back down.'
       : 'Get inflation back up to target.'
@@ -188,7 +233,7 @@ export function readOrder(session: RunSession): MeetingOrder {
   const slackNow = jobsGap > 0
   const stillThere = Math.abs(jobsAhead) > MATERIAL && jobsAhead > 0 === slackNow
   const easingIntoInflation = slackNow && priceAhead > MATERIAL
-  if (jobsSeen && absJobs > MATERIAL && stillThere && !easingIntoInflation) {
+  if (jobsSeen && jobsSide !== 0 && stillThere && !easingIntoInflation) {
     const slack = slackNow
     return {
       command: slack
@@ -210,16 +255,24 @@ export function readOrder(session: RunSession): MeetingOrder {
   const jobsAheadUrgency = jobsSeen ? Math.abs(jobsAhead) * 0.8 : 0
   if (priceAheadUrgency > MATERIAL && (priceAheadUrgency >= jobsAheadUrgency || ecb)) {
     const rising = priceAhead > 0
+    // Today's print inside its zone reads "on target" on the chip: the order
+    // says where a hold is taking it, not that it is off target now.
+    const offNow = priceSide !== 0 && priceSide === (rising ? 1 : -1)
     return {
-      command: rising ? 'Bring inflation back down.' : 'Get inflation back up to target.',
+      command: offNow
+        ? rising ? 'Bring inflation back down.' : 'Get inflation back up to target.'
+        : rising ? 'Keep inflation from rising.' : 'Keep inflation from falling.',
       detail: `Without energy, ${absPrice.toFixed(1)} points ${priceMiss > 0 ? 'above' : 'below'} the ${target.toFixed(1)} % objective; ${priceAheadUrgency.toFixed(1)} ${rising ? 'above' : 'below'} in half a year if you hold.`,
       severity: 'watch',
     }
   }
   if (jobsAheadUrgency > MATERIAL && !(jobsAhead > 0 && priceAhead > MATERIAL)) {
     const slack = jobsAhead > 0
+    const offNow = jobsSide !== 0 && jobsSide === (slack ? 1 : -1)
     return {
-      command: slack ? 'Put people back to work.' : 'Take the heat out of the labour market.',
+      command: offNow
+        ? slack ? 'Put people back to work.' : 'Take the heat out of the labour market.'
+        : slack ? 'Keep unemployment from rising.' : 'Keep the labour market from overheating.',
       detail: `${absJobs.toFixed(1)} points ${jobsGap > 0 ? 'above' : 'below'} the sustainable rate; ${Math.abs(jobsAhead).toFixed(1)} ${slack ? 'above' : 'below'} in half a year if you hold.`,
       severity: 'watch',
     }

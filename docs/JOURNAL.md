@@ -2554,6 +2554,14 @@ One engine rule: laws stand when only the treaty falls (cohesion funds stand aft
 
 Texts now follow the state: euro words, gauges after a second vote, support words by segment, every refuser named, the empty chair, NATO. Facts fixed: the ERM crisis in 1992, one worker in five on the land. Not done: the sovereignty bar and majority voting, Britain's vote at Rome, choosing the concession. No coefficient moved.
 
+## 94. Mandate after tester round 8 (QUESTIONS #68)
+
+The print stopped drowning the player. Measurement error on a twelve-month rate is now drawn over its window, as real overlapping rates are, so hard-mode core moves 0.3–0.4 a meeting rather than 0.6. Same standard deviation, no coefficient moved. Every screen reads the rate two years out. A surprise reaches the market path the day it is announced (Kuttner 2001). The order line judges the printed figure, as the chips do, and has hysteresis.
+
+2010–12 is back on its history: inflation RMSE 3.8 → 1.5, 12/12 full terms. Drawn shocks no longer stack on the scripted ones, the natural rate stays at the period's 9 %, the Bund opens at 3.26 %, and the target reads "below, but close to, 2 %". Stark's resignation is stated as the fact, with no quote.
+
+On the desk: the commit key and the interval name the tools moved; ballots, dissents and press questions follow the move made; trust names its cause. Not done: the hearing, the newswire modal, the dial's keyboard access, several result-page figures (QUESTIONS #68).
+
 ## 95. Build Europe, round 8 follow-up (QUESTIONS #69, follow-up)
 
 The score is rounded once: a decision prints the same whole figure on its effect screen, its era recap and the final row; the total is the exact total rounded once; a "Rounding" row closes the gap (1957's +68 had become +67). Maastricht reads "agreed December 1991, signed February 1992" on the setup and at the stop.

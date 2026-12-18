@@ -9,7 +9,7 @@ import {
   type PolicyPackage,
   type RunSession,
 } from '../../../simulation/index.ts'
-import { fmt, type State } from '../../../components/instrument/parts.tsx'
+import { shown as printed, type State } from '../../../components/instrument/parts.tsx'
 
 /**
  * What the cockpit reads off the session, as pure functions. Published
@@ -163,7 +163,8 @@ export function holdShiftLine(session: RunSession): string | null {
   const shown = (value: number, published: number | undefined, latent: number) => value + (published === undefined ? 0 : published - latent)
   const before = shown(shift.before, session.previousObservation?.indicators.core_inflation?.value ?? undefined, shift.startBefore)
   const now = shown(shift.now, session.observation.indicators.core_inflation?.value ?? undefined, shift.startNow)
-  const total = Number(fmt(now)) - Number(fmt(before))
+  // `shown`, not Number(fmt()): fmt prints a typographic minus (#66's NaN).
+  const total = printed(now) - printed(before)
   if (Math.abs(total) < 0.25) return null
   const news = total - shift.move
   const event = session.majorEvent?.title ?? session.minorEvents[0]?.title ?? null
@@ -171,8 +172,13 @@ export function holdShiftLine(session: RunSession): string | null {
   // and the phone default screen has a budget of 13 (QUESTIONS #66).
   const moved = Math.abs(shift.move) >= 0.05
   // The decision carries it: say so, and nothing else.
-  if (moved && Math.abs(shift.move) >= Math.abs(news)) return `If you hold: ${total > 0 ? 'up' : 'down'} since last meeting, mostly your last move`
-  const cause = event !== null ? event.charAt(0).toLowerCase() + event.slice(1) : (news > 0 ? 'the economy ran hotter than expected' : 'the economy ran cooler than expected')
+  // Named as the forecast it is (QUESTIONS #68): "If you hold: down since
+  // last meeting, the economy ran cooler" over an inflation print that had
+  // risen read as a claim about today's figure (tester round 8), and "ran
+  // cooler" was a guess the engine had not made.
+  const where = `Two-year forecast if you hold: ${total > 0 ? 'higher' : 'lower'} than last meeting's`
+  if (moved && Math.abs(shift.move) >= Math.abs(news)) return `${where}, mostly your last move`
+  const cause = event !== null ? event.charAt(0).toLowerCase() + event.slice(1) : 'the news since'
   const yours = !moved ? '' : Math.sign(shift.move) === Math.sign(total) ? ', and your last move' : ', against your last move'
-  return `If you hold: ${total > 0 ? 'up' : 'down'} since last meeting, ${cause}${yours}`
+  return `${where}: ${cause}${yours}`
 }

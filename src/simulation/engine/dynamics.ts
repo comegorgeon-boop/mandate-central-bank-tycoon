@@ -125,6 +125,12 @@ export interface SubstepContext {
   readonly inheritedMiss: number
   readonly mandateElapsed: number
   /**
+   * The sustainable unemployment rate the natural rate returns to, where a
+   * historical scenario sets its own (QUESTIONS #68). Absent in an invented
+   * economy, which returns to the institution's.
+   */
+  readonly naturalRateBase?: number
+  /**
    * The rate the chair's grip is measured from (`gripExtra`): null in an
    * invented economy, where it is the economy's own neutral rate; history's
    * rate at this meeting in a historical scenario, so a chair who sets
@@ -196,8 +202,13 @@ export function advanceSubstep(
     SUPPLY_SIDE.potentialAdjustment * (potentialTarget - latent.potentialGrowth) * dt
 
   // Hysteresis: a long, deep recession raises the natural rate of unemployment.
+  // A historical scenario's own structural rate, not the invented ECB's 6.6 %
+  // (QUESTIONS #68): 2010–12 opens at a sourced judgement of 9.0, and pulled
+  // toward 6.6 the natural rate fell to 7.8 by 2012, so the desk called the
+  // area's 11 % "a bit high" against "sustainable 9.0" at the opening and its
+  // 7.2 % "too low" later — the same economy under two yardsticks.
   const naturalTarget =
-    inst.initial.naturalUnemployment +
+    (ctx.naturalRateBase ?? inst.initial.naturalUnemployment) +
     SUPPLY_SIDE.hysteresis * Math.max(0, -latent.outputGap)
   next.naturalUnemployment =
     latent.naturalUnemployment +

@@ -113,8 +113,11 @@ function noteFor(id: SeriesId, change: number, priced: number | null): string {
     case 'credibility_index':
       if (change <= -0.5) {
         return (
-          'Your word lost value today: a published promise was broken or walked ' +
-          'back, and every future statement will be discounted for it.'
+          // No cause claimed (QUESTIONS #68): the line blamed "a published
+          // promise was broken" on meetings where none was made (tester round
+          // 8). Credibility also falls on a surprise, a split vote, mixed signals.
+          'Your word lost some value today: future statements will be ' +
+          'discounted for it.'
         )
       }
       if (change >= 0.5) {
