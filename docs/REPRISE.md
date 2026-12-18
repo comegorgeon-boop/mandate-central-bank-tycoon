@@ -25,7 +25,7 @@ The plan, in order (JOURNAL 79 for what is done):
 5. **Tester rounds** by `docs/TESTERS.md` (four fresh profiles, marks defined in advance, exact words in JOURNAL) until every tester gives 9/10 on the interface AND on agency. Run the first after 2 and 3.
 6. **Friday's page** (thirty seconds): what changed, the variants to compare, the decisions waiting.
 
-- **Live: 53104fa7** (main 0d16fe6; before: bffe5781, main e8fac72): tester round 7's fix wave and the on-the-spot fixes (JOURNAL 89).
+- **Live: edcba9b1** (main a2444d3; before: 53104fa7, bffe5781): tester round 7's fix wave and the on-the-spot fixes (JOURNAL 89).
   - What it holds:
     - the mandate model, #66 (JOURNAL 90): the anchor answers the player; the forecast is the expected path and says what moved it; one measure everywhere; promises judged once;
     - Build Europe, #67 (JOURNAL 91): one arithmetic from the key to the final screen; stakes, not verdicts, on medium; forks that differ; texts for the Europe built.
@@ -34,8 +34,10 @@ The plan, in order (JOURNAL 79 for what is done):
   - **Now: tester round 8** with four new testers (two at a time), reports in `scratchpad/testers/r8/`. Subagents cannot write REPORT.md: save their final message by hand.
   - **Round 8 done (JOURNAL 92): interface 6/7/6/6, able to act 5/5/4/6.** The weekly limit stopped all work 9–15 Dec.
   - **Deployed 53104fa7 (main 0d16fe6, 16 Dec):** Build Europe after round 8 (#69, JOURNAL 93) and the on-the-spot fixes. Finish line green (1671 tests, words max 63, figures in cap, contrast 1737 lines 0 FAIL, campaign clean); offline clean against the site.
-  - **Running: the mandate wave #68 (JOURNAL 94)** in a worktree, with the strategist's points forwarded. Then merge, finish line, deploy, round 9.
-  - **Europe follow-ups from the strategist, not in #69:** +68/+7 on screen become +67/+6 on the final screen; setup says Maastricht 1991, the stop 1992; fiscal union and reinsurance offered again after passing; no "carry on" for Build Europe on home; #69's own leftovers (sovereignty weight for majority voting, Britain's 1957 vote, refusal line's Baltic states, France's late-1980s boom).
+  - **Deployed edcba9b1 (main a2444d3, 18 Dec):** the mandate after round 8 (#68, JOURNAL 94: measurement noise averaged over the twelve-month window, markets answer a surprise, press follows the move, committee words match the ballots, 2010–12 near history) and Build Europe's follow-ups (#69 follow-up, JOURNAL 95). Finish line green: 1693 tests, words max 55, figures in cap, contrast 1739 lines 0 FAIL, campaign clean, orderOnly 40/40 easy; offline clean against the site.
+  - **#68 leftovers:** the hearing; the newswire over shock choices; identical crisis bars; promises in the move's direction; "Markets more nervous" after every meeting; scales for nerves and pressure; the title dial's keyboard; result page headline vs core, the after-term year, the empty policy-rate chart; "8.8 → 8.7 worse"; "held" beside closer/further; the interval date on reload. The 9 % natural rate is on for 2010–12 only (Volcker's depression otherwise).
+  - **#69 leftovers:** sovereignty weight for majority voting; Britain's 1957 vote; France's late-1980s boom.
+  - **Now: tester round 9** on edcba9b1, four new testers, two at a time, reports in `scratchpad/testers/r9/`.
   - **Friday's page:** https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449; file `scratchpad/friday/index.html`). Republish after each deploy or round.
   - **Open for the player:** listed on Friday's page.
     - the theme;
