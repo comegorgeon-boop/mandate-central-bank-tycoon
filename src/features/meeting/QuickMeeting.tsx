@@ -813,7 +813,7 @@ export function QuickMeeting({
           {!touched && !has('desk') && <p className="in-caption text-on-deck-soft">Turn the knob, or press − and +.</p>}
 
           {fork !== null ? (
-            <ForkKeys fork={fork} choice={forkChoice} onChoose={(id) => setForkChoice((now) => (now === id ? null : id))} />
+            <ForkKeys fork={fork} choice={forkChoice} standing={standingTools(session)} onChoose={(id) => setForkChoice((now) => (now === id ? null : id))} />
           ) : (
             offers.length > 0 && (
               <OfferKeys offers={offers} isArmed={isArmed} onToggle={(offer) => setKeyed((now) => ({ ...now, [offer.id]: !isArmed(offer) }))} />
@@ -884,7 +884,10 @@ export function QuickMeeting({
                 </FoldedPanel>
                 <FoldedPanel
                   id="your-call"
-                  title="Your call"
+                  // "Your forecast", not "Your call" (QUESTIONS #70): beside a
+                  // crisis's "Your call: …" fork, "Your call · none standing"
+                  // read as no tool standing while lending ran (tester round 9).
+                  title="Your forecast"
                   // The dated promise from a press conference is a standing
                   // commitment too (round-2 tester: "none standing" while one
                   // was open).
@@ -1380,7 +1383,10 @@ function ForkKeys({
   fork,
   choice,
   onChoose,
+  standing = 0,
 }: {
+  /** Tools still on from earlier meetings (QUESTIONS #70). */
+  readonly standing?: number
   readonly fork: DecisiveFork
   readonly choice: ForkOptionId | null
   readonly onChoose: (id: ForkOptionId) => void
@@ -1392,7 +1398,7 @@ function ForkKeys({
   return (
     <div className="ck-fork" role="radiogroup" aria-label={`Your answer to: ${fork.event}`} data-fork-keys="">
       <span className="ck-fork-title">
-        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{choice === null ? ' None chosen yet: tools stay as they are.' : ''}
+        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{choice === null ? (standing > 0 ? ' None chosen yet: the tools on from before stay on.' : ' None chosen yet: tools stay as they are.') : ''}
       </span>
       {fork.options.map((option) => (
         <button

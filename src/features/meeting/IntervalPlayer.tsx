@@ -306,7 +306,8 @@ export function IntervalPlayer({
                   the same collapse "in February and again in May"). */}
               <span>
                 {dispatch.aftermath
-                  ? `Still landing: ${dispatch.title}${dispatch.firedAtYears === null ? '' : ` (${calendarLabel(dispatch.firedAtYears)})`}`
+                  ? // No fictional "(February, year 1)" in a dated mandate (QUESTIONS #70).
+                    `Still landing: ${dispatch.title}${dispatch.firedAtYears === null ? '' : dateLabel !== null ? ' (an earlier event)' : ` (${calendarLabel(dispatch.firedAtYears)})`}`
                   : dispatch.title}
               </span>
             </p>

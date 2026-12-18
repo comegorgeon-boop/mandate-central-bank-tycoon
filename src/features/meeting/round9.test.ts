@@ -4,6 +4,13 @@ import { tutorOrder } from './order.ts'
 import { FORECAST_DRIFT, forecastDrift } from '../../simulation/index.ts'
 import { projectionOf, ratePackage } from './cockpit/readings.ts'
 import { policyVerdict, toward, type CounterfactualLine } from './counterfactualLine.ts'
+import { endingGauges, orientation, politicalDemand, rateInstrumentLabel, type EndingGauge } from '../../simulation/index.ts'
+import { endingWord, movedWord, strainCause } from './QuickMeeting.tsx'
+import { marketDayWords } from '../policy/marketMoves.ts'
+import { verdictWords } from '../policy/verdictWords.ts'
+import { shockHow } from '../result/againstNothing.ts'
+import { pressQuestion } from './pressConference.ts'
+import { pricedMoveBp } from './surprise.ts'
 
 /** The interface contradictions of tester round 9 (QUESTIONS #70), one test each. */
 
@@ -89,5 +96,125 @@ describe('"Your policy" judged against the objective (QUESTIONS #70, item 3)', (
   it('says nothing about the objective when the line carries none', () => {
     const l: CounterfactualLine = { ...line(2, 0.5, 4, 4), judged: undefined }
     expect(policyVerdict(l, l.figure)).toBeNull()
+  })
+})
+
+// ---- Items 4 to 9 (QUESTIONS #70) ----------------------------------------
+
+const medium = (institution: 'fed' | 'ecb', seed: string): RunSession => startRun(createRunConfig({ institution, difficulty: 'medium', seed, simulationVersion: SIMULATION_VERSION }))
+
+describe('every ending on the desk, the reserves that move (QUESTIONS #70, item 4)', () => {
+  it('gives every end condition a gauge, most pressing first, closeness inside 0..1.2', () => {
+    for (const institution of ['fed', 'ecb'] as const) {
+      const session = medium(institution, 'R9-GAUGES')
+      const gauges = endingGauges(session.state, session.outcome)
+      expect(gauges.length).toBeGreaterThanOrEqual(5)
+      expect(gauges.some((g) => g.id === 'dismissed')).toBe(true)
+      expect(gauges.some((g) => g.id === 'fragmentation_crisis')).toBe(institution === 'ecb')
+      for (let i = 1; i < gauges.length; i += 1) {
+        const rank = (g: EndingGauge) => (g.state === 'failing' ? 2 : g.state === 'watch' ? 1 : 0) + g.closeness / 10
+        expect(rank(gauges[i - 1]!)).toBeGreaterThanOrEqual(rank(gauges[i]!) - 1e-9)
+      }
+      for (const g of gauges) {
+        expect(g.closeness).toBeGreaterThanOrEqual(0)
+        expect(g.closeness).toBeLessThanOrEqual(1.2)
+        expect(endingWord(g)).not.toBe('')
+      }
+    }
+  })
+
+  it('says when a reserve moved, and says nothing under two points', () => {
+    expect(movedWord(60, 63)).toBe(', falling')
+    expect(movedWord(66, 63)).toBe(', rising')
+    expect(movedWord(64, 63)).toBe('')
+    expect(movedWord(64, null)).toBe('')
+  })
+
+  it('names no strain cause before a vote has been taken', () => {
+    expect(strainCause(medium('fed', 'R9-STRAIN'))).toBe('')
+  })
+})
+
+describe('one market figure, one value (QUESTIONS #70, item 5)', () => {
+  it('says why the priced rate fell on a rise', () => {
+    expect(marketDayWords(-0.2, 1)).toMatch(/smaller rise than priced/)
+    expect(marketDayWords(0.2, 1)).toMatch(/bigger rise than priced/)
+    expect(marketDayWords(0, 1)).toBe('on the day')
+  })
+})
+
+describe('the round-9 bugs (QUESTIONS #70, item 6)', () => {
+  it('a trend at the first meetings carries no repeated opening value', () => {
+    const session = medium('fed', 'R9-TREND')
+    const trend = session.observation.indicators.core_inflation?.trend ?? []
+    const drawn = trend.filter((v) => v !== null)
+    expect(drawn.length).toBeLessThanOrEqual(2)
+  })
+
+  it('reads a meeting as printed: an unchanged print is no change', () => {
+    const session = medium('fed', 'R9-VERDICT')
+    const before = session.observation
+    const core = before.indicators.core_inflation!
+    const after = { ...before, indicators: { ...before.indicators, core_inflation: { ...core, value: (core.value ?? 0) + 0.04 } } }
+    expect(verdictWords(before, after, session.state.config)).not.toMatch(/inflation (closer|further)/)
+  })
+
+  it('a request for cuts is named one, and the ECB\'s is not addressed by "the administration"', () => {
+    for (const institution of ['fed', 'ecb'] as const) {
+      const session = medium(institution, 'R9-DEMAND')
+      const state = {
+        ...session.state,
+        latent: {
+          ...session.state.latent,
+          politicalPressure: 60,
+          unemployment: session.state.latent.naturalUnemployment + 2,
+          policyRate: session.state.latent.inflationHeadline + 3,
+          debtPressure: 0,
+          publicTrust: 80,
+        },
+      }
+      const demand = politicalDemand(state)
+      expect(demand?.title).toBe('A public request to cut')
+      if (institution === 'ecb') expect(demand?.body).not.toMatch(/administration/i)
+    }
+  })
+})
+
+describe('labels of 1979 (QUESTIONS #70, item 7)', () => {
+  const volcker = createRunConfig({ institution: 'fed', difficulty: 'hard', seed: 'R9-1979', simulationVersion: SIMULATION_VERSION, scenario: 'volcker_1979' })
+  it('no target range and no 2 % "equal in law" before they existed', () => {
+    expect(rateInstrumentLabel(volcker)).toBe('Federal funds rate')
+    const words = orientation(volcker).map((p) => p.body).join(' ')
+    expect(words).not.toMatch(/equal in law/)
+    expect(words).toMatch(/only in 2012/)
+  })
+  it('a fictional mandate keeps its wording', () => {
+    const words = orientation(medium('fed', 'R9-LAW').state.config).map((p) => p.body).join(' ')
+    expect(words).toMatch(/equal in law/)
+  })
+})
+
+describe('the press and the crises (QUESTIONS #70, item 8)', () => {
+  it('a crisis met with nothing new is not "you came out ahead"', () => {
+    expect(shockHow({ swing: 40, answered: false })).toMatch(/nothing new chosen/)
+    expect(shockHow({ swing: 40, answered: true })).toBe('you came out ahead')
+    expect(shockHow({ swing: -5, answered: false })).toMatch(/cost/)
+  })
+
+  it('the same surprise does not get the same question at the next press conference', () => {
+    const session = medium('fed', 'R9-PRESS')
+    const priced = pricedMoveBp(session) ?? 0
+    const first = pressQuestion(session, priced - 75)
+    expect(first).not.toBeNull()
+    const pressed = {
+      ...session,
+      decisions: [
+        ...session.decisions,
+        { package: { actions: [], communication: { tone: 'neutral', emphasis: 'data_dependence', commitment: 'none', channel: 'press_conference' } } },
+        { package: { actions: [], communication: null } },
+      ],
+    } as unknown as RunSession
+    const second = pressQuestion(pressed, priced - 75)
+    expect(second?.question).not.toBe(first?.question)
   })
 })
