@@ -2589,3 +2589,11 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 5 / 6; able to act 4 
 **Best moments:** the first five meetings and the live dial; the ratification screens ("clear and lovely"); the Volcker opening's facts; Build Europe's coal-and-steel gamble and opt-outs moving the euro to "a coin toss".
 
 **Waves:** Build Europe #71 (JOURNAL 97), started before the round closed; mandate #70 (JOURNAL 98).
+
+## 98. Mandate after tester round 9 (QUESTIONS #70)
+
+The forecast is the reference again. The easy tutor rehearses on its road and breaks ties toward it: moves reading further on both lanes fell from 83 and 86 to 21 and 27 (fed and ecb), still 40/40 won, and those left say why. The forecast's bias came from new events not being mean-zero. Their measured mean now rides on both paths: holding, unemployment is within ±0.09 at 16 meetings, from +0.26 to +0.53. No coefficient moved.
+
+On the desk, every ending has its distance, and the reserves and the Council say what moved them. "Your policy" is judged against the objective. Each figure is printed once, from the published series. Press questions vary, and crises held through say so. Doing nothing let go yet ahead on points says why. The 1979 labels are of 1979. orderOnly stays 40/40 on easy.
+
+Not done: the "Markets more nervous" repetition, the hero sentence, the Volcker replay's depth (a re-fit of its own).
