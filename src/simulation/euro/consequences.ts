@@ -1078,6 +1078,31 @@ export function roundedParts(values: readonly number[], total: number): number[]
   return out
 }
 
+/**
+ * One decision's points as every screen prints them: the exact value rounded
+ * once, to the nearest whole point (never "−0"). The effect screen, the era
+ * recap and the final screen's row all print this same figure (tester round 8:
+ * "+68 on your final score" in 1957 read +67 on the final screen, because the
+ * final re-rounded its rows to fit the total: `roundedParts`).
+ */
+export function wholePoints(value: number): number {
+  const n = Math.round(value)
+  return n === 0 ? 0 : n
+}
+
+/**
+ * The final screen's arithmetic: each row is `wholePoints` of its exact value,
+ * as it was shown when the decision was made; the total is the exact total
+ * rounded once; what rounding each row leaves over is its own row, so the list
+ * still adds up to the total. Reverse (QUESTIONS #69, follow-up): use
+ * `roundedParts` for the rows again and drop `rounding`.
+ */
+export function wholeRows(values: readonly number[], total: number): { readonly rows: number[]; readonly total: number; readonly rounding: number } {
+  const rows = values.map(wholePoints)
+  const whole = wholePoints(total)
+  return { rows, total: whole, rounding: whole - rows.reduce((a, b) => a + b, 0) }
+}
+
 // ---------------------------------------------------------------- what a card would do, before it is signed
 
 /** How far past its bar a gap must be for a card to carry a warning: twice the bar (tester round 6). */
@@ -1648,7 +1673,11 @@ export function refusalLine(run: EuropeRun, index: number): RefusalLine | null {
   const a = played(yours)
   const b = played(passed)
   const from = stop.effective ?? stop.year
-  const gap = word === 'same' ? strongestGap(a, b, from, FUTURE_LAST, run.seed) : strongestGap(a, b, from, FUTURE_LAST, run.seed, word === 'better')
+  // Only countries at the table when the no was said, and those the refused cards name (QUESTIONS #69, follow-up:
+  // a 1992 refusal named the Baltic states). Reverse: pass no `accept`.
+  const table = new Set(refused.flatMap((card) => [...economiesAtTable(view, card)]))
+  const accept = (g: Gap): boolean => g.id === undefined || table.has(g.id)
+  const gap = word === 'same' ? strongestGap(a, b, from, FUTURE_LAST, run.seed, null, accept) : strongestGap(a, b, from, FUTURE_LAST, run.seed, word === 'better', accept)
   const lead = `${stop.year} · ${refused.map((c) => `“${c.label}”`).join(', ')} refused`
   const clause = scoreClause(yours, passed)
   const text =

@@ -115,7 +115,7 @@ describe('the story follows the player’s choices', () => {
     const r = road('a', 1950, {})
     expect(momentOf(r.at('snake')!)).toBe('The currencies float. Britain, Ireland and Denmark ask to join.')
     expect(momentOf(r.at('rome')!)).toBe('After the army’s failure, the founders try again through the economy.')
-    expect(momentOf(r.at('maastricht')!)).toBe('Germany is reunited. Twelve governments decide what Europe becomes.')
+    expect(momentOf(r.at('maastricht')!)).toBe('Germany is reunited. Twelve governments meet at Maastricht in December 1991 and sign in February 1992: they decide what Europe becomes.')
     expect(momentOf(r.at('ems')!)).toMatch(/The pound and the lira/)
   })
 

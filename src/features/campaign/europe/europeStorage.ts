@@ -88,3 +88,36 @@ export function europePlayed(): boolean {
     return false
   }
 }
+
+/** A Build Europe game under way, as the home page's "Carry on" names it. */
+export interface EuropeInProgress {
+  readonly seed: string
+  readonly start: 1950 | 1991
+  /** Decisions taken so far. */
+  readonly decisions: number
+  /** The last stop decided ("1992, Maastricht"), or null before the first. */
+  readonly lastStop: string | null
+}
+
+/**
+ * The game under way, if any: started (past the arrival) and not yet at its
+ * final screen. The home page offered "Carry on" for a mandate and nothing for
+ * a Europe half built (tester round 8). Reverse: stop calling it in HomePage.
+ */
+export function europeInProgress(): EuropeInProgress | null {
+  try {
+    const raw = globalThis.localStorage?.getItem(KEY)
+    if (raw === null || raw === undefined) return null
+  } catch {
+    return null
+  }
+  const state = loadEurope('', true)
+  if (state.run.seed === '' || state.phase === 'arrival' || state.phase === 'difficulty' || state.phase === 'final') return null
+  const last = EUROPE_STOPS.find((s) => s.id === state.run.decisions.at(-1)?.stop)
+  return {
+    seed: state.run.seed,
+    start: state.run.start ?? 1991,
+    decisions: state.run.decisions.length,
+    lastStop: last === undefined ? null : `${last.year}, ${last.title}`,
+  }
+}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   CHAPTERS,
   ERAS,
+  MAASTRICHT_START,
   FOUNDING_MEMBERS,
   FOUNDERS,
   foundingEconomyOf,
@@ -67,7 +68,8 @@ import {
   departuresFromHistory,
   outlookOf,
   riskLine,
-  roundedParts,
+  wholePoints,
+  wholeRows,
   choiceLine,
   forkFigure,
   historyMomentTieBack,
@@ -199,7 +201,8 @@ function ArrivalScreen({ onStart, otherModes }: { readonly onStart: (start: 1950
       <Primary onClick={() => onStart(1950)}>Start in 1950</Primary>
       <p className="text-center">
         <button type="button" data-start-maastricht onClick={() => onStart(1991)} className="eu-link">
-          Or start at Maastricht, in 1991
+          {/* The stop reads 1992, the signature; the era runs from 1991, the negotiation (tester round 8). */}
+          {MAASTRICHT_START}
         </button>
       </p>
       {/* Said once, as on the mandate's setup screen (QUESTIONS #54). */}
@@ -635,7 +638,7 @@ function cardOdds(view: StopView, seed: string, card: ReformCard, selected: read
   if (card.kind === 'nothing' || previewOf(view, ids).odds.length === 0) return { share: null, figure: 'No vote', word: '' }
   if (difficulty === 'hard') {
     const polls = pollsOf(view, seed, ids)
-    return { share: polls, figure: `Polls: about ${oddsFigure(polls)}`, word: oddsWords(polls) }
+    return { share: polls, figure: `Polls: about ${oddsFigure(polls)}`, word: unionWord(card, polls) ?? oddsWords(polls) }
   }
   const share = oddsWith(view, selected, card.id)
   // A law inside a treaty stands in the Council once every government has signed, whatever the countries say
@@ -648,7 +651,19 @@ function cardOdds(view: StopView, seed: string, card: ReformCard, selected: read
   // went from ">95 %" to "25 %" when political union was ticked, silently).
   const alone = ids.length > 1 ? previewOf(view, [card.id]).passes : share
   if (alone - share >= 0.2) return { share, figure: `Passes: ${oddsFigure(share)}`, word: `alone ${oddsFigure(alone)}; ${bundleBlocker(view, ids, card.id)}` }
-  return { share, figure: `Passes: ${oddsFigure(share)}`, word: oddsWords(share) }
+  return { share, figure: `Passes: ${oddsFigure(share)}`, word: unionWord(card, share) ?? oddsWords(share) }
+}
+
+/**
+ * Political union stays on every table, even at "<5 %" (tester round 8: "a dead card every turn"): it is the
+ * federal road, a vote is a draw, and its odds move with every people's support, so hiding it below a floor
+ * would hide the road and the odds' movement. A long shot says why it is there instead of "almost no chance".
+ * Reverse (QUESTIONS #69, follow-up): return null here; or, to hide it instead, filter `card.kind === 'union'`
+ * with odds under 5 % out of `cards` in `CardsScreen`.
+ */
+const UNION_LONG_SHOT = 'the federal road, always open: every people must say yes'
+function unionWord(card: ReformCard, share: number): string | null {
+  return card.kind === 'union' && share < 0.05 ? UNION_LONG_SHOT : null
 }
 
 /**
@@ -1399,7 +1414,8 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
       {tied !== null && (
         <section data-immediate className="in-plate eu-plate eu-because" aria-label="Your choice against history's">
           <h2 className="eu-plate-title">
-            Against history’s choice <span className="eu-because-against">{tied.word === 'same' ? 'nothing to count' : `${signedWhole(Math.round(tied.reading.points)) === '−0' ? '0' : signedWhole(Math.round(tied.reading.points))} on your final score`}</span>
+            Against history’s choice <span className="eu-because-against">{/* The final screen's row for this stop, the same whole figure (tester round 8: +68 here, +67 there). */}
+            {tied.reading.same || wholePoints(tied.reading.points) === 0 ? 'nothing to count' : `${signedWhole(wholePoints(tied.reading.points))} on your final score`}</span>
           </h2>
           <TiedRow lead={tied.lead} text={tied.text} word={tied.word} />
         </section>
@@ -1909,7 +1925,7 @@ export function eraDecisions(run: EuropeRun, from: number, to: number): EraDecis
     const line = choiceLine(run, index)
     if (line === null) return
     const refusal = refusalLine(run, index)
-    const points = Math.round(line.reading.points)
+    const points = wholePoints(line.reading.points)
     const label = line.reading.same ? `${stop.year} · ${cardsOf(stop).filter((c) => d.cards.includes(c.id) && c.kind !== 'nothing').map((c) => c.label).join(', ') || 'Propose nothing'}` : line.lead
     const what = refusal !== null
       ? `refused${Math.abs(Math.round(refusal.points)) >= 1 ? `: ${signedWhole(Math.round(refusal.points))} against passing` : ''}`
@@ -2094,7 +2110,7 @@ function CountUp({ to }: { readonly to: number }) {
   return <span className="in-num eu-score-num">{shown > 0 ? `+${shown}` : shown < 0 ? `−${-shown}` : '0'}</span>
 }
 
-/** One place the run left history's road: the year and the choice, then the points it moved (rounded so the rows add up to the total). */
+/** One place the run left history's road: the year and the choice, then the points it moved, as its effect screen printed them. */
 interface MoverRow {
   readonly key: string
   readonly stopId: string
@@ -2102,6 +2118,16 @@ interface MoverRow {
   readonly label: string
   readonly points: number
   readonly parts: ScoreParts
+}
+
+/** What rounding each row to a whole point leaves over, so the rows still make the total (QUESTIONS #69, follow-up). */
+function RoundingRow({ points }: { readonly points: number }) {
+  return (
+    <li data-rounding={points} className="text-ink-soft">
+      <span>Rounding each choice to a whole point</span>
+      <span className="in-num">{points > 0 ? `+${points}` : `\u2212${-points}`}</span>
+    </li>
+  )
 }
 
 function Mover({ mover, lead = false }: { readonly mover: MoverRow; readonly lead?: boolean }) {
@@ -2188,12 +2214,17 @@ function FinalScreen({
   // The total taken apart where the run left history's road, each against history's choice there:
   // the rows add up to the total (tester round 6: "+141 in all, +536 for the customs union").
   const departures = useMemo(() => departuresFromHistory(run), [run])
-  const rows = useMemo((): MoverRow[] => {
-    const whole = roundedParts(
+  // Each row is the figure its effect screen printed (`wholePoints`), and what rounding each row leaves over
+  // is said in its own row, so the list still makes the total (tester round 8: +68 in 1957, +67 here).
+  const { rows, rounding } = useMemo(() => {
+    const whole = wholeRows(
       departures.items.map((d) => d.points),
       gap,
     )
-    return departures.items.map((d, i) => ({ key: d.key, stopId: d.stop.id, year: d.stop.year, label: d.label, points: whole[i] ?? 0, parts: d.parts }))
+    return {
+      rows: departures.items.map((d, i): MoverRow => ({ key: d.key, stopId: d.stop.id, year: d.stop.year, label: d.label, points: whole.rows[i] ?? 0, parts: d.parts })),
+      rounding: whole.total - whole.rows.reduce((a, b) => a + b, 0),
+    }
   }, [departures, gap])
   const ranked = [...rows].filter((r) => r.points !== 0).sort((a, b) => b.points - a.points)
   const leader = ranked[0] !== undefined && ranked[0].points > 0 ? ranked[0] : undefined
@@ -2276,6 +2307,12 @@ function FinalScreen({
                     </span>
                   </li>
                 ))}
+                {rounding !== 0 && (
+                  <li data-era-rounding={rounding} className="text-ink-soft">
+                    Rounding each choice to a whole point: {rounding > 0 ? '+' : '\u2212'}
+                    {Math.abs(rounding)}
+                  </li>
+                )}
                 {/* "+100 points" read with no scale (tester round 7): the era rows carry the final's yardstick. */}
                 <li data-era-scale className="text-ink-soft">
                   Points on your final score: history’s road 0, easy’s adviser +{adviserGap}.
@@ -2322,6 +2359,7 @@ function FinalScreen({
                   {[...movers].sort((a, b) => a.points - b.points).map((m) => (
                     <Mover key={m.key} mover={m} />
                   ))}
+                  {rounding !== 0 && <RoundingRow points={rounding} />}
                 </ul>
               </details>
             )}
@@ -2345,16 +2383,17 @@ function FinalScreen({
                 <b>{leader.year} · {leader.label}:</b> {moverReason(leader.parts, leader.points).replace(/^It /, 'it ')}
               </p>
             )}
-            {others.length > 0 && (
+            {(others.length > 0 || rounding !== 0) && (
               <details data-more-movers open={roomy || undefined} className="ck-fold eu-fold--inner text-sm">
                 <summary>
                   <span className="ck-fold-title">The rest of your choices</span>
-                  <span className="ck-fold-state">{COUNT_WORD[others.length] ?? 'More'}</span>
+                  <span className="ck-fold-state">{others.length === 0 ? 'Rounding' : (COUNT_WORD[others.length] ?? 'More')}</span>
                 </summary>
                 <ul className="eu-list ck-fold-body">
                   {others.map((m) => (
                     <Mover key={m.key} mover={m} />
                   ))}
+                  {rounding !== 0 && <RoundingRow points={rounding} />}
                 </ul>
               </details>
             )}
