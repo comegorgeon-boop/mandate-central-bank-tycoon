@@ -37,6 +37,9 @@ import {
   type MandateReading,
   type MeetingResult,
   type PolicyAction,
+  latestPublished,
+  endingGauges,
+  type EndingGauge,
   type PolicyPackage,
   type RunSession,
 } from '../../simulation/index.ts'
@@ -52,7 +55,7 @@ import { readDispatches } from './dispatches.ts'
 import { readConsequence } from './consequence.ts'
 import { projectsInFigures } from './TradeOff.tsx'
 import { TopicTabs } from './TopicTabs.tsx'
-import { printedFigure, type CounterfactualLine } from './counterfactualLine.ts'
+import { policyVerdict, printedFigure, toward, type CounterfactualLine } from './counterfactualLine.ts'
 import { RollingNumber, motion, useReducedMotion, useShake, SPRING } from '../../components/engraving/motion.tsx'
 import {
   Gauge,
@@ -253,7 +256,14 @@ export function QuickMeeting({
   armedLabel = null,
   carried = NO_ACTIONS,
   onExtras,
+  preset = null,
 }: {
+  /**
+   * A move set on the dial from the order line, previewed rather than
+   * committed (QUESTIONS #70): the forecast bends to it and the commit key
+   * still decides. `token` changes at each press.
+   */
+  readonly preset?: { readonly move: number; readonly token: number } | null
   /** The tutor's own tools (easy): their keys start armed. */
   readonly carried?: readonly PolicyAction[]
   /** Tells the order line what the keys add, so "Do it" carries it too. */
@@ -277,6 +287,9 @@ export function QuickMeeting({
   readonly armedLabel?: string | null
 }) {
   const [move, setMove] = useState(initialMove)
+  useEffect(() => {
+    if (preset !== null) setMove(preset.move)
+  }, [preset])
   const [touched, setTouched] = useState(hasUsedTheDial)
   const [rejected, setRejected] = useState<string | null>(null)
   const [callCentre, setCallCentre] = useState<number | null>(null)
@@ -399,6 +412,9 @@ export function QuickMeeting({
   // The last published figure when this meeting has none: the gauges came and went between meetings (tester round 6, #65).
   const credibility = session.observation.indicators.credibility_index?.value ?? session.previousObservation?.indicators.credibility_index?.value ?? null
   const trust = session.observation.indicators.public_approval?.value ?? session.previousObservation?.indicators.public_approval?.value ?? null
+  const credibilityBefore = session.previousObservation?.indicators.credibility_index?.value ?? null
+  // Every ending that can end this mandate, with its distance (QUESTIONS #70).
+  const endings = endingGauges(session.state, session.outcome)
   // What ends a mandate, before it ends it (#62): the hearing's bar against
   // credibility, the pressure that raises it, and the Council's strain.
   const hearing = hearingOutlook(session.state)
@@ -571,8 +587,17 @@ export function QuickMeeting({
               </>
             ) : effect !== null ? (
               <div className="grid gap-1 px-2 pb-1" data-move-effect="">
-                <EffectRow name="Inflation without energy" path={effect.inflation} zone={zoneOf('inflation')} />
-                {has('employment') && <EffectRow name="Unemployment" path={effect.jobs} zone={zoneOf('unemployment')} />}
+                {/* At a hold there is nothing to set against holding; say
+                    what this difficulty hides rather than print "= if you
+                    hold" twice (QUESTIONS #70, tester round 9). */}
+                {move === 0 ? (
+                  <p className="text-xs text-ink-soft" data-effect-hidden="">This difficulty hides where the economy lands. Turn the dial to see a move against holding.</p>
+                ) : (
+                  <>
+                    <EffectRow name="Inflation without energy" path={effect.inflation} zone={zoneOf('inflation')} />
+                    {has('employment') && <EffectRow name="Unemployment" path={effect.jobs} zone={zoneOf('unemployment')} />}
+                  </>
+                )}
               </div>
             ) : (
               <div className="grid gap-2 px-2 pb-1 sm:grid-cols-2">
@@ -598,8 +623,11 @@ export function QuickMeeting({
                 name="Credibility"
                 value={credibility}
                 risk={vote.credibilityCost}
-                colour={reserveColour(credibility)}
-                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : reserveWord(credibility)} />}
+                // Amber under "at risk", never green (tester round 9), and the
+                // word says which way it moved since the last meeting: "fair"
+                // stood through "Credibility +6" all game (QUESTIONS #70).
+                colour={vote.credibilityCost > 0 ? 'var(--color-led-watch)' : reserveColour(credibility)}
+                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}`} />}
               />
             )}
             {voters > 0 && (
@@ -670,9 +698,44 @@ export function QuickMeeting({
                 of={council.toFail}
                 segments={council.toFail}
                 colour="var(--color-led-bad)"
-                read={<Reading figure={`${council.held} of ${council.toFail}`} word={`${countInWords(council.held)} meeting${council.held === 1 ? '' : 's'} running · ${countInWords(council.toFail)} ends it`} />}
+                // Its cause, named (QUESTIONS #70): the wing that refused
+                // the last decision and what it wanted.
+                read={<Reading figure={`${council.held} of ${council.toFail}`} word={`${countInWords(council.held)} running · ${countInWords(council.toFail)} ends it${strainCause(session)}`} />}
               />
             )}
+            {endings.length > 0 && (() => {
+              // What could end the mandate, with its distance (QUESTIONS #70):
+              // the closest ending as a bar and a word; each ending's
+              // reading against its line one tap down.
+              const closest = endings[0]!
+              const tone = closest.state === 'failing' ? 'var(--color-led-bad)' : closest.state === 'watch' || closest.closeness >= 0.6 ? 'var(--color-led-watch)' : 'var(--color-led-good)'
+              return (
+                <details className="ck-committee" data-endings="">
+                  <summary>
+                    <Meter
+                      name="Nearest ending"
+                      value={Math.min(1, closest.closeness) * 100}
+                      colour={tone}
+                      read={<Reading figure={`${Math.round(Math.min(1, closest.closeness) * 100)} %`} word={`${ENDING_SHORT[closest.id] ?? closest.label.toLowerCase()}: ${endingWord(closest)}`} />}
+                    />
+                  </summary>
+                  <ul className="ck-ballots" aria-label="What could end the mandate, each against its line">
+                    {endings.map((gauge) => (
+                      <li key={gauge.id} className={gauge.state === 'clear' ? '' : 'is-against'} data-ending={gauge.id}>
+                        <span>{gauge.label}</span>
+                        <span className="tabular-nums">
+                          {gauge.parts
+                            .map((part) => `${part.name} ${part.value.toFixed(part.decimals)}${part.unit === '%' || part.unit === '' ? part.unit : ` ${part.unit}`}, ends ${part.direction === 'high' ? 'above' : 'below'} ${part.line.toFixed(part.decimals)}`)
+                            .join(gauge.parts.length > 1 && (gauge.id === 'inflation_spiral') ? ' or ' : ' and ')}
+                          {' · '}
+                          {endingWord(gauge)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )
+            })()}
           </section>
         )}
         </div>
@@ -750,7 +813,7 @@ export function QuickMeeting({
           {!touched && !has('desk') && <p className="in-caption text-on-deck-soft">Turn the knob, or press − and +.</p>}
 
           {fork !== null ? (
-            <ForkKeys fork={fork} choice={forkChoice} onChoose={(id) => setForkChoice((now) => (now === id ? null : id))} />
+            <ForkKeys fork={fork} choice={forkChoice} standing={standingTools(session)} onChoose={(id) => setForkChoice((now) => (now === id ? null : id))} />
           ) : (
             offers.length > 0 && (
               <OfferKeys offers={offers} isArmed={isArmed} onToggle={(offer) => setKeyed((now) => ({ ...now, [offer.id]: !isArmed(offer) }))} />
@@ -821,7 +884,10 @@ export function QuickMeeting({
                 </FoldedPanel>
                 <FoldedPanel
                   id="your-call"
-                  title="Your call"
+                  // "Your forecast", not "Your call" (QUESTIONS #70): beside a
+                  // crisis's "Your call: …" fork, "Your call · none standing"
+                  // read as no tool standing while lending ran (tester round 9).
+                  title="Your forecast"
                   // The dated promise from a press conference is a standing
                   // commitment too (round-2 tester: "none standing" while one
                   // was open).
@@ -928,6 +994,44 @@ function SameLegend() {
 }
 
 /** A reserve's colour follows its word: green segments under "critical" contradicted it (round 5). */
+/** ", rising" or ", falling" when a reserve moved by two or more since the last meeting (QUESTIONS #70). */
+export function movedWord(now: number, before: number | null): string {
+  if (before === null || Math.abs(now - before) < 2) return ''
+  return now > before ? ', rising' : ', falling'
+}
+
+/**
+ * The Council strain's cause (QUESTIONS #70): the wing that refused the last
+ * decision and what it wanted. "Council strain · one meeting running" named
+ * none (tester round 9).
+ */
+export function strainCause(session: RunSession): string {
+  const last = session.decisions.at(-1)
+  const dissent = session.vote.ballots.find((ballot) => ballot.dissents)
+  if (dissent === undefined || last === undefined) return ''
+  const want = dissent.preferred === 0 ? 'a hold' : `${dissent.preferred > 0 ? '+' : '−'}${Math.abs(Math.round(dissent.preferred))} bp`
+  return `: ${dissent.voice.toLowerCase()} wanted ${want}`
+}
+
+/** An ending's short name, for a phone column (QUESTIONS #70). */
+const ENDING_SHORT: Partial<Record<string, string>> = {
+  inflation_spiral: 'runaway prices',
+  deflation_spiral: 'deflation',
+  depression: 'depression',
+  banking_crisis: 'bank crisis',
+  fragmentation_crisis: 'spreads',
+  currency_dysfunction: 'markets',
+  dismissed: 'dismissal',
+  gave_in: 'real rate',
+}
+
+/** The closest ending in one word: how near its line it is, or the meetings it has held past it. */
+export function endingWord(gauge: EndingGauge): string {
+  if (gauge.state === 'failing') return `${countInWords(gauge.meetingsHeld)} of ${countInWords(gauge.meetingsNeeded)} meetings`
+  if (gauge.state === 'watch') return 'watch'
+  return gauge.closeness >= 0.6 ? 'nearing' : 'far'
+}
+
 function reserveColour(value: number): string {
   return value >= 45 ? 'var(--color-led-good)' : value >= 25 ? 'var(--color-led-watch)' : 'var(--color-led-bad)'
 }
@@ -1083,6 +1187,13 @@ function EffectRow({ name, path, zone }: { readonly name: string; readonly path:
   )
 }
 
+/** The policy badge's colours, by whether it helped against the objective (QUESTIONS #70). */
+const BADGE = {
+  closer: 'bg-good-surface text-good-strong',
+  further: 'bg-bad-surface text-bad-strong',
+  level: 'bg-accent-surface text-ink',
+} as const
+
 /**
  * The recap strip, at the top of every meeting after the first: what your
  * decisions have done so far against doing nothing (the exact counterfactual),
@@ -1095,9 +1206,10 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
   const raw = counterfactual?.figure ?? null
   const published =
     raw === null ? null : raw.series === 'inflation without energy'
-      ? (session.observation.indicators.core_inflation?.value ?? null)
-      : raw.series === 'unemployment rate' ? (session.observation.indicators.unemployment?.value ?? null) : null
+      ? (latestPublished(session.observation, 'core_inflation'))
+      : raw.series === 'unemployment rate' ? (latestPublished(session.observation, 'unemployment')) : null
   const figure = printedFigure(raw, published)
+  const verdict = policyVerdict(counterfactual, figure)
   const nothing = raw !== null && raw.series === 'inflation without energy' ? counterfactual?.nothing : undefined
   const index = session.state.meetingIndex
   const year = index > 0 && index % MEETINGS_PER_YEAR === 0 ? index / MEETINGS_PER_YEAR : null
@@ -1109,15 +1221,19 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
         <span className="in-label shrink-0 text-ink">Your policy</span>
         {figure !== null ? (
           <>
-            <span className="in-num shrink-0 whitespace-nowrap rounded-sm bg-accent px-1.5 py-0.5 text-base text-on-accent">
+            {/* Coloured by the objective, not the sign (QUESTIONS #70): a pink
+                "+0.5 pt" over "2.0 % on target" read as an alarm. */}
+            <span className={`in-num shrink-0 whitespace-nowrap rounded-sm px-1.5 py-0.5 text-base ${BADGE[verdict?.tone ?? 'level']}`} data-policy-tone={verdict?.tone ?? 'level'}>
               {fmt(figure.value, { sign: true })} {figure.unit}
             </span>
-            {/* Checkable (QUESTIONS #66): doing nothing's own figure and the
-                rate it sat at, not a gap alone that grows like a counter. */}
+            {/* Checkable (QUESTIONS #66): doing nothing's own figure, and
+                whether yours is closer to the objective; when your rate is
+                back at doing nothing's, the gap is what earlier moves left
+                (#70), not today's policy. */}
             <p className="min-w-0 text-xs text-ink-soft" data-nothing-figure="">
               {nothing === undefined
-                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than if you had never moved the rate`
-                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %, its rate never moved`}
+                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(verdict)}`
+                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : ''}`}
             </p>
           </>
         ) : (
@@ -1267,7 +1383,10 @@ function ForkKeys({
   fork,
   choice,
   onChoose,
+  standing = 0,
 }: {
+  /** Tools still on from earlier meetings (QUESTIONS #70). */
+  readonly standing?: number
   readonly fork: DecisiveFork
   readonly choice: ForkOptionId | null
   readonly onChoose: (id: ForkOptionId) => void
@@ -1279,7 +1398,7 @@ function ForkKeys({
   return (
     <div className="ck-fork" role="radiogroup" aria-label={`Your answer to: ${fork.event}`} data-fork-keys="">
       <span className="ck-fork-title">
-        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{choice === null ? ' None chosen yet: tools stay as they are.' : ''}
+        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{choice === null ? (standing > 0 ? ' None chosen yet: the tools on from before stay on.' : ' None chosen yet: tools stay as they are.') : ''}
       </span>
       {fork.options.map((option) => (
         <button

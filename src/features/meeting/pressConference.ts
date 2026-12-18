@@ -130,13 +130,39 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
   // Price-first at the ECB: its mandate does not let jobs weigh "as much as prices".
   const dove = (words: string) => spoken('enough', words, say('dovish', ecb ? 'growth' : 'employment', 'weak_bias'), move)
 
+  // The question varies with the situation and never repeats word for word
+  // at the next press conference (QUESTIONS #70: "Have you gone soft on
+  // inflation?" at meetings 3, 10, 12, 14 and 16, tester round 9). Which
+  // wording is the count of press conferences so far: deterministic, so a
+  // replay asks the same questions, and cycling, so a run does not repeat.
+  const asked = session.decisions.filter((decision) => decision.package.communication?.channel === 'press_conference').length
+  const pick = (options: readonly string[]): string => options[asked % options.length]!
+  const coreSaid = core === null ? null : `${core.toFixed(1)} %`
+  const jobs = session.observation.indicators.unemployment?.value ?? null
+  const jobsSaid = jobs === null ? null : `${jobs.toFixed(1)} %`
+  const news = session.majorEvent?.title ?? null
+  const after = news === null ? null : `After "${news.charAt(0).toLowerCase()}${news.slice(1)}", `
+  const pricedCut = `${Math.abs(Math.round(priced))} basis points`
+
   if (surprise > 0) {
     const question =
       move > 0
-        ? `You went ${gap} further than the market expected. Is this the start of more?`
+        ? pick([
+            `You went ${gap} further than the market expected. Is this the start of more?`,
+            coreSaid === null ? `Markets were caught out by ${gap}. Should borrowers brace for more?` : `With inflation without energy at ${coreSaid}, you went ${gap} beyond what was priced. How far will you go?`,
+            after === null ? `Markets were caught out by ${gap}. Should borrowers brace for more?` : `${after}you went ${gap} further than priced. Are you ahead of the data or behind it?`,
+          ])
         : move === 0
-          ? `The market expected a cut of ${Math.abs(Math.round(priced))} basis points and you held. Is easing over?`
-          : `The market expected a cut ${gap} deeper. Is easing nearly over?`
+          ? pick([
+              `The market expected a cut of ${pricedCut} and you held. Is easing over?`,
+              jobsSaid === null ? `A cut of ${pricedCut} was priced and you held. What would it take to cut?` : `Unemployment is ${jobsSaid} and a cut of ${pricedCut} was priced. Why wait?`,
+              `You held where markets priced ${pricedCut} of easing. What would it take to cut next time?`,
+            ])
+          : pick([
+              `The market expected a cut ${gap} deeper. Is easing nearly over?`,
+              `A cut ${gap} smaller than priced. Are you worried that prices will turn?`,
+              jobsSaid === null ? `Why cut ${gap} less than markets expected?` : `With unemployment at ${jobsSaid}, why cut ${gap} less than markets expected?`,
+            ])
     return {
       surprise,
       note: FIGHT,
@@ -147,10 +173,21 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
     }
   }
   const question = deflation
-    ? `Inflation without energy is ${core.toFixed(1)} %. The market expected ${gap} more from you: are you doing enough against deflation?`
+    ? pick([
+        `Inflation without energy is ${core.toFixed(1)} %. The market expected ${gap} more from you: are you doing enough against deflation?`,
+        `Prices are barely rising, at ${core.toFixed(1)} % without energy, and you did ${gap} less than priced. Why the caution?`,
+      ])
     : move < 0
-      ? `You cut ${gap} more than the market expected. Have you gone soft on inflation?`
-      : `The market expected ${gap} more from you. Have you gone soft on inflation?`
+      ? pick([
+          `You cut ${gap} more than the market expected. Have you gone soft on inflation?`,
+          coreSaid === null ? `A cut ${gap} beyond what was priced: is the economy worse than you are saying?` : `Inflation without energy is ${coreSaid} and you cut ${gap} deeper than priced. What are you seeing that markets are not?`,
+          `A cut ${gap} beyond what was priced: is the economy worse than you are saying?`,
+        ])
+      : pick([
+          `The market expected ${gap} more from you. Have you gone soft on inflation?`,
+          coreSaid === null ? `You did ${gap} less than priced. Why stop short?` : `With inflation without energy at ${coreSaid}, markets priced ${gap} more. Why stop short?`,
+          after === null ? `You did ${gap} less than markets priced. Is the fight against inflation being paused?` : `${after}you did ${gap} less than priced. Is the fight against inflation being paused?`,
+        ])
   return {
     surprise,
     note: FIGHT,

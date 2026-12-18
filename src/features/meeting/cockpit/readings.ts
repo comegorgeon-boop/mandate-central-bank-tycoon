@@ -1,8 +1,11 @@
 import {
   committeeViews,
   committeeVote,
+  forecastDrift,
   forecastMiss,
   holdForecastShift,
+  eventForecastPart,
+  latestPublished,
   projectPath,
   type CommitteeVote,
   type MandateReading,
@@ -97,13 +100,18 @@ export function projectionOf(session: RunSession, pkg: PolicyPackage, now: { rea
   const difficulty = session.state.config.difficulty
   // Today is the published figure; the steps are the engine's, moved by the
   // same gap so a path starts where the gauge stands.
-  const at = (xs: readonly number[], shift: number) => [xs[0]! + shift, ...Array.from({ length: HORIZON / STEP }, (_, i) => xs[(i + 1) * STEP]! + shift)]
+  // The events' mean drift rides on both paths (QUESTIONS #70): the forecast
+  // is the expected road, events included on average, so holding is not read
+  // as a promise that no shock will come. A move's gap to holding is unchanged.
+  const historical = session.state.config.scenario !== null
+  const drift = (series: 'core' | 'jobs', h: number) => forecastDrift(difficulty, series, h, historical)
+  const at = (xs: readonly number[], shift: number, series: 'core' | 'jobs') => [xs[0]! + shift, ...Array.from({ length: HORIZON / STEP }, (_, i) => xs[(i + 1) * STEP]! + shift + drift(series, (i + 1) * STEP))]
   const ci = now.inflation - core.withPackage[0]!
   const cj = now.jobs - jobs.withPackage[0]!
   const band = (series: 'core' | 'jobs') => [0, ...Array.from({ length: HORIZON / STEP }, (_, i) => forecastMiss(difficulty, series, (i + 1) * STEP))]
   return {
-    inflation: { withYou: at(core.withPackage, ci), without: at(core.holding, ci), band: band('core') },
-    jobs: { withYou: at(jobs.withPackage, cj), without: at(jobs.holding, cj), band: band('jobs') },
+    inflation: { withYou: at(core.withPackage, ci, 'core'), without: at(core.holding, ci, 'core'), band: band('core') },
+    jobs: { withYou: at(jobs.withPackage, cj, 'jobs'), without: at(jobs.holding, cj, 'jobs'), band: band('jobs') },
   }
 }
 
@@ -161,13 +169,20 @@ export function holdShiftLine(session: RunSession): string | null {
   if (shift === null) return null
   // As the lane prints it: the published figure today, the engine's steps.
   const shown = (value: number, published: number | undefined, latent: number) => value + (published === undefined ? 0 : published - latent)
-  const before = shown(shift.before, session.previousObservation?.indicators.core_inflation?.value ?? undefined, shift.startBefore)
-  const now = shown(shift.now, session.observation.indicators.core_inflation?.value ?? undefined, shift.startNow)
+  const before = shown(shift.before, (session.previousObservation === null ? undefined : (latestPublished(session.previousObservation, 'core_inflation') ?? undefined)), shift.startBefore)
+  const now = shown(shift.now, (latestPublished(session.observation, 'core_inflation') ?? undefined), shift.startNow)
   // `shown`, not Number(fmt()): fmt prints a typographic minus (#66's NaN).
   const total = printed(now) - printed(before)
   if (Math.abs(total) < 0.25) return null
   const news = total - shift.move
-  const event = session.majorEvent?.title ?? session.minorEvents[0]?.title ?? null
+  // The event named is one that pushed the forecast the way it moved, the
+  // largest such (QUESTIONS #70); none, and the line says "the news since".
+  const records = [...(session.majorEvent === null ? [] : [session.majorEvent]), ...session.minorEvents]
+  const pushing = records
+    .map((record) => ({ record, part: eventForecastPart(session.state, record, 'core_inflation', HORIZON) ?? 0 }))
+    .filter((entry) => Math.sign(entry.part) === Math.sign(total) && Math.abs(entry.part) >= 0.05)
+    .sort((a, b) => Math.abs(b.part) - Math.abs(a.part))
+  const event = pushing[0]?.record.title ?? null
   // In words, not figures: the lane above already prints both hold figures,
   // and the phone default screen has a budget of 13 (QUESTIONS #66).
   const moved = Math.abs(shift.move) >= 0.05
@@ -177,8 +192,13 @@ export function holdShiftLine(session: RunSession): string | null {
   // risen read as a claim about today's figure (tester round 8), and "ran
   // cooler" was a guess the engine had not made.
   const where = `Two-year forecast if you hold: ${total > 0 ? 'higher' : 'lower'} than last meeting's`
-  if (moved && Math.abs(shift.move) >= Math.abs(news)) return `${where}, mostly your last move`
+  // A hold is not a move (QUESTIONS #70): "mostly your last move" after a
+  // hold named the statement or the tools that moved it as a rate move.
+  const rateMoved = last.package.actions.some((action) => action.instrument === 'policy_rate' && action.magnitude !== 0)
+  const toolsMoved = last.package.actions.some((action) => action.instrument !== 'policy_rate')
+  const yourLast = rateMoved ? 'your last move' : toolsMoved ? 'your last tools' : 'your last statement'
+  if (moved && Math.abs(shift.move) >= Math.abs(news)) return `${where}, mostly ${yourLast}`
   const cause = event !== null ? event.charAt(0).toLowerCase() + event.slice(1) : 'the news since'
-  const yours = !moved ? '' : Math.sign(shift.move) === Math.sign(total) ? ', and your last move' : ', against your last move'
+  const yours = !moved ? '' : Math.sign(shift.move) === Math.sign(total) ? `, and ${yourLast}` : `, against ${yourLast}`
   return `${where}: ${cause}${yours}`
 }

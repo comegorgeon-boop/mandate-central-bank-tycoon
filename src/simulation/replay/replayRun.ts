@@ -5,7 +5,7 @@ import type { PolicyPackage, PolicyValidation } from '../types/policy.ts'
 import type { EndConditionResult } from '../types/scoring.ts'
 import type { SimulationState } from '../types/state.ts'
 import { applyPolicyPackage } from '../engine/applyPolicyPackage.ts'
-import { advanceTrueStateTraced } from '../engine/advanceTrueState.ts'
+import { advanceTrueStateTraced, advanceExpectedState } from '../engine/advanceTrueState.ts'
 import { buildIntervalFrames, type IntervalFrame } from '../observation/interval.ts'
 import { createInitialState } from '../engine/initialState.ts'
 import { isMajorEvent } from '../events/catalog.ts'
@@ -351,6 +351,41 @@ export function submitMeeting(
         firingTimes(advanced),
       ),
     },
+  }
+}
+
+/**
+ * One meeting on the expected path (QUESTIONS #70): the package applied, then
+ * the economy advanced exactly as the cockpit's forecast advances it
+ * (`projection.ts`): no new event, every innovation at its mean, the shocks
+ * already in play fading at their own pace. The end conditions are evaluated
+ * as in a real meeting, so a rollout through it can still reach the goal or
+ * end the mandate.
+ *
+ * The easy tutor rehearses its candidate moves through this rather than
+ * `submitMeeting`, so its order and the forecast drawn under it read the same
+ * future. Returns null when the package does not validate. Pure: nothing of
+ * the live run is touched.
+ */
+export function rehearseMeeting(session: RunSession, pkg: PolicyPackage): RunSession | null {
+  if (session.outcome.status !== 'active') return null
+  const applied = applyPolicyPackage(session.state, pkg, session.observation)
+  if (!applied.ok) return null
+  const advanced = advanceExpectedState(applied.state)
+  return {
+    ...session,
+    state: advanced,
+    observation: observe(advanced, [], []),
+    previousObservation: session.observation,
+    previousOutcome: session.outcome,
+    previousState: session.state,
+    outcome: evaluateEndConditions(advanced, session.outcome.breachCounters),
+    decisions: [...session.decisions, { meetingIndex: session.state.meetingIndex, package: pkg }],
+    newswire: [],
+    minorEvents: [],
+    majorEvent: null,
+    clues: [],
+    interval: [],
   }
 }
 

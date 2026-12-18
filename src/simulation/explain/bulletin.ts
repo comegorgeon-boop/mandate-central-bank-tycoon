@@ -68,8 +68,14 @@ export interface BulletinReading {
   readonly label: string
   readonly before: string
   readonly after: string
-  /** True when this reading moved the wrong way. Drives the colour. */
-  readonly worse: boolean
+  /**
+   * True when this reading moved the wrong way. Drives the colour. Null when
+   * the move is not judged (QUESTIONS #70): under a new shock the readings
+   * are what moved since the last meeting, before the shock has landed, and
+   * "Growth 1.2 → 1.9 better" under a property crash read as the crash being
+   * good news (tester round 9).
+   */
+  readonly worse: boolean | null
 }
 
 export interface Bulletin {
@@ -333,7 +339,8 @@ function majorBulletin(
     severity: 'urgent',
     label: 'Newswire',
     headline: event.title,
-    readings: boardReadings(state, now, before),
+    // Not judged: these moved before the shock landed (QUESTIONS #70).
+    readings: boardReadings(state, now, before).map((reading) => ({ ...reading, worse: null })),
     // The wire line is what a newsroom published; it is already written for
     // this exact purpose and writing a second description here would be the
     // same event narrated twice, which is how two screens come to disagree.

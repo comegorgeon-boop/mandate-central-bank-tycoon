@@ -39,7 +39,7 @@ describe('the home page carries a Europe on (tester round 8)', () => {
     expect(door).not.toBeNull()
     expect(door?.getAttribute('href')).toBe('/campaign')
     expect(door?.textContent).toMatch(/^Carry on/)
-    expect(door?.textContent).toMatch(/Build Europe, easy · seed abcd · last stop \d{4}, /)
+    expect(door?.textContent).toMatch(/Build Europe, easy · seed abcd · now at \d{4}, /) // at the cards, the stop it is at (tester round 9)
     // One door to /campaign, not two.
     expect(document.querySelectorAll('[data-campaign-link]')).toHaveLength(1)
   })

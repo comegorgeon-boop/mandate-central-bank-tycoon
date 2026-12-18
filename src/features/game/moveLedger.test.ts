@@ -46,7 +46,7 @@ describe('what each move did (QUESTIONS #60)', () => {
     expect(line).toBeDefined()
     expect(line!.series).toBe('market_volatility')
     expect(line!.delta).toBeLessThan(0)
-    expect(immediateLine(line!, sessions[2]!.observation.indicators.market_volatility?.value ?? null)).toMatch(/^Market nerves now [\d.]+, not [\d.]+: your swap lines\.$/)
+    expect(immediateLine(line!, sessions[2]!.observation.indicators.market_volatility?.value ?? null)).toMatch(/^Market nerves now [\d.]+, [\d.]+ without your swap lines\.$/)
   })
 
   it('follows a notable rate move and ties a later difference back to it, once per reading', () => {

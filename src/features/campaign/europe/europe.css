@@ -358,6 +358,8 @@
 }
 .eu-commit-read { font-size: 0.75rem; color: var(--color-on-deck-soft); text-align: center; }
 .eu-commit-read b { color: var(--color-on-deck); }
+/* The band game's link under the cards sits on the deck: the deck's ink, not the sheet's (contrast 1.03:1 in the dark themes, round 9 wave). */
+.eu-commit .eu-link { color: var(--color-on-deck); }
 .eu-commit .in-key.eu-primary:disabled { background: var(--color-deck-raised); color: var(--color-on-deck-soft); border-color: #000; }
 
 @media (min-width: 560px) {

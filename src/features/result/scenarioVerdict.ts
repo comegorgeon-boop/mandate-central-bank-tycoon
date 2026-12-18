@@ -49,7 +49,7 @@ export function scenarioVerdict(
   const short = full - served
 
   return (
-    `You were let go in ${left}. The real one served to ${last} — ` +
+    `You were let go at the meeting of ${left}. The real one served to ${last} — ` +
     `${short} more ${short === 1 ? 'meeting' : 'meetings'} than you had.`
   )
 }

@@ -37,7 +37,7 @@ import type { LatentState, SimulationState } from '../types/state.ts'
  * is QUESTIONS #30.
  */
 
-function latestPublished(observation: ObservationSet, id: SeriesId): number | null {
+export function latestPublished(observation: ObservationSet, id: SeriesId): number | null {
   const reading = observation.indicators[id]
   if (reading === undefined) return null
   if (reading.value !== null) return reading.value

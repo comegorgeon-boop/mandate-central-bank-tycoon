@@ -128,7 +128,7 @@ export default function HomePage() {
               <span className="fr-door-name">Carry on</span>
               <span className="fr-door-line">
                 Build Europe, {loadCampaignDifficulty()} · <span className="whitespace-nowrap">seed {europe.seed}</span> ·{' '}
-                {europe.lastStop === null ? `from ${europe.start === 1950 ? 1950 : 'Maastricht'}` : `last stop ${europe.lastStop}`}
+                {europe.lastStop === null ? `from ${europe.start === 1950 ? 1950 : 'Maastricht'}` : europe.lastStop}
               </span>
             </Link>
           ) : (

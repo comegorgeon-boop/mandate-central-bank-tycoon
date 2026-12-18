@@ -456,7 +456,11 @@ export function immediateLine(entry: MoveEffect, now: number | null): string {
   const decimals = shown(now, entry.decimals) === shown(now - entry.delta, entry.decimals) ? entry.decimals + 1 : entry.decimals
   // "Now": at this meeting, not on the day the tape beside it reads ("Market
   // nerves 15, not 17" beside "13.2 → 13.3", tester round 6).
-  return `${name} now ${shown(now, decimals)}, not ${shown(now - entry.delta, decimals)}: ${whose}.`
+  // Said as the comparison it is (QUESTIONS #70): "now 5.3, not 4.7: your
+  // +100" sat beside "+0.03 pt" on the day and "+0.29 pt" over the
+  // interval, three quantities read as one. This one is against the same
+  // meeting without the move.
+  return `${name} now ${shown(now, decimals)}, ${shown(now - entry.delta, decimals)} without ${whose}.`
 }
 
 /** "Your +50 at meeting 3 is landing now: inflation without energy 0.4 pt lower than without it." */

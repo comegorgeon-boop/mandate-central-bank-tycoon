@@ -162,6 +162,28 @@ export interface HistoryChoices {
    * (`support.ts`, the exit referendum), whatever the markets do.
    */
   readonly departures?: ReadonlyArray<{ readonly member: HistoryMemberId; readonly year: number }>
+  /**
+   * What a run from 1950 hands to 1999 (QUESTIONS #71): each member's economy
+   * at the end of the founding decades, as a departure from the same model on
+   * the union actually built (`founding.ts`, `handoverOf`). The 1999 positions
+   * below are the record's, the union actually built; these move them to the
+   * player's. Absent, or zero, the years start from the record.
+   */
+  readonly inherited?: Readonly<Partial<Record<HistoryMemberId, Inheritance>>>
+}
+
+/** One member's 1998 departure from history's founding road, in the model's units. */
+export interface Inheritance {
+  /** Structural unemployment, points (hysteresis and the real-wage gap the decades built). */
+  readonly natural: number
+  /** Output gap, points. */
+  readonly gap: number
+  /** Inflation, points. */
+  readonly inflation: number
+  /** Price level above the anchor's that a fixed rate could not devalue away, %. */
+  readonly competitiveness: number
+  /** Its own central bank's credibility, as a factor on the record's (what pegging to the mark imported, or did not). */
+  readonly credibility: number
 }
 
 export interface MemberYear {
@@ -339,6 +361,7 @@ interface Working {
   strainYears: number
   lostRevenue: number
   joined: boolean
+  credibility: number
 }
 
 /**
@@ -476,21 +499,30 @@ function simulateHistory(
   lastYear: number,
 ): HistoryOutcome {
   const work = new Map<HistoryMemberId, Working>(
-    HISTORY_MEMBERS.map((m) => [
+    HISTORY_MEMBERS.map((m) => {
+      // The record's 1999, moved by what the player's decades left (QUESTIONS #71).
+      const inh = choices.inherited?.[m.id]
+      const natural = Math.max(2, m.naturalUnemployment + (inh?.natural ?? 0))
+      const gap = inh?.gap ?? 0
+      return [
       m.id,
       {
         inArea: m.joins === null && !choices.refused.includes(m.id),
         exited: false,
-        gap: 0,
-        natural: m.naturalUnemployment,
-        unemployment: m.naturalUnemployment,
+        gap,
+        natural,
+        unemployment: Math.max(2, natural - m.okun * gap),
+        // The 1998 inflation rate is not carried, its cause is: the credibility below. Inside a euro
+        // reached without converging (the model holds no member to the criteria), a carried rate would
+        // set the common rate for all in 1999–2000 and spare Spain its boom (QUESTIONS #71).
         inflation: 2 + m.inflationDrift,
         debt: m.debt,
         deficit: m.structuralDeficit + 1.5,
         spread: 20,
         fragility: 0,
         stress: 0,
-        competitiveness: 0,
+        competitiveness: inh?.competitiveness ?? 0,
+        credibility: Math.min(1, Math.max(0.05, m.credibility * (inh?.credibility ?? 1))),
         // Greece's deficit was understated on entry; revealed in 2009-10.
         hiddenDeficit: m.id === 'gr' ? 3 : 0,
         restructured: false,
@@ -498,7 +530,8 @@ function simulateHistory(
         lostRevenue: 0,
         joined: m.joins === null && !choices.refused.includes(m.id),
       },
-    ]),
+    ]
+    }),
   )
   const profile = new Map(HISTORY_MEMBERS.map((m) => [m.id, m]))
   const years: AreaYear[] = []
@@ -577,7 +610,7 @@ function simulateHistory(
       // member's central bank follows its own economy — around the inflation
       // its credibility allows: the bias is the equilibrium, not something it
       // fights (Barro and Gordon 1983).
-      const bias = national && inUnion ? P.inflationBias * (1 - m.credibility) : 0
+      const bias = national && inUnion ? P.inflationBias * (1 - w.credibility) : 0
       const ownRate = national ? rateRule(w.inflation, w.gap, year, 2 + bias) : rate
       const realGap = member ? rate - w.inflation - neutral : national && inUnion ? ownRate - w.inflation - neutral : 0
       const boom = member && year < 2008 ? P.creditBoom * m.housing * Math.max(0, -realGap) : 0
@@ -699,7 +732,7 @@ function simulateHistory(
         // Its own currency: a central bank stands behind its debt, so no
         // self-fulfilling panic (De Grauwe) — but it pays for the
         // devaluations it might make.
-        spread = 15 + P.currencyPremium * (1 - m.credibility) + Math.min(P.nationalSpreadCap, pricing * fundamentals)
+        spread = 15 + P.currencyPremium * (1 - w.credibility) + Math.min(P.nationalSpreadCap, pricing * fundamentals)
       }
       if (federal && member) {
         // The debt that matters is federal now; the states' own is small and

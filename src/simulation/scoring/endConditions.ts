@@ -868,3 +868,141 @@ export function evaluateEndConditions(
     breachCounters,
   }
 }
+
+/**
+ * One reading an ending is decided on, against the line it ends at.
+ * `direction` is the bad side: 'high' ends above the line, 'low' below it.
+ */
+export interface EndingPart {
+  readonly name: string
+  readonly value: number
+  readonly line: number
+  readonly unit: string
+  readonly decimals: number
+  readonly direction: 'high' | 'low'
+}
+
+/**
+ * What could end the mandate, each ending with its distance (QUESTIONS #70).
+ *
+ * Tester round 9 lost a 59-meeting ECB mandate to "Currency and market
+ * dysfunction" with no meter for it on the phone and one warning a meeting
+ * before. Every ending that can end this mandate is listed here, read off the
+ * very predicates that end it (`conditionsFor`), with its binding reading
+ * against its line: for an ending that needs two readings at once, the one
+ * furthest from its line; for one that needs either, the closest. `state` is
+ * the end condition's own: clear, watched, or failing (with the meetings held
+ * and needed). Ordered most pressing first.
+ *
+ * The readings are the engine's, as the endings read them. The Council's
+ * strain and the reappointment hearing have their own meters and are not
+ * repeated here.
+ */
+export interface EndingGauge {
+  readonly id: EndConditionId
+  readonly label: string
+  readonly parts: readonly EndingPart[]
+  /** The reading that decides it now. */
+  readonly binding: EndingPart
+  /** How far toward its line the binding reading is: 0 far, 1 at the line. */
+  readonly closeness: number
+  readonly state: 'clear' | 'watch' | 'failing'
+  readonly meetingsHeld: number
+  readonly meetingsNeeded: number
+}
+
+function closenessOf(part: EndingPart, calm: number): number {
+  // From a calm reading (0) to the line (1), clamped.
+  const span = part.line - calm
+  if (Math.abs(span) < 1e-9) return 1
+  return Math.max(0, Math.min(1.2, (part.value - calm) / span))
+}
+
+export function endingGauges(state: SimulationState, result: Pick<EndConditionResult, 'warnings' | 'breachCounters'>): readonly EndingGauge[] {
+  const difficulty = getDifficulty(state.config.difficulty)
+  const leniency = difficulty.thresholdLeniency
+  const target = inflationTargetFor(state.config)
+  const latent = state.latent
+  const t = thresholdsFor(state.config)
+  const s = (threshold: number, direction: 'high' | 'low', limit?: number) => scaleThreshold(threshold, leniency, direction, limit)
+  const historical = state.config.scenario !== null
+  const natural = latent.naturalUnemployment
+
+  // Each ending's readings, its rule for combining them, and where calm sits.
+  const table: Partial<Record<EndConditionId, { all: boolean; parts: { part: EndingPart; calm: number }[] }>> = {
+    inflation_spiral: {
+      all: false,
+      parts: [
+        { part: { name: 'Inflation', value: latent.inflationHeadline, line: s(t.inflationSpiral.failInflation, 'high'), unit: '%', decimals: 1, direction: 'high' }, calm: target },
+        { part: { name: 'Long-run expectations', value: latent.expectedInflationLong, line: s(t.inflationSpiral.failExpectations, 'high'), unit: '%', decimals: 1, direction: 'high' }, calm: target },
+      ],
+    },
+    deflation_spiral: {
+      all: true,
+      parts: [
+        { part: { name: 'Inflation', value: latent.inflationHeadline, line: s(t.deflationSpiral.failInflation, 'low'), unit: '%', decimals: 1, direction: 'low' }, calm: target },
+        { part: { name: 'Long-run expectations', value: latent.expectedInflationLong, line: s(t.deflationSpiral.failExpectations, 'low'), unit: '%', decimals: 1, direction: 'low' }, calm: target },
+      ],
+    },
+    depression: {
+      all: true,
+      parts: [
+        { part: { name: 'Unemployment', value: latent.unemployment, line: natural + s(t.depression.failUnemploymentGap, 'high'), unit: '%', decimals: 1, direction: 'high' }, calm: natural },
+        { part: { name: 'Output gap', value: latent.outputGap, line: s(t.depression.failOutputGap, 'low'), unit: '%', decimals: 1, direction: 'low' }, calm: 0 },
+      ],
+    },
+    banking_crisis: {
+      all: true,
+      parts: [{ part: { name: 'Bank stress', value: latent.bankingStress, line: s(t.bankingCrisis.failStress, 'high', STRESS_CEILING), unit: '', decimals: 0, direction: 'high' }, calm: 0 }],
+    },
+    fragmentation_crisis: {
+      all: true,
+      parts: [{ part: { name: 'Widest spread', value: latent.fragmentation, line: s(t.fragmentationCrisis.failSpread, 'high'), unit: 'bp', decimals: 0, direction: 'high' }, calm: 0 }],
+    },
+    currency_dysfunction: {
+      all: true,
+      parts: [
+        { part: { name: 'Market nerves', value: latent.marketVolatility, line: s(t.currencyDysfunction.failVolatility, 'high', VOLATILITY_CEILING), unit: '', decimals: 0, direction: 'high' }, calm: VOLATILITY.base },
+        { part: { name: 'Currency move', value: Math.abs(latent.exchangeRate - EXCHANGE.baseline), line: s(t.currencyDysfunction.failExchangeRateMove, 'high'), unit: '%', decimals: 0, direction: 'high' }, calm: 0 },
+      ],
+    },
+    dismissed: {
+      all: true,
+      parts: [{ part: { name: 'Credibility', value: latent.credibility, line: s(t.dismissal.failCredibility, 'low'), unit: '', decimals: 0, direction: 'low' }, calm: 70 }],
+    },
+    ...(historical
+      ? {
+          gave_in: {
+            all: true,
+            parts: [
+              { part: { name: 'Real rate', value: latent.policyRate - latent.expectedInflationShort, line: t.capitulation.failRealRate, unit: 'pt', decimals: 1, direction: 'low' as const }, calm: 3 },
+            ],
+          },
+        }
+      : {}),
+  }
+
+  const out: EndingGauge[] = []
+  for (const condition of conditionsFor(t)) {
+    if (condition.warnsOnly === true) continue
+    if (condition.institutions !== undefined && !condition.institutions.includes(state.config.institution)) continue
+    const entry = table[condition.id]
+    if (entry === undefined) continue
+    const scored = entry.parts.map(({ part, calm }) => ({ part, close: closenessOf(part, calm) }))
+    const pick = scored.reduce((a, b) => (entry.all ? (b.close < a.close ? b : a) : b.close > a.close ? b : a))
+    const warning = result.warnings.find((w) => w.id === condition.id)
+    const failing = condition.fail(latent, leniency, target)
+    out.push({
+      id: condition.id,
+      label: condition.label,
+      parts: entry.parts.map(({ part }) => part),
+      binding: pick.part,
+      closeness: failing ? Math.max(1, pick.close) : pick.close,
+      state: failing ? 'failing' : warning !== undefined ? 'watch' : 'clear',
+      meetingsHeld: result.breachCounters[condition.id] ?? 0,
+      meetingsNeeded: condition.meetingsToFail + difficulty.breachPatience,
+    })
+  }
+  const rank = { failing: 2, watch: 1, clear: 0 } as const
+  return out.sort((a, b) => rank[b.state] - rank[a.state] || b.closeness - a.closeness)
+}

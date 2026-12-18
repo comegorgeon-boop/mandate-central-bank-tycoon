@@ -174,7 +174,8 @@ export function MandateChartPanel({
                   {entry.label}
                 </span>
                 <span className={`in-num text-2xl ${INK[entry.id]}`}>
-                  {value === null ? '—' : value.toFixed(2)}
+                  {/* One decimal, as the board and the order print it (QUESTIONS #70). */}
+                  {value === null ? '—' : value.toFixed(1)}
                   <span className="ml-0.5 text-xs font-bold">%</span>
                 </span>
               </div>
@@ -190,7 +191,7 @@ export function MandateChartPanel({
                     ? `The ${entry.referenceLabel} is not published this meeting.`
                     : Math.abs(gap!) < 0.05
                       ? `On the ${entry.referenceLabel}.`
-                      : `${Math.abs(gap!).toFixed(2)} pp ${gap! > 0 ? 'above' : 'below'} the ${entry.referenceLabel}.`}
+                      : `${Math.abs(Math.round(value! * 10) / 10 - entry.reference!).toFixed(1)} pt ${gap! > 0 ? 'above' : 'below'} the ${entry.referenceLabel}.`}
               </p>
               <div className={`mt-1.5 ${CHART[entry.id]}`}>
                 <TrendChart

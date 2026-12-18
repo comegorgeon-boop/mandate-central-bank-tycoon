@@ -8,7 +8,10 @@ import {
   type PolicyPackage,
   remedyFor,
   projectSeries,
+  forecastDrift,
+  MEETINGS_PER_YEAR,
 } from '../../simulation/index.ts'
+import { HORIZON } from './cockpit/readings.ts'
 
 /**
  * How far ahead the order looks, in meetings: half a year, chosen before
@@ -23,9 +26,12 @@ function holdingDrift(session: RunSession): { readonly core: number; readonly jo
   const series = projectSeries(session.state, { actions: [], communication: null }, ['core_inflation', 'unemployment'], AHEAD)
   const core = series?.find((entry) => entry.seriesId === 'core_inflation')
   const jobs = series?.find((entry) => entry.seriesId === 'unemployment')
+  // With the events' mean drift, as the cockpit's forecast draws it (QUESTIONS #70).
+  const { difficulty, scenario } = session.state.config
+  const drift = (series: 'core' | 'jobs') => forecastDrift(difficulty, series, AHEAD, scenario !== null)
   return {
-    core: core === undefined ? 0 : core.holding - core.now,
-    jobs: jobs === undefined ? 0 : jobs.holding - jobs.now,
+    core: core === undefined ? 0 : core.holding - core.now + drift('core'),
+    jobs: jobs === undefined ? 0 : jobs.holding - jobs.now + drift('jobs'),
   }
 }
 
@@ -115,11 +121,37 @@ const STICKY = 0.3
  * 3 — "un conseiller me dit absolument tout ce qu'il faut faire"). The
  * command is the move; the detail says what it buys, in meetings.
  */
+/** The cockpit forecast's horizon in words, from its own constant: "Two years out". */
+const FORECAST_OUT = (() => {
+  const years = HORIZON / MEETINGS_PER_YEAR
+  const word = ['No', 'One', 'Two', 'Three', 'Four'][years] ?? String(years)
+  return `${word} ${years === 1 ? 'year' : 'years'} out`
+})()
+
 export function tutorOrder(advice: TutorAdvice): MeetingOrder {
   const bp = advice.basisPoints
   const command =
     bp === 0 ? 'Hold the rate.' : `${bp > 0 ? 'Raise' : 'Cut'} the rate by ${Math.abs(bp)} bp.`
   const goal = `inflation without energy under ${advice.goal.inflationBelow.toFixed(1)} %, unemployment under ${advice.goal.unemploymentBelow.toFixed(1)} %`
+  // Sooner, not nearer (QUESTIONS #70): where the move reads "further" on
+  // both lines of the two-year forecast, the order says why in place of the
+  // goal's bars (they are on the goal line above). The tutor and the forecast
+  // read the same road; they answer different questions.
+  const against = bp !== 0 && advice.twoYears.core <= 0 && advice.twoYears.jobs <= 0
+  if (against) {
+    const reach = advice.meetingsToGoal
+    const held = advice.holdMeetingsToGoal
+    const sooner =
+      reach === null
+        ? 'It ends nearest the goal'
+        : held === null
+          ? `It reaches the goal in ${reach} ${reach === 1 ? 'meeting' : 'meetings'}; holding does not`
+          : held > reach
+            ? `Goal in ${reach} ${reach === 1 ? 'meeting' : 'meetings'}, not ${held} if you hold`
+            : `Goal in ${reach} ${reach === 1 ? 'meeting' : 'meetings'} either way; this is the staff's own move`
+    const after = reach === null ? '' : ', but reaching the goal ends the mandate first'
+    return { command, detail: `${sooner}. ${FORECAST_OUT} holding lands nearer target${after}.`, severity: 'watch' }
+  }
   const when =
     advice.meetingsToGoal === null
       ? `It is the shortest road to the goal: ${goal}.`
@@ -305,6 +337,23 @@ export function readOrder(session: RunSession): MeetingOrder {
  * one meeting the player had, and the mandate died of a market a tool on the
  * desk could have calmed. Otherwise the reading of the board, with no button.
  */
+/**
+ * What winning back the Council costs on prices at the ECB (QUESTIONS #70):
+ * "Win back the Council: cut by 25 bp" with inflation at 3.8 % and rising,
+ * under a mandate that says prices win (tester round 9). Empty when the
+ * room's move does not work against the price objective.
+ */
+export function councilPrice(session: RunSession, id: string, pkg: PolicyPackage): string {
+  if (id !== 'council_lost' || session.state.config.institution !== 'ecb') return ''
+  const move = pkg.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0
+  const core = publishedView(session.state, session.observation).inflationCore
+  const side = zoneSide(core, inflationTargetFor(session.state.config))
+  if ((move < 0 && side > 0) || (move > 0 && side < 0)) {
+    return ` It costs on prices: inflation without energy is ${side > 0 ? 'above' : 'below'} its zone, and at the ECB prices come first.`
+  }
+  return ''
+}
+
 export function leadingOrder(
   session: RunSession,
   tutor: TutorAdvice | null,
@@ -359,7 +408,7 @@ export function leadingOrder(
         // wants" with no word of how long the room has been against you was
         // a command without its reason (hand-played ECB game 5).
         const detail = warning.severity === 'severe' ? found.detail : `${warning.message} ${found.detail}`
-        return { ...found, detail }
+        return { ...found, detail: `${detail}${councilPrice(session, warning.id, found.pkg)}` }
       })
       .find((found) => found !== null) ?? null
   const reading = readOrder(session)

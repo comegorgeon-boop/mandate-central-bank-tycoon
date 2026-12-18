@@ -316,7 +316,16 @@ export const DOCTRINES: readonly Doctrine[] = [
       )
       return {
         basisPoints: move,
-        argument:
+        // Asking for a rise in the words of a cut was the round-9 student's
+        // "The Keynesian +300 bp" (QUESTIONS #70). The weights stay; the words
+        // now say what this view reads: today's labour market, not the forecast.
+        argument: !blind && move > 0
+          ? `Unemployment is ${pp(unemploymentGap(ctx))} from its sustainable rate today, ` +
+            `and core is ${pp(coreGap(ctx))} from target. Even weighting the half of the ` +
+            'mandate measured in people, that gap asks for a rise now. I read the labour ' +
+            'market as it stands, not where the forecast says it is going: when it turns, ' +
+            'so will I.'
+          :
           (blind
             ? 'The labour release has not arrived, which is itself the ' +
               'argument: you are being asked to tighten against a price index ' +

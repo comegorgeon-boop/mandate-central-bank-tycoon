@@ -1,6 +1,7 @@
 import {
   TOLERANCE,
   inflationTargetFor,
+  latestPublished,
   sustainableRateFor,
   type ObservationSet,
   type RunConfig,
@@ -41,8 +42,11 @@ export type MeetingVerdict = 'better' | 'worse' | 'mixed'
 function value(observation: ObservationSet, id: 'core_inflation' | 'unemployment'): number | null {
   // Inflation without energy, the one the mandate is judged on everywhere
   // (QUESTIONS #65); headline only where core is not yet published.
-  if (id === 'core_inflation') return observation.indicators.core_inflation?.value ?? observation.indicators.headline_inflation?.value ?? null
-  return observation.indicators[id]?.value ?? null
+  // The latest print of the same series where this meeting's is missing
+  // (QUESTIONS #70): falling back to headline compared 10.1 headline with
+  // 9.9 core and said "closer to target" after a rise (tester round 9).
+  const v = latestPublished(observation, id)
+  return v === null ? null : Math.round(v * 10) / 10
 }
 
 /** How far a reading sits from where it should be, unsigned. */

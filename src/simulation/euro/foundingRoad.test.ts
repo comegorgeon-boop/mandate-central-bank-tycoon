@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HISTORY_FOUNDING_PROPOSALS, foundingCost, playFounding, type FoundingStanding } from './foundingRoad.ts'
-import { NO_UNION } from './founding.ts'
+import { NO_UNION, runFounding } from './founding.ts'
 import { adviserDecision, historyRun, nextStop, playBy, playEurope, scoreOfRun } from './europe.ts'
 
 const seeds = Array.from({ length: 20 }, (_, i) => `f${i}`)
@@ -39,9 +39,19 @@ describe('the founding decades as a road (step 2)', () => {
     expect(r.refusedEntry).toContain('uk')
   })
 
-  it('freeing capital under fixed bands brings the 1992-93 attacks (the incompatible quartet)', () => {
+  it('a currency floating outside the band when the road stops floats on to 1998 (QUESTIONS #71)', () => {
+    // It used to rejoin the band in 1991 by default: the pound, the peseta and the drachma were then
+    // attacked every year from 1991 to 1998, 24 attacks the record never had, and Greece's disinflation
+    // in those years was handed to the euro years.
     const r = playFounding(HISTORY_FOUNDING_PROPOSALS, 'q', { lastYear: 1990 })
-    expect(r.outcome.attacks).toBeGreaterThan(0)
+    expect(r.choices.outOfBand?.gr?.at(-1)?.[1]).toBe(1998)
+    expect(r.outcome.years.filter((y) => y.year > 1990).flatMap((y) => y.members.filter((m) => m.attacked && m.id === 'gr'))).toHaveLength(0)
+  })
+
+  it('freeing capital under fixed bands brings attacks on a currency tied without converging (the incompatible quartet)', () => {
+    const r = playFounding(HISTORY_FOUNDING_PROPOSALS, 'q', { lastYear: 1990 })
+    const tied = { ...r.choices, outOfBand: { ...r.choices.outOfBand, gr: [[1981, 1990] as const] } }
+    expect(runFounding(tied).attacks).toBeGreaterThan(0)
   })
 })
 

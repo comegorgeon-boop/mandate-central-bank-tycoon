@@ -580,7 +580,8 @@
   margin-right: 5px;
   vertical-align: -2px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--color-ink-black) 24%, transparent);
+  /* The legend text's own colour (QUESTIONS #70): black at 24 % vanished on the dark home deck. */
+  background: color-mix(in srgb, currentColor 35%, transparent);
 }
 
 /* ------------------------------------------------------------ sheet */
@@ -953,7 +954,8 @@
   .ck-res-title { display: none; }
   .ck-res .ck-figure { display: none; }
   .ck-res .in-meter { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'segs' 'read'; row-gap: 3px; }
-  .ck-res .in-meter-read { font-size: 0.6875rem; min-width: 0; overflow-wrap: anywhere; }
+  /* Wraps on the phone (QUESTIONS #70): "critical: energy pric" was cut and the page ran 398 px wide on 390. */
+  .ck-res .in-meter-read { font-size: 0.6875rem; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
   .ck-res .in-meter-name { font-size: 0.6875rem; }
   .ck-res .in-meter-segs { height: 12px; }
   .ck-word { font-size: 0.6875rem; }

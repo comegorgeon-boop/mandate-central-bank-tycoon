@@ -1,5 +1,6 @@
 import {
   FROZEN_LABEL,
+  inflationTargetFor,
   type FrozenSet,
   type SeriesAttribution,
   type SimulationState,
@@ -55,6 +56,14 @@ export interface CounterfactualLine {
    */
   readonly nothing?: { readonly rate: number; readonly anchor: number; readonly realRate: number; readonly core: number }
   /**
+   * What the figure is judged against (QUESTIONS #70): the lead series'
+   * objective, and your rate today beside doing nothing's. "Your policy +0.5
+   * pt" sat in an alarm pink over "2.0 % on target", and "0.4 pt higher than
+   * if you had never moved the rate" stood for twelve meetings with the rate
+   * back where doing nothing has it (tester round 9).
+   */
+  readonly judged?: { readonly objective: number; readonly rateNow: number; readonly rateNothing: number }
+  /**
    * The recap in one figure (BRIEF 2d): the difference your decisions have
    * made to the series they moved most, and what that series is. Null when
    * nothing has arrived — the recap then says so in words, because "the lag"
@@ -71,14 +80,46 @@ export interface CounterfactualLine {
   } | null
 }
 
-/** The line with doing nothing's own figures beside it (QUESTIONS #66). */
-export function withNothing(line: CounterfactualLine | null, arm: SimulationState | undefined): CounterfactualLine | null {
+/** The line with doing nothing's own figures beside it (QUESTIONS #66), and what it is judged against (#70). */
+export function withNothing(line: CounterfactualLine | null, arm: SimulationState | undefined, real?: SimulationState): CounterfactualLine | null {
   if (line === null || arm === undefined) return line
   const l = arm.latent
+  const objective =
+    real === undefined ? null : line.figure?.series === 'inflation without energy' ? inflationTargetFor(real.config) : line.figure?.series === 'unemployment rate' ? real.latent.naturalUnemployment : null
   return {
     ...line,
     nothing: { rate: l.policyRate, anchor: l.anchoring * 100, realRate: l.policyRate - l.expectedInflationShort, core: l.inflationCore },
+    ...(objective === null || real === undefined ? {} : { judged: { objective, rateNow: real.latent.policyRate, rateNothing: l.policyRate } }),
   }
+}
+
+/** ", closer to target" or ", further from target"; nothing when level (QUESTIONS #70). */
+export function toward(verdict: ReturnType<typeof policyVerdict>): string {
+  if (verdict === null || verdict.tone === 'level') return ''
+  return verdict.tone === 'closer' ? ', closer to target' : ', further from target'
+}
+
+/** Within this of doing nothing's rate, your rate is "the same": half the desk's smallest step. */
+const SAME_RATE = 0.125
+
+/**
+ * Whether your policy's figure helped (QUESTIONS #70): closer to the series'
+ * objective than doing nothing, further, or level, on the printed figures;
+ * and whether it is what earlier moves left, your rate being back at doing
+ * nothing's. The colour follows the objective, not the sign: +0.5 pt of
+ * inflation is good news below target and bad news above it.
+ */
+export function policyVerdict(
+  line: CounterfactualLine | null,
+  figure: CounterfactualLine['figure'],
+): { readonly tone: 'closer' | 'further' | 'level'; readonly residue: boolean } | null {
+  const judged = line?.judged
+  if (figure === null || judged === undefined) return null
+  const round = (x: number) => Number(x.toFixed(figure.decimals))
+  const you = Math.abs(round(figure.actual) - judged.objective)
+  const nothing = Math.abs(round(figure.counterfactual) - judged.objective)
+  const tone = Math.abs(you - nothing) < 10 ** -figure.decimals / 2 ? 'level' : you < nothing ? 'closer' : 'further'
+  return { tone, residue: Math.abs(judged.rateNow - judged.rateNothing) < SAME_RATE }
 }
 
 /** The line once doing nothing would already have ended the mandate (#62). */

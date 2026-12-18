@@ -4,6 +4,7 @@ import { SUBSTEPS_PER_MEETING } from '../config/time.ts'
 import { buildLagKernel } from '../engine/lags.ts'
 import { tenureSentence } from './tenureCopy.ts'
 import { getDifficulty } from '../config/difficulty.ts'
+import { inflationTargetFor, scenarioOf } from '../scenarios/scenarios.ts'
 
 /**
  * What the player is trying to do, in five lines.
@@ -77,10 +78,14 @@ export function lagInMeetings(config: RunConfig): number {
 }
 
 export function orientation(config: RunConfig): readonly OrientationPoint[] {
-  const institution = getInstitution(config.institution)
   const fed = config.institution === 'fed'
-  const target = institution.inflationTarget.toFixed(1)
+  const target = inflationTargetFor(config).toFixed(1)
   const lag = lagInMeetings(config)
+  // A historical Fed mandate before 2012 had no numerical target, and before
+  // 1977 no dual mandate in law (QUESTIONS #70: "equal in law" and a 2 %
+  // target in 1979, tester round 9). Said as the era had it.
+  const firstDate = scenarioOf(config)?.calendar[0]?.date ?? null
+  const beforeTarget = fed && firstDate !== null && firstDate < '2012-01-25'
 
   return [
     {
@@ -110,7 +115,9 @@ export function orientation(config: RunConfig): readonly OrientationPoint[] {
        */
       title: 'What it requires of you',
       body: fed
-        ? `Two objectives, equal in law. Inflation at ${target} %, and employment ` +
+        ? (beforeTarget
+            ? `Two objectives, and in this era no number for either: the Fed announced a 2 % target only in 2012. You are read against inflation at ${target} %, and employment `
+            : `Two objectives, equal in law. Inflation at ${target} %, and employment `) +
           'at the highest level this economy can sustain without prices running ' +
           'away. Neither comes first, so when they pull in opposite directions ' +
           'nobody can tell you which to drop — that is the job.'

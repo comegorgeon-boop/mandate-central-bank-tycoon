@@ -39,6 +39,7 @@ export default function MeetingPage() {
             active.session.state.meetingIndex,
           ),
           active.arms.everything,
+          active.session.state,
         )
 
   // Keying on the meeting index resets the panel and the desk selection at
