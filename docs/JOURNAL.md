@@ -2567,3 +2567,10 @@ On the desk: the commit key and the interval name the tools moved; ballots, diss
 The score is rounded once: a decision prints the same whole figure on its effect screen, its era recap and the final row; the total is the exact total rounded once; a "Rounding" row closes the gap (1957's +68 had become +67). Maastricht reads "agreed December 1991, signed February 1992" on the setup and at the stop.
 
 Cards are named as what they add: 2012's "A fiscal union" is "A federal budget"; crisis reinsurance says so, and where it stands 2020 offers to make it permanent. The home page carries a Europe on. A refusal names only countries at its table. Political union stays offered and, under 5 %, says why. No coefficient moved.
+
+
+## 97. Build Europe after tester round 9 (QUESTIONS #71)
+
+The decades now reach the euro years. Each member's 1998 departure from history's founding road on the same seed is added to the record's 1999: structural unemployment, the output gap, lost competitiveness and credibility. History's cards hand over nothing. Debt is not carried (no budgets before 1999), and neither is the inflation rate (the convergence criteria are missing): both are said on screen. Floating currencies now float on to 1998, which ends 24 phantom attacks. sixRoads: history −19.7 → −37.2, customs union −27.8 → +17.1, bare euro +165.6 → +68.7 (still 32/40 broken). The adviser beats history 40/40 from both starts.
+
+Verdicts are read at the year shown. Before 1991 the yardstick is history's cards on this run's votes, and the widest chip names the choice that makes it, or says no one choice does. The record names what each no took, "Same" means 0, and a package's refuser and its objection are named. Also: band games from the cards, no layout shift under a tap, the back gesture kept in the game, "now at 1972". No coefficient moved. Still open: output levels after 1998, Holding/Strong flicker, the 2024 table.

@@ -967,8 +967,10 @@ export const PRICE_STEPS = { real: 3, heavy: 8 } as const
  * no people pays and one gains, who gains. Null for a card that goes to no
  * vote, or that is held (its reopening line says enough).
  */
-export function priceOf(view: StopView, cardId: string): string | null {
-  const preview = previewOf(view, [cardId])
+export function priceOf(view: StopView, cardId: string, optOuts: readonly string[] = []): string | null {
+  // With the opt-outs ticked beside it: "Price: heavy in Britain" on the single currency beside London's opt-out
+  // read as if the opt-out did nothing (tester round 9).
+  const preview = previewOf(view, [cardId, ...optOuts.filter((id) => id !== cardId)])
   if (preview.held.includes(cardId) || preview.odds.length === 0) return null
   const dearest = [...preview.odds].sort((a, b) => b.cost - a.cost)[0]!
   if (dearest.cost >= 1) {
@@ -1286,7 +1288,7 @@ export function departureLabel(added: readonly ReformCard[], dropped: readonly R
   }
   if (lost.length > 0) parts.push(`${quoted(lost)} refused`)
   if (dropped.length > 0) parts.push(kept.length === 0 && lost.length === 0 ? `Turning down ${quoted(dropped)}` : `${quoted(dropped)} left out`)
-  if (parts.length === 0) return answer ?? 'Another answer to the no'
+  if (parts.length === 0) return answer ?? 'The same cards as history’s choice'
   const text = parts.join('; ')
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
@@ -1363,7 +1365,9 @@ export function againstHistoryAt(run: EuropeRun, index: number): AgainstHistory 
   const value: AgainstHistory = {
     stop,
     index,
-    label: departureLabel(added, dropped, refused, answerWords(decision, record)),
+    // An answer to a no is named only where a no was said (tester round 9: "After the no, giving up" after
+    // "Propose nothing", and after a fund signed with no vote).
+    label: departureLabel(added, dropped, refused, refused.length > 0 || refusedCards(theirs, index).length > 0 ? answerWords(decision, record) : null),
     same,
     points: same ? 0 : scoreOf(theirs) - scoreOf(yours),
     yours,
@@ -1378,7 +1382,8 @@ export function againstHistoryAt(run: EuropeRun, index: number): AgainstHistory 
 
 /** The word for a score against history's choice: what the run is judged on. */
 export function historyWord(points: number): 'better' | 'worse' | 'same' {
-  return Math.abs(points) < SCORE_WORD.little ? 'same' : points > 0 ? 'better' : 'worse'
+  // "Same" exactly where the printed figure is 0 (tester round 9: "−1 on your final score / Same").
+  return wholePoints(points) === 0 ? 'same' : points > 0 ? 'better' : 'worse'
 }
 
 /** A line about one decision, against history's choice there. */
@@ -1419,7 +1424,13 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   const yours = played(reading.yours)
   const theirs = played(reading.theirs)
   const from = reading.stop.effective ?? reading.stop.year
-  const gap = word === 'same' ? null : strongestGap(yours, theirs, from, FUTURE_LAST, run.seed, word === 'better')
+  // Only economies at the table, or named by the cards (tester round 9: 1965's majority voting read "the Baltic
+  // states … leave in 2025").
+  const view = viewBefore(run, index)
+  const decided = cardsOf(reading.stop).filter((c) => run.decisions[index]!.cards.includes(c.id))
+  const table = view === null ? null : new Set(decided.flatMap((c) => [...economiesAtTable(view, c)]).concat(decided.length === 0 ? [...economiesAtTable(view, cardsOf(reading.stop)[0]!)] : []))
+  const accept = (g: Gap): boolean => table === null || g.id === undefined || table.has(g.id)
+  const gap = word === 'same' ? null : strongestGap(yours, theirs, from, FUTURE_LAST, run.seed, word === 'better', accept)
   if (gap !== null) {
     const later = gap.year >= nextYear ? ', if history’s choices follow' : ''
     return { reading, lead, text: `${capital(gapText(gap, OTHER, yours, theirs).replace(/\.$/, ''))}${later}.`, word, gap }
@@ -1597,7 +1608,30 @@ export function keyLine(outlook: Outlook | null, difficulty: 'easy' | 'medium' |
     return `Long run: ${size >= SCORE_WORD.much ? 'much ' : ''}${outlook.score > 0 ? 'better' : 'worse'} than history’s choice`
   }
   if (size < SCORE_WORD.little) return 'At stake: little, against history’s choice'
-  return size >= SCORE_WORD.much ? 'At stake: a lot, against history’s choice' : 'At stake: some, against history’s choice'
+  // Say what is at stake, for whom, never which way (tester round 9: "At stake: a lot, against history's choice"
+  // on almost every card said nothing). The reading is the package's strongest gap either way.
+  const gaps = [outlook.risk, outlook.upside].filter((g): g is Gap => g !== null).sort((a, b) => b.strength - a.strength)
+  const what = gaps[0] === undefined ? 'against history’s choice' : `mostly ${stakeOf(gaps[0])}`
+  return `At stake: ${size >= SCORE_WORD.much ? 'a lot' : 'some'}, ${what}`
+}
+
+/** What a gap puts at stake, without its direction: "Spain’s jobs", "whether the union holds". */
+function stakeOf(gap: Gap): string {
+  const own = possessive(midSentence(gap.who))
+  switch (gap.series) {
+    case 'jobs':
+      return `${own} jobs`
+    case 'inflation':
+      return `${own} prices`
+    case 'spread':
+      return `${own} borrowing costs`
+    case 'output':
+      return `${own} output`
+    case 'exit':
+      return `${own} place in the union`
+    case 'break':
+      return 'whether the union holds'
+  }
 }
 
 /** Whether a key's line names a verdict (better or worse): the measure of #67 (medium: never). */
@@ -1765,7 +1799,7 @@ export function swingCause(run: EuropeRun, year: number): SwingCause | null {
     if (best === null || Math.abs(points) > Math.abs(best.points)) best = { stop, label: reading.label, points }
   })
   const who = foundingName(top.id)
-  const figure = `${who}: output per head ${Math.abs(rel)} % ${rel > 0 ? 'above' : 'below'} history’s choices in ${year}`
+  const figure = `${who}: output per head ${Math.abs(rel)}\u00a0% ${rel > 0 ? 'above' : 'below'} history’s choices in ${year}`
   const found = best as SwingCause['cause']
   const text =
     found === null
@@ -1821,8 +1855,10 @@ export function cardOwnOutlook(view: StopView, run: EuropeRun, cardId: string): 
   if (hit !== undefined) return hit
   const a = played(onHistory(run, { stop: view.stop.id, cards: [cardId], onRefusal: 'abandon', forced: true }))
   const b = played(onHistory(run, { stop: view.stop.id, cards: ['nothing'] }))
-  const from = card.effective ?? view.stop.effective ?? view.stop.year
+  // Never a year already reached (tester round 9: "Risk: lower output per head in Britain by 1972" on the 1972 table).
+  const from = Math.max(card.effective ?? view.stop.effective ?? view.stop.year, view.stop.year + 1)
   const to = Math.min(LAST_YEAR, from + KEY_HORIZON)
+  if (from > to) return none
   const table = economiesAtTable(view, card)
   const accept = (gap: Gap): boolean => gap.id === undefined || table.has(gap.id)
   let upside = strongestGap(a, b, from, to, null, true, accept)

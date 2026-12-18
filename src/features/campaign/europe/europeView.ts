@@ -111,7 +111,7 @@ export function foundingRecap(
   // history). The market's share is said after it (QUESTIONS #71).
   const output = outputAgainst(yours, record, 1990)
   const n = Number(output.toFixed(0))
-  const head = n === 0 ? 'By 1990, output per head in your Europe is what history’s choices made it' : `By 1990, output per head in your Europe is ${Math.abs(n)} % ${n > 0 ? 'above' : 'below'} history’s choices`
+  const head = n === 0 ? 'By 1990, output per head in your Europe is what history’s choices made it' : `By 1990, output per head in your Europe is ${Math.abs(n)}\u00a0% ${n > 0 ? 'above' : 'below'} history’s choices`
   const market = sameGain(mine, past) ? `your market ${marketVerb(mine)}, as history’s did` : `your market ${marketVerb(mine)}, history’s ${marketVerb(past)}`
   return { text: `${head}; ${market}.`, good: n >= 0, theory }
 }

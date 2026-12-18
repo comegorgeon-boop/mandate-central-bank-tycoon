@@ -2986,3 +2986,90 @@ The strategist's Europe items from round 8 that #69 left. No coefficient, cost o
 6. **Political union at "<5 %".** *Decided: it stays on every table and says why.* It is the federal road; a vote is a draw; its odds move with every people's support, so hiding it below a floor would hide the road and that movement (the strategist himself wanted to gamble on a federation "as a real plan"). Under 5 % its odds read "<5 % · the federal road, always open: every people must say yes" instead of "almost no chance". *Reverse:* `unionWord` returns null. *To hide it instead:* drop the union card from `cards` in `CardsScreen` when its odds are under 5 %.
 
 **Tests:** `src/simulation/euro/round8Followup.test.ts` (effect figure = final row on 8 runs, rows + rounding = total; dates; labels; the East not quoted by a refused Maastricht, which fails without the filter), `src/pages/round8Followup.test.tsx` (Carry on; the union's long-shot line), `campaign.test.tsx` (rows and eras with the rounding row make the total).
+
+
+## 71. Build Europe after tester round 9: the decades carry into 1999, verdicts read at the year shown, a record that names what the no took (APPLIED — each part reversible)
+
+**The complaint** (tester round 9, reports in `scratchpad/testers/r9/`; marks interface 6/6/5, able to act 4/4/4). All three: "From 1999 the euro years are told from 1999's real starting point: your earlier decades carry over … not their jobless rates" throws away fifty years of choices. A stale "Better · 1957 · Bring Britain in now … 8 % higher in 1972" over Britain −5/−14/−16 %; a 1990 recap "your market raised Europe's output by 9 %; history's 8 %" over a chart at or below history; France and Italy −4 % in 1972–78 after only history's band. A record calling passed laws "refused", "Mixed" over two "much better", "Same" beside ±1, "After the no, giving up" after "Propose nothing". Packages sunk by a government no card named; a vote headline naming voters never asked. Mini-games unreachable from the cards, the back gesture leaving the game, risks "by 1972" on the 1972 table.
+
+**Rule kept.** No coefficient, cost or effect of either model moved. One state hand-over and one founding-road rule were added (A, B); both are the models' own state, measured below. The rest are readings and screens.
+
+**A. The founding decades carry into 1999** (`founding.ts` `handoverOf`/`FoundingEndState`; `history.ts` `HistoryChoices.inherited`, `Inheritance`; `europe.ts` `inheritedFrom`, `historyFoundingRoad`; `support.ts` `playRoad({ inherited })`).
+- *Cause.* The euro model starts in 1999 from the record's positions, which are the union actually built, whatever the run built before.
+- *Decision.* Each member's 1998 state on the player's founding road, minus the same on history's founding road *on the same seed* (history's cards through this run's votes: the score's own yardstick), is added to the record's 1999:
+  - structural unemployment (the founding natural rate with its hysteresis, plus the real-wage gap's share) to the euro model's natural rate;
+  - the output gap (it then decays at the model's persistence);
+  - lost competitiveness (the price gap a band could not devalue away) to the price-level gap;
+  - its central bank's credibility, as a *ratio* (the two models count credibility on different scales: the founding EMS takes Italy to ~0.96 by 1998, the euro model's 1999 Italy is 0.4).
+  History's cards hand over exactly nothing, so a history-like player starts from the record. The amplifier enlarges the carried departure as it enlarges its own, so 1998's doubled chips and 1999's doubled bars agree.
+- *Not carried, said on screen:*
+  - **Debt**: the founding model has no budgets. A missing channel, not faked.
+  - **The 1998 inflation rate**: its lasting cause, credibility, is carried. Carried as a rate, a road that floated to 1998 entered the euro at 8–12 % inflation, set the common rate for all in 1999–2000 and spared Spain its housing boom (bare euro −135 points). The model holds no member to the Maastricht convergence criteria: that is the missing channel, named.
+  - **Britain**: outside the euro model. **Output levels**: the euro model has no level of output; the score counts integration's level gain to 1998 only (open).
+- *Screen.* The 1999 note reads "From 1999 each economy starts where your decades left it against history's choices: jobless rate, competitiveness, trust in its money. Debts start from the record: before 1999 the model has no budgets."
+- *Reverse.* `inheritedFrom` returns `undefined`.
+
+**B. A floating currency floats on to 1998** (`foundingRoad.ts`, end of `playFounding`). *Cause:* the founding road plays its stops to 1990 and runs its economy to 1998; spans outside the band were recorded only to 1990, so the pound, the peseta and the drachma rejoined the band in 1991 and were attacked every year to 1998 (24 attacks on history's road, none in the record), and Greece's 1991–98 disinflation would have been the euro years' inheritance (Greece 22 % jobless in 1999 on history's road). *Decision:* a span open when the road stops runs to 1998. The old test "freeing capital brings the 1992–93 attacks" read those artefacts; it now ties Greece without converging and still gets attacks (`foundingRoad.test.ts`). *Reverse:* drop the `final` mapping.
+
+**Measured** (`npx tsx src/simulation/dev/sixRoads.ts 40`, lower is better; per member: `npx tsx src/simulation/dev/handover.ts`):
+
+| Road (40 seeds) | Before (a2444d3) | B only | A + B |
+|---|---|---|---|
+| History, from 1950 | −19.7 | −37.2 | −37.2 |
+| Adviser, from 1950 | −93.4 | −93.3 | −92.7 |
+| Federation 1954 | −71.9 | −71.8 | −70.9 |
+| Customs union | −27.8 | −27.8 | +17.1 |
+| Bare euro (32/40 break) | +165.6 | +165.6 | +68.7 |
+| Everyone at once | −144.3 | −144.2 | −144.9 |
+| From 1991: adviser / history | 24.5 / 38.4 | same | same |
+
+The adviser beats history on 40/40 from both starts. The customs union gets worse by 45: its currencies never imported the mark's credibility, so from 1999 their national banks keep a larger inflation bias and currency premium (Barro–Gordon, Giavazzi–Pagano), for 26 years and the future. The bare euro gets better by 97: it enters the euro without the EMS's disinflation (no hysteresis carried, no lost competitiveness), and the euro model's anchor is free on entry — the missing convergence criteria again. It still breaks on 32/40 seeds and stays the worst road; part 6's order holds (customs union worse than history, better than the bare euro; 2010–12 worst jobless 11.8 % against 18.9 %).
+
+**C. Verdicts read at the year shown.**
+- *The founding years' yardstick* (`europeView.ts` `historyOn`): before 1991 chips, marks and the recap read history's cards on this seed's votes, as the score does. The record's founding years have France and Italy leaving the snake (1973–78), which no card plays, so a player who tied the currencies as history did read "France −4 %, Italy −4 %". After 1999 the bars still read the record (#63). *Reverse:* `founding: record.founding`.
+- *Each swing names its cause* (`swingCause`): the widest chip of the year shown names the choice that makes at least half of it, by the ledger's arm ("Britain: output per head 14 % below history's choices in 1985; 14 points of it come from your choice of 1957: Bring Britain in now."), or says "No one choice of yours makes half of it: it is how your choices combine in the model." It replaces the year's output sentence. *Reverse:* drop it in `sayAt`.
+- *Tied lines* on the years' screen are computed for the year shown (`historyTieBacks(run, year, year)`), not kept on screen past their year. *Reverse:* the old `from, to` window and the `tiedNow` filter.
+- *The 1990 recap's verdict* is output per head against history's choices (`outputAgainst`, the chips weighted by size); the market's share follows it. *Reverse:* the old `text`/`good` in `foundingRecap`.
+- *Why Britain early loses 14–18 % by the 1980s:* a member from 1958 is in the union when the band arrives, so the pound is tied to the mark (no entry opt-out) and pays the realignments and disinflation history's floating pound did not. The model's, now named on screen.
+
+**D. The record.**
+- *"Refused" names the cards the no took* (`eraDecisions`): "“A single currency” refused: −33 against passing", not a row whose lead also lists the lender the Council passed. The probe found no card counted refused that stood (`stands` reads laws and second votes); the testers' rows listed the decision's cards beside a refusal. Rows that spared the run are green, not red.
+- *The refusals fold* reads Costly, Mixed, "Spared you" or Little by the signs (`refusalsWord`).
+- *"Same"* exactly where the printed figure is 0 (`historyWord` uses `wholePoints`).
+- *An answer to a no* is named only where a no was said on one road; without any departure the label is "The same cards as history's choice" (no more "Another answer to the no").
+- *A departure worth 0 points* reads "no point against history's choice", not "as history".
+- *The defeat's share* on the effect screen says the union's figure weighs each people by size ("−4 where the no won, −1 elsewhere" beside "Support falls by 2").
+- *Making reinsurance permanent* says what stands ("The crisis scheme that stands (SURE, or one you passed)"): on the seeds probed the 2022 card was relabelled only where SURE stood after a refused 2010 scheme.
+- *A choice's line names only economies at its table*: 1965 no longer quotes the Baltic states in 2025.
+- *Not changed:* "Turning down 'Police competition from Brussels'" — the card was on the table, last, under "Pick one" (student e21_00.png). Opposite verdicts on the euro in 1992 and 1993, and on crisis against permanent reinsurance, are different arms at different dates; each line says its own arm.
+
+**E. Votes and odds.**
+- *Who sinks a package and over what* (`bundleBlocker`): the card whose removal brings that government round is named: "Britain's government refuses “Double the cohesion funds” in the package". In the model Britain signs the single market alone (91 %, the Moravcsik rule of #59) and refuses doubling the funds it pays for: that is the 1986 "veto", now said.
+- *Opt-outs are not laws*: "a law: it stands even if the treaty falls" only on cards that move a lever; an opt-out stands with its package.
+- *Price with the opt-outs ticked*: a card's price is read with the opt-outs selected beside it (`priceOf(view, id, optOuts)`).
+- *A treaty a government would not sign*: the headline names the governments, not voters never asked; possessives read "The Netherlands’"; "N of M countries ratified; Belgium's row counts Luxembourg".
+- *"lowest support: Britain"* on the by-country fold (Britain's people, not its vote).
+- *Not changed:* the 1997 card's "or sooner with an opt-out" after 1992's opt-outs (opt-outs stand only if their package passed; the 1992 euro had fallen, so they never stood), majority voting in 1965 going to ratification (the model counts it as a treaty change), the 2024 table's few cards (investment held by a recent no).
+
+**F. Numbers (model or label).** All from the model, none from a label; none fixed by a coefficient:
+- Germany 2 % jobless in 1952 and flat 1952–64: the founding natural rate (2 %) and no asymmetric shock before 1973 (#63's known miss; no annual series in the repo).
+- Italy 15 % in 1978: indexation 1 turns the oil shocks into the real-wage gap (Bruno–Sachs), amplified ×2 against the record's model (13 %); the record's ~7 % is not in the repo.
+- Inflation 1 % everywhere in 1987: the 1986 counter-shock (−4 points before indexation).
+- Spain 19 % 2002–07, 8 % in 2010, and "Spain 13 %" for 2008–11 below 2007's 18 %: the player's road (amplified departures and the projection's horizon starting the year after the stop).
+- Two "hardest hit" lines disagree because their horizons differ (to 2013 on the moment, to 2014 on the cards).
+
+**G. Interface.**
+- The band games are linked from the cards screen too.
+- The cards no longer move under a tap: the projection keeps the space of its chip and line before anything is ticked, and the "Every key here" note sits below the cards.
+- The back gesture stays in the game: each screen is a history entry; back from the cards returns to the moment, elsewhere the screen stays.
+- Home reads "now at 1972, …" at a stop's moment or cards, "last stop …" after.
+- Risk and upside lines start the year after the stop; no "Hardest hit by 2024" on the 2024 table.
+- "Without “Propose political union”", quoted.
+- "From Maastricht, without one money" over a road without the euro.
+- Medium names what is at stake and for whom, never which way: "At stake: a lot, mostly Spain's jobs".
+- "Every key here: As history chose." is no longer printed.
+- The band game: "the game's adviser, playing the same years".
+- The output chip is as long as its gap.
+- *Not changed:* "Holding"/"Strong" alternating near a segment's edge (no hysteresis yet); a 2024 last card with no real choice.
+
+**Tests:** `src/simulation/euro/round9.test.ts` (history hands over nothing, a customs union hands over its decades; no swing on history's road, a swing names its cause or says none; Same = 0 printed; no answer to a no without one; medium's stake; no risk in a year reached), `src/features/campaign/europe/round9View.test.ts` (recap verdict = output, refusals word, refused rows name the cards), `foundingRoad.test.ts` (floats on; the quartet on a currency tied without converging).

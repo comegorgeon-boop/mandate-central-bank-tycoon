@@ -441,7 +441,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
 ]
 
 /** Permanent reinsurance where crisis reinsurance (2010, 2012) or loans for jobs (SURE) already stand. */
-const DEEPER_REINSURANCE = { label: 'Make unemployment reinsurance permanent', brings: 'What pays out in a crisis now pays out in every slump, automatically.' } as const
+const DEEPER_REINSURANCE = { label: 'Make unemployment reinsurance permanent', brings: 'The crisis scheme that stands (SURE, or one you passed) pays out in every slump, automatically.' } as const
 
 const LATER_STOPS: readonly EuropeStop[] = [
   {
