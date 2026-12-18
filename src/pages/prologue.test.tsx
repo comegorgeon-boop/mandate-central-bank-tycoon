@@ -93,7 +93,7 @@ describe('the prologue on the instrument (test round 4)', () => {
       fireEvent.click(button)
     }
     expect(document.querySelector('[data-band-cost]')?.textContent).toMatch(/Lower is better/)
-    expect(document.querySelector('[data-band-cost]')?.textContent).toMatch(/adviser’s road/)
+    expect(document.querySelector('[data-band-cost]')?.textContent).toMatch(/game’s adviser/)
     expect(document.querySelector('[data-band-back]')).not.toBeNull()
   })
 })

@@ -1,4 +1,4 @@
-import { EUROPE_STOPS, cardsOf, type EraId, type EuropeDecision, type EuropeRun } from '../../../simulation/index.ts'
+import { EUROPE_STOPS, cardsOf, nextStop, type EraId, type EuropeDecision, type EuropeRun } from '../../../simulation/index.ts'
 
 /** Where the player is in Build Europe (docs/CAMPAGNE-EUROPE.md, part 3). */
 export type EuropePhase =
@@ -114,10 +114,12 @@ export function europeInProgress(): EuropeInProgress | null {
   const state = loadEurope('', true)
   if (state.run.seed === '' || state.phase === 'arrival' || state.phase === 'difficulty' || state.phase === 'final') return null
   const last = EUROPE_STOPS.find((s) => s.id === state.run.decisions.at(-1)?.stop)
+  // At a stop's moment or cards the game is at the next stop, not the last (tester round 9: "last stop 1970" at 1972).
+  const at = state.phase === 'moment' || state.phase === 'cards' ? nextStop(state.run)?.stop : undefined
   return {
     seed: state.run.seed,
     start: state.run.start ?? 1991,
     decisions: state.run.decisions.length,
-    lastStop: last === undefined ? null : `${last.year}, ${last.title}`,
+    lastStop: at !== undefined ? `now at ${at.year}, ${at.title}` : last === undefined ? null : `last stop ${last.year}, ${last.title}`,
   }
 }

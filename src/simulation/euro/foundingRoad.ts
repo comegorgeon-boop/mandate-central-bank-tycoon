@@ -646,7 +646,17 @@ export function playFounding(
     support.push({ year: year + 1, support: { ...state.support } })
   }
 
-  const final = choices(FOUNDING_LAST_YEAR)
+  // The founding road plays its stops to 1990; its economy runs on to 1998 on what stands. A currency
+  // floating outside the band when the road stops floats on: it used to rejoin the band in 1991 by
+  // default, so the drachma, the peseta and the pound were tied to the mark for 1991–98 and Greece's
+  // disinflation in those years (never in the record) became the euro years' inheritance (QUESTIONS #71).
+  const open = choices(FOUNDING_LAST_YEAR)
+  const final: FoundingChoices = {
+    ...open,
+    outOfBand: Object.fromEntries(
+      Object.entries(open.outOfBand ?? {}).map(([k, spans]) => [k, (spans ?? []).map(([a, b]) => [a, b >= lastYear ? FOUNDING_LAST_YEAR : b] as const)]),
+    ),
+  }
   const outcome = runFounding(final, FOUNDING_LAST_YEAR)
   return {
     steps,

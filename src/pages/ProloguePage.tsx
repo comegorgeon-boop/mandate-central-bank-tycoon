@@ -145,10 +145,10 @@ function costVerdict(mine: number, adviser: number): { readonly word: string; re
   const ratio = adviser > 0 ? mine / adviser : 1
   const against =
     mine <= adviser + 0.05
-      ? 'as cheap as your adviser’s road through the same years, or cheaper'
+      ? 'as cheap as the road the game’s adviser plays through the same years, or cheaper'
       : ratio >= 1.95
-        ? `${Math.round(ratio)} times what your adviser’s road cost (${fmt(adviser)})`
-        : `${Math.round((ratio - 1) * 100)}\u00a0% more than your adviser’s road (${fmt(adviser)})`
+        ? `${Math.round(ratio)} times what the game’s adviser, playing the same years, paid (${fmt(adviser)})`
+        : `${Math.round((ratio - 1) * 100)}\u00a0% more than the game’s adviser, playing the same years (${fmt(adviser)})`
   const line = `The cost adds up the jobless above the sustainable rate and inflation above the anchor’s, year by year, plus a heavy price if the market breaks the band. Lower is better: yours is ${against}.`
   if (mine <= adviser * 1.1 + 0.5) return { word: 'As good as the adviser', state: 'good', line }
   if (mine <= adviser * 2 + 1) return { word: 'Close to the adviser', state: 'watch', line }
