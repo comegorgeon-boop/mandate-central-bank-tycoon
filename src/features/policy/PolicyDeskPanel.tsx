@@ -29,6 +29,7 @@ import {
   type MeetingResult,
   type OperatingProcedure,
   type PolicyAction,
+  latestPublished,
   type PolicyPackage,
   type PolicyValidation,
   type RunSession,
@@ -230,8 +231,8 @@ export function PolicyDeskPanel({
   // the same paths, the same usual miss, the same measure.
   const fans = useMemo(() => {
     const objective = inflationTargetFor(session.state.config)
-    const core = session.observation.indicators.core_inflation?.value ?? null
-    const jobs = session.observation.indicators.unemployment?.value ?? null
+    const core = latestPublished(session.observation, 'core_inflation')
+    const jobs = latestPublished(session.observation, 'unemployment')
     if (core === null || jobs === null) return []
     const projection = projectionOf(session, ratePackage(move), { inflation: core, jobs })
     if (projection === null) return []

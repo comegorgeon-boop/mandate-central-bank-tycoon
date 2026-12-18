@@ -53,7 +53,7 @@ export {
 } from './config/time.ts'
 export { BANKED, MAX_SCORE, SCORE_WEIGHTS } from './config/scoring.ts'
 export { TENURE } from './config/tenure.ts'
-export { publishedView } from './explain/published.ts'
+export { latestPublished, publishedView } from './explain/published.ts'
 export {
   OPENING,
   arrivalOf,

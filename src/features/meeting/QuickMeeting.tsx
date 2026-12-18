@@ -37,6 +37,7 @@ import {
   type MandateReading,
   type MeetingResult,
   type PolicyAction,
+  latestPublished,
   type PolicyPackage,
   type RunSession,
 } from '../../simulation/index.ts'
@@ -52,7 +53,7 @@ import { readDispatches } from './dispatches.ts'
 import { readConsequence } from './consequence.ts'
 import { projectsInFigures } from './TradeOff.tsx'
 import { TopicTabs } from './TopicTabs.tsx'
-import { printedFigure, type CounterfactualLine } from './counterfactualLine.ts'
+import { policyVerdict, printedFigure, toward, type CounterfactualLine } from './counterfactualLine.ts'
 import { RollingNumber, motion, useReducedMotion, useShake, SPRING } from '../../components/engraving/motion.tsx'
 import {
   Gauge,
@@ -1083,6 +1084,13 @@ function EffectRow({ name, path, zone }: { readonly name: string; readonly path:
   )
 }
 
+/** The policy badge's colours, by whether it helped against the objective (QUESTIONS #70). */
+const BADGE = {
+  closer: 'bg-good-surface text-good-strong',
+  further: 'bg-bad-surface text-bad-strong',
+  level: 'bg-accent-surface text-ink',
+} as const
+
 /**
  * The recap strip, at the top of every meeting after the first: what your
  * decisions have done so far against doing nothing (the exact counterfactual),
@@ -1095,9 +1103,10 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
   const raw = counterfactual?.figure ?? null
   const published =
     raw === null ? null : raw.series === 'inflation without energy'
-      ? (session.observation.indicators.core_inflation?.value ?? null)
-      : raw.series === 'unemployment rate' ? (session.observation.indicators.unemployment?.value ?? null) : null
+      ? (latestPublished(session.observation, 'core_inflation'))
+      : raw.series === 'unemployment rate' ? (latestPublished(session.observation, 'unemployment')) : null
   const figure = printedFigure(raw, published)
+  const verdict = policyVerdict(counterfactual, figure)
   const nothing = raw !== null && raw.series === 'inflation without energy' ? counterfactual?.nothing : undefined
   const index = session.state.meetingIndex
   const year = index > 0 && index % MEETINGS_PER_YEAR === 0 ? index / MEETINGS_PER_YEAR : null
@@ -1109,15 +1118,19 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
         <span className="in-label shrink-0 text-ink">Your policy</span>
         {figure !== null ? (
           <>
-            <span className="in-num shrink-0 whitespace-nowrap rounded-sm bg-accent px-1.5 py-0.5 text-base text-on-accent">
+            {/* Coloured by the objective, not the sign (QUESTIONS #70): a pink
+                "+0.5 pt" over "2.0 % on target" read as an alarm. */}
+            <span className={`in-num shrink-0 whitespace-nowrap rounded-sm px-1.5 py-0.5 text-base ${BADGE[verdict?.tone ?? 'level']}`} data-policy-tone={verdict?.tone ?? 'level'}>
               {fmt(figure.value, { sign: true })} {figure.unit}
             </span>
-            {/* Checkable (QUESTIONS #66): doing nothing's own figure and the
-                rate it sat at, not a gap alone that grows like a counter. */}
+            {/* Checkable (QUESTIONS #66): doing nothing's own figure, and
+                whether yours is closer to the objective; when your rate is
+                back at doing nothing's, the gap is what earlier moves left
+                (#70), not today's policy. */}
             <p className="min-w-0 text-xs text-ink-soft" data-nothing-figure="">
               {nothing === undefined
-                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than if you had never moved the rate`
-                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %, its rate never moved`}
+                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(verdict)}`
+                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : ''}`}
             </p>
           </>
         ) : (

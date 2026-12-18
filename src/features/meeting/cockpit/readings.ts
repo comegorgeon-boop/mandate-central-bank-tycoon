@@ -4,6 +4,7 @@ import {
   forecastDrift,
   forecastMiss,
   holdForecastShift,
+  latestPublished,
   projectPath,
   type CommitteeVote,
   type MandateReading,
@@ -167,8 +168,8 @@ export function holdShiftLine(session: RunSession): string | null {
   if (shift === null) return null
   // As the lane prints it: the published figure today, the engine's steps.
   const shown = (value: number, published: number | undefined, latent: number) => value + (published === undefined ? 0 : published - latent)
-  const before = shown(shift.before, session.previousObservation?.indicators.core_inflation?.value ?? undefined, shift.startBefore)
-  const now = shown(shift.now, session.observation.indicators.core_inflation?.value ?? undefined, shift.startNow)
+  const before = shown(shift.before, (session.previousObservation === null ? undefined : (latestPublished(session.previousObservation, 'core_inflation') ?? undefined)), shift.startBefore)
+  const now = shown(shift.now, (latestPublished(session.observation, 'core_inflation') ?? undefined), shift.startNow)
   // `shown`, not Number(fmt()): fmt prints a typographic minus (#66's NaN).
   const total = printed(now) - printed(before)
   if (Math.abs(total) < 0.25) return null

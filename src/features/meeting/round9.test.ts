@@ -3,6 +3,7 @@ import { SIMULATION_VERSION, createRunConfig, projectPath, rehearseMeeting, star
 import { tutorOrder } from './order.ts'
 import { FORECAST_DRIFT, forecastDrift } from '../../simulation/index.ts'
 import { projectionOf, ratePackage } from './cockpit/readings.ts'
+import { policyVerdict, toward, type CounterfactualLine } from './counterfactualLine.ts'
 
 /** The interface contradictions of tester round 9 (QUESTIONS #70), one test each. */
 
@@ -62,5 +63,31 @@ describe('the forecast carries the mean of the shocks to come (QUESTIONS #70, it
     expect(forecastDrift('easy', 'jobs', 0)).toBe(0)
     expect(forecastDrift('medium', 'jobs', 3)).toBeCloseTo((FORECAST_DRIFT.medium.jobs[0]! + FORECAST_DRIFT.medium.jobs[1]!) / 2, 9)
     expect(forecastDrift('hard', 'core', 16, true)).toBe(0)
+  })
+})
+
+describe('"Your policy" judged against the objective (QUESTIONS #70, item 3)', () => {
+  const line = (actual: number, value: number, rateNow: number, rateNothing: number): CounterfactualLine => ({
+    headline: '',
+    detail: '',
+    arrived: true,
+    figure: { value, decimals: 1, unit: 'pt', series: 'inflation without energy', actual, counterfactual: actual - value },
+    judged: { objective: 2, rateNow, rateNothing },
+  })
+
+  it('reads +0.5 pt of inflation as closer when doing nothing would sit below target', () => {
+    const l = line(2.0, 0.5, 4.5, 4.5)
+    expect(policyVerdict(l, l.figure)).toEqual({ tone: 'closer', residue: true })
+    expect(toward(policyVerdict(l, l.figure))).toBe(', closer to target')
+  })
+
+  it('reads the same +0.5 as further above target, and no residue while the rate differs', () => {
+    const l = line(3.0, 0.5, 5.0, 4.5)
+    expect(policyVerdict(l, l.figure)).toEqual({ tone: 'further', residue: false })
+  })
+
+  it('says nothing about the objective when the line carries none', () => {
+    const l: CounterfactualLine = { ...line(2, 0.5, 4, 4), judged: undefined }
+    expect(policyVerdict(l, l.figure)).toBeNull()
   })
 })
