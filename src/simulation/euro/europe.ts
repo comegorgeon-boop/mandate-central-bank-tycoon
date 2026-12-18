@@ -113,6 +113,14 @@ export interface ReformCard {
    */
   readonly noEuro?: { readonly label?: string; readonly brings?: string; readonly costs?: string }
   /**
+   * The card's words where a lower level of what it raises is already in
+   * force: it is offered as what it adds, named so (tester round 8: crisis
+   * reinsurance passed in 2010, then "Permanent unemployment reinsurance"
+   * offered in 2020 as if nothing stood). Reverse: drop the field and its use
+   * in `cardsOn`.
+   */
+  readonly deepens?: { readonly label: string; readonly brings?: string }
+  /**
    * Only on a road where its premise holds: a card that names a country, a
    * band or the ECB is not offered where that country is out, that band
    * floats, or there is no euro.
@@ -163,6 +171,11 @@ export const ERAS: Readonly<Record<EraId, { readonly from: number; readonly to: 
   euro: { from: 1999, to: 2019, title: 'The euro’s first twenty years' },
   future: { from: 2020, to: LAST_YEAR, title: 'Pandemic, war, and the next rules' },
 }
+
+/** When Maastricht happened, in the one wording the setup and the stop share: negotiated in 1991, signed in 1992. */
+export const MAASTRICHT_DATES = 'meet at Maastricht in December 1991 and sign in February 1992'
+/** The setup's way in at Maastricht: the same dates as the stop's moment. */
+export const MAASTRICHT_START = 'Or start at Maastricht: agreed December 1991, signed February 1992'
 
 export interface EuropeStop {
   readonly id: string
@@ -427,13 +440,19 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
   },
 ]
 
+/** Permanent reinsurance where crisis reinsurance (2010, 2012) or loans for jobs (SURE) already stand. */
+const DEEPER_REINSURANCE = { label: 'Make unemployment reinsurance permanent', brings: 'What pays out in a crisis now pays out in every slump, automatically.' } as const
+
 const LATER_STOPS: readonly EuropeStop[] = [
   {
     id: 'maastricht',
     year: 1992,
     title: 'Maastricht',
-    moment: 'Germany is reunited. Twelve governments decide what Europe becomes.',
-    momentOn: (f) => `Germany is reunited. ${governments(f)} governments decide what Europe becomes.`,
+    // Negotiated at Maastricht in December 1991, signed on 7 February 1992: the stop is the signature's year, the
+    // era starts with the negotiation, and both texts say so in the same words (tester round 8: "start at Maastricht,
+    // in 1991" then "1992, Maastricht"). Reverse: drop the dates from `moment`, `momentOn` and `MAASTRICHT_START`.
+    moment: `Germany is reunited. Twelve governments ${MAASTRICHT_DATES}: they decide what Europe becomes.`,
+    momentOn: (f) => `Germany is reunited. ${governments(f)} governments ${MAASTRICHT_DATES}: they decide what Europe becomes.`,
     record: 'History chose a single currency, an independent central bank and entry criteria.',
     era: 'maastricht',
     crisis: false,
@@ -619,7 +638,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
       { id: 'esm', label: 'Loans with conditions', brings: 'A member that loses its market can still borrow.', costs: 'The loans come with cuts the lenders write.', history: true, raise: { lastResort: 1 } },
       { id: 'eurobonds', label: 'Eurobonds', brings: 'New debt borrowed together, at a safer rate; each member’s old debt still pays its own.', costs: 'Each answers for the others’ debts — in a crisis blamed on some.', raise: { commonDebt: 2 }, noEuro: { label: 'Common bonds' } },
       { id: 'ecb', label: 'The ECB buys the debt', brings: 'No panic can force a member out.', costs: 'The central bank carries governments’ risk.', raise: { lastResort: 2 }, when: (f) => f.euro },
-      { id: 'reinsurance', label: 'Unemployment reinsurance', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
+      { id: 'reinsurance', label: 'Unemployment reinsurance in a crisis', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
       { id: 'banking', label: 'Banking union', brings: 'Failing banks no longer drag their state down.', costs: 'Every member answers for the others’ banks.', raise: { bankingUnion: 2 } },
     ],
     adviser: ['esm', 'banking'],
@@ -651,8 +670,10 @@ const LATER_STOPS: readonly EuropeStop[] = [
       // without it, "Whatever it takes?" had no central-bank card on a road that signed the loans (tester round 5).
       { id: 'ecb', label: 'The ECB buys without conditions', brings: 'No panic can force a member out, programme or not.', costs: 'The central bank carries governments’ risk, and governments may lean on it.', raise: { lastResort: 2 }, when: (f) => f.euro },
       { id: 'deposits', label: 'Common deposit insurance', brings: 'A euro in a bank is safe everywhere.', costs: 'Savers in the North insure banks in the South.', raise: { bankingUnion: 3 }, noEuro: { brings: 'Savings in any member’s bank are safe everywhere.' } },
-      { id: 'reinsurance', label: 'Unemployment reinsurance', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
-      { id: 'fiscal', label: 'A fiscal union', brings: 'A federal budget that pays out in a slump.', costs: 'A tax power in Brussels, asked of the peoples.', raise: { federalBudget: 1 } },
+      { id: 'reinsurance', label: 'Unemployment reinsurance in a crisis', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
+      // Named as what it adds, a budget: the gauge's "Fiscal union" is Balassa's rung, reached by the sovereignty
+      // pooled (rules, banking union), and read "already there" beside a card called "A fiscal union" (tester round 8).
+      { id: 'fiscal', label: 'A federal budget', brings: 'A federal budget that pays out in a slump.', costs: 'A tax power in Brussels, asked of the peoples.', raise: { federalBudget: 1 } },
     ],
     adviser: ['reinsurance'],
   },
@@ -706,7 +727,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
       { id: 'eurobonds', label: 'Permanent common debt', brings: 'A safe European bond for good.', costs: 'Each answers for the others’ debts, for good.', raise: { commonDebt: 2 } },
       { id: 'budget', label: 'A federal budget', brings: 'Money flows to the next slump on its own.', costs: 'A tax power in Brussels, asked of the peoples.', raise: { federalBudget: 1 } },
       // The crisis's own answer where loans for jobs already stand: make them automatic (QUESTIONS #58).
-      { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'This slump and the next are cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 } },
+      { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'This slump and the next are cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 }, deepens: DEEPER_REINSURANCE },
     ],
     adviser: ['sure', 'ngeu'],
   },
@@ -722,7 +743,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     cards: [
       { id: 'tpi', label: 'A spread shield', brings: 'Rates can rise without one member’s spread exploding.', costs: 'Another promise that the central bank stands behind states.', history: true, raise: { lastResort: 2 }, noEuro: { costs: 'Another promise that the central banks stand behind their states.' } },
       { id: 'wage', label: 'Minimum-wage rules', brings: 'Low wages rise with prices everywhere.', costs: 'Wages can no longer fall where a member must catch up.', history: true, raise: { wageFloor: 1 } },
-      { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'The next slump is cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 } },
+      { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'The next slump is cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 }, deepens: DEEPER_REINSURANCE },
     ],
     adviser: [],
   },
@@ -759,6 +780,13 @@ export function cardsOn(view: StopView): readonly ReformCard[] {
   return cardsOf(view.stop)
     .filter((card) => premiseHolds(card, view.facts))
     .map((card) => (card.noEuro === undefined || view.facts.euro ? card : { ...card, ...card.noEuro }))
+    .map((card) => (card.deepens !== undefined && deepensWhatStands(card, view.standing) ? { ...card, ...card.deepens } : card))
+}
+
+/** A lower level of what the card raises is in force already: the card adds the rest. */
+function deepensWhatStands(card: ReformCard, standing: Architecture): boolean {
+  const held = inForce(standing)
+  return Object.entries(card.raise ?? {}).some(([lever, level]) => held[lever as Lever] > 0 && held[lever as Lever] < (level ?? 0))
 }
 
 /** The stop's title on this road. */

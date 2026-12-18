@@ -65,7 +65,9 @@ export function tenureLine(session: RunSession): string {
   const served =
     meetingIndex === 0
       ? 'Sworn in today'
-      : `In post ${meetingIndex} meeting${meetingIndex === 1 ? '' : 's'}`
+      : // The meeting being held, as the panel under it counts (QUESTIONS
+        // #68): "In post 1 meeting" sat above "Meeting 2 opens".
+        `Meeting ${meetingIndex + 1}`
 
   if (getDifficulty(config.difficulty).tutorialGoal !== undefined) {
     return served

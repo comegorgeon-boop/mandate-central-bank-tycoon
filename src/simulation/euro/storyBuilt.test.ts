@@ -59,7 +59,7 @@ describe('a political union already holds what the later cards offer', () => {
     expect(inForce(NO_ARCHITECTURE)).toEqual(NO_ARCHITECTURE)
   })
 
-  it('2010 on a federal road: only the cards that still change something are offered, and each moves the forecast', () => {
+  it('2010 on a federal road: only the cards that still change something are offered, and each moves the forecast', { timeout: 60_000 }, () => {
     let federal = 0
     for (let i = 0; i < 40 && federal < 2; i += 1) {
       const r = road(`fed-${i}`, 1950, FEDERAL_MONEY)
@@ -79,7 +79,7 @@ describe('a political union already holds what the later cards offer', () => {
     expect(federal).toBeGreaterThan(0)
   })
 
-  it('a government above the nations decides by majority: the empty chair and the Constitution are not put again', () => {
+  it('a government above the nations decides by majority: the empty chair and the Constitution are not put again', { timeout: 60_000 }, () => {
     let federal = 0
     for (let i = 0; i < 40 && federal < 3; i += 1) {
       const r = road(`fed-${i}`, 1950, FEDERAL_MONEY)

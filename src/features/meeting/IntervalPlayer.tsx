@@ -84,11 +84,14 @@ function Reading({
   frames,
   upto,
   before,
+  move = null,
 }: {
   readonly seriesId: SeriesId
   readonly frames: readonly IntervalFrame[]
   readonly upto: number
   readonly before: ObservationSet | null
+  /** The rate move decided, so a reading against it is said as such. */
+  readonly move?: number | null
 }) {
   const series = getSeries(seriesId)
   const decimals = series?.decimals ?? 2
@@ -126,17 +129,37 @@ function Reading({
       {/* The words wait for a tenth of a point (QUESTIONS #66): "−0.01 pt ·
           Loans and mortgages get cheaper" the day after a +100 bp rise read
           as the game contradicting itself (tester round 7). */}
-      <p className="bt-reading-word">{MEANS[seriesId]?.[change !== null && Math.abs(change) < 0.1 ? 0 : heading] ?? ''}</p>
+      <p className="bt-reading-word">{readingWord(seriesId, change !== null && Math.abs(change) < 0.1 ? 0 : heading, move)}</p>
     </div>
   )
 }
 
-/** The decision, in one line: the figure is the player's own, so it is magenta. */
-function Decision({ move }: { readonly move: number }) {
+/**
+ * What a reading's move means, said against the decision where they part
+ * (QUESTIONS #68): "You cut the rate." over "Markets now expect a higher
+ * rate." read as the game contradicting itself (tester round 8). The market
+ * can still go the other way — on the news, on its benchmark — and then the
+ * line says so instead of hiding it.
+ */
+export function readingWord(seriesId: SeriesId, heading: -1 | 0 | 1, move: number | null): string {
+  const plain = MEANS[seriesId]?.[heading] ?? ''
+  if (move === null || move === 0 || heading === 0 || Math.sign(move) === heading) return plain
+  const yours = move > 0 ? 'your rise' : 'your cut'
+  if (seriesId === 'market_expected_rate') return `Markets expect a ${heading > 0 ? 'higher' : 'lower'} rate a year out, despite ${yours}.`
+  return plain
+}
+
+/**
+ * The decision, in one line: the figure is the player's own, so it is
+ * magenta. With the tools it moved (QUESTIONS #68): "You held the rate." after
+ * arming bond buying denied the decision the player took (tester round 8).
+ */
+function Decision({ move, tools }: { readonly move: number; readonly tools: readonly string[] }) {
+  const rate = move === 0 ? 'You held the rate' : `You ${move > 0 ? 'raised' : 'cut'} the rate`
   return (
     <p data-interval-decision="" className="bt-you">
-      <span className="bt-you-fig in-num">{move === 0 ? 'Hold' : `${fmt(move, { decimals: 0, sign: true })} bp`}</span>
-      <span>{move === 0 ? 'You held the rate.' : `You ${move > 0 ? 'raised' : 'cut'} the rate.`}</span>
+      <span className="bt-you-fig in-num">{move === 0 ? (tools.length > 0 ? 'Tools' : 'Hold') : `${fmt(move, { decimals: 0, sign: true })} bp`}</span>
+      <span>{tools.length === 0 ? `${rate}.` : `${rate}; ${tools.join(', ')}.`}</span>
     </p>
   )
 }
@@ -146,7 +169,16 @@ export function IntervalPlayer({
   onDone,
   move = null,
   before = null,
+  tools = [],
+  dateLabel = null,
 }: {
+  /** The tools the decision moved, in words ("bond buying", "close discount window"). */
+  readonly tools?: readonly string[]
+  /**
+   * The date the interval runs to, in a historical mandate (QUESTIONS #68):
+   * the header said "March 4, 2010" while the interval said "January, year 1".
+   */
+  readonly dateLabel?: string | null
   readonly frames: readonly IntervalFrame[]
   readonly onDone: () => void
   /** The rate move just decided, in basis points; null when unknown. */
@@ -208,7 +240,7 @@ export function IntervalPlayer({
 
   const arrived: { readonly dispatch: IntervalDispatch; readonly when: string }[] = []
   for (const frame of frames.slice(0, index + 1)) {
-    for (const dispatch of frame.dispatches) arrived.push({ dispatch, when: calendarLabel(frame.timeYears) })
+    for (const dispatch of frame.dispatches) arrived.push({ dispatch, when: dateLabel ?? calendarLabel(frame.timeYears) })
   }
   const frame = frames[index]
   const progress = frame.progress
@@ -227,7 +259,7 @@ export function IntervalPlayer({
       <header className="bt-head">
         <span className="bt-kicker in-label">Between meetings</span>
         <h2 id="interval-heading" className="bt-date in-num">
-          <Roll text={calendarLabel(frame.timeYears)} />
+          <Roll text={dateLabel === null ? calendarLabel(frame.timeYears) : `To ${dateLabel}`} />
         </h2>
         {/* The clock. It glides where the figures step: prices update on the
             sub-steps the engine computed, and interpolating those would be
@@ -251,11 +283,11 @@ export function IntervalPlayer({
         </div>
       </header>
 
-      {move !== null && <Decision move={move} />}
+      {move !== null && <Decision move={move} tools={tools} />}
 
       <div className="bt-readings">
         {WATCHED.map((seriesId) => (
-          <Reading key={seriesId} seriesId={seriesId} frames={frames} upto={index} before={before} />
+          <Reading key={seriesId} seriesId={seriesId} frames={frames} upto={index} before={before} move={move} />
         ))}
       </div>
 

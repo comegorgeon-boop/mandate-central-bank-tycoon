@@ -120,8 +120,8 @@ const SCENARIO_EVENTS: readonly ScenarioEvent[] = [
       'Italian ten-year yields went through six per cent in August and the ' +
       'bond desk reopened to buy them and Spain’s. Italy carries about one ' +
       'and nine tenths trillion euro of debt, which is more than any ' +
-      'facility the area has built. The Bundesbank’s president resigned from ' +
-      'this institution’s executive board on the ninth. The spread to ' +
+      'facility the area has built. On the ninth this institution’s chief ' +
+      'economist, a German member of its Executive Board, resigned. The spread to ' +
       'Germany has gone from under two points to nearly four in a year.',
     immediate: [
       { variable: 'fragmentation', delta: 170 },
@@ -314,6 +314,13 @@ export const EURO_CRISIS_2010: Scenario = {
   institution: 'ecb',
   rules: 'hard',
   meetingCount: 24,
+  // The objective as it stood: the Governing Council's 2003 clarification,
+  // "below, but close to, 2 %" over the medium term. The symmetric 2 % is the
+  // 2021 strategy review's, after this window (QUESTIONS #68).
+  mandateSummary:
+    'Inflation below, but close to, 2 % over the medium term. Growth and ' +
+    'employment are supported only where doing so does not override price ' +
+    'stability; transmission, financial stability and credibility are constraints.',
 
   opening: {
     // FRED ECBMRRFR as of 14 January 2010: the main refinancing rate, which is
@@ -442,6 +449,9 @@ export const EURO_CRISIS_2010: Scenario = {
   // Area unemployment rose from 10.2 % to 12.0 % across the mandate on a gap
   // that worsened about 3 points.
   okun: 0.55,
+  // The 9.0 % above is this period's structural rate, and the natural rate
+  // returns to it, not to the invented ECB's 6.6 % (QUESTIONS #68).
+  structuralNaturalRate: true,
   // Below hard's 1.45. The area's 2010-12 inflation moved on two things — the
   // 2011 oil spike and the 2012 recession — and both are scripted. Hard's
   // ambient processes added a third that nobody experienced: measured, the
@@ -465,7 +475,33 @@ export const EURO_CRISIS_2010: Scenario = {
   // dates it happened. Drawing more of either beside them is the same crisis
   // counted twice — and this scenario's whole arithmetic runs through
   // fragmentation and bank stress.
-  suppressedFamilies: ['banking_failure', 'sovereign'],
+  //
+  // **Winter 2026 (QUESTIONS #68): the rest of what was counted twice.** The
+  // list named the major banking family and not the minor one, so a drawn
+  // "bank funding scare" still fired beside the scripted banks. And the
+  // file's own argument — the area's inflation moved on two things, the 2011
+  // oil spike and the 2012 recession, both scripted — was not applied to the
+  // draw: drawn energy, supply-chain and disaster shocks took headline to
+  // −5 % in 2012 (it printed 2.4–2.7 %), and a drawn energy relief, through
+  // the IS curve's supply term, closed a −2.2 gap in a year while the area's
+  // unemployment rose to 12 %. A drawn fiscal expansion in the years of
+  // consolidation is the same mistake. Nothing in the model moved: these are
+  // the period's own shocks, scripted, not drawn on top.
+  suppressedFamilies: [
+    'banking_failure',
+    'banking',
+    'sovereign',
+    'energy_commodity',
+    'supply_chain',
+    'supply_rupture',
+    'natural_disaster',
+    'fiscal',
+    // The drawn majors this crisis did not have: its markets panicked and its
+    // banks failed on the scripted dates above, and no war broke out.
+    'geopolitical_crisis',
+    'market_panic',
+    'housing_crash',
+  ],
 
   thresholds: {
     fragmentationCrisis: {

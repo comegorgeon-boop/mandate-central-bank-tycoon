@@ -225,7 +225,7 @@ function playThroughTheInterface(): {
      * a catastrophic engine failure and was a stale label.
      */
     const heading = screen.queryByRole('heading', {
-      name: meeting === 1 ? /Sworn in today/ : new RegExp(`In post ${meeting - 1} meeting`),
+      name: meeting === 1 ? /Sworn in today/ : new RegExp(`^Meeting ${meeting}( ·|$)`),
     })
     if (heading === null) break
 

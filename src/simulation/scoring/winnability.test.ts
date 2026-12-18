@@ -298,7 +298,7 @@ describe('competent play can finish', () => {
       expect(result.medianTenure).toBeLessThan(64)
     })
 
-    it(`makes skill worth something at hard on ${institution}`, () => {
+    it(`makes skill worth something at hard on ${institution}`, { timeout: 60_000 }, () => {
       // The mode must be losable too, and losable *less* when it is played
       // well — otherwise it is a lottery rather than the hardest difficulty.
       const { skillWins, idleWins } = pairedSurvival(

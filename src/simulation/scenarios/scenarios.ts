@@ -163,6 +163,11 @@ export function thresholdsFor(config: RunConfig): ThresholdSet {
  * target either, but it had an unambiguous direction and 2 % is where the
  * disinflation was aimed.
  */
+/** The objective as this mandate's institution stated it (QUESTIONS #68). */
+export function mandateSummaryFor(config: RunConfig): string {
+  return scenarioOf(config)?.mandateSummary ?? getInstitution(config.institution).mandateSummary
+}
+
 export function inflationTargetFor(config: RunConfig): number {
   const scenario = scenarioOf(config)
   if (scenario?.inflationTarget !== undefined) return scenario.inflationTarget

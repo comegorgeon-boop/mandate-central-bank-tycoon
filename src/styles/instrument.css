@@ -367,6 +367,10 @@
   background: var(--color-deck);
   color: var(--color-on-deck-soft);
   border-bottom-width: 2px;
+  /* Dashed and flat (QUESTIONS #68): at 0.00 % the "−" key read as live
+     (tester round 8), a darker fill alone being too quiet a "no". */
+  border-style: dashed;
+  border-color: var(--color-on-deck-soft);
 }
 
 .in-key--paper {

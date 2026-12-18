@@ -2715,6 +2715,135 @@ Fewer forks are drawn (a fork that would have printed one figure, or parted unde
 - Not reproduced: "Britain vanishing from the chart" after "Bring Britain in now" (on the seeds probed Britain stays a member from 1958); the entry still goes to no vote of the six.
 - The cards screen now plays one continuation per key (about 15–40 ms each in node); on a phone a seven-key table takes about a second to open.
 
+## 68. Tester round 8, Mandate mode: a player's effect that stands out from the print, markets that answer the decision, the 2010–12 economy back on its history, one figure per quantity (APPLIED — each part reversible)
+
+**The complaint** (tester round 8: designer, student, novice, plus the strategist's report; marks interface 6/7/6, able to act 5/5/4). The priority is agency. The designer, student and novice reports were not on disk for this pass; the work followed the coordinator's summary list and the strategist's report.
+
+**1. The player's effect against the noise. Cause found in the model, no coefficient moved.**
+- *Measured* (`src/simulation/dev/coreNoise.ts`, 6 seeds, staff rule). The figure is the mean |Δ| of the published core print per meeting:
+
+  | bucket | before | after | latent Δ |
+  |---|---|---|---|
+  | fed/hard | 0.58 | 0.39 | 0.26 |
+  | ecb/hard | 0.56 | 0.32 | 0.27 |
+  | euro_crisis_2010 | 0.39 | 0.15 | 0.08 |
+  | lehman_2008 | 0.34 | 0.18 | — |
+  | transitory_ecb_2021 | 0.33 | 0.17 | — |
+
+  - The measurement part alone fell from 0.41–0.54 to 0.10–0.22.
+  - Easy and medium carry no noise (0.16–0.20, all latent) and are unchanged.
+  - In 2010–12, −100 bp moves core by +0.04 at meeting 8 and +0.22 at meeting 16 against holding, and unemployment by −0.47 at meeting 16. The ratio of effect to print noise at meeting 8 went from 0.03 to 0.09.
+- *The cause.* Measurement error was drawn independently each meeting, on a figure that is a twelve-month rate. Real twelve-month rates overlap eleven months from one release to the next, so their revisions and errors are strongly autocorrelated. The model's latent core was plausible; the print was jumping around it.
+- *The fix.* The error for a series flagged `twelveMonthRate` (headline and core) is now the scaled mean of the twelve monthly draws in the window (`windowGaussian`, generateObservation.ts). The standard deviation is unchanged, and so are the coefficients.
+  - *To reverse:* drop `twelveMonthRate: true` from the two series in series.ts.
+- *One horizon for the rate.* The review screen (`InstrumentEffectPanel`) read the rate at 8 meetings ("+0.02 pp" for −50 bp), while the desk and cockpit read it at 16 ("−0.4 vs holding"). `horizonFor` now reads the policy rate two years out, like every other screen.
+  - *To reverse:* remove the `policy_rate` line in instrumentEffect.ts.
+- *The order line.*
+  - It now judges the zone on the printed one-decimal figure, inclusive, exactly as the chips do (`zoneSide`, order.ts).
+  - It has hysteresis. A print that has just come back inside its zone but is still more than 0.3 from the objective gives "Keep inflation coming down/up", not a contradiction of the chip.
+  - Today-inside "ahead" orders say "Keep inflation from rising".
+  - orderOnly stays 40/40 on fed/easy and ecb/easy.
+  - *To reverse:* `STICKY = Infinity`.
+- *Not done:* the strategist's "BY 8 MEETINGS FROM NOW" vs "Peak effect… around 1 meeting". The rate now reads 16 meetings; the tools keep their own declared lags.
+
+**2. Energy.**
+- The desk line now says "not scored; the public feels it" in place of "not yours, not scored".
+- The trust meter's word names the largest term pulling trust down, once trust is below strong (`trustWord`): "thin: energy prices", "fair: jobs", "fair: the high rate". It is read off the published figures with the trust model's own weights.
+- Energy stays out of the score (the #65 choice, still reversible there).
+- *To reverse:* the word goes back to `reserveWord(trust)`.
+
+**3. One figure, one value.**
+- *Sustainable rate and objective.* The 2010–12 advisers (`doctrineContext`), the data stories (`dataStories`) and the fan reference (`fanReference`) all read the institution's 6.6 %; they now read `sustainableRateFor` / `inflationTargetFor` (9.0 % in 2010–12). The neutral-rate and distance-to-target mismatches came from the same source.
+- *The two-year hold line.* `holdShiftLine` printed NaN through `Number(fmt())` and its typographic minus, and it guessed "the economy ran cooler". It now names itself as the forecast it is ("Two-year forecast if you hold: lower than last meeting's"), and says "the news since" where no event explains the change.
+- *The result page:*
+  - "never tighter and easier at 19 meetings" now reads "easier at 19 meetings, never tighter";
+  - "A quiet mandate" is no longer said after two or more major shocks;
+  - the kicker of a historical mandate names the period, not "hard";
+  - the Standard table says its two rows are the true figure, not the print.
+- *The header* reads "Meeting N", the meeting being held, as the panel under it does ("In post 1 meeting" sat above "Meeting 2 opens").
+- *Not done:*
+  - the headline-versus-core figures on the result page;
+  - the headline total that includes the after-term year (#65's choice, which needs saying on the hero);
+  - the empty "Policy rate" mini-chart;
+  - "Unemployment 8.8 → 8.7 worse";
+  - "held" beside "closer/further";
+  - the briefing's core 1.3 against the desk's 0.5 in 2010–12.
+
+**4. Markets answer the player.**
+- *The surprise lands on the market path the day it is announced.* The surprise term reached only the term premium, so "markets expect" rode the Taylor benchmark whatever was decided. It now also moves the market path: `marketExpectedRate += surprisePassThrough · surprise` with a pass-through of 0.65, the near-one-for-one front-end response measured by Kuttner (2001, JME 47) and Gürkaynak, Sack & Swanson (2005).
+  - *To reverse:* set `surprisePassThrough: 0`.
+- *The interval.* When a market moves against the decision, its line says so: "Markets expect a higher rate a year out, despite your cut."
+- *The press conference:*
+  - questions follow the move made: a hold after a priced cut is asked "Is easing over?", and "Is this the start of more?" is never asked after a cut;
+  - a deflation question replaces "gone soft" when core is more than a point below target;
+  - a hold is backed or fought by no words (the engine charges a tone only against a move of more than 10 bp);
+  - the ECB's dovish answer is price-first.
+- *The reaction screen* no longer says "a published promise was broken" when credibility falls: it names no cause.
+- *Not done:* the strategist's promises in the direction of the move; "Markets more nervous" after every meeting.
+
+**5. The committee.**
+- A ballot reads "with you" only for the move on the knob. Within the tolerance it reads "goes along".
+- A dissent names the chair's move: "wanted +25 bp, not −50 bp (75 bp tighter)".
+- "Council against you" is renamed "Council strain".
+- The ECB's reaction row says "Council camps, for and against".
+
+**6. Tools.**
+- The commit key reads "Hold + bond buying", "Take it + close discount window" (`toolMoveWords`).
+- The interval says "You held the rate; bond buying."
+- A disabled key is dashed and flat, and at the floor the desk says "the rate is at its floor".
+- *Not done:* the lending sign text, identical fork bars, the newswire modal over the shock choices.
+
+**7. The phone forecast.** On hard and historical, where the levels are withheld (`projectsInFigures`), "Two years out" now prints the move against holding, one row per figure ("−0.3 vs holding · closer"), in place of the prose that read the same at −25 and −50. It replaces the prose, so it adds nothing to the figure budget (check:figures).
+- *To reverse:* the `effect` branch in QuickMeeting.
+
+**8. The hearing.** Not done in this pass.
+
+**9. 2010–12.**
+- *Back on its history* (scenarioFit, 12 seeds):
+
+  | measure | before | after |
+  |---|---|---|
+  | inflation RMSE | 3.8 | 1.5 |
+  | peak inflation | 5.0 | 4.0 |
+  | unemployment RMSE | 1.3 | 0.8 |
+  | full terms | 10/12 | 12/12 |
+
+- *The causes, each fixed:*
+  - drawn energy, supply, fiscal, banking and panic events stacked on the scripted ones. They are now in `suppressedFamilies`, because the period's shocks are scripted.
+  - the natural rate returned to the invented ECB's 6.6 %. With `structuralNaturalRate`, it now returns to the period's 9.0 %. This is set only on 2010–12: on Volcker it took the resolute path into a depression (the IS-block miss of #3), and Burns and 1929 moved away from their records. It waits for their recalibration.
+  - the opening term premium was derived as `longRate − eL − 2`, which printed the 2010 Bund at 1.02 % and let it climb back. The premium is now solved so that the long-rate series reads the sourced 3.26 % at the opening (initialState.ts).
+- *To reverse:* each part is reversed separately (the suppressed list, the flag, the opening solve).
+- *The objective as it stood:* "below, but close to, 2 %" (`mandateSummaryFor`, the 2003 clarification).
+- *The invented Bundesbank line is replaced by the fact.* The ECB's chief economist, a German member of its Executive Board, resigned on 9 September 2011 (Jürgen Stark). There are no quotes.
+- *The spread table* says Greece, Ireland and Portugal are in the "Rest of the area" row. The model carries five economies.
+- *The interval* runs to the header's date in a historical mandate.
+- *Not done:* the interval date on reload (outside history).
+
+**10. Small items.**
+- "banked" now reads "points banked toward your score".
+- *Not done:* the scales for nerves and pressure, the title dial's keyboard access and badge, the desktop tiles at the fold, and the strategist's (d), (e), (f), (g), (i), (j).
+
+**Tests.** The new files are src/simulation/scenarios/round8.test.ts and src/features/meeting/round8.test.ts. They cover:
+- the 2010–12 opening print;
+- the natural rate;
+- the objective text;
+- the measurement wobble;
+- the market on the day;
+- the dissent text;
+- order against chip;
+- the interval word;
+- ballots;
+- the hold's words;
+- the press questions;
+- trust's cause.
+
+The larger noise moved two borderline sampled tests: consequence (the gas interruption at exactly 8/96, now 16 seeds) and the committee "does bite" loop (now 24 seeds). Both samples were enlarged, not loosened.
+
+**Honest costs** (scenarioFit, other periods, from the noise window and the opening solve):
+- Lehman inflation RMSE: 3.3 → 3.5.
+- ECB 2021 unemployment RMSE: 0.4 → 0.6, then back to 0.4 once the natural-rate change was scoped to 2010–12.
+- Volcker, Burns and 1929 are back to their earlier fits.
+
 ## 69. Build Europe after tester round 8: a score that follows what stood, what a no cost, upside and risk per card, laws that survive a fallen treaty (APPLIED — each part reversible)
 
 **The complaint** (tester round 8; marks interface 6/7/6, able to act 5/5/4).
@@ -2844,3 +2973,16 @@ The adviser still beats history on 40/40 seeds from both starts. History from 19
 - *"Voted to leave: Greece" never shown.* Not reproduced: exits show in their segment on the seeds probed.
 - *The refusal line can name the Baltic states for 1992.* Its window runs to 2024 and its countries are not filtered.
 - *France says no in 1965, then votes yes by referendum.* The empty chair's words now treat the no as history's (B). The vote itself is the model's.
+
+### #69, follow-up: one rounding, Maastricht's dates, cards named as what they add, a Europe to carry on (APPLIED — each part reversible)
+
+The strategist's Europe items from round 8 that #69 left. No coefficient, cost or effect moved; the model plays the same roads.
+
+1. **One rounding.** *Cause:* the effect screen printed each decision's exact value rounded ("+68 on your final score", 1957), and the final screen re-rounded its rows by largest remainder so they would add to the rounded total (`roundedParts`): +67. The exact values were already the same on both screens. *Decision:* `wholePoints` is the one rounding of one decision, printed by the effect screen, the era recap and the final row alike; the total is the exact total rounded once (`wholeRows`); what rounding each row leaves over is its own row, "Rounding each choice to a whole point: −1", in the movers fold and in "Era by era", so the list still makes the total. The effect header says "nothing to count" only where the figure rounds to 0. *Reverse:* use `roundedParts` for the rows in `FinalScreen` and drop `RoundingRow` and `data-era-rounding`.
+2. **Maastricht's dates.** Negotiated in December 1991, signed on 7 February 1992. The stop stays 1992 (the signature; the era stays 1991–1998, the negotiation). One wording in `europe.ts`: the setup reads "Or start at Maastricht: agreed December 1991, signed February 1992" (`MAASTRICHT_START`) and the stop's moment "Twelve governments meet at Maastricht in December 1991 and sign in February 1992" (`MAASTRICHT_DATES`). *Reverse:* the two constants.
+3. **What is in force is not offered again.** Cards already in force were filtered (`cardAvailable`); the two cases the strategist read were names. (a) The gauge's "Fiscal union" is Balassa's rung, reached by the sovereignty pooled (rules, banking union), and 2012 offered a card called "A fiscal union" that raises the federal budget: it is now "A federal budget", as at 2020 and 2024. (b) 2010's reinsurance is the model's level 1, loans in a crisis: its card reads "Unemployment reinsurance in a crisis", and where it (or SURE) stands, the 2020/2022 card reads "Make unemployment reinsurance permanent" (`ReformCard.deepens`, applied in `cardsOn`). *Reverse:* the labels in `europe.ts`; drop `deepens`.
+4. **Carry on.** The home page's Build Europe door, for a game past the arrival and not at its final screen, becomes "Carry on · Build Europe, medium · seed X · last stop 1992, Maastricht", in the mandate's magenta (`europeInProgress`). It replaces the door rather than adding one: both went to /campaign, which resumes. *Reverse:* stop calling `europeInProgress` in `HomePage`.
+5. **#69's leftover, the refusal's countries.** `refusalLine` reads gaps only for economies at the table when the no was said, plus those the refused cards name (`economiesAtTable`, as the cards' own outlook does). A refused Maastricht no longer quotes the East. *Reverse:* drop `accept` in `refusalLine`.
+6. **Political union at "<5 %".** *Decided: it stays on every table and says why.* It is the federal road; a vote is a draw; its odds move with every people's support, so hiding it below a floor would hide the road and that movement (the strategist himself wanted to gamble on a federation "as a real plan"). Under 5 % its odds read "<5 % · the federal road, always open: every people must say yes" instead of "almost no chance". *Reverse:* `unionWord` returns null. *To hide it instead:* drop the union card from `cards` in `CardsScreen` when its odds are under 5 %.
+
+**Tests:** `src/simulation/euro/round8Followup.test.ts` (effect figure = final row on 8 runs, rows + rounding = total; dates; labels; the East not quoted by a refused Maastricht, which fails without the filter), `src/pages/round8Followup.test.tsx` (Carry on; the union's long-shot line), `campaign.test.tsx` (rows and eras with the rounding row make the total).

@@ -116,7 +116,7 @@ describe('the playable loop', () => {
       // The heading is a length of service now, not a counter toward an end:
       // "In post 3 meetings · hearing in 29". See `tenureLine.ts`.
       const heading = screen.queryByRole('heading', {
-        name: meeting === 1 ? /Sworn in today/ : new RegExp(`In post ${meeting - 1} meeting`),
+        name: meeting === 1 ? /Sworn in today/ : new RegExp(`^Meeting ${meeting}( ·|$)`),
       })
       if (heading === null) break
       played += 1
@@ -217,7 +217,7 @@ describe('the playable loop', () => {
     decideThisMeeting(-25)
 
     expect(
-      screen.getByRole('heading', { name: /In post 1 meeting/ }),
+      screen.getByRole('heading', { name: /^Meeting 2( ·|$)/ }),
     ).toBeInTheDocument()
     expect(policyRateInForce()).toBeCloseTo(before - 0.25, 5)
   })
@@ -296,7 +296,7 @@ describe('route guards', () => {
     // points at meeting one while the run has moved on, and redirects.
     decideThisMeeting()
     expect(
-      screen.getByRole('heading', { name: /In post 1 meeting/ }),
+      screen.getByRole('heading', { name: /^Meeting 2( ·|$)/ }),
     ).toBeInTheDocument()
   })
 })

@@ -71,8 +71,11 @@ import { buildEventContext, scaleEffects } from './resolveEvent.ts'
 const FIRE_AT = 3
 const HORIZON = 12
 // 4 until QUESTIONS #52, when the leak measured 3/48 there and 8/96+ at 8 and
-// 12 seeds: four seeds were too few to tell a bar from its noise.
-const SEEDS = 8
+// 12 seeds: four seeds were too few to tell a bar from its noise. 8 until
+// QUESTIONS #68, when the twelve-month window on the inflation prints and
+// the priced path's reaction on the day took the gas interruption to 8/96 and
+// then 12/144, exactly on the bar both times; at 16 and 24 seeds it clears it.
+const SEEDS = 16
 const SAMPLE = SEEDS * HORIZON
 
 /**

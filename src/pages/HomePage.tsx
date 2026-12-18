@@ -6,6 +6,8 @@ import {
 } from '../simulation/index.ts'
 import { useRun } from '../features/game/runContext.ts'
 import { bestByBucket, loadSave, type SavedRun } from '../features/records/storage.ts'
+import { europeInProgress, type EuropeInProgress } from '../features/campaign/europe/europeStorage.ts'
+import { loadCampaignDifficulty } from '../features/campaign/storage.ts'
 import { RateSketch } from './front/RateSketch.tsx'
 import './front/front.css'
 
@@ -51,6 +53,7 @@ export default function HomePage() {
   const navigate = useNavigate()
   const { resume } = useRun()
   const [saved] = useState<SavedRun | null>(() => loadSave()?.save ?? null)
+  const [europe] = useState<EuropeInProgress | null>(() => europeInProgress())
   const [best] = useState(() => bestByBucket())
   const [error, setError] = useState<string | null>(null)
 
@@ -118,10 +121,22 @@ export default function HomePage() {
             </span>
             <span className="fr-door-line">Run the Fed or the ECB through one economy.</span>
           </Link>
-          <Link data-campaign-link="true" to="/campaign" className="in-key fr-door">
-            <span className="fr-door-name">Build Europe</span>
-            <span className="fr-door-line">From 1950 to 2024: trade, money, budget, and maybe a federation.</span>
-          </Link>
+          {/* A Europe half built is carried on as a mandate is, in the player's magenta: the door to
+              /campaign resumes it anyway, so it says so (tester round 8: no "carry on" for Build Europe). */}
+          {europe !== null ? (
+            <Link data-campaign-link="true" data-europe-resume="true" to="/campaign" className="in-key in-key--you fr-door">
+              <span className="fr-door-name">Carry on</span>
+              <span className="fr-door-line">
+                Build Europe, {loadCampaignDifficulty()} · <span className="whitespace-nowrap">seed {europe.seed}</span> ·{' '}
+                {europe.lastStop === null ? `from ${europe.start === 1950 ? 1950 : 'Maastricht'}` : `last stop ${europe.lastStop}`}
+              </span>
+            </Link>
+          ) : (
+            <Link data-campaign-link="true" to="/campaign" className="in-key fr-door">
+              <span className="fr-door-name">Build Europe</span>
+              <span className="fr-door-line">From 1950 to 2024: trade, money, budget, and maybe a federation.</span>
+            </Link>
+          )}
         </div>
 
         <div className="fr-more grid gap-3">
