@@ -120,6 +120,25 @@ export function tutorOrder(advice: TutorAdvice): MeetingOrder {
   const command =
     bp === 0 ? 'Hold the rate.' : `${bp > 0 ? 'Raise' : 'Cut'} the rate by ${Math.abs(bp)} bp.`
   const goal = `inflation without energy under ${advice.goal.inflationBelow.toFixed(1)} %, unemployment under ${advice.goal.unemploymentBelow.toFixed(1)} %`
+  // Sooner, not nearer (QUESTIONS #70): where the move reads "further" on
+  // both lines of the two-year forecast, the order says why in place of the
+  // goal's bars (they are on the goal line above). The tutor and the forecast
+  // read the same road; they answer different questions.
+  const against = bp !== 0 && advice.twoYears.core <= 0 && advice.twoYears.jobs <= 0
+  if (against) {
+    const reach = advice.meetingsToGoal
+    const held = advice.holdMeetingsToGoal
+    const sooner =
+      reach === null
+        ? 'It ends nearest the goal'
+        : held === null
+          ? `It reaches the goal in ${reach} ${reach === 1 ? 'meeting' : 'meetings'}; holding does not`
+          : held > reach
+            ? `Goal in ${reach} ${reach === 1 ? 'meeting' : 'meetings'}, not ${held} if you hold`
+            : `Goal in ${reach} ${reach === 1 ? 'meeting' : 'meetings'} either way; this is the staff's own move`
+    const after = reach === null ? '' : ', but reaching the goal ends the mandate first'
+    return { command, detail: `${sooner}. Two years out holding lands nearer target${after}.`, severity: 'watch' }
+  }
   const when =
     advice.meetingsToGoal === null
       ? `It is the shortest road to the goal: ${goal}.`

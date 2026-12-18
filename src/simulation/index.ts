@@ -314,6 +314,7 @@ export {
 } from './replay/decisionLog.ts'
 export {
   playRun,
+  rehearseMeeting,
   replayRun,
   startRun,
   submitMeeting,
