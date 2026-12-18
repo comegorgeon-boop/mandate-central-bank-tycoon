@@ -2567,3 +2567,25 @@ On the desk: the commit key and the interval name the tools moved; ballots, diss
 The score is rounded once: a decision prints the same whole figure on its effect screen, its era recap and the final row; the total is the exact total rounded once; a "Rounding" row closes the gap (1957's +68 had become +67). Maastricht reads "agreed December 1991, signed February 1992" on the setup and at the stop.
 
 Cards are named as what they add: 2012's "A fiscal union" is "A federal budget"; crisis reinsurance says so, and where it stands 2020 offers to make it permanent. The home page carries a Europe on. A refusal names only countries at its table. Political union stays offered and, under 5 %, says why. No coefficient moved.
+
+## 96. Tester round 9, on edcba9b1 (2026-12-18): a step back on agency — the mandate's forecast and meters are not trusted
+
+Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 5 / 6; able to act 4 / 4 / 4 / 4** (novice, designer, student, strategist). Round 8 gave 6/7/6/6 and 5/5/4/6. Reports: `scratchpad/testers/r9/<profile>/REPORT.md`.
+
+**Their words:**
+- Strategist: "Build Europe alone would be about 6: the choices are real and their results show up. The central-bank mandate pulls the mark down. The forecast told me to do one thing, reality did another, and the game kept marking me down for my early moves, even when I was on target. Then I lost to a variable I could never see."
+- Designer: "In both modes I mostly felt my actions changed little, and the score insisted they changed a lot… I stopped caring at around meeting 20."
+- Student: "the scoring told me my historically correct choices were wrong." (Volcker 1979: doing nothing +1012 against the player's −65 and history's 60, while "Doing nothing would have ended the mandate at meeting 18".)
+- Novice: "In the Fed game the tutor's orders often go against the game's own forecast. I won by ignoring it."
+
+**The roots, named by three or four:**
+- the forecast not trusted: biased in one direction for long stretches, and the easy tutor contradicting it (it rolls through future events the forecast cannot see; REPRISE);
+- "Your policy" anchored to the first move for a dozen meetings, an alarm badge while on target;
+- meters that never move on the phone ("fair", "all with you" for 59 meetings) while desktop shows wings, bar and numbers; a mandate lost to a variable never shown;
+- market figures for one move still disagreeing across four screens; history lows clamped to the target;
+- the long middle of the mandate: holds, the same press question;
+- Build Europe: the 1999 reset; stale "Better" banners against the tables; passed laws recorded "refused"; same pink for better and worse.
+
+**Best moments:** the first five meetings and the live dial; the ratification screens ("clear and lovely"); the Volcker opening's facts; Build Europe's coal-and-steel gamble and opt-outs moving the euro to "a coin toss".
+
+**Waves:** Build Europe #71 (JOURNAL 97), started before the round closed; mandate #70 (JOURNAL 98).
