@@ -290,6 +290,23 @@ export interface FoundingOutcome {
   /** Weighted level gain of integration, %-of-GDP-years, net of the CAP's waste. */
   readonly tradeGain: number
   readonly attacks: number
+  /**
+   * The model's own state at the last year run, by country, unamplified: what
+   * the euro years inherit (`handoverOf`, QUESTIONS #71).
+   */
+  readonly end?: Readonly<Record<FoundingId, FoundingEndState>>
+}
+
+/** A country's economy as the founding decades leave it, in the model's own units. */
+export interface FoundingEndState {
+  /** Structural unemployment: the natural rate with hysteresis, plus the real-wage gap's share. */
+  readonly structural: number
+  readonly gap: number
+  readonly inflation: number
+  /** Prices risen above the anchor's that a fixed rate could not devalue away, %. */
+  readonly priceGap: number
+  /** Its own central bank's credibility, as pegging to the mark left it (in `handoverOf`, the ratio to the reference's). */
+  readonly credibility: number
 }
 
 const W = new Map(FOUNDING_MEMBERS.map((m) => [m.id, m.weight]))
@@ -537,8 +554,60 @@ function simulateFounding(choices: FoundingChoices, lastYear: number): FoundingO
     }
     years.push({ year, policy, members: rows })
   }
-  return { years, outputLost, excessUnemployment, inflationCost, tradeGain, attacks }
+  const last = years.at(-1)
+  const end = Object.fromEntries(
+    FOUNDING_MEMBERS.map((m) => {
+      const row = last?.members.find((r) => r.id === m.id)
+      const state: FoundingEndState = {
+        structural: natural.get(m.id)! + P.wageGap * wageGap.get(m.id)!,
+        gap: row?.outputGap ?? 0,
+        inflation: inflation.get(m.id)!,
+        priceGap: priceGap.get(m.id)!,
+        credibility: credibility.get(m.id)!,
+      }
+      return [m.id, state]
+    }),
+  ) as Record<FoundingId, FoundingEndState>
+  return { years, outputLost, excessUnemployment, inflationCost, tradeGain, attacks, end }
 }
+
+/**
+ * The departure the founding decades hand to the euro years (QUESTIONS #71):
+ * each country's economy at the end of 1998 on `choices`, against the same
+ * model on `reference`, in the model's own units and unamplified (the euro
+ * model enlarges it as it enlarges its own departures). Identical choices
+ * hand over exactly nothing.
+ */
+export function handoverOf(choices: FoundingChoices, reference: FoundingChoices): Readonly<Partial<Record<FoundingId, FoundingEndState>>> {
+  const mine = endOf(choices)
+  const past = endOf(reference)
+  const out: Partial<Record<FoundingId, FoundingEndState>> = {}
+  if (mine === past) return out
+  for (const m of FOUNDING_MEMBERS) {
+    const a = mine[m.id]
+    const b = past[m.id]
+    out[m.id] = {
+      structural: a.structural - b.structural,
+      gap: a.gap - b.gap,
+      inflation: a.inflation - b.inflation,
+      priceGap: a.priceGap - b.priceGap,
+      // A ratio, not a difference: the two models count credibility on different scales (QUESTIONS #71).
+      credibility: b.credibility > 0 ? a.credibility / b.credibility : 1,
+    }
+  }
+  return out
+}
+
+function endOf(choices: FoundingChoices): Readonly<Record<FoundingId, FoundingEndState>> {
+  const key = JSON.stringify(choices)
+  const hit = ENDS.get(key)
+  if (hit !== undefined) return hit
+  const end = simulateFounding(choices, FOUNDING_LAST_YEAR).end!
+  if (ENDS.size > 400) ENDS.delete(ENDS.keys().next().value!)
+  ENDS.set(key, end)
+  return end
+}
+const ENDS = new Map<string, Readonly<Record<FoundingId, FoundingEndState>>>()
 
 /** A country's average growth per head between two years, inclusive. */
 export function averageGrowth(outcome: FoundingOutcome, id: FoundingId, from: number, to: number): number {

@@ -17,6 +17,7 @@ import {
   lessonsOf,
   historyRecord,
   historyRun,
+  playEurope,
   scoreOfRun,
   foundingTenths,
   foundingDepth,
@@ -80,6 +81,23 @@ export function signedPct(value: number): string {
   return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}\u00a0%`
 }
 
+/** Members' output per head against `record`'s in a year, weighted by size, %: what the chips read, as one figure. */
+export function outputAgainst(yours: FoundingOutcome, record: FoundingOutcome, year: number): number {
+  const mine = yours.years.find((y) => y.year === year)
+  const past = record.years.find((y) => y.year === year)
+  if (mine === undefined || past === undefined) return 0
+  let sum = 0
+  let weight = 0
+  for (const m of mine.members) {
+    const p = past.members.find((x) => x.id === m.id)
+    const w = FOUNDING_MEMBERS.find((f) => f.id === m.id)?.weight ?? 0
+    if (!m.member || p === undefined || p.income <= 0) continue
+    sum += w * (m.income / p.income - 1)
+    weight += w
+  }
+  return weight === 0 ? 0 : (100 * sum) / weight
+}
+
 export function foundingRecap(
   yours: FoundingOutcome,
   record: FoundingOutcome,
@@ -88,15 +106,14 @@ export function foundingRecap(
   const mine = integrationGain(yours, 1990)
   const past = integrationGain(record, 1990)
   const theory = tradeTheory(standing.policy.trade, mine, past)
-  return {
-    // The market counts only the trade and farm rungs: the same rungs as history give the same figure,
-    // and saying it twice ("8 %… history 8 %") made every other choice look decorative.
-    text: sameGain(mine, past)
-      ? `By 1990, your market ${marketVerb(mine, 'Europe’s output')}, just as history’s did: your other choices weigh elsewhere.`
-      : `By 1990, your market ${marketVerb(mine, 'Europe’s output')}; history’s ${marketVerb(past)}.`,
-    good: mine >= past - 0.5,
-    theory,
-  }
+  // The verdict is output per head, as the chips read it, not the market alone (tester round 9: "your market
+  // raised Europe's output by 9 %; history's by 8 %" over a chart where every country stood at or below
+  // history). The market's share is said after it (QUESTIONS #71).
+  const output = outputAgainst(yours, record, 1990)
+  const n = Number(output.toFixed(0))
+  const head = n === 0 ? 'By 1990, output per head in your Europe is what history’s choices made it' : `By 1990, output per head in your Europe is ${Math.abs(n)} % ${n > 0 ? 'above' : 'below'} history’s choices`
+  const market = sameGain(mine, past) ? `your market ${marketVerb(mine)}, as history’s did` : `your market ${marketVerb(mine)}, history’s ${marketVerb(past)}`
+  return { text: `${head}; ${market}.`, good: n >= 0, theory }
 }
 
 export function polityName(id: PolityId): string {
@@ -185,7 +202,12 @@ export function historyOn(seed: string, start: 1950 | 1991 = 1991): HistoryOnSee
   // made, at their dates); the score a run is held against is history's cards on this seed, the
   // same luck at the polls (QUESTIONS #63).
   const record = historyRecord(start)
-  const value = { outcome: record.outcome, score: scoreOfRun(historyRun(seed, start)), founding: record.founding }
+  const replay = historyRun(seed, start)
+  // Before 1991 the yardstick is history's cards on this seed's votes, the score's own (QUESTIONS #71): the
+  // record's founding years have France and Italy leaving the snake, which no card plays, so a player who
+  // tied the currencies as history did read "France −4 %, Italy −4 %" with nothing to blame (tester round 9).
+  const founding = start === 1950 ? (playEurope(replay).founding?.outcome ?? record.founding) : record.founding
+  const value = { outcome: record.outcome, score: scoreOfRun(replay), founding }
   historyCache.set(key, value)
   return value
 }

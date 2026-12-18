@@ -29,8 +29,8 @@ import { LEVERS } from './architecture.ts'
 import type { MoneyRegime } from './founding.ts'
 import { HISTORY_1990 } from './foundingRoad.ts'
 import { admitted } from './strategies.ts'
-import { HISTORICAL_SHOCKS, LAST_YEAR, inForce, runHistory, type HistoryMemberId, type HistoryOutcome } from './history.ts'
-import { HISTORICAL_FOUNDING, runFounding, type FoundingOutcome } from './founding.ts'
+import { HISTORICAL_SHOCKS, LAST_YEAR, inForce, runHistory, type HistoryChoices, type HistoryMemberId, type HistoryOutcome, type Inheritance } from './history.ts'
+import { HISTORICAL_FOUNDING, handoverOf, runFounding, type FoundingEndState, type FoundingId, type FoundingOutcome } from './founding.ts'
 import { HISTORICAL_CHOICES } from './record.ts'
 import { readFuture, type FutureReading } from './future.ts'
 import {
@@ -995,6 +995,49 @@ function handedOn(early: FoundingRoad): PolityState {
   return { ...early.final, optOuts: early.final.optOuts.filter((o) => o.lever !== 'nationalCurrency') }
 }
 
+/**
+ * History's founding road on a seed: history's cards at every stop to 1990,
+ * through this seed's votes, as `historyRun` plays them. Built from the
+ * cards rather than by opening each stop (which would play this road inside
+ * itself); the one premise that reads the road before 1991, free capital
+ * with or without a money, is history's: no money yet.
+ */
+function historyFoundingRoad(seed: string): FoundingRoad {
+  const hit = HISTORY_FOUNDING_ROADS.get(seed)
+  if (hit !== undefined) return hit
+  const decisions = FOUNDING_STOPS.map((stop) => {
+    const d = historyDecision(stop)
+    return { ...d, cards: d.cards.filter((id) => id !== 'capital-one') }
+  })
+  const { founding, refusedEntry, admitAt } = proposalsOf(decisions)
+  const road = playFounding(founding, seed, { lastYear: 1990, refusedEntry, admitAt })
+  if (HISTORY_FOUNDING_ROADS.size > 200) HISTORY_FOUNDING_ROADS.delete(HISTORY_FOUNDING_ROADS.keys().next().value!)
+  HISTORY_FOUNDING_ROADS.set(seed, road)
+  return road
+}
+const HISTORY_FOUNDING_ROADS = new Map<string, FoundingRoad>()
+
+/**
+ * The economies the founding decades hand to 1999 (QUESTIONS #71): each
+ * member's structural unemployment, output gap, inflation, lost
+ * competitiveness and its central bank's credibility, as departures from
+ * history's founding road on the same seed, the yardstick the score already
+ * uses ("history's choices on this run's votes"). The euro years start from
+ * the record's 1999, and history's cards hand over nothing. They used to
+ * start there whatever the decades had done ("not their jobless rates",
+ * tester round 9). Britain is outside the euro model and is not carried; the
+ * founding model has no budgets, so no debt is carried either.
+ */
+function inheritedFrom(early: FoundingRoad, seed: string): HistoryChoices['inherited'] {
+  const handed = handoverOf(early.choices, historyFoundingRoad(seed).choices)
+  const out: Partial<Record<HistoryMemberId, Inheritance>> = {}
+  for (const [id, d] of Object.entries(handed) as Array<[FoundingId, FoundingEndState]>) {
+    if (id === 'uk') continue
+    out[id] = { natural: d.structural, gap: d.gap, inflation: d.inflation, competitiveness: d.priceGap, credibility: d.credibility }
+  }
+  return Object.keys(out).length === 0 ? undefined : out
+}
+
 /** Plays a run's decisions to `lastYear`, from 1950 or from Maastricht. */
 export function playEurope(run: EuropeRun, lastYear: number = LAST_YEAR, opening = false): EuropeResult {
   const { proposals, refusedEuro, refusedEntry, departures, founding, admitAt } = proposalsOf(run.decisions)
@@ -1011,6 +1054,7 @@ export function playEurope(run: EuropeRun, lastYear: number = LAST_YEAR, opening
     departures,
     initialState: handedOn(early),
     startArchitecture: early.architecture,
+    inherited: inheritedFrom(early, run.seed),
     opening: opening && lastYear >= 1990,
   })
   return { ...road, founding: early }

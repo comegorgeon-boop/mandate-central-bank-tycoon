@@ -74,6 +74,7 @@ import {
   forkFigure,
   historyMomentTieBack,
   historyTieBacks,
+  swingCause,
   keyLine,
   upsideLine,
   wordsOn,
@@ -1586,9 +1587,10 @@ function RunScreen({
         })
         .sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel))[0]
       const sameJobs = worst !== undefined && then !== undefined && Math.round(worst.unemployment) === Math.round(then.unemployment)
-      if (apart !== undefined && Math.abs(apart.rel) >= 2 && sameJobs) {
-        return `${foundingName(apart.id)}: output per head ${Math.abs(apart.rel)}\u00a0% ${apart.rel > 0 ? 'above' : 'below'} history\u2019s.`
-      }
+      // The widest gap on the chips names its cause, by the ledger's arm, or says no one choice makes it
+      // (QUESTIONS #71; tester round 9: France and Italy \u22124 % in 1978, Britain \u221214 % by 1985, nothing to blame).
+      const swing = apart !== undefined && Math.abs(apart.rel) >= 2 ? swingCause(run, y) : null
+      if (swing !== null) return swing.text
       // Nothing on the chart parts from history although the road did: say why, plainly (tester round 6:
       // an army, income aids and one money, and the bars sat on history's marks to 1972). Before the oil
       // shocks the founding economy has no shock that one member feels more than another, so the money
@@ -1602,9 +1604,10 @@ function RunScreen({
   }
   const say = sayAt(year)
   // Later consequences, each named after the choice that made it, as the years reach them (QUESTIONS #61).
-  const tied = useMemo(() => historyTieBacks(run, from, to), [run, from, to])
-  const tiedNow = tied.filter((line) => still || (line.gap?.year ?? to) <= year)
-  const fresh = tied.filter((line) => line.gap?.year === year)
+  // Each is read at the year shown (QUESTIONS #71): a line about 1972 stayed on screen to 1979 while the
+  // chips it spoke of had turned the other way ("Britain 8 % higher in 1972" over Britain −5 %, tester round 9).
+  const tiedNow = useMemo(() => historyTieBacks(run, year, year), [run, year])
+  const fresh = tiedNow
   // How long this year stays: a new sentence or the second vote holds for its reading time, and so does the last year.
   let hold = YEAR_MS
   if (year === from || gist(say) !== gist(sayAt(year - 1))) hold = Math.max(hold, readingMs(say))
@@ -1667,7 +1670,7 @@ function RunScreen({
     return out
   }, [road, from, to])
   const entriesNow = entries.filter((e) => still || e.year <= year)
-  // From 1999 the euro years' model starts from the record's positions (tester round 6: Italy at 22 % in
+  // From 1999 the euro years start from the record moved by what the decades left (QUESTIONS #71; tester round 6: Italy at 22 % in
   // 1986, 8 % in 2003, and nothing said): what carries over is said once, where the switch happens.
   const handover = startOf(run) === 1950 && from < 1999 && to >= 1999 && (still || year >= 1999)
 
@@ -1811,7 +1814,7 @@ function RunScreen({
         )}
         {handover && (
           <p data-handover className="eu-stage-note">
-            From 1999 the euro years are told from 1999’s real starting point: your earlier decades carry over their members, money and institutions, not their jobless rates.
+            From 1999 each economy starts where your decades left it against history’s choices: jobless rate, competitiveness, trust in its money. Debts start from the record: before 1999 the model has no budgets.
           </p>
         )}
         {staysNow.map((e) => (

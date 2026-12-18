@@ -1457,6 +1457,8 @@ export function playRoad(
     readonly departures?: ReadonlyArray<{ readonly member: HistoryMemberId; readonly year: number }>
     /** The union as the founding decades left it (`foundingRoad.ts`), instead of the record's. */
     readonly initialState?: PolityState
+    /** What the founding decades hand to 1999, member by member (QUESTIONS #71). */
+    readonly inherited?: HistoryChoices['inherited']
     /**
      * Open the year after `lastYear` as a stop sees it on 1 January: its
      * entries made and the second votes due that year held, nothing new put
@@ -1484,10 +1486,12 @@ export function playRoad(
   const pending = proposals.map((proposal, index) => ({ proposal, index })).sort((a, b) => a.proposal.year - b.proposal.year)
   const revotes: Array<{ proposal: Proposal; index: number }> = []
 
+  const inherited = options.inherited
   const choices = (): HistoryChoices => ({
     refused: [...refused],
     departures: [...departures],
     timeline: normalise(timeline),
+    ...(inherited === undefined ? {} : { inherited }),
   })
   const economyThrough = (year: number): HistoryOutcome | null =>
     year < FIRST_YEAR ? null : runHistory(choices(), shocks, year)

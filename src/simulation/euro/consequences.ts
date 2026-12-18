@@ -1714,6 +1714,66 @@ export function historyLosses(seed: string, start: 1950 | 1991): Array<{ readonl
   return out
 }
 
+/** A member's output per head against history's choices in a founding year, and the choice that makes most of it. */
+export interface SwingCause {
+  readonly id: string
+  readonly who: string
+  readonly year: number
+  /** The chip's figure: output per head against history's choices on this run's votes, whole %. */
+  readonly rel: number
+  /** The choice that makes most of it, and how many points of it; null where no one choice makes half. */
+  readonly cause: { readonly stop: EuropeStop; readonly label: string; readonly points: number } | null
+  readonly text: string
+}
+
+/**
+ * The years' screen before 1991 (QUESTIONS #71): the member whose output per
+ * head parts most from history's choices in the year shown, and the choice
+ * that makes most of that gap, by the ledger's own arm (the run with that one
+ * decision as history made it, earlier decisions kept, history's after).
+ * Where no one choice makes half of it, the line says the gap is how the
+ * choices combine in the model, not a cause. Tester round 9: "France −4 %,
+ * Italy −4 % in 1972–78 with only a currency band", "Britain −14 %" under a
+ * line still saying "8 % higher in 1972".
+ */
+export function swingCause(run: EuropeRun, year: number): SwingCause | null {
+  if (startOf(run) !== 1950 || year > 1990) return null
+  const mine = played(run).founding?.outcome.years.find((y) => y.year === year)
+  const past = played(historyRunCached(run.seed, 1950)).founding?.outcome.years.find((y) => y.year === year)
+  if (mine === undefined || past === undefined) return null
+  const gaps = mine.members
+    .filter((m) => m.member)
+    .flatMap((m) => {
+      const p = past.members.find((x) => x.id === m.id)
+      return p === undefined || p.income <= 0 ? [] : [{ id: m.id, rel: m.income / p.income - 1 }]
+    })
+    .sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel))
+  const top = gaps[0]
+  if (top === undefined || Math.abs(Math.round(top.rel * 100)) < BARS.output) return null
+  const rel = Math.round(top.rel * 100)
+  let best: SwingCause['cause'] = null
+  run.decisions.forEach((d, index) => {
+    const stop = stopById(d.stop)
+    if (stop === undefined || stop.year > year) return
+    const reading = againstHistoryAt(run, index)
+    if (reading === null || reading.same) return
+    const a = played(reading.yours).founding?.outcome.years.find((y) => y.year === year)?.members.find((m) => m.id === top.id)
+    const b = played(reading.theirs).founding?.outcome.years.find((y) => y.year === year)?.members.find((m) => m.id === top.id)
+    if (a === undefined || b === undefined || b.income <= 0) return
+    const points = Math.round((a.income / b.income - 1) * 100)
+    if (Math.sign(points) !== Math.sign(rel) || Math.abs(points) * 2 < Math.abs(rel)) return
+    if (best === null || Math.abs(points) > Math.abs(best.points)) best = { stop, label: reading.label, points }
+  })
+  const who = foundingName(top.id)
+  const figure = `${who}: output per head ${Math.abs(rel)} % ${rel > 0 ? 'above' : 'below'} history’s choices in ${year}`
+  const found = best as SwingCause['cause']
+  const text =
+    found === null
+      ? `${figure}. No one choice of yours makes half of it: it is how your choices combine in the model.`
+      : `${figure}; ${Math.abs(found.points)} points of it come from your choice of ${found.stop.year}: ${found.label}.`
+  return { id: top.id, who, year, rel, cause: found, text }
+}
+
 const HISTORY_RUNS = new Map<string, EuropeRun>()
 function historyRunCached(seed: string, start: 1950 | 1991): EuropeRun {
   const key = `${seed}|${start}`
