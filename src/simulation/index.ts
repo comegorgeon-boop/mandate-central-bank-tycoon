@@ -169,7 +169,7 @@ export {
   type PackageProjection,
   type ProjectedSeries,
 } from './policy/projection.ts'
-export { FORECAST_MISS, forecastMiss } from './config/forecastBand.ts'
+export { FORECAST_DRIFT, FORECAST_MISS, forecastDrift, forecastMiss } from './config/forecastBand.ts'
 export {
   projectInstrument,
   type InstrumentEffect,

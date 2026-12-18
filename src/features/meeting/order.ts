@@ -8,6 +8,7 @@ import {
   type PolicyPackage,
   remedyFor,
   projectSeries,
+  forecastDrift,
 } from '../../simulation/index.ts'
 
 /**
@@ -23,9 +24,12 @@ function holdingDrift(session: RunSession): { readonly core: number; readonly jo
   const series = projectSeries(session.state, { actions: [], communication: null }, ['core_inflation', 'unemployment'], AHEAD)
   const core = series?.find((entry) => entry.seriesId === 'core_inflation')
   const jobs = series?.find((entry) => entry.seriesId === 'unemployment')
+  // With the events' mean drift, as the cockpit's forecast draws it (QUESTIONS #70).
+  const { difficulty, scenario } = session.state.config
+  const drift = (series: 'core' | 'jobs') => forecastDrift(difficulty, series, AHEAD, scenario !== null)
   return {
-    core: core === undefined ? 0 : core.holding - core.now,
-    jobs: jobs === undefined ? 0 : jobs.holding - jobs.now,
+    core: core === undefined ? 0 : core.holding - core.now + drift('core'),
+    jobs: jobs === undefined ? 0 : jobs.holding - jobs.now + drift('jobs'),
   }
 }
 

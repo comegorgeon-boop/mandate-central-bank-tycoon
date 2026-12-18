@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { SIMULATION_VERSION, createRunConfig, projectPath, rehearseMeeting, startRun, submitMeeting, tutorAdvice, type RunSession } from '../../simulation/index.ts'
 import { tutorOrder } from './order.ts'
+import { FORECAST_DRIFT, forecastDrift } from '../../simulation/index.ts'
+import { projectionOf, ratePackage } from './cockpit/readings.ts'
 
 /** The interface contradictions of tester round 9 (QUESTIONS #70), one test each. */
 
@@ -41,5 +43,24 @@ describe('the easy tutor and its forecast (QUESTIONS #70, item 1)', () => {
       expect(rehearsed!.state.latent.inflationCore).toBeCloseTo(path!.core_inflation!.withPackage[h]!, 9)
       expect(rehearsed!.state.latent.unemployment).toBeCloseTo(path!.unemployment!.withPackage[h]!, 9)
     }
+  })
+})
+
+describe('the forecast carries the mean of the shocks to come (QUESTIONS #70, item 2)', () => {
+  it('adds the events\' measured drift to both paths, leaving a move\'s gap to holding unchanged', () => {
+    const session = startRun(createRunConfig({ institution: 'fed', difficulty: 'medium', seed: 'R9-F', simulationVersion: SIMULATION_VERSION }))
+    const now = { inflation: session.state.latent.inflationCore, jobs: session.state.latent.unemployment }
+    const proj = projectionOf(session, ratePackage(50), now)!
+    const raw = projectPath(session.state, ratePackage(50), ['core_inflation', 'unemployment'], 16)!
+    const drift = forecastDrift('medium', 'jobs', 16)
+    expect(drift).toBeGreaterThan(0.3)
+    expect(proj.jobs.without.at(-1)! - raw.unemployment!.holding[16]!).toBeCloseTo(drift, 9)
+    expect(proj.jobs.withYou.at(-1)! - proj.jobs.without.at(-1)!).toBeCloseTo(raw.unemployment!.withPackage[16]! - raw.unemployment!.holding[16]!, 9)
+  })
+
+  it('reads the table\'s odd steps halfway, and nothing in a historical mandate', () => {
+    expect(forecastDrift('easy', 'jobs', 0)).toBe(0)
+    expect(forecastDrift('medium', 'jobs', 3)).toBeCloseTo((FORECAST_DRIFT.medium.jobs[0]! + FORECAST_DRIFT.medium.jobs[1]!) / 2, 9)
+    expect(forecastDrift('hard', 'core', 16, true)).toBe(0)
   })
 })

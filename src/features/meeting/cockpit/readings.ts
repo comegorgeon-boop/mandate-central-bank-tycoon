@@ -1,6 +1,7 @@
 import {
   committeeViews,
   committeeVote,
+  forecastDrift,
   forecastMiss,
   holdForecastShift,
   projectPath,
@@ -97,13 +98,18 @@ export function projectionOf(session: RunSession, pkg: PolicyPackage, now: { rea
   const difficulty = session.state.config.difficulty
   // Today is the published figure; the steps are the engine's, moved by the
   // same gap so a path starts where the gauge stands.
-  const at = (xs: readonly number[], shift: number) => [xs[0]! + shift, ...Array.from({ length: HORIZON / STEP }, (_, i) => xs[(i + 1) * STEP]! + shift)]
+  // The events' mean drift rides on both paths (QUESTIONS #70): the forecast
+  // is the expected road, events included on average, so holding is not read
+  // as a promise that no shock will come. A move's gap to holding is unchanged.
+  const historical = session.state.config.scenario !== null
+  const drift = (series: 'core' | 'jobs', h: number) => forecastDrift(difficulty, series, h, historical)
+  const at = (xs: readonly number[], shift: number, series: 'core' | 'jobs') => [xs[0]! + shift, ...Array.from({ length: HORIZON / STEP }, (_, i) => xs[(i + 1) * STEP]! + shift + drift(series, (i + 1) * STEP))]
   const ci = now.inflation - core.withPackage[0]!
   const cj = now.jobs - jobs.withPackage[0]!
   const band = (series: 'core' | 'jobs') => [0, ...Array.from({ length: HORIZON / STEP }, (_, i) => forecastMiss(difficulty, series, (i + 1) * STEP))]
   return {
-    inflation: { withYou: at(core.withPackage, ci), without: at(core.holding, ci), band: band('core') },
-    jobs: { withYou: at(jobs.withPackage, cj), without: at(jobs.holding, cj), band: band('jobs') },
+    inflation: { withYou: at(core.withPackage, ci, 'core'), without: at(core.holding, ci, 'core'), band: band('core') },
+    jobs: { withYou: at(jobs.withPackage, cj, 'jobs'), without: at(jobs.holding, cj, 'jobs'), band: band('jobs') },
   }
 }
 
