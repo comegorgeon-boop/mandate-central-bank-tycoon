@@ -123,7 +123,10 @@ function Reading({
           <span className="bt-reading-change in-num">
             <Roll text={fmt(change, { decimals, sign: true })} />
           </span>
-          {percent && <span className="bt-reading-unit">pt</span>}
+          {/* Since the last meeting's reading, the day's jump included
+              (QUESTIONS #70): the effect screen's "on the day" and "without
+              your move" are other quantities, and say so. */}
+          {percent && <span className="bt-reading-unit">pt since the last meeting</span>}
         </span>
       )}
       {/* The words wait for a tenth of a point (QUESTIONS #66): "−0.01 pt ·

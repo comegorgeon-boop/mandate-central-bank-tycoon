@@ -96,8 +96,10 @@ export function BulletinFlash({
               {bulletin.readings.map((reading) => {
                 // Unchanged is its own word: `worse` is false on a reading
                 // that has not moved, and "better" would be a lie.
-                const tone = reading.before === reading.after ? 'text-ink-soft' : reading.worse ? 'text-bad' : 'text-good'
-                const word = reading.before === reading.after ? 'unchanged' : reading.worse ? 'worse' : 'better'
+                // Not judged under a new shock (QUESTIONS #70): what moved
+                // since the last meeting, before the shock lands.
+                const tone = reading.before === reading.after || reading.worse === null ? 'text-ink-soft' : reading.worse ? 'text-bad' : 'text-good'
+                const word = reading.before === reading.after ? 'unchanged' : reading.worse === null ? 'before it lands' : reading.worse ? 'worse' : 'better'
                 return (
                   <div key={reading.label} className="bt-bulletin-reading">
                     <dt className="in-label text-ink-soft">{reading.label}</dt>

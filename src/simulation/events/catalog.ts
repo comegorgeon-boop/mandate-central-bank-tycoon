@@ -311,9 +311,11 @@ export const EVENT_CATALOG: readonly GameEvent[] = [
     id: 'fiscal_expansion',
     shockCharacter: 'demand',
     family: 'fiscal',
-    title: 'Legislature passes a large spending package',
+    // Worded for both institutions (QUESTIONS #70): "Legislature passes" read
+    // as American at the ECB (tester round 9).
+    title: 'A large spending package is approved',
     newswire:
-      'A multi-year investment and transfer package clears the legislature, ' +
+      'A multi-year investment and transfer package is voted through, ' +
       'front-loaded into the coming budget year.',
     clue: 'Budget negotiations have converged on a package materially larger than forecasters assumed.',
     institutions: ['fed', 'ecb'],
@@ -1272,13 +1274,13 @@ export const EVENT_CATALOG: readonly GameEvent[] = [
     id: 'domestic_political_shock',
     shockCharacter: 'demand',
     family: 'domestic_political',
-    title: "Government loses its majority in a snap vote",
+    title: 'A government crisis throws the budget into doubt',
     newswire:
       // No talk of replacing the bank's leadership (QUESTIONS #66): the brief
       // says "Nobody can remove you", and for the ECB the treaty says so too
       // (tester round 7). What a political crisis does is question the bank's
       // independence, which is the channel the engine models.
-      "A confidence vote has stripped the governing coalition of its majority, " +
+      "The governing majority has collapsed in a budget vote, " +
       "throwing fiscal policy into question. Opposition leaders have called for " +
       "an emergency session and openly questioned the central bank's independence.",
     clue: "Coalition whips have failed to guarantee the numbers for next week's budget vote.",

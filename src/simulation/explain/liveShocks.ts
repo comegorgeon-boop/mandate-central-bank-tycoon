@@ -125,7 +125,10 @@ export function liveShocks(state: SimulationState, limit = 3): readonly LiveShoc
       lastStep = Math.max(lastStep, queued.fireAtStep)
       for (const effect of queued.effects) {
         if (TO_INFLATION.has(effect.variable)) onInflation += effect.delta
-        if (TO_JOBS.has(effect.variable)) onJobs -= effect.delta
+        // Unemployment rising costs jobs: it counts the other way from
+        // output and demand (QUESTIONS #70: a property crash read "adds
+        // jobs" and then "costs jobs").
+        if (TO_JOBS.has(effect.variable)) onJobs += effect.variable === 'unemployment' ? effect.delta : -effect.delta
       }
     }
 

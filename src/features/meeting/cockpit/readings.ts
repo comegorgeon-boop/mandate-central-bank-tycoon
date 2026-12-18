@@ -4,6 +4,7 @@ import {
   forecastDrift,
   forecastMiss,
   holdForecastShift,
+  eventForecastPart,
   latestPublished,
   projectPath,
   type CommitteeVote,
@@ -174,7 +175,14 @@ export function holdShiftLine(session: RunSession): string | null {
   const total = printed(now) - printed(before)
   if (Math.abs(total) < 0.25) return null
   const news = total - shift.move
-  const event = session.majorEvent?.title ?? session.minorEvents[0]?.title ?? null
+  // The event named is one that pushed the forecast the way it moved, the
+  // largest such (QUESTIONS #70); none, and the line says "the news since".
+  const records = [...(session.majorEvent === null ? [] : [session.majorEvent]), ...session.minorEvents]
+  const pushing = records
+    .map((record) => ({ record, part: eventForecastPart(session.state, record, 'core_inflation', HORIZON) ?? 0 }))
+    .filter((entry) => Math.sign(entry.part) === Math.sign(total) && Math.abs(entry.part) >= 0.05)
+    .sort((a, b) => Math.abs(b.part) - Math.abs(a.part))
+  const event = pushing[0]?.record.title ?? null
   // In words, not figures: the lane above already prints both hold figures,
   // and the phone default screen has a budget of 13 (QUESTIONS #66).
   const moved = Math.abs(shift.move) >= 0.05
@@ -184,8 +192,13 @@ export function holdShiftLine(session: RunSession): string | null {
   // risen read as a claim about today's figure (tester round 8), and "ran
   // cooler" was a guess the engine had not made.
   const where = `Two-year forecast if you hold: ${total > 0 ? 'higher' : 'lower'} than last meeting's`
-  if (moved && Math.abs(shift.move) >= Math.abs(news)) return `${where}, mostly your last move`
+  // A hold is not a move (QUESTIONS #70): "mostly your last move" after a
+  // hold named the statement or the tools that moved it as a rate move.
+  const rateMoved = last.package.actions.some((action) => action.instrument === 'policy_rate' && action.magnitude !== 0)
+  const toolsMoved = last.package.actions.some((action) => action.instrument !== 'policy_rate')
+  const yourLast = rateMoved ? 'your last move' : toolsMoved ? 'your last tools' : 'your last statement'
+  if (moved && Math.abs(shift.move) >= Math.abs(news)) return `${where}, mostly ${yourLast}`
   const cause = event !== null ? event.charAt(0).toLowerCase() + event.slice(1) : 'the news since'
-  const yours = !moved ? '' : Math.sign(shift.move) === Math.sign(total) ? ', and your last move' : ', against your last move'
+  const yours = !moved ? '' : Math.sign(shift.move) === Math.sign(total) ? `, and ${yourLast}` : `, against ${yourLast}`
   return `${where}: ${cause}${yours}`
 }

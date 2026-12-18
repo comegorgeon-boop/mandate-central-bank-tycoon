@@ -33,6 +33,20 @@ const MARKETS: readonly {
   { id: 'inflation_expectations_1y', name: () => 'Inflation people expect', unit: 0.05, kind: 'pt' },
 ]
 
+/**
+ * What the market path's move on the day is (QUESTIONS #70): the change from
+ * the last meeting's reading to the day of the decision, which is the part of
+ * the decision markets had not priced. A hike with the path falling is a
+ * smaller hike than priced, not markets defying it ("now 7.5, not 7.2: your
+ * +50" beside "↘ −0.30 pt", tester round 9).
+ */
+export function marketDayWords(change: number, decided: number | null): string {
+  if (decided === null || Math.abs(change) < 0.005) return 'on the day'
+  if (Math.abs(decided) < 0.005) return change > 0 ? 'on the day: they had priced a cut' : 'on the day: they had priced a rise'
+  if (Math.sign(change) === Math.sign(decided)) return decided > 0 ? 'on the day: a bigger rise than priced' : 'on the day: a bigger cut than priced'
+  return decided > 0 ? 'on the day: a smaller rise than priced' : 'on the day: a smaller cut than priced'
+}
+
 export interface MarketMove {
   readonly id: SeriesId
   readonly name: string
@@ -44,6 +58,10 @@ export interface MarketMove {
 
 /** The two biggest same-day moves, biggest first. Nothing that did not move. */
 export function biggestMoves(before: ObservationSet, onTheDay: ObservationSet, institution: Institution, count = 2): readonly MarketMove[] {
+  // The rate decided, read off the two sets: what a market move on the day is said against (QUESTIONS #70).
+  const rateThen = before.indicators.policy_rate?.value ?? null
+  const rateNow = onTheDay.indicators.policy_rate?.value ?? null
+  const decided = rateThen === null || rateNow === null ? null : rateNow - rateThen
   const moves: (MarketMove & { readonly size: number })[] = []
   for (const market of MARKETS) {
     const then = before.indicators[market.id]?.value ?? null
@@ -70,7 +88,9 @@ export function biggestMoves(before: ObservationSet, onTheDay: ObservationSet, i
         ? `on the day, against ${VOLATILITY.base} when calm`
         : market.kind === 'currency'
           ? 'against its trading partners'
-          : null
+          : market.id === 'market_expected_rate'
+            ? marketDayWords(change, decided)
+            : null
     moves.push({ id: market.id, name: market.name(institution, change), change, text, reference, size: Math.abs(change) / market.unit })
   }
   return moves

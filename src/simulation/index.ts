@@ -163,6 +163,7 @@ export {
   projectPackage,
   projectPath,
   holdForecastShift,
+  eventForecastPart,
   type HoldShift,
   projectSeries,
   projectionTarget,
@@ -300,7 +301,7 @@ export {
   tutorialProgress,
   type TutorialProgress,
 } from './scoring/tutorialGoal.ts'
-export { evaluateEndConditions } from './scoring/endConditions.ts'
+export { endingGauges, evaluateEndConditions, type EndingGauge, type EndingPart } from './scoring/endConditions.ts'
 
 // ---- Replay ---------------------------------------------------------------
 export {

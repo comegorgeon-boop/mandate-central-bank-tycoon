@@ -1,4 +1,4 @@
-import { TOLERANCE, inflationTargetFor, sustainableRateFor, type ObservationSet, type RunConfig } from '../../simulation/index.ts'
+import { TOLERANCE, inflationTargetFor, latestPublished, sustainableRateFor, type ObservationSet, type RunConfig } from '../../simulation/index.ts'
 
 /**
  * The words beside the effect screen's lamp, naming what moved.
@@ -34,7 +34,13 @@ export function verdictWords(before: ObservationSet, after: ObservationSet, conf
   let inside = 0
   for (const id of ['unemployment', 'core_inflation'] as const) {
     // Inflation without energy, as the gauge and the score read it (#65).
-    const read1 = (o: ObservationSet) => o.indicators[id]?.value ?? (id === 'core_inflation' ? (o.indicators.headline_inflation?.value ?? null) : null)
+    // The latest print of the same series, as printed (QUESTIONS #70): a
+    // fallback to headline read "10.1 % — inflation closer" after a rise, and
+    // unrounded figures read "held · further" at an unchanged print.
+    const read1 = (o: ObservationSet) => {
+      const v = latestPublished(o, id)
+      return v === null ? null : Math.round(v * 10) / 10
+    }
     const then = read1(before)
     const now = read1(after)
     if (then === null || now === null) continue

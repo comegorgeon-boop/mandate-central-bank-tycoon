@@ -33,7 +33,8 @@ export function ObjectivePanel({ objective }: { readonly objective: RegimeObject
           objective.displaced ? 'text-on-accent-surface' : 'text-onwood-faint'
         }`}
       >
-        {objective.displaced ? 'The objective has moved' : 'What you are playing for'}
+        {/* Not "has moved" (QUESTIONS #70): at a first meeting nothing had moved. */}
+        {objective.displaced ? 'What you are playing for, while the shock lasts' : 'What you are playing for'}
       </p>
       <h2
         id="objective-heading"

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   COMMUNICATION_AVAILABILITY,
   POLICY_RATE_FLOOR,
@@ -97,9 +97,12 @@ export function PolicyDeskPanel({
   scoreboard,
   onConfirm,
   initialMove = 0,
+  onMoveChange,
 }: {
   /** Where the cockpit's knob stood when the room was opened (test round 3: the desk said hold while the knob said +50). */
   readonly initialMove?: number
+  /** The desk's move, reported back so the simple view keeps it (QUESTIONS #70). */
+  readonly onMoveChange?: (move: number) => void
   readonly session: RunSession
   /** Which school has been right so far. See `game/doctrineScoreboard.ts`. */
   readonly scoreboard: Scoreboard
@@ -111,6 +114,11 @@ export function PolicyDeskPanel({
   readonly onConfirm: (pkg: PolicyPackage) => MeetingResult
 }) {
   const [move, setMove] = useState(initialMove)
+  // "← Back to the simple view" put a −50 set at the desk back to Hold
+  // (tester round 9): the move travels back with the player.
+  useEffect(() => {
+    onMoveChange?.(move)
+  }, [move, onMoveChange])
   const [signal, setSignal] = useState(0)
   const [commitment, setCommitment] = useState<CommunicationCommitment>('none')
   // Standing levels the player has moved this meeting, keyed by instrument.
@@ -520,6 +528,7 @@ export function PolicyDeskPanel({
         <InstrumentEffectPanel
           state={session.state}
           actions={buildPackage().actions}
+          published={latestPublished(session.observation, 'core_inflation')}
         />
 
         {/* The learning mandate gets the whole package projected, not just the
@@ -615,7 +624,13 @@ export function PolicyDeskPanel({
         <DemandPanel
           demand={demand}
           chosen={demandAnswer}
-          onChoose={setDemandAnswer}
+          onChoose={(response) => {
+            setDemandAnswer(response)
+            // "Cut, and say that you will go on cutting" left the rate at
+            // 3.00 % → 3.00 % (tester round 9): the answer now sets the cut
+            // it names on the dial, where the player can still change it.
+            if (response === 'yield' && demand.id === 'cost_of_credit' && move >= 0) setMove(-25)
+          }}
         />
       )}
 
