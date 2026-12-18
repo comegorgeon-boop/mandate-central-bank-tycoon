@@ -47,6 +47,24 @@ export interface Moment {
    * meetings. Negative when doing nothing would have banked more.
    */
   readonly swing: number
+  /**
+   * For a shock: whether the decision taken the meeting it was seen moved
+   * anything (QUESTIONS #70). A crisis held through in a batch read "you
+   * came out ahead" though nothing was chosen (tester round 9).
+   */
+  readonly answered?: boolean
+}
+
+/** How a shock was handled, saying so when nothing was chosen at it (QUESTIONS #70). */
+export function shockHow(moment: Pick<Moment, 'swing' | 'answered'>): string {
+  if (moment.answered === false) {
+    return moment.swing > 0
+      ? 'nothing new chosen: earlier moves carried it'
+      : moment.swing < 0
+        ? 'nothing new chosen, and it cost'
+        : 'nothing new chosen, no different from doing nothing'
+  }
+  return moment.swing > 0 ? 'you came out ahead' : moment.swing < 0 ? 'you lost ground' : 'no different from doing nothing'
 }
 
 export interface AgainstNothing {
@@ -106,11 +124,14 @@ export function findMoments(
   // labels them, so the page never names one meeting twice.
   for (const record of state.eventLog) {
     if (!isMajorEvent(record.eventId) && !isScheduledMajor(state, record.eventId)) continue
+    const seen = seenAtMeeting(state, record)
+    const answer = session.decisions[seen - 1]?.package
     candidates.push({
-      meeting: seenAtMeeting(state, record),
+      meeting: seen,
       kind: 'shock',
       title: stop(record.title),
       swing: swingAfter(you, nothing, record.meetingIndex),
+      answered: answer !== undefined && (answer.actions.some((action) => action.magnitude !== 0 || action.instrument !== 'policy_rate') || answer.demandResponse != null),
     })
   }
 

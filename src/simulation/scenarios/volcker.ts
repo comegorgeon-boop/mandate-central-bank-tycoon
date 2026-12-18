@@ -268,6 +268,9 @@ const SCENARIO_EVENTS: readonly ScenarioEvent[] = [
 
 export const VOLCKER_1979: Scenario = {
   id: 'volcker_1979',
+  // There was no target range before December 2008 (QUESTIONS #70): the
+  // FOMC of 1979 aimed at the federal funds rate, then at reserves.
+  rateLabel: 'Federal funds rate',
   title: 'Volcker',
   subtitle: 'The Federal Reserve, August 1979 to July 1983',
   briefing:

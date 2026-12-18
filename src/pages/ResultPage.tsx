@@ -36,7 +36,7 @@ import { TheStandardPanel } from '../features/result/TheStandardPanel.tsx'
 import { AchievementsPanel } from '../features/result/AchievementsPanel.tsx'
 import { AgainstYourselfPanel } from '../features/result/AgainstYourselfPanel.tsx'
 import { buildTheStandard, type TheStandard } from '../features/result/theStandard.ts'
-import { buildAgainstNothing, MOMENT_HORIZON, type AgainstNothing, type Moment } from '../features/result/againstNothing.ts'
+import { buildAgainstNothing, MOMENT_HORIZON, shockHow, type AgainstNothing, type Moment } from '../features/result/againstNothing.ts'
 import { bankedTotal } from '../simulation/index.ts'
 import { scenarioVerdict } from '../features/result/scenarioVerdict.ts'
 import '../features/result/result.css'
@@ -520,13 +520,19 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
     nothingEnded.meeting === session.state.meetingIndex &&
     session.outcome.label !== null &&
     nothingEnded.label.toLowerCase() === session.outcome.label.toLowerCase()
+  // Doing nothing would have been let go, yet banked more (QUESTIONS #70,
+  // item 9; the Volcker replay, tester round 9). The floor stays: a bad
+  // meeting banks negative points, so an arm that stops early stops paying
+  // for them. Said in words rather than let "points below doing nothing"
+  // read as doing nothing having been the better policy.
+  const fellAhead = nothingEnded !== null && behind && nothingEnded.meeting < session.state.meetingIndex
   const ending =
     nothingEnded !== null
       ? {
           tone: nothingEnded.meeting < session.state.meetingIndex ? ('closer' as const) : ('level' as const),
           text: sameEnd
             ? `Doing nothing would have ended the same way, at the same meeting: ${nothingEnded.label.charAt(0).toLowerCase()}${nothingEnded.label.slice(1)}. What you changed is in the points above and the paths below.`
-            : `Doing nothing would have ended the mandate at meeting ${nothingEnded.meeting}: ${nothingEnded.label.charAt(0).toLowerCase()}${nothingEnded.label.slice(1)}.`,
+            : `Doing nothing would have ended the mandate at meeting ${nothingEnded.meeting}: ${nothingEnded.label.charAt(0).toLowerCase()}${nothingEnded.label.slice(1)}.${fellAhead ? FELL_AHEAD : ''}`,
         }
       : outlasted
         ? { tone: 'further' as const, text: 'Doing nothing would still have been in office when your mandate ended.' }
@@ -558,7 +564,7 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
               {Math.abs(gain).toLocaleString('en-US')}
             </span>
             <span className="rs-gain-word">
-              {gain > 0 ? 'points more than doing nothing' : gain < 0 ? 'points below doing nothing' : 'the same as doing nothing'}
+              {gain > 0 ? 'points more than doing nothing' : gain < 0 ? (fellAhead ? 'points below doing nothing, which would have been let go' : 'points below doing nothing') : 'the same as doing nothing'}
             </span>
           </>
         )}
@@ -647,6 +653,10 @@ function Versus({ against, session }: { readonly against: AgainstNothing; readon
   )
 }
 
+/** Why an arm that was let go can still outscore (QUESTIONS #70). */
+const FELL_AHEAD =
+  ' It banked more before it fell than you did over the whole mandate: its worst meetings stopped counting when it was let go, yours went on counting. The points are not a verdict that holding was right.'
+
 /** One moment, its points on the right. */
 function MomentRow({ moment }: { readonly moment: Moment }) {
   const sign = moment.swing > 0 ? '+' : moment.swing < 0 ? '−' : ''
@@ -657,7 +667,7 @@ function MomentRow({ moment }: { readonly moment: Moment }) {
         {moment.title}
         {moment.kind === 'shock' && (
           <span className="rs-moment-how">
-            {moment.swing > 0 ? 'you came out ahead' : moment.swing < 0 ? 'you lost ground' : 'no different from doing nothing'}
+            {shockHow(moment)}
           </span>
         )}
       </span>

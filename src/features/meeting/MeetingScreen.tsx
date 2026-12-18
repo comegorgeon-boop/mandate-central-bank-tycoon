@@ -1,4 +1,4 @@
-import { useEffect, Fragment, useMemo, useState } from 'react'
+import { useCallback, useEffect, Fragment, useMemo, useState } from 'react'
 import { pledgeMoment, pressEcho } from './pressConference.ts'
 import {
   decisionFrontPages,
@@ -152,11 +152,18 @@ export function MeetingScreen({
   const [simpleChosen, setSimpleChosen] = useState(true)
   // The knob's position when the room was opened, for that meeting only.
   const [knob, setKnob] = useState<{ readonly meeting: number; readonly move: number } | null>(null)
+  // The desk's move, kept for the way back to the simple view (QUESTIONS #70).
+  const meetingNow = session.state.meetingIndex
+  const keepKnob = useCallback((move: number) => setKnob({ meeting: meetingNow, move }), [meetingNow])
   const quick = (tempo === 'quick' || simpleChosen) && !roomOpen
   // Easy's tutor (`policy/tutor.ts`): its instruction is the order, and one
   // tap submits exactly its package. Null on medium and hard.
   const tutor = useMemo(() => tutorAdvice(session), [session])
   const { order, follow, early } = leadingOrder(session, tutor)
+  // The order's remedy is a rate move alone (not the tutor's package): the
+  // quick surface previews it on the dial rather than committing it.
+  const [preset, setPreset] = useState<{ readonly move: number; readonly token: number } | null>(null)
+  const previewOnly = quick && tutor === null && follow !== null && follow.actions.length > 0 && follow.actions.every((action) => action.instrument === 'policy_rate')
   // The goal line, always at the top: the objective of each target the
   // board shows, in figures. Published readings only.
   //
@@ -523,10 +530,19 @@ export function MeetingScreen({
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
             goal={goal}
+            followLabel={previewOnly ? 'Set it on the dial' : null}
             {...(follow === null
               ? {}
               : {
                   onFollow: () => {
+                    // A rate-only remedy is previewed on the dial, not
+                    // committed: "Win back the Council" committed a cut
+                    // against a price-first mandate unseen (QUESTIONS #70).
+                    if (previewOnly) {
+                      setPreset((now) => ({ move: follow.actions.find((action) => action.instrument === 'policy_rate')?.magnitude ?? 0, token: (now?.token ?? 0) + 1 }))
+                      document.querySelector('.ck-commit')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+                      return
+                    }
                     // An open "Your call" is answered first (QUESTIONS #66).
                     if (quick && extras.forkOpen === true) {
                       document.querySelector('[data-fork-keys]')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
@@ -637,11 +653,12 @@ export function MeetingScreen({
                  says what the order says. It said HOLD under "Raise the rate
                  by 100 bp", and the first-five walk — a newcomer pressing the
                  big button — held. */
-              initialMove={tutor?.basisPoints ?? 0}
+              initialMove={knob !== null && knob.meeting === session.state.meetingIndex ? knob.move : (tutor?.basisPoints ?? 0)}
               armed={armed?.actions ?? []}
               armedLabel={armed === null ? null : armed.line.replace(/^Risk:\s*/, '').split('.')[0] ?? null}
               carried={carried}
               onExtras={setExtras}
+              preset={preset}
             />
           ) : narrow ? (
             <>
@@ -771,6 +788,7 @@ export function MeetingScreen({
                   scoreboard={scoreboard}
                   onConfirm={onConfirm}
                   initialMove={knob !== null && knob.meeting === session.state.meetingIndex ? knob.move : 0}
+                  onMoveChange={keepKnob}
                 />
               )}
             </div>
@@ -1010,6 +1028,7 @@ export function MeetingScreen({
                   scoreboard={scoreboard}
                   onConfirm={onConfirm}
                   initialMove={knob !== null && knob.meeting === session.state.meetingIndex ? knob.move : 0}
+                  onMoveChange={keepKnob}
                 />
               )}
             </div>

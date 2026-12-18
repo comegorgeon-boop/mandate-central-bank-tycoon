@@ -69,7 +69,10 @@ export function OrderBanner({
   onFollow,
   followAlso = [],
   followFirst = null,
+  followLabel = null,
 }: {
+  /** The follow key's own words where it previews rather than commits (QUESTIONS #70). */
+  readonly followLabel?: string | null
   readonly command: string
   readonly detail: string
   readonly severity: 'calm' | 'watch' | 'urgent'
@@ -117,7 +120,7 @@ export function OrderBanner({
       )}
       {onFollow !== undefined && (
         <button type="button" data-follow-tutor="" onClick={onFollow} className="in-key in-key--you mt-1.5 self-start text-sm">
-          {followFirst !== null ? `Do it: ${followFirst}` : followAlso.length === 0 ? 'Do it' : `Do it + ${followAlso.join(' + ')}`}
+          {followLabel !== null ? followLabel : followFirst !== null ? `Do it: ${followFirst}` : followAlso.length === 0 ? 'Do it' : `Do it + ${followAlso.join(' + ')}`}
         </button>
       )}
       {early.length > 0 && (
@@ -407,7 +410,12 @@ export function ShockPanel({
                     round 7). The direction is what the player can use. */}
                 <span className={shock.fading ? 'text-ink-soft' : shock.onInflation >= 0 ? 'text-bad' : 'text-good'}>
                   {shock.fading
-                    ? 'unwinding: its push on prices fades'
+                    ? // Said from where it hit (QUESTIONS #70): "unwinding" on
+                      // the meeting a shock arrived read as the shock already
+                      // over. What is still to come is the fade.
+                      shock.onInflation < 0
+                      ? 'pushed prices up; that push fades'
+                      : 'pulled prices down; that pull fades'
                     : shock.onInflation >= 0
                       ? 'still pushing prices up'
                       : 'still pulling prices down'}

@@ -1,7 +1,8 @@
 import type { SeriesId } from '../types/observation.ts'
 import type { PolicyPackage } from '../types/policy.ts'
 import type { SimulationState } from '../types/state.ts'
-import { advanceExpectedState as advanceTrueState } from '../engine/advanceTrueState.ts'
+import { advanceExpectedState as advanceTrueState, applyEffects } from '../engine/advanceTrueState.ts'
+import type { ResolvedEventRecord } from '../types/events.ts'
 import { applyPolicyPackage } from '../engine/applyPolicyPackage.ts'
 import { getSeries } from '../observation/series.ts'
 import { inflationTargetFor } from '../scenarios/scenarios.ts'
@@ -235,4 +236,29 @@ export function holdForecastShift(
   if (before === undefined || now === undefined || withMove === undefined || heldThen === undefined) return null
   const move = withMove - heldThen
   return { before, now, move, news: now - before - move, startBefore: then.holding[0] ?? before, startNow: nowPath.holding[0] ?? now }
+}
+
+/**
+ * One event's part in the hold forecast (QUESTIONS #70): the forecast from
+ * today's state, less the forecast from the same state with that event's
+ * immediate effects taken back and its queued consequences dropped. Its sign
+ * says which way the event pushed the forecast, so the cockpit never names an
+ * event as the reason for a move it pushed the other way ("higher than last
+ * meeting's: import route reopens and gas prices retrace", tester round 9).
+ * Approximate: the immediate effects have run through one meeting of the
+ * economy already, and are taken back at their face value.
+ */
+export function eventForecastPart(
+  state: SimulationState,
+  record: ResolvedEventRecord,
+  seriesId: SeriesId,
+  horizon: number,
+): number | null {
+  const undone = applyEffects(state.latent, record.immediate.map((effect) => ({ ...effect, delta: -effect.delta })))
+  const without: SimulationState = { ...state, latent: undone, pendingEffects: state.pendingEffects.filter((entry) => entry.eventId !== record.eventId) }
+  const hold: PolicyPackage = { actions: [], communication: null }
+  const withIt = projectPath(state, hold, [seriesId], horizon)?.[seriesId]?.holding[horizon]
+  const withoutIt = projectPath(without, hold, [seriesId], horizon)?.[seriesId]?.holding[horizon]
+  if (withIt === undefined || withoutIt === undefined) return null
+  return withIt - withoutIt
 }

@@ -365,7 +365,11 @@ function observeSeries(
 
   const trend: (number | null)[] = []
   for (let back = trendLength(state) - 1; back >= 0; back -= 1) {
-    trend.push(readAt(currentPeriod - back))
+    // The opening stands in for a period not yet published only at today's
+    // slot (QUESTIONS #70): repeated down the whole window it drew "last 33
+    // readings" at meeting 1, and "last 3" two meetings later.
+    const period = currentPeriod - back
+    trend.push(period < 0 && back > 0 ? null : readAt(period))
   }
 
   return {

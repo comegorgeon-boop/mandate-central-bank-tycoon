@@ -53,7 +53,7 @@ export {
 } from './config/time.ts'
 export { BANKED, MAX_SCORE, SCORE_WEIGHTS } from './config/scoring.ts'
 export { TENURE } from './config/tenure.ts'
-export { publishedView } from './explain/published.ts'
+export { latestPublished, publishedView } from './explain/published.ts'
 export {
   OPENING,
   arrivalOf,
@@ -163,13 +163,14 @@ export {
   projectPackage,
   projectPath,
   holdForecastShift,
+  eventForecastPart,
   type HoldShift,
   projectSeries,
   projectionTarget,
   type PackageProjection,
   type ProjectedSeries,
 } from './policy/projection.ts'
-export { FORECAST_MISS, forecastMiss } from './config/forecastBand.ts'
+export { FORECAST_DRIFT, FORECAST_MISS, forecastDrift, forecastMiss } from './config/forecastBand.ts'
 export {
   projectInstrument,
   type InstrumentEffect,
@@ -300,7 +301,7 @@ export {
   tutorialProgress,
   type TutorialProgress,
 } from './scoring/tutorialGoal.ts'
-export { evaluateEndConditions } from './scoring/endConditions.ts'
+export { endingGauges, evaluateEndConditions, type EndingGauge, type EndingPart } from './scoring/endConditions.ts'
 
 // ---- Replay ---------------------------------------------------------------
 export {
@@ -314,6 +315,7 @@ export {
 } from './replay/decisionLog.ts'
 export {
   playRun,
+  rehearseMeeting,
   replayRun,
   startRun,
   submitMeeting,

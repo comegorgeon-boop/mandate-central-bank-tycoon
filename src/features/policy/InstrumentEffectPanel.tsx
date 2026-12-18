@@ -47,7 +47,16 @@ function EffectRows({ effect }: { readonly effect: InstrumentEffect }) {
           className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm"
         >
           <span className={line.mandate ? 'font-medium text-ink' : 'text-ink-soft'}>
-            {line.label}
+            {/* Said as the quantity it is (QUESTIONS #70): "Market-implied
+                rate, 1 year +0.13 pp" under a cut read as markets answering
+                the cut, when it is where they will expect the rate then,
+                against leaving it alone. */}
+            {line.seriesId === 'market_expected_rate' ? 'Rate markets will expect then' : line.label}
+            {line.seriesId === 'market_expected_rate' && !line.negligible && effect.instrument === 'policy_rate' && Math.sign(line.delta) !== Math.sign(effect.to) && effect.to !== 0 && (
+              <span className="block text-xs text-ink-faint" data-market-later="">
+                {effect.to < 0 ? 'Higher: the cut lifts the inflation they expect you to answer later.' : 'Lower: the rise cools the inflation they expect you to answer later.'}
+              </span>
+            )}
           </span>
           <span className="tabular-nums text-ink">
             {line.negligible ? (
@@ -72,11 +81,14 @@ function EffectRows({ effect }: { readonly effect: InstrumentEffect }) {
  * Saying so requires putting the contribution next to the gap it is aimed at,
  * which is arithmetic the screen can do and the player should not have to.
  */
-function scaleLine(effect: InstrumentEffect, target: number): string | null {
+function scaleLine(effect: InstrumentEffect, target: number, published: number | null): string | null {
   const inflation = effect.lines.find((line) => line.seriesId === 'core_inflation')
   if (inflation === undefined || inflation.negligible) return null
 
-  const miss = inflation.now - target
+  // The printed figure, as the banner and the gauge print it (QUESTIONS #70):
+  // the engine's own "7.98 pp above target" sat under a banner reading 7.9
+  // and a chart reading 7.92 (tester round 9).
+  const miss = (published ?? inflation.now) - target
   if (Math.abs(miss) < 0.2) return null
 
   // Toward target is a contribution of the opposite sign to the miss.
@@ -84,7 +96,7 @@ function scaleLine(effect: InstrumentEffect, target: number): string | null {
   const percent = Math.round(Math.abs(closes) * 100)
   if (percent < 1) return null
 
-  const gap = `${Math.abs(miss).toFixed(2)} pp ${miss > 0 ? 'above' : 'below'} target`
+  const gap = `${Math.abs(miss).toFixed(1)} pt ${miss > 0 ? 'above' : 'below'} target`
   return closes > 0
     ? `Inflation without energy is ${gap}. This move closes about ${percent} % of that. A mandate is a run of these, not one of them.`
     : `Inflation without energy is ${gap}, and this move widens it by about ${percent} % — check that is what you meant.`
@@ -93,7 +105,10 @@ function scaleLine(effect: InstrumentEffect, target: number): string | null {
 export function InstrumentEffectPanel({
   state,
   actions,
+  published = null,
 }: {
+  /** Inflation without energy as printed, so the gap is the screen's own (QUESTIONS #70). */
+  readonly published?: number | null
   readonly state: SimulationState
   /** The package's actions. Guidance is excluded: it has its own preview. */
   readonly actions: readonly PolicyAction[]
@@ -159,7 +174,7 @@ export function InstrumentEffectPanel({
               <>
                 <EffectRows effect={effect} />
                 {(() => {
-                  const scale = scaleLine(effect, target)
+                  const scale = scaleLine(effect, target, published)
                   return scale === null ? null : (
                     <p className="mt-1.5 text-xs text-ink-soft">{scale}</p>
                   )

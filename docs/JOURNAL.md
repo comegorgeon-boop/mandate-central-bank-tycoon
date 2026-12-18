@@ -2596,3 +2596,11 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 5 / 6; able to act 4 
 The decades now reach the euro years. Each member's 1998 departure from history's founding road on the same seed is added to the record's 1999: structural unemployment, the output gap, lost competitiveness and credibility. History's cards hand over nothing. Debt is not carried (no budgets before 1999), and neither is the inflation rate (the convergence criteria are missing): both are said on screen. Floating currencies now float on to 1998, which ends 24 phantom attacks. sixRoads: history −19.7 → −37.2, customs union −27.8 → +17.1, bare euro +165.6 → +68.7 (still 32/40 broken). The adviser beats history 40/40 from both starts.
 
 Verdicts are read at the year shown. Before 1991 the yardstick is history's cards on this run's votes, and the widest chip names the choice that makes it, or says no one choice does. The record names what each no took, "Same" means 0, and a package's refuser and its objection are named. Also: band games from the cards, no layout shift under a tap, the back gesture kept in the game, "now at 1972". No coefficient moved. Still open: output levels after 1998, Holding/Strong flicker, the 2024 table.
+
+## 98. Mandate after tester round 9 (QUESTIONS #70)
+
+The forecast is the reference again. The easy tutor rehearses on its road and breaks ties toward it: moves reading further on both lanes fell from 83 and 86 to 21 and 27 (fed and ecb), still 40/40 won, and those left say why. The forecast's bias came from new events not being mean-zero. Their measured mean now rides on both paths: holding, unemployment is within ±0.09 at 16 meetings, from +0.26 to +0.53. No coefficient moved.
+
+On the desk, every ending has its distance, and the reserves and the Council say what moved them. "Your policy" is judged against the objective. Each figure is printed once, from the published series. Press questions vary, and crises held through say so. Doing nothing let go yet ahead on points says why. The 1979 labels are of 1979. orderOnly stays 40/40 on easy.
+
+Not done: the "Markets more nervous" repetition, the hero sentence, the Volcker replay's depth (a re-fit of its own).

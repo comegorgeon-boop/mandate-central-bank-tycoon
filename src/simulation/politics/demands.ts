@@ -101,15 +101,25 @@ const CANDIDATES: readonly Candidate[] = [
         institution === 'fed'
           ? 'The administration'
           : 'The finance ministers of the member states',
-      title: 'A public request to stop',
+      // Named for what it asks (QUESTIONS #70): "A public request to stop"
+      // asked for cuts, and the ECB's version spoke of "the administration"
+      // and "the people who will vote" (tester round 9).
+      title: 'A public request to cut',
       body:
-        'The administration has put its position on the record: with ' +
-        'unemployment where it is, the real cost of borrowing set by this ' +
-        'committee is doing more damage than the inflation it is aimed at. ' +
-        'It asks for the rate to come down at this meeting and for a ' +
-        'commitment that it will keep coming down. The request is public, ' +
-        'which is itself the point — it is addressed to the people who will ' +
-        'vote, not to this room.',
+        institution === 'fed'
+          ? 'The administration has put its position on the record: with ' +
+            'unemployment where it is, the real cost of borrowing set by this ' +
+            'committee is doing more damage than the inflation it is aimed at. ' +
+            'It asks for the rate to come down at this meeting and for a ' +
+            'commitment that it will keep coming down. The request is public, ' +
+            'which is itself the point — it is addressed to voters, not to this room.'
+          : 'Several finance ministers have said in public, after their meeting in ' +
+            'Brussels, that with unemployment where it is the real cost of borrowing ' +
+            'set by this Council is doing more damage than the inflation it is aimed ' +
+            'at. They ask for the rate to come down at this meeting and for a ' +
+            'commitment that it will keep coming down. The Treaty forbids the bank to ' +
+            'take instructions from governments; the statement is addressed to their ' +
+            'voters at home, not to this room.',
       yieldLabel: 'Cut, and say that you will go on cutting',
       resistLabel: 'Hold, and say in the statement that you are holding',
     }),

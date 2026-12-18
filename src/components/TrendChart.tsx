@@ -133,11 +133,12 @@ export function TrendChart({
     //
     // An empty track rather than nothing at all: the columns keep their
     // heights, so the panel does not jump the first time a chart appears.
+    // Said in a few words rather than an empty dashed box (QUESTIONS #70:
+    // "the Policy rate chart is an empty box", tester round 9).
     return (
-      <div
-        aria-hidden="true"
-        className="mt-2 h-10 rounded-sm border border-dashed border-edge-room"
-      />
+      <div className="mt-2 flex h-10 items-center rounded-sm border border-dashed border-edge-room px-2" data-trend-empty="">
+        <span className="text-2xs text-ink-faint">{points.length === 1 ? 'One reading so far: the line starts at the next.' : 'No reading published yet.'}</span>
+      </div>
     )
   }
 
@@ -257,8 +258,11 @@ export function TrendChart({
 
       <figcaption className="mt-1 flex flex-wrap justify-between gap-x-3 text-2xs text-ink-faint">
         <span className="tabular-nums">
-          last {values.length} {values.length === 1 ? "reading" : "readings"} · low {min.toFixed(decimals)} · high{' '}
-          {max.toFixed(decimals)}
+          {/* The series' own low and high, and the readings actually drawn
+              (QUESTIONS #70): the scale's ends include the dashed reference,
+              which printed "low 2.00" where the real low was 2.7. */}
+          last {points.length} {points.length === 1 ? 'reading' : 'readings'} · low {Math.min(...numbers).toFixed(decimals)} · high{' '}
+          {Math.max(...numbers).toFixed(decimals)}
         </span>
         {reference !== null && (
           <span className="tabular-nums">
