@@ -1388,7 +1388,12 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
   }
   // A card that goes to no vote is decided as soon as it is signed: "Admit them in 2004", "A third
   // programme", "Let the British decide" were never acknowledged (test round 4).
-  for (const card of signed.filter((c) => !voted(c))) gains.push({ id: card.id, when: `${card.label}: decided`, brings: card.brings })
+  // An opt-out lives with its treaty: a fallen 1992 treaty left "Opt-outs for London and Copenhagen: decided"
+  // (tester round 10, QUESTIONS #74).
+  for (const card of signed.filter((c) => !voted(c))) {
+    if (card.optOuts !== undefined && step !== undefined && !step.passed) lines.push(`${card.label}: they fall with the treaty.`)
+    else gains.push({ id: card.id, when: `${card.label}: decided`, brings: card.brings })
+  }
   if (lines.length === 0 && gains.length === 0) lines.push('You proposed nothing: Europe meets what comes with what it has.')
   // What the decision made here is worth against history's choice, history after: the figure the final screen will
   // count for this stop, the same arithmetic as the key before the vote (QUESTIONS #67).
@@ -2078,13 +2083,19 @@ function RecapScreen({
   const foundingStanding = founding?.standing ?? null
   // The era's decisions, each named with what it did (tester round 8: the 1950–1990 recap named none of them).
   const decided = useMemo(() => eraDecisions(run, from, to), [run, from, to])
+  // The recap's verdict is the era's points, the final screen's "Era by era" row exactly (tester round 10: "Market
+  // behind history" over every line positive, then +88 for the era at the end). Output and jobs are said as facts.
+  const eraPoints = useMemo(
+    () => departuresFromHistory(run).items.filter((d) => d.stop.year >= from && d.stop.year <= to).reduce((sum, d) => sum + wholePoints(d.points), 0),
+    [run, from, to],
+  )
   return (
     <section data-screen="recap" data-era={era} className="eu-screen">
       <Top
         year={`${from}–${to}`}
         kicker={eraTitle(era, standing.nationalCurrency === 0 || oneMoneyEarly, era === 'founding' ? (road.founding?.standing.policy.trade ?? null) : null)}
         line={
-          <span data-striking className={`eu-striking ${striking.good ? 'text-good' : 'text-bad'}`}>
+          <span data-striking className={`eu-striking ${era === 'founding' ? 'text-ink' : striking.good ? 'text-good' : 'text-bad'}`}>
             {striking.text}
           </span>
         }
@@ -2093,12 +2104,10 @@ function RecapScreen({
         {/* The verdict names what it judges (the market before 1991, jobs after), so a "Strained"
             economy never reads against "Support: Strong" beside it (test round 4). Maastricht's
             line is the support itself: the gauge says it. */}
-        {era !== 'maastricht' && (
-          <Verdict
-            state={striking.good ? 'good' : 'bad'}
-            word={era === 'founding' ? (striking.good ? 'Market on track' : 'Market behind history') : striking.good ? 'Jobs held' : 'Jobs strained'}
-          />
-        )}
+        <p data-era-points={eraPoints} className="eu-era-points">
+          <Verdict state={eraPoints > 0 ? 'good' : eraPoints < 0 ? 'bad' : 'watch'} word={eraPoints > 0 ? 'Ahead of history' : eraPoints < 0 ? 'Behind history' : 'Level with history'} />
+          <span className="text-ink-soft">{eraPoints === 0 ? 'Your choices of these years: no point on your final score.' : `Your choices of these years: ${signedWhole(eraPoints)} on your final score, every year to 2040 counted.`}</span>
+        </p>
         <SupportGauge value={support} />
         <SovereigntyGauge architecture={standing} founding={foundingStanding} />
         <BalassaGauge architecture={standing} founding={foundingStanding} />
