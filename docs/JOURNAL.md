@@ -2604,3 +2604,28 @@ The forecast is the reference again. The easy tutor rehearses on its road and br
 On the desk, every ending has its distance, and the reserves and the Council say what moved them. "Your policy" is judged against the objective. Each figure is printed once, from the published series. Press questions vary, and crises held through say so. Doing nothing let go yet ahead on points says why. The 1979 labels are of 1979. orderOnly stays 40/40 on easy.
 
 Not done: the "Markets more nervous" repetition, the hero sentence, the Volcker replay's depth (a re-fit of its own).
+
+
+## 99. Tester round 10, on b1719e89 (2026-12-19): flat at 6 — the same roots, now named by all four
+
+Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 6; able to act 6 / 5 / 4 / 6** (novice, designer, student, strategist). Round 9 gave 6/6/5/6 and 4/4/4/4. Reports: `scratchpad/testers/r10/<profile>/REPORT.md`. The between-meetings overprint they all saw was introduced by #70's label and fixed on the branch the same day (35ce324, not yet live when they played).
+
+**Their words:**
+- Novice: ""You vs doing nothing" and "Your +100 at meeting 2 is still at work" are excellent; I felt my moves landed." But "the tutor's order often contradicted the forecast under it" (fixed on the branch: the reason now shows on the compact banner, #72).
+- Designer: "over 64 meetings the headline told me my whole policy was worth "0.1 pt". Tools I switched on kept running for 30 meetings without my knowing. Credibility fell while I was on target."
+- Student: "For 24 meetings the headline effect of my policy stayed at "+0.1 pt"… Bond buying, a common stimulus and the forward guidance I set showed no effect on inflation or jobs. The game also often marked a choice "Better" while showing me it did worse."
+- Strategist: "Build Europe has real long-run trade-offs… But unemployment barely moved for 32 meetings. The hearing was decided by a gauge I could not steer. And the 1990 recap tells me I am behind history while every line credits me with points."
+
+**The roots, named by three or four:**
+- "Your policy: 0.1 pt" for whole mandates; unemployment that does not answer policy; bond buying moving markets and not the economy;
+- the crisis fork's bars identical across options (measured in `dev/forkSpread.ts`: lend = buy on bank stress);
+- tools left on without visibility ("two tools", "toolkit untouched" while lending runs);
+- the hearing and credibility: a bar never shown, gauges that never preview on the dial;
+- labels against labels (2.5 % "a bit high" then "on target"; "Nobody hands you a target score" beside points banked);
+- the same urgent newswire word for word;
+- Build Europe: verdicts against their own tables (the 1990 recap "behind history" with every line positive; "Better" over a cost), packages each "almost sure" that fail together, the Brexit result never shown, a fallen treaty leaving pieces, history text ignoring the player's path, implausible historical figures, a narrow column on desktop, phone and desktop scores differing.
+
+**Best moments:** "You vs doing nothing"; the Fed loop's consequences ("Doing nothing would have ended your mandate at meeting 24."); Britain in 1957 closing the federal road; the Europe end screen ("the strongest hook in the game"); counterfactual tables; the snake and the trilemma.
+
+**Waves:** mandate #73, Build Europe #74.
+

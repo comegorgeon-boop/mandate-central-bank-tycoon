@@ -84,6 +84,13 @@ export interface MeetingOrder {
   readonly detail: string
   /** How loud the banner is. */
   readonly severity: 'calm' | 'watch' | 'urgent'
+  /**
+   * Why the order reads against the forecast under it, in one sentence: shown
+   * even on the compact banner, which drops the detail for the goal (tester
+   * round 10: "Raise the rate by 25 bp" over "further" on both lines, "No
+   * reason was given anywhere" — the reason was in the hidden detail).
+   */
+  readonly why?: string
 }
 
 /** Percentage points of miss above which an objective is "the" problem. */
@@ -150,7 +157,7 @@ export function tutorOrder(advice: TutorAdvice): MeetingOrder {
             ? `Goal in ${reach} ${reach === 1 ? 'meeting' : 'meetings'}, not ${held} if you hold`
             : `Goal in ${reach} ${reach === 1 ? 'meeting' : 'meetings'} either way; this is the staff's own move`
     const after = reach === null ? '' : ', but reaching the goal ends the mandate first'
-    return { command, detail: `${sooner}. ${FORECAST_OUT} holding lands nearer target${after}.`, severity: 'watch' }
+    return { command, detail: `${sooner}. ${FORECAST_OUT} holding lands nearer target${after}.`, severity: 'watch', why: `${sooner}.` }
   }
   const when =
     advice.meetingsToGoal === null

@@ -78,11 +78,15 @@
 /* One reading: a coloured plate, its level, the arrow and what it means. */
 .bt-reading.in-plate {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* The move on its own row (tester round 10): beside the level, the
+     "pt since the last meeting" label widened its column until the big
+     figure was printed over it, on phone and desktop. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'name name'
-    'fig move'
-    'word word';
+    'name'
+    'fig'
+    'move'
+    'word';
   align-items: end;
   gap: 4px 12px;
   padding: 12px 14px 12px;
@@ -94,7 +98,8 @@
 .bt-reading-fig { grid-area: fig; display: flex; align-items: flex-end; gap: 4px; }
 .bt-reading-big { font-size: 2.75rem; }
 .bt-reading-unit { font-family: var(--font-display); font-weight: 800; font-size: 1.125rem; padding-bottom: 3px; }
-.bt-reading-move { grid-area: move; display: flex; align-items: center; gap: 4px; padding-bottom: 2px; }
+.bt-reading-move { grid-area: move; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 2px; }
+.bt-reading-move .bt-reading-unit { font-family: inherit; font-weight: 600; font-size: 0.9375rem; padding-bottom: 0; }
 .bt-reading-move .in-arrow { width: 30px; height: 30px; }
 .bt-reading-change { font-size: 1.5rem; }
 .bt-reading-word {

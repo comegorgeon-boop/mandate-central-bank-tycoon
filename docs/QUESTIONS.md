@@ -3222,3 +3222,13 @@ The adviser beats history on 40/40 from both starts. The customs union gets wors
 - *Not changed:* "Holding"/"Strong" alternating near a segment's edge (no hysteresis yet); a 2024 last card with no real choice.
 
 **Tests:** `src/simulation/euro/round9.test.ts` (history hands over nothing, a customs union hands over its decades; no swing on history's road, a swing names its cause or says none; Same = 0 printed; no answer to a no without one; medium's stake; no risk in a year reached), `src/features/campaign/europe/round9View.test.ts` (recap verdict = output, refusals word, refused rows name the cards), `foundingRoad.test.ts` (floats on; the quartet on a currency tied without converging).
+
+## 72. Tester round 10, on the spot: the tutor's reason on the compact banner, the between-meetings figure off its label (APPLIED — reversible)
+
+**What the tester saw.** The round-10 novice, on fed/easy: "Raise the rate by 25 bp." over a forecast reading "further" on both lines, and "No reason was given anywhere." #70 had written the reason ("Goal in 3 meetings, not 6 if you hold.") into the order's detail, but the quick surface's banner is compact and drops the detail for the goal line, so the reason was computed and never shown. Same tester: on the between-meetings screen the big figure ("5.31 %") printed over "+0.13 pt since the last meeting", on phone and desktop, since #70 added the label beside the level.
+
+**Decision.** `MeetingOrder.why`, the first sentence of the tutor's reason, set only where the move reads "further" on both forecast lines; `OrderBanner` shows it on the compact banner under the command (`data-order-why`). Between meetings, the move takes its own row under the level (`between.css`). Words: the line appears only on easy meetings where the tutor goes against the forecast; the measured steady surfaces (fed/medium, fed/hard, ecb/medium) do not carry it.
+
+**To reverse.** Drop the `why` prop at the `OrderBanner` call in `MeetingScreen.tsx` (the reason stays in the room's detail); restore the two-column grid in `between.css`.
+
+**Tests:** `src/components/terminal/orderWhy.test.tsx`; `round9.test.ts` checks `why` is set exactly where the detail gives the reason.
