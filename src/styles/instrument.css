@@ -881,6 +881,10 @@
 .ck-fork-bar-fill { fill: var(--color-led-good); }
 .ck-fork-bar-fill.is-worse { fill: var(--color-led-bad); }
 .ck-fork-bar-now { fill: var(--color-on-deck); }
+/* The bar and its figure on one row (QUESTIONS #73). */
+.ck-fork-row { display: flex; align-items: center; gap: 8px; }
+.ck-fork-row .ck-fork-bar { flex: 1 1 auto; min-width: 0; }
+.ck-fork-figure { flex: none; min-width: 3ch; text-align: right; font-family: var(--font-display); font-weight: 800; font-size: 0.9375rem; color: var(--color-sheet); }
 .ck-offer-price { font-size: 0.75rem; line-height: 1.25; color: var(--color-on-deck-soft); }
 
 .ck-deckfolds { border: 2px solid #000; border-radius: var(--radius-md); overflow: hidden; }

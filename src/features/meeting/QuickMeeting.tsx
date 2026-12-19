@@ -1395,10 +1395,15 @@ function ForkKeys({
   const top = Math.max(fork.now, ...fork.options.map((option) => option.outcome), 1)
   // Every reading a fork is read on is a trouble: the highest bar is the worst answer.
   const worst = Math.max(...fork.options.map((option) => option.outcome))
+  const shown = (x: number) => fmt(x, { decimals: fork.decimals })
+  // Two rescues landing on the same figure (QUESTIONS #73): both take the
+  // reading to its floor, so the title says where they differ.
+  const rescues = fork.options.filter((option) => option.id !== 'let').map((option) => shown(option.outcome))
+  const alike = rescues.length === 2 && rescues[0] === rescues[1]
   return (
     <div className="ck-fork" role="radiogroup" aria-label={`Your answer to: ${fork.event}`} data-fork-keys="">
       <span className="ck-fork-title">
-        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{choice === null ? (standing > 0 ? ' None chosen yet: the tools on from before stay on.' : ' None chosen yet: tools stay as they are.') : ''}
+        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{alike ? ' Both rescues calm it as much; they differ in what else they do.' : ''}{choice === null ? (standing > 0 ? ' None chosen yet: the tools on from before stay on.' : ' None chosen yet: tools stay as they are.') : ''}
       </span>
       {fork.options.map((option) => (
         <button
@@ -1418,7 +1423,13 @@ function ForkKeys({
           <span className="ck-offer-effect">
             {fork.reading} {AHEAD}
           </span>
-          <ForkBar value={option.outcome} now={fork.now} top={top} worst={option.outcome === worst} label={`${fork.reading} ${AHEAD}: ${fmt(option.outcome, { decimals: fork.decimals })}${fork.unit === '' ? '' : ` ${fork.unit}`}`} />
+          <span className="ck-fork-row">
+            <ForkBar value={option.outcome} now={fork.now} top={top} worst={option.outcome === worst} label={`${fork.reading} ${AHEAD}: ${shown(option.outcome)}${fork.unit === '' ? '' : ` ${fork.unit}`}`} />
+            {/* The figure at the bar's end (QUESTIONS #73): two bars of one
+                length read as "the same answer" with nothing to check. */}
+            <b className="ck-fork-figure in-num tabular-nums" data-fork-figure="">{shown(option.outcome)}</b>
+          </span>
+          <span className="ck-offer-does" data-fork-tradeoff="">{option.tradeOff}</span>
           <span className="ck-offer-price">{option.price}</span>
         </button>
       ))}
