@@ -527,6 +527,7 @@ export function MeetingScreen({
           <OrderBanner
             command={order.command}
             detail={order.detail}
+            why={order.why ?? null}
             severity={severeWarnings.length > 0 ? 'urgent' : order.severity}
             compact={quick}
             goal={goal}

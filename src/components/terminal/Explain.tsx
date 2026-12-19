@@ -70,7 +70,10 @@ export function OrderBanner({
   followAlso = [],
   followFirst = null,
   followLabel = null,
+  why = null,
 }: {
+  /** Why the order reads against the forecast: kept on the compact banner (QUESTIONS #72). */
+  readonly why?: string | null
   /** The follow key's own words where it previews rather than commits (QUESTIONS #70). */
   readonly followLabel?: string | null
   readonly command: string
@@ -113,6 +116,11 @@ export function OrderBanner({
     <section aria-label="What this meeting is for" data-order="" data-severity={severity} className="in-order">
       <p className="in-order-command">{command}</p>
       {(!compact || goal === null) && <p className="in-order-detail">{compact ? firstSentence(detail) : detail}</p>}
+      {compact && goal !== null && why !== null && (
+        <p className="in-order-detail" data-order-why="">
+          {why}
+        </p>
+      )}
       {goal !== null && (
         <p className="in-order-goal" data-goal="">
           <span className="in-order-goal-tag">Goal</span> {goal}

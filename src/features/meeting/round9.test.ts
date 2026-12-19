@@ -28,8 +28,12 @@ describe('the easy tutor and its forecast (QUESTIONS #70, item 1)', () => {
         if (advice.basisPoints !== 0 && advice.twoYears.core <= 0 && advice.twoYears.jobs <= 0) {
           against += 1
           expect(order.detail).toMatch(/holding lands nearer target/)
+          // Carried apart, for the compact banner that drops the detail (tester round 10).
+          expect(order.why).toMatch(/\.$/)
+          expect(order.detail.startsWith(order.why!)).toBe(true)
         } else {
           expect(order.detail).not.toMatch(/holding lands nearer target/)
+          expect(order.why).toBeUndefined()
         }
         const r = submitMeeting(session, advice.pkg)
         if (!r.ok) break
