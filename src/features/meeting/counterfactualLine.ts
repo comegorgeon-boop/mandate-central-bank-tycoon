@@ -64,6 +64,12 @@ export interface CounterfactualLine {
    */
   readonly judged?: { readonly objective: number; readonly rateNow: number; readonly rateNothing: number }
   /**
+   * The other mandate figure, where your policy moved it too (QUESTIONS #73):
+   * said in words beside the lead, so the screen shows both halves of what
+   * the policy is doing without a second figure.
+   */
+  readonly also?: { readonly series: 'inflation without energy' | 'unemployment'; readonly value: number }
+  /**
    * The recap in one figure (BRIEF 2d): the difference your decisions have
    * made to the series they moved most, and what that series is. Null when
    * nothing has arrived — the recap then says so in words, because "the lag"
@@ -91,6 +97,13 @@ export function withNothing(line: CounterfactualLine | null, arm: SimulationStat
     nothing: { rate: l.policyRate, anchor: l.anchoring * 100, realRate: l.policyRate - l.expectedInflationShort, core: l.inflationCore },
     ...(objective === null || real === undefined ? {} : { judged: { objective, rateNow: real.latent.policyRate, rateNothing: l.policyRate } }),
   }
+}
+
+/** "; unemployment higher too", the other half of the mandate in words (QUESTIONS #73). */
+export function alsoWords(line: CounterfactualLine | null): string {
+  const also = line?.also
+  if (also === undefined) return ''
+  return `; ${also.series} ${also.value > 0 ? 'higher' : 'lower'} than doing nothing's`
 }
 
 /** ", closer to target" or ", further from target"; nothing when level (QUESTIONS #70). */
@@ -174,14 +187,21 @@ export function counterfactualLine(
     (a, b) =>
       Math.abs(b.total) * 10 ** b.decimals - Math.abs(a.total) * 10 ** a.decimals,
   )
-  // The objective leads once it has moved at all: "what did my decision
-  // change" is answered first on the figure the chair is aiming at.
-  const objective = ranked.find((entry) => entry.seriesId === 'core_inflation' && Math.abs(entry.total) >= ARRIVED)
   // Only the mandate's two figures lead (test round 3: "market-implied rate,
   // 1 year 0.1 pt higher" read as jargon on the cockpit and the effect). The
   // market path moving alone is the lag, and is said as such below.
   const mandate = ranked.filter((entry) => entry.seriesId === 'core_inflation' || entry.seriesId === 'unemployment')
-  const lead = objective ?? mandate[0] ?? ranked[0]
+  // The one your policy moved most leads, compared as printed; inflation on a
+  // tie (QUESTIONS #73). Core used to lead whenever it had moved at all, so
+  // "Your policy: 0.1 pt" stood for whole mandates over an unemployment rate
+  // the same policy held 0.7 pt away from doing nothing's (tester round 10).
+  const printed = (entry: SeriesAttribution) => Math.round(Math.abs(entry.total) * 10 ** entry.decimals)
+  const core = mandate.find((entry) => entry.seriesId === 'core_inflation')
+  const jobs = mandate.find((entry) => entry.seriesId === 'unemployment')
+  const objective =
+    core !== undefined && Math.abs(core.total) >= ARRIVED && (jobs === undefined || printed(core) >= printed(jobs)) ? core : undefined
+  const lead = objective ?? mandate.filter((entry) => Math.abs(entry.total) >= ARRIVED)[0] ?? mandate[0] ?? ranked[0]
+  const second = mandate.find((entry) => entry !== lead && Math.abs(entry.total) >= 0.15)
   const marketsMoved = ranked.some((entry) => entry.seriesId === 'market_expected_rate' && Math.abs(entry.total) >= ARRIVED)
 
   if (Math.abs(lead.total) < ARRIVED || lead.seriesId === 'market_expected_rate') {
@@ -231,6 +251,9 @@ export function counterfactualLine(
     detail,
     // A difference between two percentages is in points: "+0.92 %" read as a rate.
     figure: { value: lead.total, decimals: lead.decimals, unit: unit === '%' ? 'pt' : unit, series: noun, actual: lead.actual, counterfactual: lead.counterfactual },
+    ...(second === undefined
+      ? {}
+      : { also: { series: second.seriesId === 'core_inflation' ? 'inflation without energy' : 'unemployment', value: second.total } }),
   }
 }
 

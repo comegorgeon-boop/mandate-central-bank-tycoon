@@ -5,7 +5,7 @@ import { FrontPagesPanel } from './FrontPagesPanel.tsx'
 import type { RealisedEntry } from './instrumentLedger.ts'
 import type { SettledPromise } from './settledPromise.ts'
 import { callTerms, latestPublished, type CallOutcome, type CommitteeVote, type RunConfig } from '../../simulation/index.ts'
-import { policyVerdict, printedFigure, toward, type CounterfactualLine } from '../meeting/counterfactualLine.ts'
+import { alsoWords, policyVerdict, printedFigure, toward, type CounterfactualLine } from '../meeting/counterfactualLine.ts'
 import { Reveal } from '../meeting/Reveal.tsx'
 import { meetingVerdict, type MeetingVerdict } from '../meeting/verdict.ts'
 import { VotePanel } from '../meeting/VotePanel.tsx'
@@ -156,7 +156,7 @@ export function ReactionPanel({
               : fork.nothingEnded !== undefined
                 ? `${fork.headline}.`
                 : figure !== null
-                ? `Your policy: ${figure.series} ${fmt(Math.abs(figure.value))} ${figure.unit} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(helped)}${helped?.residue === true ? '. Your rate is back at its level: this is what earlier moves left' : ''}.`
+                ? `Your policy: ${figure.series} ${fmt(Math.abs(figure.value))} ${figure.unit} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(helped)}${helped?.residue === true ? '. Your rate is back at its level: this is what earlier moves left' : alsoWords(fork)}.`
                 : candidate !== null
                   ? 'What you have done is still under a tenth of a point on prices and jobs: that is the lag.'
                 : !held && coreNow !== null && coreBefore !== null

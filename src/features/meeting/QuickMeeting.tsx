@@ -55,7 +55,7 @@ import { readDispatches } from './dispatches.ts'
 import { readConsequence } from './consequence.ts'
 import { projectsInFigures } from './TradeOff.tsx'
 import { TopicTabs } from './TopicTabs.tsx'
-import { policyVerdict, printedFigure, toward, type CounterfactualLine } from './counterfactualLine.ts'
+import { alsoWords, policyVerdict, printedFigure, toward, type CounterfactualLine } from './counterfactualLine.ts'
 import { RollingNumber, motion, useReducedMotion, useShake, SPRING } from '../../components/engraving/motion.tsx'
 import {
   Gauge,
@@ -1232,8 +1232,8 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
                 (#70), not today's policy. */}
             <p className="min-w-0 text-xs text-ink-soft" data-nothing-figure="">
               {nothing === undefined
-                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(verdict)}`
-                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : ''}`}
+                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(verdict)}${alsoWords(counterfactual)}`
+                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : alsoWords(counterfactual)}`}
             </p>
           </>
         ) : (
