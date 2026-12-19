@@ -1282,14 +1282,30 @@ function VoteScreen({
  * One consequence tied to the choice that made it: a lamp and its word, the
  * choice by name, then what moved against the same road without it.
  */
-function TiedRow({ lead, text, word, deck = false }: { readonly lead: string; readonly text: string; readonly word: 'better' | 'worse' | 'same'; readonly deck?: boolean }) {
+/** The words of a row against history's choice; a no's row says what the no did, not "Better" under "What the no cost". */
+const TIED_WORDS = { better: 'Better', worse: 'Worse', same: 'Same' } as const
+export const REFUSAL_WORDS = { better: 'Spared you', worse: 'Cost you', same: 'Little' } as const
+
+function TiedRow({
+  lead,
+  text,
+  word,
+  deck = false,
+  words = TIED_WORDS,
+}: {
+  readonly lead: string
+  readonly text: string
+  readonly word: 'better' | 'worse' | 'same'
+  readonly deck?: boolean
+  readonly words?: Readonly<Record<'better' | 'worse' | 'same', string>>
+}) {
   const good = word === 'better'
   const state = word === 'same' ? 'watch' : good ? 'good' : 'bad'
   return (
     <p data-tied={word === 'same' ? 'same' : good ? 'good' : 'bad'} className={deck ? 'eu-tied eu-tied--deck' : 'eu-tied'}>
       <span className="eu-tied-state">
         <Led state={state} />
-        <span className={deck || word === 'same' ? 'eu-tied-word' : good ? 'eu-tied-word text-good' : 'eu-tied-word text-bad'}>{word === 'same' ? 'Same' : good ? 'Better' : 'Worse'}</span>
+        <span className={deck || word === 'same' ? 'eu-tied-word' : good ? 'eu-tied-word text-good' : 'eu-tied-word text-bad'}>{words[word]}</span>
       </span>
       <span>
         <b className="eu-tied-lead">{lead}.</b> {text}
@@ -1438,7 +1454,8 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
       <ul data-effects className="eu-effects">
         {gains.map((gain) => (
           <li key={gain.id} data-gain={gain.id}>
-            <span className="font-semibold">{gain.when}.</span> <span className="text-good">+ {gain.brings}</span>
+            {/* What the card does, not a verdict: a green "+" here, then "Worse" below, read as two answers (tester round 10). */}
+            <span className="font-semibold">{gain.when}.</span> <span className="text-ink-soft">{gain.brings}</span>
           </li>
         ))}
         {lines.map((line) => (
@@ -1456,12 +1473,12 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
         </section>
       )}
       {refusal !== null && (
-        <section data-refusal className="in-plate eu-plate eu-because" aria-label="What the no cost">
+        <section data-refusal className="in-plate eu-plate eu-because" aria-label={refusalTitle(refusal.word)}>
           <h2 className="eu-plate-title">
-            What the no cost <span className="eu-because-against">{refusal.word === 'same' ? 'little' : 'against it passing'}</span>
+            {refusalTitle(refusal.word)} <span className="eu-because-against">{refusalFigure(refusal.points)}</span>
           </h2>
-          {/* The no's word is the run's: Better where the no spared it, Worse where it cost. */}
-          <TiedRow lead={refusal.lead} text={refusal.text} word={refusal.word} />
+          {/* "What the no cost · Better" (tester round 10): the no's row says what the no did, in its own words. */}
+          <TiedRow lead={refusal.lead} text={refusal.text} word={refusal.word} words={REFUSAL_WORDS} />
         </section>
       )}
       <div className="in-plate eu-plate">
@@ -1942,6 +1959,21 @@ function eraTitle(era: EraId, euro: boolean, rung: number | null = null): string
   return ERAS[era].title
 }
 
+/** The no's plate title, by what the no did (tester round 10: "What the no cost" over "Better"). */
+export function refusalTitle(word: 'better' | 'worse' | 'same'): string {
+  return word === 'better' ? 'What the no spared you' : word === 'worse' ? 'What the no cost' : 'What the no changed'
+}
+
+/**
+ * What a no did, in one sign convention: a "+" or "−" is only ever points on the final score, so a no is said as
+ * the road that did not happen ("had it passed, 54 points worse"), never "+54 against passing" (tester round 10).
+ */
+export function refusalFigure(points: number): string {
+  const n = Math.abs(Math.round(points))
+  if (n < 1) return 'had it passed, about the same'
+  return `had it passed, ${n} point${n === 1 ? '' : 's'} ${points > 0 ? 'worse' : 'better'}`
+}
+
 /** One decision of an era, as the recap names it: the stop and the choice, then what it did. */
 interface EraDecision {
   readonly key: string
@@ -1976,7 +2008,9 @@ export function eraDecisions(run: EuropeRun, from: number, to: number): EraDecis
     // Name what the no took, not the decision: a lender of last resort the Council passed read "refused" beside
     // the euro that fell (tester round 9).
     const what = refusal !== null
-      ? `${refusal.refused.map((c) => `“${c.label}”`).join(', ')} refused${Math.abs(Math.round(refusal.points)) >= 1 ? `: ${signedWhole(Math.round(refusal.points))} against passing` : ''}`
+      ? // A no history's choice met too counts 0 on the score: said, so "+68" in the recap and nothing in the final total
+        // no longer read as two arithmetics (tester round 10).
+        `${refusal.refused.map((c) => `“${c.label}”`).join(', ')} refused${line.reading.same ? ', as history’s was: 0 on your score' : ''}${Math.abs(Math.round(refusal.points)) >= 1 ? `; ${refusalFigure(refusal.points)}` : ''}`
       : line.reading.same
         ? 'as history'
         : points === 0
@@ -2155,10 +2189,25 @@ function CountUp({ to }: { readonly to: number }) {
       if (t < 1) frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(frame)
+    // A frame the browser never paints (a background tab, a page opened from a copied save) left the count where
+    // it stopped: "+65" on a desktop over a breakdown making +71 (tester round 10, QUESTIONS #74). The total lands
+    // on time whatever the frames do.
+    const land = setTimeout(() => {
+      cancelAnimationFrame(frame)
+      setShown(to)
+    }, 1000)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(land)
+    }
   }, [to, still])
   const shown = still ? to : counted
-  return <span className="in-num eu-score-num">{shown > 0 ? `+${shown}` : shown < 0 ? `−${-shown}` : '0'}</span>
+  const text = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0')
+  return (
+    <span className="in-num eu-score-num" aria-label={text(to)}>
+      {text(shown)}
+    </span>
+  )
 }
 
 /** One place the run left history's road: the year and the choice, then the points it moved, as its effect screen printed them. */
