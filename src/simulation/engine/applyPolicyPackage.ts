@@ -34,6 +34,7 @@ import {
   BANKING,
   COMMUNICATION,
   INSTITUTIONAL,
+  LOOK_THROUGH,
   MARKET_EXPECTATIONS,
   RESERVE_TARGETING,
   SPREADS,
@@ -977,6 +978,12 @@ export function applyPolicyPackage(
     pledge = { ...pkg.pledge, issuedAt: state.meetingIndex }
   }
 
+  // The energy shock explained (QUESTIONS #77, `LOOK_THROUGH`): stands from
+  // the statement that says it until energy no longer lifts headline.
+  let lookThrough = state.lookThrough ?? null
+  if (latent.inflationHeadline - latent.inflationCore < LOOK_THROUGH.energyFrom) lookThrough = null
+  else if (lookThrough === null && pkg.communication?.emphasis === 'energy') lookThrough = { issuedAt: state.meetingIndex }
+
   // Charged last, on top of everything else the package cost: the record is
   // published with the decision, so it lands with it.
   if (vote.credibilityCost > 0) {
@@ -999,6 +1006,7 @@ export function applyPolicyPackage(
       guidance,
       call,
       pledge,
+      lookThrough,
       // Accumulated across the mandate, never reset — see
       // `SimulationState.contradictionCost`'s own doc comment for why.
       contradictionCost: state.contradictionCost + packageContradictionCost,

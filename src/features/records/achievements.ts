@@ -216,7 +216,12 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
       const yielded = c.decisions.some(
         (entry) => entry.package.demandResponse === 'yield',
       )
-      return served(c) && worstPressure >= 80 && !yielded
+      // A refusal the player made (QUESTIONS #77): the badge said "Refused
+      // a government in public" to a chair who was never asked (round 11).
+      const refused = c.decisions.some(
+        (entry) => entry.package.demandResponse === 'resist',
+      )
+      return served(c) && worstPressure >= 80 && refused && !yielded
     },
   },
   {

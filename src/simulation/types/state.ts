@@ -290,6 +290,12 @@ export interface SimulationState {
    * reads as "no pledge".
    */
   readonly pledge?: (Pledge & { readonly issuedAt: number }) | null
+  /**
+   * The energy shock explained in public, standing since `issuedAt`
+   * (QUESTIONS #77, `LOOK_THROUGH`). Cleared once energy no longer lifts
+   * headline. Optional so an older state reads as "not explained".
+   */
+  readonly lookThrough?: { readonly issuedAt: number } | null
   /** Event effects scheduled to fire at a future internal sub-step. */
   readonly pendingEffects: readonly PendingEventEffect[]
   /** Events already resolved in this run, newest last. */

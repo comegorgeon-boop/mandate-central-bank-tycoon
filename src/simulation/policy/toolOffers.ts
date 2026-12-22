@@ -7,7 +7,7 @@ import { advanceArm, readSeries } from '../counterfactual/counterfactual.ts'
 import { validatePolicyPackage } from '../engine/applyPolicyPackage.ts'
 import { inflationTargetFor } from '../scenarios/scenarios.ts'
 import { promiseHorizon } from '../config/promiseHorizon.ts'
-import { BANKING, VOLATILITY } from '../config/model.ts'
+import { BANKING, LOOK_THROUGH, VOLATILITY } from '../config/model.ts'
 import { POLICY_RATE_FLOOR } from '../config/instruments.ts'
 
 /**
@@ -31,7 +31,7 @@ import { POLICY_RATE_FLOOR } from '../config/instruments.ts'
  * visible is the complaint, not the answer.
  */
 
-export type OfferId = 'swap' | 'lend' | 'close-window' | 'buy' | 'protect' | 'guide'
+export type OfferId = 'swap' | 'lend' | 'close-window' | 'buy' | 'protect' | 'guide' | 'explain'
 
 /** One figure: how far a reading ends up, with the tool against without it. */
 export interface ToolEffect {
@@ -90,6 +90,7 @@ const VISIBLE: Readonly<Partial<Record<SeriesId, number>>> = {
   fragmentation_spread: 10,
   inflation_expectations_1y: 0.1,
   core_inflation: 0.1,
+  public_approval: 1,
 }
 
 interface SeriesFace {
@@ -104,6 +105,7 @@ const FACE: Readonly<Partial<Record<SeriesId, SeriesFace>>> = {
   credit_spread: { name: 'Borrowing costs', decimals: 1, unit: 'pt' },
   fragmentation_spread: { name: 'Sovereign spreads', decimals: 0, unit: 'bp' },
   inflation_expectations_1y: { name: 'Expected inflation', decimals: 1, unit: 'pt' },
+  public_approval: { name: 'Public trust', decimals: 0, unit: '' },
 }
 
 const HOLD: PolicyPackage = { actions: [], communication: null }
@@ -247,7 +249,7 @@ function candidates(session: RunSession): readonly Candidate[] {
   if (institution === 'fed' && stress !== null && stress < BANKS_CALM && stance.discountWindowLevel > 0) {
     out.push({
       id: 'close-window',
-      name: 'Close the window',
+      name: 'End emergency loans',
       does: 'Banks are calm: end the emergency lending.',
       fallback: 'If stress returns, banks have no backstop.',
       actions: [{ instrument: 'discount_window', magnitude: 0 }],
@@ -340,6 +342,26 @@ function candidates(session: RunSession): readonly Candidate[] {
     }
   }
 
+  // Energy lifting headline while inflation without energy sits near the
+  // objective: say that the rate looks through it (QUESTIONS #77,
+  // `LOOK_THROUGH`). Offered once; it stands until energy fades.
+  const headline = indicators.headline_inflation?.value ?? null
+  if (core !== null && headline !== null && (state.lookThrough ?? null) === null) {
+    const energy = headline - core
+    if (energy >= 1 && Math.abs(core - target) <= LOOK_THROUGH.coreWithin) {
+      out.push({
+        id: 'explain',
+        name: 'Explain the energy shock',
+        does: 'Say the rate fights what it can reach, not oil.',
+        fallback: 'Believed only while inflation without energy stays near target.',
+        actions: [],
+        communication: { tone: 'neutral', emphasis: 'energy', commitment: 'none', channel: 'statement' },
+        series: 'public_approval',
+        urgency: energy,
+      })
+    }
+  }
+
   return out.sort((a, b) => b.urgency - a.urgency)
 }
 
@@ -364,7 +386,7 @@ export function toolOffers(session: RunSession, move: number, carried: readonly 
       const tutor = carried.find((entry) => entry.instrument === action.instrument)
       return tutor !== undefined && tutor.magnitude !== 0 && candidate.id !== 'close-window' ? tutor : action
     })
-    if (!changes(session.state.stance, actions)) continue
+    if (candidate.id !== 'explain' && !changes(session.state.stance, actions)) continue
     const pkg = withActions(base, actions, candidate.communication)
     if (!validatePolicyPackage(session.state, pkg).ok) continue
     const armed = coastFrom(session, pkg)
@@ -376,7 +398,7 @@ export function toolOffers(session: RunSession, move: number, carried: readonly 
     // (lending into banks the engine reads as calm, say) answers nothing.
     // Every reading here is a trouble to bring down, except expectations,
     // which are brought back toward target.
-    const helps = candidate.id === 'guide' ? Math.sign(change) === -Math.sign(candidate.actions[0]?.magnitude ?? 0) : change < 0
+    const helps = candidate.id === 'guide' ? Math.sign(change) === -Math.sign(candidate.actions[0]?.magnitude ?? 0) : candidate.id === 'explain' ? change > 0 : change < 0
     if (!helps) continue
     used.add(candidate.id)
     offers.push({
@@ -534,7 +556,16 @@ export function decisiveFork(session: RunSession, move: number): DecisiveFork | 
           : 'A banking crisis can end the mandate.'
         : draft.id === 'protect'
           ? 'Governments push back: political pressure rises.'
-          : 'Left on once calm returns, it makes markets nervous.'
+          : // Each tool's own price (QUESTIONS #77): "Left on once calm returns,
+            // it makes markets nervous" sat on bond buying and on swap lines,
+            // which calm markets in the engine; only the open window into calm
+            // banks unsettles them ("nerves 24, 21 without closing the swap
+            // lines", round 11).
+            draft.id === 'buy'
+            ? 'The balance sheet grows; it must be sold later.'
+            : institution === 'fed'
+              ? 'Kept on once banks calm, emergency loans make markets nervous.'
+              : 'More credit now, more inflation later.'
     options.push({ ...draft, price: priceOf(draft.id, armed, plain, draft.actions, move, watch), outcome: now + (level - trueNow), later, tradeOff: tradeOffWords(draft.id, later) })
   }
   if (options.length < 2) return null

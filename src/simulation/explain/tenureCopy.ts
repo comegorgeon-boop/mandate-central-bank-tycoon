@@ -92,13 +92,18 @@ export function tenureSentence(config: RunConfig): string {
 
   const term = termOfOffice(institution)
   return term.renewable
-    ? `A ${term.years}-year term — ${term.meetings} meetings — and then a ` +
-        `reappointment hearing you can fail. You serve until you are revoked; ` +
-        `most mandates end well short of the term.`
-    : `One ${term.years}-year term of ${term.meetings} meetings, which the ` +
-        `treaties do not allow to be renewed or cut short. Nobody can remove ` +
-        `you; you can lose the Governing Council. Most mandates end well short ` +
-        `of the term.`
+    ? // The cap said (QUESTIONS #77): "served until revoked" and then "Served
+      // to the last term" at meeting 64, with no word of a limit (round 11).
+      `A ${term.years}-year term — ${term.meetings} meetings — and then a ` +
+        `reappointment hearing you can fail; ${termsInWords(institution)} at most. ` +
+        `You serve until you are revoked or reach the last term; ` +
+        `most mandates end well short of it.`
+    : // Removal said as it is (QUESTIONS #77): "Nobody can remove you" sat
+      // beside "Nearest ending: dismissal: watch" for dozens of meetings.
+      `One ${term.years}-year term of ${term.meetings} meetings, which the ` +
+        `treaties do not allow to be renewed. No government can remove ` +
+        `you, but a collapse of credibility can force you out, and you can lose ` +
+        `the Governing Council. Most mandates end well short of the term.`
 }
 
 /** The tutorial, which ends on a goal rather than on a term. */
@@ -119,4 +124,10 @@ export function difficultyLength(difficulty: Difficulty): string {
   return isTutorial(difficulty)
     ? 'ends when the job is done'
     : 'served until revoked'
+}
+
+/** "two terms", in words, from the tenure table. */
+function termsInWords(institution: Institution): string {
+  const n = TENURE[institution].maxTerms
+  return n === 1 ? 'one term' : n === 2 ? 'two terms' : `${n} terms`
 }

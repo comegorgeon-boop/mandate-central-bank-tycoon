@@ -58,6 +58,8 @@ export function LineChart({
   const min = rawMin - padding
   const max = rawMax + padding
   const span = max - min || 1
+  const dataMin = Math.min(...all)
+  const dataMax = Math.max(...all)
 
   const longest = Math.max(...series.map((line) => line.values.length))
   const lastIndex = longest - 1 || 1
@@ -91,12 +93,19 @@ export function LineChart({
             className="stroke-edge"
             strokeWidth="1"
           />
-          <text x="4" y={y(max) + 4} className="fill-ink-faint text-[10px]">
-            {max.toFixed(1)}
+          {/* The data's own lowest and highest, at their own heights, in a
+              size a phone can read (QUESTIONS #77). The padded edges were
+              printed before: a rate held at 4.25 read "flat at 4.4", and at
+              10 units in a 640-wide drawing scaled to a phone the labels were
+              six pixels tall (round 11). */}
+          <text x="4" y={y(dataMax) + 5} className="fill-ink-soft text-[16px]">
+            {dataMax.toFixed(1)}
           </text>
-          <text x="4" y={y(min) + 4} className="fill-ink-faint text-[10px]">
-            {min.toFixed(1)}
-          </text>
+          {dataMin.toFixed(1) !== dataMax.toFixed(1) && (
+            <text x="4" y={y(dataMin) + 5} className="fill-ink-soft text-[16px]">
+              {dataMin.toFixed(1)}
+            </text>
+          )}
 
           {reference !== undefined && (
             <>
@@ -113,7 +122,7 @@ export function LineChart({
                 x={WIDTH - 8}
                 y={y(reference.value) - 4}
                 textAnchor="end"
-                className="fill-ink-faint text-[10px]"
+                className="fill-ink-faint text-[14px]"
               >
                 {reference.label}
               </text>

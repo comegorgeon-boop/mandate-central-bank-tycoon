@@ -436,7 +436,9 @@ export function PolicyDeskPanel({
             </dd>
             {commitment === 'conditional_path' && (
               <dd className="text-xs text-ink-faint">
-                This is a promise. It is judged in about a year — delivered, or
+                {/* In meetings, as the promise is (QUESTIONS #77): "about a year"
+                    sat beside "judged around meeting 5" (round 11). */}
+                This is a promise. It is judged when it comes due — delivered, or
                 broken at a lasting cost to credibility.
               </dd>
             )}

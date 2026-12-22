@@ -14,7 +14,7 @@ import {
   rateReferenceFor,
   scenarioOf,
 } from '../scenarios/scenarios.ts'
-import { feltRateGap } from './indices.ts'
+import { feltRateGap, learnedRuleDeviation } from './indices.ts'
 import { buildLagKernel } from './lags.ts'
 import { advanceMembers, fragmentationDrag } from './members.ts'
 import { NEUTRAL_EFFECTS, effectsOf } from '../euro/architecture.ts'
@@ -169,6 +169,8 @@ export function advanceTrueStateTraced(state: SimulationState, expected = false)
   const prng = expected ? quietPrng(live) : live
   // What the chair's grip is measured from: see `gripExtra`.
   const rateReference = rateReferenceFor(state.config, state.meetingIndex)
+  // What markets have learned of the chair's own rule (QUESTIONS #77).
+  const learnedDeviation = learnedRuleDeviation(state.history, state.config.institution, inflationTarget)
 
   const diagnostics: DiagnosticEvent[] = []
   let latent = state.latent
@@ -208,6 +210,8 @@ export function advanceTrueStateTraced(state: SimulationState, expected = false)
         mandateElapsed,
         ...(scenario?.structuralNaturalRate === true ? { naturalRateBase: opening.naturalUnemployment } : {}),
         rateReference,
+        learnedDeviation,
+        explained: (state.lookThrough ?? null) !== null,
         dt: DT,
       },
       prng,

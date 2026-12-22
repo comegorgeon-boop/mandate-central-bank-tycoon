@@ -59,7 +59,7 @@ export const COMMITMENT_OPTIONS: readonly CommitmentOption[] = [
     commitment: 'conditional_path',
     label: 'A conditional commitment',
     detail:
-      'A promise, judged in about a year. Deliver it and your word compounds; ' +
+      'A promise, judged when it comes due. Deliver it and your word compounds; ' +
       'break it — by moving against it, or by quietly rewriting it — and every ' +
       'future statement is discounted.',
   },

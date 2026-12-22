@@ -36,9 +36,13 @@ function inflationTargetOf(session: RunSession): number {
  */
 
 /** The tools a move can be about: the keys of the cockpit and the desk's crisis tools. */
+//
+// In plain words (QUESTIONS #77): "Take it + discount window + swap lines"
+// was banker language to the round-11 novice. The instruments keep their
+// proper names on the desk, where they are explained.
 const TOOLS: Readonly<Partial<Record<InstrumentId, string>>> = {
-  discount_window: 'discount window',
-  swap_lines: 'swap lines',
+  discount_window: 'emergency loans',
+  swap_lines: 'dollar loans',
   asset_purchases: 'bond buying',
   targeted_refinancing: 'lending to banks',
   transmission_protection: 'transmission protection',
