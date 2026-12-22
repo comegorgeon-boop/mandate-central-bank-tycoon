@@ -388,7 +388,7 @@ function ResultScreen({ finished }: { readonly finished: FinishedRun }) {
                   The mandate in four charts
                 </h2>
                 <span className="ck-fold-state">
-                  inflation ended at {(history[history.length - 1]?.latent.inflationHeadline ?? 0).toFixed(1)} %
+                  inflation without energy ended at {(history[history.length - 1]?.latent.inflationCore ?? 0).toFixed(1)} %
                 </span>
               </summary>
               <div className="ck-fold-body">

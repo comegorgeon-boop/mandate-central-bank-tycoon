@@ -195,7 +195,13 @@ export function committeeViews(
     views.push({ ...recommendation, voice, inflationWeight: weight })
   }
 
-  return views
+  // A hawk asks for the tighter rate, whatever weight produced it (tester round
+  // 11: "The hawkish wing · wants a hold" beside "The dovish wing · wants +25 bp",
+  // when inflation is below target and jobs are tight the inflation-heavy weight
+  // asks for less). Names follow the asks; ties keep the weights' order.
+  const voices = COMMITTEE_WEIGHTS.map((one) => one.voice)
+  const byAsk = views.map((view, index) => ({ view, index })).sort((a, b) => b.view.basisPoints - a.view.basisPoints || a.index - b.index)
+  return byAsk.map(({ view }, rank) => ({ ...view, voice: voices[rank]! }))
 }
 
 /** True when the divided committee has, in fact, converged on one move. */

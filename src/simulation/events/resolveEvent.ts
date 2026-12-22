@@ -50,7 +50,9 @@ export function repeatedWire(newswire: string, before: number): string {
 export function repeatedTitle(title: string, before: number): string {
   if (before <= 0) return title
   if (before === 1) return `${title}, again`
-  const nth = ['third', 'fourth', 'fifth'][before - 2] ?? `${before + 1}th`
+  // "for a 6th time", "for a 8th time" after "for a fifth time" (tester round 11): words all the way, then "once more".
+  const nth = ['third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][before - 2]
+  if (nth === undefined) return `${title}, once more`
   return `${title}, for a ${nth} time`
 }
 

@@ -25,7 +25,7 @@ The plan, in order (JOURNAL 79 for what is done):
 5. **Tester rounds** by `docs/TESTERS.md` (four fresh profiles, marks defined in advance, exact words in JOURNAL) until every tester gives 9/10 on the interface AND on agency. Run the first after 2 and 3.
 6. **Friday's page** (thirty seconds): what changed, the variants to compare, the decisions waiting.
 
-- **Live: fcf284bb** (main ff21b63; before: b1719e89, edcba9b1): tester round 7's fix wave and the on-the-spot fixes (JOURNAL 89).
+- **Live: 5695cb06** (main 06daa4b; before: fcf284bb, b1719e89): tester round 7's fix wave and the on-the-spot fixes (JOURNAL 89).
   - What it holds:
     - the mandate model, #66 (JOURNAL 90): the anchor answers the player; the forecast is the expected path and says what moved it; one measure everywhere; promises judged once;
     - Build Europe, #67 (JOURNAL 91): one arithmetic from the key to the final screen; stakes, not verdicts, on medium; forks that differ; texts for the Europe built.
@@ -48,6 +48,12 @@ The plan, in order (JOURNAL 79 for what is done):
   - **19 Dec:** waves #73 and #74 started in worktrees (`worktree-agent-a418e93c887601877` mandate, `worktree-agent-adaf132bb562afb42` Europe); both stopped twice by the 5-hour limit (12:20, 17:20 resets) and resumed by SendMessage; told to commit in small steps. If a session ends, resume them or merge what they committed.
   - **Weekly limit 19 Dec 19:45 → 22 Dec 9:00:** all work stopped. Committed by then: mandate 3754887 (Your policy on the figure moved most; QE to Gagnon 2011), dc4a993 (crisis fork figures and trade-offs); Europe 711075f (one sign for a no; score counts to its total), 9b2d052 (recap verdict = era points; opt-outs fall with their treaty). Both resumed 22 Dec 9:55.
   - **Merged on winter/phase-3-euro, not deployed (22 Dec): mandate wave #73 (JOURNAL 100)** — Your policy on its largest mover, bond buying two years out + Gagnon term premium, fork trade-offs with figures, standing tools named and switchable, the hearing's bar and credibility's cause, order/labels/repetition. Left: end-of-term moment, political gauges on the dial, fork meeting ~3 figures over cap on phone.
+  - **Deployed 5695cb06 (main 06daa4b, 22 Dec):** round 10's waves, mandate #73 (JOURNAL 100) and Build Europe #74 (JOURNAL 101); at the merge, fork bar figures fold on phones (the fork meeting measured 16 figures before them) and the long-shot link's ink (contrast). Finish line green: 1744 tests, words quick max 55, figures in cap, contrast 1737 lines 0 FAIL, campaign clean, orderOnly 40/40; offline clean against the site (first run a transient error, rerun clean). Lesson: the 9 Dec preview on 4320 made words.mjs hang; restart the preview before a finish line.
+  - **Leftovers #73:** end-of-term moment after reappointment; political gauges previewing on the dial; markets pricing a rise at most meetings; the fork meeting at 16 figures on a phone (not in figures.mjs's buckets); 2.5 % 'a bit high'→'on target' and 'held · closer' not reproduced. **#74:** Spain's jumps from the ×2 amplifier (#54, the player's decision); the 2016 card calls no referendum; medium's 'At stake: a lot' direction.
+  - **Now: tester round 11** on 5695cb06, four new testers, two at a time, reports in `scratchpad/testers/r11/`.
+  - **On the branch, held until round 11 closes (so the testers all play one version):** QUESTIONS #75, four untrue wordings from the round-11 novice (6d52005). Novice r11: interface 6, able to act 6. Designer 6/4, student 6/5; more #75 fixes on the branch (ordinals, plural verb, press on a cut against a priced rise, wings named by their ask).
+  - **22 Dec:** Build Europe wave #76 started early (worktree agent, JOURNAL 103 reserved; 102 is round 11) on the three reports in; mandate wave #77 after the strategist reports.
+  - **Round 11 done (JOURNAL 102): interface 6/6/6/7, able to act 6/4/5/6.** #75 to deploy after a finish line; mandate wave #77 next.
   - **Friday's page:** https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449; file `scratchpad/friday/index.html`). Republish after each deploy or round.
   - **Open for the player:** listed on Friday's page.
     - the theme;

@@ -2646,3 +2646,27 @@ Measured: 1734 tests; words max 55; figures 13 on the steady phone screens; offl
 - Odds measured (`dev/europeOdds.ts`, 1626 keys): 0 "sure" cards that fell, 0 governments misread. The package's odds now sit under the key; political union under 5 % is one line; a dead table names the government that blocks it (`dev/lateOdds.ts`).
 - Britain: the 2016 stop states support and the rule, the effect screen the vote and its reason; entry without a British vote said. Texts follow the road (opt-outs, 1993 under controls, "cheap money", stakes at the table, no spread shield without a euro); the chart labels what the model lacks.
 - The band game says what its adviser did and is carried back to its stop; desktop single-column screens use two columns. Left: the amplifier's Spain 2007–11 artefact, a vote called by the 2016 card, medium's "At stake" direction.
+
+
+## 102. Tester round 11, on 5695cb06 (2026-12-22): still at 6 — the forecast, energy-driven trust, and Build Europe's dead tables
+
+Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 7; able to act 6 / 4 / 5 / 6** (novice, designer, student, strategist). Round 10 gave 6/6/6/6 and 6/5/4/6. Reports: `scratchpad/testers/r11/<profile>/REPORT.md`.
+
+**Their words:**
+- Novice: "In the Fed mandate I mostly pressed "Do it" while the tutor decided. The one time I went against it, the game ended at once and I never saw what my move did."
+- Designer: "Each move gets lots of feedback ("−2.6 pt against doing nothing"), but the real readings barely moved… the "Two years out" projection said about 2 % at nearly every meeting from meeting 4 to meeting 30, and it was wrong almost every time."
+- Student: "Right now I spend my attention fact-checking rather than deciding."
+- Strategist: "The "with you vs doing nothing" counterfactual and the end debrief are the best things here… But the forecast I steered by was repeatedly wrong." And: "the second term was 30 meetings of almost nothing to do."
+
+**The roots, named by three or four:**
+- the two-year forecast wrong for long stretches mid-mandate (fed/medium and ecb/medium: hold-forecasts 1.2–2 % while core sat at 2.7–3.8 for fifteen meetings or more);
+- credibility and public trust falling for energy, which is "not scored" and which no tool touches; reappointment and dismissal driven by it;
+- markets pricing a rise at every meeting, so every hold is a surprise and nerves climb;
+- doing nothing printed one way on the result and another on the next desk; the same reading labelled two ways;
+- shocks too frequent on medium; a second term with nothing to do; the hearing decision only in the room;
+- Build Europe: dead "<5 %" tables from the 1990s with no foresight; "as history" and recap contradictions that survived #74; France blocking common debt; impossible figures (France 8.9 points over Germany in 2020, a 2008 "worst" below the current reading); "At stake: a lot" with no direction; texts on the wrong road; the snake's floating rate raising inflation.
+
+**Best moments:** "with you / doing nothing"; the end debrief replaying each school on the player's seed ("real replay value"); Britain in 1957 closing the money road ("the best design in the game"); the home-page dial; the votes country by country; "had it passed, 112 points better".
+
+**On the spot:** QUESTIONS #75 (eight wordings and the committee's wings named by their ask). **Waves:** Build Europe #76 (JOURNAL 103, started before the round closed), mandate #77 (JOURNAL 104).
+
