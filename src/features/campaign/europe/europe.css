@@ -741,3 +741,31 @@ main:has(.eu-wide) .eu-home {
 .eu-fork-later { grid-column: 1 / -1; font-size: 0.75rem; line-height: 1.3; color: var(--color-ink-soft); }
 .eu-fork-row[aria-pressed='true'] .eu-fork-later { color: var(--color-ink-black); }
 /* The figure beside the name on a phone too: five near-full bars without numbers read as nothing (tester round 6). */
+
+/* The recap's verdict: the era's points, as the final screen counts them (QUESTIONS #74). */
+.eu-era-points { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.875rem; }
+
+/* Desktop: the single-column screens (difficulty, arrival, moment, vote, effect, recap) used a third of a 1440 px
+   screen (tester round 10). They break out of the page's column as the cockpit does, in two columns; the year
+   plate, the main key and the notes span both (QUESTIONS #74). Reverse: delete this block. */
+@media (min-width: 1024px) {
+  .eu-screen:not(.eu-wide):not(.eu-final) {
+    --eu-w: min(calc(100vw - 96px), 1120px);
+    width: var(--eu-w);
+    margin-left: calc(50% - var(--eu-w) / 2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 14px;
+    align-items: start;
+  }
+  /* Everything spans both columns but the plates, which pair up; a plate with no partner (the last before the
+     main key) spans too, so no screen leaves a lone half. */
+  .eu-screen:not(.eu-wide):not(.eu-final) > * { grid-column: 1 / -1; }
+  .eu-screen:not(.eu-wide):not(.eu-final) > .in-plate:not(.eu-top) { grid-column: auto; }
+  .eu-screen:not(.eu-wide):not(.eu-final) > .in-plate:not(.eu-top):has(+ .eu-primary) { grid-column: 1 / -1; }
+  main:has(.eu-screen:not(.eu-wide):not(.eu-final)) .eu-home {
+    --eu-w: min(calc(100vw - 96px), 1120px);
+    width: var(--eu-w);
+    margin-left: calc(50% - var(--eu-w) / 2);
+  }
+}

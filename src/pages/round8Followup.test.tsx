@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../App'
@@ -59,8 +59,8 @@ describe('the home page carries a Europe on (tester round 8)', () => {
   })
 })
 
-describe('political union says why it stays on the table (tester round 8: "a dead card every turn")', () => {
-  it('at "<5 %" its odds read the federal road, never "almost no chance"', () => {
+describe('political union stays open without a dead card on every table (tester rounds 8 and 10)', () => {
+  it('at "<5 %" it is one line under the keys that puts it on the table, never "almost no chance"', () => {
     let seen = 0
     for (let n = 1; n <= 8; n += 1) {
       cleanup()
@@ -68,11 +68,15 @@ describe('political union says why it stays on the table (tester round 8: "a dea
       globalThis.localStorage.setItem('mandate.campaign.difficulty', 'medium')
       storeAt(n, 'cards')
       open('/campaign')
-      const odds = q('[data-option="union"] [data-card-odds]')?.textContent ?? ''
-      if (!odds.includes('<5')) continue
+      const line = q('[data-union-long-shot]')
+      if (line === null) continue
       seen += 1
-      expect(odds).toMatch(/the federal road, always open: every people must say yes/)
-      expect(odds).not.toMatch(/almost no chance/)
+      expect(q('[data-option="union"]')).toBeNull()
+      expect(line.textContent).toMatch(/passes: <5\u00a0?%|passes: <5 %/)
+      expect(line.textContent).toMatch(/every people must say yes/)
+      expect(line.textContent).not.toMatch(/almost no chance/)
+      fireEvent.click(q('[data-union-long-shot] button') as HTMLElement)
+      expect(q('[data-option="union"]')?.getAttribute('aria-pressed')).toBe('true')
     }
     expect(seen).toBeGreaterThan(0)
   }, 60_000)

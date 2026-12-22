@@ -2637,3 +2637,12 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 6; able to act 6 
 The crisis fork printed lend = buy because both clamp bank stress at zero. Each answer now carries its two-year trade-off from the engine, with a figure at each bar: lend ≈ 0, buy about +0.8 core, let about +0.3 unemployment. Tools on from before are named and can be switched off on the cockpit, and every count shows them. The hearing's bar is in the meter's word, its rule is in "How it ends", and credibility says why it falls (energy, belief, banks). The order no longer says "bring it down" when a hold crosses the objective. Repeated headlines say "again", and the nerves line names the surprise.
 
 Measured: 1734 tests; words max 55; figures 13 on the steady phone screens; offline clean; campaign clean; orderOnly and tutorHold 40/40 on easy. Not done: the end-of-term moment, political gauges on the dial, a fork meeting about three figures over the cap on a phone, the zone moving under the chip, the market path's lean toward rises.
+
+## 101. Build Europe after tester round 10 (QUESTIONS #74)
+
+- One sign convention: "+/−" is points on the score only; a no reads "had it passed, 54 points worse" under "What the no spared you / cost", with its own pill; swing causes in % of output, saying why the score differs; small differences said as small.
+- The recap's verdict is the era's points, the final's row exactly; output stays as a fact, with what took the difference.
+- Phone +71 / desktop +65: the count-up caught mid-way, not two arithmetics; it now lands on its total.
+- Odds measured (`dev/europeOdds.ts`, 1626 keys): 0 "sure" cards that fell, 0 governments misread. The package's odds now sit under the key; political union under 5 % is one line; a dead table names the government that blocks it (`dev/lateOdds.ts`).
+- Britain: the 2016 stop states support and the rule, the effect screen the vote and its reason; entry without a British vote said. Texts follow the road (opt-outs, 1993 under controls, "cheap money", stakes at the table, no spread shield without a euro); the chart labels what the model lacks.
+- The band game says what its adviser did and is carried back to its stop; desktop single-column screens use two columns. Left: the amplifier's Spain 2007–11 artefact, a vote called by the 2016 card, medium's "At stake" direction.

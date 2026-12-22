@@ -1150,6 +1150,9 @@ export function liveYear(
   return { ...state, year: state.year + 1, support, lowYears }
 }
 
+/** Years a people's support must stay under the trigger before it votes on leaving. */
+export const EXIT_LOW_YEARS = 2
+
 export interface ExitVote {
   readonly year: number
   readonly polity: PolityId
@@ -1161,7 +1164,7 @@ export interface ExitVote {
 /** The exit referendums due this year: a support under the trigger for two years. */
 export function exitVotes(state: PolityState, seed: string, inEuro: readonly PolityId[] = []): ExitVote[] {
   return state.members
-    .filter((id) => (state.lowYears[id] ?? 0) >= 2 && state.year - (state.exitVoted[id] ?? -Infinity) >= SUPPORT.exitInterval)
+    .filter((id) => (state.lowYears[id] ?? 0) >= EXIT_LOW_YEARS && state.year - (state.exitVoted[id] ?? -Infinity) >= SUPPORT.exitInterval)
     .map((id) => {
       const lock = inEuro.includes(id) ? SUPPORT.euroLock : 0
       const odds = logistic((SUPPORT.exitEven - (state.support[id] ?? 0) - lock) / SUPPORT.exitSpread)

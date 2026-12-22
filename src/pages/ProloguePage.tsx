@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   BAND_CHAPTERS,
+  adviserStory,
   bandAdvice,
   bandHelp,
   bandScore,
@@ -22,6 +23,7 @@ import { loadCampaignDifficulty } from '../features/campaign/storage.ts'
 import { Led, Verdict, fmt, type State } from '../components/instrument/parts.tsx'
 import { Primary, Top } from '../features/campaign/europe/pieces.tsx'
 import '../features/campaign/europe/europe.css'
+import { saveBandResult } from '../features/campaign/europe/europeStorage.ts'
 
 /**
  * The prologue (BRIEF phase 3): a currency inside a band against the anchor,
@@ -157,11 +159,15 @@ function costVerdict(mine: number, adviser: number): { readonly word: string; re
 
 function Recap({ chapter, states }: { readonly chapter: BandChapter; readonly states: readonly BandState[] }) {
   const navigate = useNavigate()
-  const adviser = useMemoAdviser(chapter)
+  const story = useMemo(() => adviserStory(chapter), [chapter])
+  const adviser = story.score
   const final = states[states.length - 1]
+  const score = final === undefined ? 0 : bandScore({ states, final }, chapter)
+  // Carried back to the stop that offered the game (tester round 10: "the result is never carried back"; QUESTIONS #74).
+  useEffect(() => {
+    if (final !== undefined) saveBandResult({ chapter: chapter.id, ending: ending(final), cost: score, adviser, adviserText: story.text })
+  }, [final, chapter.id, score, adviser, story.text])
   if (final === undefined) return null
-  const run = { states, final }
-  const score = bandScore(run, chapter)
   const verdict = costVerdict(score, adviser)
   return (
     <section data-band-recap className="eu-screen">
@@ -176,6 +182,10 @@ function Recap({ chapter, states }: { readonly chapter: BandChapter; readonly st
         </div>
         <p data-band-cost className="eu-note">
           {verdict.line}
+        </p>
+        {/* What the adviser did, not only what it paid (tester round 10). */}
+        <p data-band-adviser-story className="eu-note">
+          {story.text}
         </p>
       </div>
       <div className="in-plate eu-plate">
@@ -194,18 +204,6 @@ function Recap({ chapter, states }: { readonly chapter: BandChapter; readonly st
       </Primary>
     </section>
   )
-}
-
-function useMemoAdviser(chapter: BandChapter): number {
-  return useMemo(() => {
-    let state = startBand(chapter)
-    const states = [state]
-    while (!isBandOver(chapter, state)) {
-      state = stepBand(chapter, state, bandAdvice(chapter, state))
-      states.push(state)
-    }
-    return bandScore({ states, final: state }, chapter)
-  }, [chapter])
 }
 
 function realignedLine(state: BandState): string {
