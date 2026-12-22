@@ -38,7 +38,10 @@ export function verdictOf(reading: Pick<MandateReading, 'kind' | 'value' | 'obje
   // "on target" at one meeting and "a bit high" at the next with the same
   // 4.7 on screen, because 4.66 and 4.74 straddle an edge of 4.70 (tester
   // round 6). One decimal, as the gauge prints it.
-  const shown = (x: number) => Math.round(x * 10) / 10
+  // `toFixed`, as `fmt` prints (QUESTIONS #77): Math.round put 2.55 at 2.6
+  // where the tile printed 2.5, so "2.5 % a bit high" stood beside a goal
+  // whose zone ends at 2.5 (round 11).
+  const shown = (x: number) => Number(x.toFixed(1))
   const value = shown(reading.value)
   const high = reading.zone.high === undefined || reading.zone.high === null ? Infinity : shown(reading.zone.high)
   if (value >= shown(reading.zone.low) && value <= high) return { state: 'good', word: 'on target' }

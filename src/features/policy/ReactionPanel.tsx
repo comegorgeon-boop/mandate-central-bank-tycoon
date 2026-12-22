@@ -5,7 +5,7 @@ import { FrontPagesPanel } from './FrontPagesPanel.tsx'
 import type { RealisedEntry } from './instrumentLedger.ts'
 import type { SettledPromise } from './settledPromise.ts'
 import { callTerms, latestPublished, type CallOutcome, type CommitteeVote, type RunConfig } from '../../simulation/index.ts'
-import { alsoWords, policyVerdict, printedFigure, toward, type CounterfactualLine } from '../meeting/counterfactualLine.ts'
+import { alsoWords, nothingPrinted, policyVerdict, printedFigure, toward, type CounterfactualLine } from '../meeting/counterfactualLine.ts'
 import { Reveal } from '../meeting/Reveal.tsx'
 import { meetingVerdict, type MeetingVerdict } from '../meeting/verdict.ts'
 import { VotePanel } from '../meeting/VotePanel.tsx'
@@ -13,7 +13,7 @@ import { buildReaction, splitTape } from './reaction.ts'
 import { verdictWords } from './verdictWords.ts'
 import { biggestMoves } from './marketMoves.ts'
 import { RealisedEffectPanel } from './RealisedEffectPanel.tsx'
-import { Odometer, TrendArrow, Verdict, fmt, shown } from '../../components/instrument/parts.tsx'
+import { Odometer, TrendArrow, Verdict, fmt } from '../../components/instrument/parts.tsx'
 import { useReducedMotion } from '../../components/engraving/motion.tsx'
 
 /**
@@ -239,7 +239,7 @@ export function ReactionPanel({
                   measured big figure ("3.3 % up from 2.9" over "with you
                   3.2", round 5), the same move read on two different
                   numbers. */}
-              <Versus actual={publishedLead ?? figure.actual} without={shown(publishedLead ?? figure.actual) - figure.value} />
+              <Versus actual={publishedLead ?? figure.actual} without={nothingPrinted({ actual: publishedLead ?? figure.actual, value: figure.value })} />
               {/* One meaning of "doing nothing" everywhere (QUESTIONS #65):
                   the cockpit's ring is "if you hold", from today; this one
                   never moved from the first meeting, so a hold today does not

@@ -86,12 +86,18 @@ export interface CounterfactualLine {
   } | null
 }
 
-/** The line with doing nothing's own figures beside it (QUESTIONS #66), and what it is judged against (#70). */
+/**
+ * The line with doing nothing's own figures beside it (QUESTIONS #66), and
+ * what it is judged against (#70): the board's own objective, the opening's
+ * sustainable rate for unemployment (`explain/published.ts`), not the true
+ * one, which drifts (QUESTIONS #77: "7.6 against 7.0, further from target"
+ * under a printed target of 7.5).
+ */
 export function withNothing(line: CounterfactualLine | null, arm: SimulationState | undefined, real?: SimulationState): CounterfactualLine | null {
   if (line === null || arm === undefined) return line
   const l = arm.latent
   const objective =
-    real === undefined ? null : line.figure?.series === 'inflation without energy' ? inflationTargetFor(real.config) : line.figure?.series === 'unemployment rate' ? real.latent.naturalUnemployment : null
+    real === undefined ? null : line.figure?.series === 'inflation without energy' ? inflationTargetFor(real.config) : line.figure?.series === 'unemployment rate' ? (real.history[0]?.latent ?? real.latent).naturalUnemployment : null
   return {
     ...line,
     nothing: { rate: l.policyRate, anchor: l.anchoring * 100, realRate: l.policyRate - l.expectedInflationShort, core: l.inflationCore },
@@ -274,6 +280,18 @@ export function printedFigure(
   const gap = round(you) - round(you - figure.value)
   if (Math.abs(gap) < 10 ** -figure.decimals / 2) return null
   return { ...figure, value: gap, actual: you, counterfactual: you - figure.value }
+}
+
+/**
+ * Doing nothing's figure as the screen prints it: your printed figure minus
+ * the printed gap, both at one decimal (QUESTIONS #77). The series carry two
+ * decimals, so "3.4 %, −0.1 pt" printed doing nothing at 3.5 on the effect
+ * screen (one decimal, then the unrounded gap) and 3.6 on the next desk (two
+ * decimals, then the gap): round 11 saw both, at meeting 4 of one run.
+ */
+export function nothingPrinted(figure: { readonly actual: number; readonly value: number }): number {
+  const one = (x: number) => Number(x.toFixed(1)) + 0
+  return one(one(figure.actual) - one(figure.value))
 }
 
 /**
