@@ -1349,7 +1349,7 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
             <p className="min-w-0 text-xs text-ink-soft" data-nothing-figure="">
               {nothing === undefined
                 ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(verdict)}${alsoWords(counterfactual)}`
-                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : alsoWords(counterfactual)}`}
+                : `${figure.series} against doing nothing: ${fmt(Math.round(figure.actual * 10 ** figure.decimals) / 10 ** figure.decimals - figure.value)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : alsoWords(counterfactual)}`}
             </p>
           </>
         ) : (
