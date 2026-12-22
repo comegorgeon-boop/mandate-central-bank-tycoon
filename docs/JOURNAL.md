@@ -2670,3 +2670,18 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 7; able to act 6 
 
 **On the spot:** QUESTIONS #75 (eight wordings and the committee's wings named by their ask). **Waves:** Build Europe #76 (JOURNAL 103, started before the round closed), mandate #77 (JOURNAL 104).
 
+
+
+## 104. Mandate after tester round 11 (QUESTIONS #77)
+
+**The forecast.** It was not wrong in its arithmetic. Quiet stretches realise 95–97 % of the predicted change. It was wrong because its drift was a table averaged over every mandate, while one hold met 13 events in 16 meetings. The drift and the band are now drawn from 24 seeded futures of *this* economy, with the same futures at every meeting and the live generator never touched. On fed/medium mid-mandate the rms at 16 meetings went 0.74 → 0.70, p68 0.74 → 0.67 and bias −0.17 → −0.03. The preview now carries the tools the player has armed.
+
+**Energy.** A silent, competent chair lost reappointment on 8 of 16 fed/medium seeds, through trust charged for energy. There is now a documented lever: "Explain the energy shock" (Bernanke–Gertler–Watson; Coibion–Gorodnichenko). It is believed only while core stays within a point of target. With it, fed/medium trust in energy meetings went 43 → 58 and non-reappointments 8 → 4; ECB 2021–23 trust went 49 → 67.
+
+**Markets** now learn the chair's own rule (Kuttner; Gürkaynak–Sack–Swanson). Surprises of 25 bp or more fell from 60 % to 26 % of meetings on fed/medium, and priced rises from 35 % to 15 %. The phone says when a move surprises.
+
+**Wording.** Fifteen contradictions now print one figure or one truth: doing nothing, the pledge, unemployment's objective, growth's word, shock labels, swap lines, the guidance sign, ECB removal, the term limit, the standing, the badge, the endings' gauges, the end charts' axes. Plain words replace "discount window" and "swap lines".
+
+**Measured, not changed:** event cadence, which is the person's own target; the committee's tolerance test (`>` against its own doc); the easy win that ends at the move.
+
+**Finish line:** see the report for this wave.

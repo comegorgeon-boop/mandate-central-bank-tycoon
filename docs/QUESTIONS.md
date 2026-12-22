@@ -3343,3 +3343,87 @@ From the round-11 novice's report, before the round closes; text only, no model 
 - Not changed: "Belgium & co." (the chart's row: Belgium, Luxembourg, Ireland…) and "Belgium & Lux." (a vote row: the people it carries) name different groups; both are true.
 - From the round-11 student: "The hawkish wing · wants a hold" beside "The dovish wing · wants +25 bp". The wings are three weights on inflation against jobs; with inflation below target and jobs tight, the inflation-heavy weight asks for *less*. A hawk is whoever asks for the tighter rate, so the names now follow the asks (highest → hawkish, middle → centre, lowest → dovish; ties keep the weights' order), and the views come back in that order (`policy/staffRule.ts`, `committeeViews`). The asks themselves are unchanged. *Reverse:* return `views` as built.
 
+
+## 77. Mandate after tester round 11: a forecast drawn from this economy's futures, an energy shock that can be explained, markets that learn the chair, one printed figure (APPLIED — each part reversible)
+
+Round 11 marked "able to act" 6/4/5/6. Each part below says what was measured, what changed, and how to reverse it.
+
+### 1. The forecast
+
+**Measured** (`dev/forecastSlope.ts`, `dev/forecastError.ts`, 40 seeds, mid-mandate states with a player who keeps moving). The expected path is right when no new shock arrives: realised over predicted change is 0.95 (fed) and 0.97 (ecb) on quiet stretches. With shocks it is 0.63 and 0.86. The cause is not the projection's arithmetic. It is the drift table: it was averaged over all mandates and not over *this* economy's open shocks and fragility. On the designer's seed a hold met 13 events in 16 meetings. **Change:** `policy/drawnDrift.ts` draws 24 seeded futures from the current state (held rate, real events, the live hazard). Each future has its own seed, `seed:drawn-forecast:k`, so the same futures are drawn at every meeting and the live generator is never touched. The drift is the futures' mean minus the expected path; the band is their p68. `projectionOf`, the order line and the trade-off read it, and the tables stay as the fallback (historical mandates). The preview carries the chosen tools, not just the rate (`QuickMeeting` `chosenPackage`). **After**, at 16 meetings:
+
+| Bucket | rms | p68 | bias |
+|---|---|---|---|
+| fed/medium mid | 0.74 → 0.70 | 0.74 → 0.67 | −0.17 → −0.03 |
+| ecb/medium mid | 0.88 → 0.85 | 0.73 → 0.65 | |
+| fed/medium early | 1.11 → 1.00 | | |
+| ecb/medium early | 0.98 → 1.02 | | |
+
+Hard is mixed (small n). The miss that is left is what events do; the band shows it. Cost: 15–37 ms a state, memoised. *Reverse:* `projectionOf`, `holdingDrift` and `TradeOff` back to `forecastDrift`; drop `chosenPackage`.
+
+### 2. Energy, credibility and public trust
+
+**Measured** (`dev/energyTrust.ts`, toolkit chair, 16 seeds). A competent chair who stays silent on fed/medium is not reappointed on 8 of 16 seeds, mostly through public trust charged for energy. **Change:** a real, documented lever. Bernanke–Gertler–Watson (1997) and Coibion & Gorodnichenko (2015) show the public forgives a supply shock it is told about, while core stays near target. A new key, "Explain the energy shock", appears when energy adds ≥ 1 pt and core is within 1 pt of target. It is the communication emphasis `'energy'`, and it sets `state.lookThrough`. While it stands, and only while core stays within `LOOK_THROUGH.coreWithin` = 1 pt of target, credibility's miss and public trust's inflation term read headline minus the energy the anchor absorbs (`explainedEnergy`, `dynamics.ts`). It lapses once energy is under 0.5 pt. `emphasisAnchoringSupport.energy` = 0: explaining anchors nothing by itself. The credibility and trust words say "energy, explained" or "unexplained". **After** (silent → explains):
+
+| Bucket | Trust in energy meetings | Lowest trust | Credibility | Not reappointed |
+|---|---|---|---|---|
+| fed/medium | 43.1 → 58.3 | 21.9 → 38.9 | 64.1 → 66.8 | 8 → 4 of 16 |
+| ecb/medium | 37.3 → 44.7 | | | |
+| ECB 2021–23 | 48.7 → 67.1 | | | |
+
+Fed/hard is about unchanged. *Reverse:* `LOOK_THROUGH.coreWithin = -1` (the lever does nothing), or drop the `explain` candidate.
+
+### 3. Markets pricing a rise at every meeting
+
+**Measured** (`dev/marketLean.ts`). The market path was a fixed blend toward a Taylor benchmark the chair never followed, so a chair who sat 75 bp under it got priced a rise at every meeting. On fed/medium, |surprise| ≥ 25 bp came in 60 % of meetings and a rise of ≥ 25 bp was priced in 35 %. **Change:** markets learn the chair's own rule (Kuttner 2001; Gürkaynak–Sack–Swanson 2005; Hamilton–Pruitt–Borger 2011). The benchmark adds `learnedRuleDeviation`: the weighted mean of the chair's past (rate − benchmark), with `MARKET_EXPECTATIONS.ruleMemory` 0.7 over `ruleWindow` 8 meetings. **After** (|surprise| ≥ 25; rise priced ≥ 25):
+
+| Bucket | |surprise| ≥ 25 | Rise priced ≥ 25 |
+|---|---|---|
+| fed/medium | 60 % → 26 % | 35 % → 15 % |
+| ecb/medium | 65 % → 29 % | 40 % → 16 % |
+| fed/easy | 27 % → 3 % | |
+| fed/hard | 72 % → 58 % | |
+
+Fed/hard has one exception: a gradual Taylor chair goes 49 % → 68 %, because markets learn his lag and he keeps closing it. That is honest. `events/consequence.test.ts` gives capital flight a documented second-order bar (1/16), since fewer surprises mean less flight. On the phone, a gap of ≥ 25 bp says "more: a surprise" or "less: a surprise" beside "markets expect". *Reverse:* `ruleMemory: 0`; drop the `data-surprise` span.
+
+### 4. Contradictions
+
+- **Doing nothing, 3.4 vs 3.5:** the result and the desk print one figure, `nothingPrinted` (each side rounded as printed, then subtracted).
+- **Unemployment "further from target" when closer:** judged against the opening sustainable rate, the one the screen names (`withNothing`).
+- **2.5 "on target" vs "a bit high":** `verdictOf` judges the figure as printed.
+- **The promise:** "not halfway back" became "judged when it comes due". `pledgeDue` settles on core (it read headline), as the screen does.
+- **Growth "quickening" over 2.2 → 1.7, "unpublished" beside a tile:** the topic tabs read the latest published figure, the one the tiles print.
+- **Shock labels:** a shock with nothing left to come on prices says nothing about prices. A hit to jobs that is unwinding reads "jobs come back", not "adds jobs" (`liveShocks.jobsFading`).
+- **Swap lines:** each tool's own price. The window into calm banks unsettles markets; swap lines and bond buying calm them in the engine and no longer say otherwise.
+- **The guidance sign:** the preview uses the engine's sign and reference, today's rate. A dovish path raises one-year expectations.
+- **ECB removal:** "No government can remove you, but a collapse of credibility can force you out". The ending's short name is "forced out", not "dismissal".
+- **The term limit:** Fed tenure copy says "two terms at most", so "Served to the last term" is announced.
+- **"Even keel" beside "below the bar":** a dismissal watch is a concern in the standing.
+- **The "Held the line" badge:** it needs a refusal the player made. The soak's keeper chair now refuses out loud, so the badge stays reachable.
+- **The spirals' gauge:** reads "Inflation with energy", which is what it tests (true figures, not published).
+- **The real-rate ending's gauge:** carries its other two tests, so "Real rate −1.8 pt, ends below 0.0 · nearing" no longer reads alone.
+- **End charts:** they print the data's own lowest and highest values at their own heights, in a size a phone reads. A rate held at 4.25 read "flat at 4.4", which was the padded edge.
+
+*Reverse:* each change is one site; the commit messages list them.
+
+### 5. Hidden decisions
+
+- **The hearing:** a demand's line says "Open the room to answer it"; the simple view has no Policy Desk.
+- **Jargon:** the commit key and the move ledger say "emergency loans" and "dollar loans"; the offer is "End emergency loans". The rate slider glosses bp once.
+
+*Reverse:* the strings.
+
+### 6. Measured, not changed
+
+- **Cadence** (`dev/cadence.ts`): on fed/medium the median quiet run is 1 meeting, with 5.9 majors over a median 32-meeting tenure. This is the frequency the person the game is for asked for ("Il m'en faut beaucoup plus"). Lowering it is their call, not a calibration fix.
+- **Committee "4–0, all with you":** `committeeVote`'s `TOLERANCE` doc says a member who wanted +50 dissents from a hold. The test is strict (`> 50`), so it follows. Making it `>=` changes dissent costs in the engine (a rehearsal test moved). Left for a decision.
+- **The easy win before the player's move plays out:** `dev/lastMove.ts` shows the move is applied and recorded at the meeting the goal is met. The mandate simply ends there. A "one more meeting" epilogue is a design change, left.
+
+### 7. Not done
+
+- The phone meeting's crowding.
+- "Open the room" restyled.
+- The with-you/doing-nothing bar's scale.
+- The hearing's answer echoed on the simple view's commit key.
+- A second term with more to do.
+- The ECB's 25-member council shown as 4 votes.
