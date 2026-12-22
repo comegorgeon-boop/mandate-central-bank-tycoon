@@ -195,6 +195,7 @@ const EMPHASES: readonly CommunicationEmphasis[] = [
   'financial_stability',
   'uncertainty',
   'data_dependence',
+  'energy',
 ]
 const COMMITMENTS: readonly CommunicationCommitment[] = [
   'none',

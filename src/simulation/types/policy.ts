@@ -61,6 +61,8 @@ export type CommunicationEmphasis =
   | 'financial_stability'
   | 'uncertainty'
   | 'data_dependence'
+  /** The energy shock explained: the rate fights what it can reach (QUESTIONS #77). */
+  | 'energy'
 
 export type CommunicationCommitment =
   | 'none'

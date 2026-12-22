@@ -177,6 +177,7 @@ const FAMILY: Readonly<Record<OfferId, string>> = {
   protect: 'crisis',
   buy: 'balance',
   guide: 'words',
+  explain: 'words',
 }
 
 /**
@@ -424,6 +425,8 @@ export function QuickMeeting({
   const vote = likelyVote(session, move)
   // The last published figure when this meeting has none: the gauges came and went between meetings (tester round 6, #65).
   const credibility = session.observation.indicators.credibility_index?.value ?? session.previousObservation?.indicators.credibility_index?.value ?? null
+  // The energy shock explained in public, standing (QUESTIONS #77).
+  const explained = (session.state.lookThrough ?? null) !== null
   const trust = session.observation.indicators.public_approval?.value ?? session.previousObservation?.indicators.public_approval?.value ?? null
   const credibilityBefore = session.previousObservation?.indicators.credibility_index?.value ?? null
   // Every ending that can end this mandate, with its distance (QUESTIONS #70).
@@ -467,6 +470,8 @@ export function QuickMeeting({
         (action) => toolMoveWords(session, action) ?? [],
       ),
     ),
+    // A statement with no instrument behind it still goes with the key (QUESTIONS #77).
+    ...(extras.communication?.emphasis === 'energy' ? ['energy explained'] : []),
   ]
   const commitLabel =
     commitTools.length === 0
@@ -642,7 +647,7 @@ export function QuickMeeting({
                 // word says which way it moved since the last meeting: "fair"
                 // stood through "Credibility +6" all game (QUESTIONS #70).
                 colour={vote.credibilityCost > 0 ? 'var(--color-led-watch)' : reserveColour(credibility)}
-                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}${movedWord(credibility, credibilityBefore) === ', falling' ? credibilityWhy(seen, latestPublished(session.observation, 'expectations_anchor'), latestPublished(session.observation, 'bank_stress_proxy'), config) : ''}`} />}
+                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}${movedWord(credibility, credibilityBefore) === ', falling' ? credibilityWhy(seen, latestPublished(session.observation, 'expectations_anchor'), latestPublished(session.observation, 'bank_stress_proxy'), config, explained) : ''}`} />}
               />
             )}
             {voters > 0 && (
@@ -670,7 +675,7 @@ export function QuickMeeting({
               </details>
             )}
             {trust !== null && (
-              <Meter name="Public trust" value={trust} colour={reserveColour(trust)} read={<Reading figure={String(Math.round(trust))} word={trustWord(trust, seen, config)} />} />
+              <Meter name="Public trust" value={trust} colour={reserveColour(trust)} read={<Reading figure={String(Math.round(trust))} word={trustWord(trust, seen, config, explained)} />} />
             )}
             {hearing !== null && credibility !== null && (() => {
               // Words that warn before the last meeting (#65): "clears
@@ -1153,6 +1158,7 @@ export function trustWord(
   trust: number,
   seen: { readonly inflationHeadline: number; readonly inflationCore: number; readonly unemployment: number; readonly policyRate: number },
   config: RunSession['state']['config'],
+  explained = false,
 ): string {
   const word = reserveWord(trust)
   if (trust >= 70) return word
@@ -1164,7 +1170,9 @@ export function trustWord(
   }
   const [cause, size] = (Object.entries(terms) as [keyof typeof terms, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))
   if (size < 1) return word
-  if (cause === 'prices') return `${word}: ${seen.inflationHeadline - seen.inflationCore >= 0.5 ? 'energy prices' : 'prices'}`
+  // Once the shock is explained (QUESTIONS #77) the word says so: the loss
+  // left is the energy the public still feels.
+  if (cause === 'prices') return `${word}: ${seen.inflationHeadline - seen.inflationCore >= 0.5 ? (explained ? 'energy, explained' : 'energy prices') : 'prices'}`
   return `${word}: ${cause === 'jobs' ? 'jobs' : 'the high rate'}`
 }
 
@@ -1181,6 +1189,7 @@ export function credibilityWhy(
   anchor: number | null,
   stress: number | null,
   config: RunSession['state']['config'],
+  explained = false,
 ): string {
   const cred = INSTITUTIONAL.credibility
   const target = inflationTargetFor(config)
@@ -1191,7 +1200,8 @@ export function credibilityWhy(
   }
   const [cause, size] = (Object.entries(terms) as [keyof typeof terms, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))
   if (size < 2) return ''
-  if (cause === 'prices') return Math.abs(seen.inflationCore - target) < 0.5 && Math.abs(seen.inflationHeadline - seen.inflationCore) >= 0.5 ? ': energy keeps inflation off target' : ': inflation off target'
+  // Unexplained, the word names the lever (QUESTIONS #77).
+  if (cause === 'prices') return Math.abs(seen.inflationCore - target) < 0.5 && Math.abs(seen.inflationHeadline - seen.inflationCore) >= 0.5 ? (explained ? ': energy, explained' : ': energy, unexplained') : ': inflation off target'
   return cause === 'belief' ? ': belief in the target' : ': bank stress'
 }
 
