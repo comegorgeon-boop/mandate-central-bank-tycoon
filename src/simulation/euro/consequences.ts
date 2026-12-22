@@ -1814,7 +1814,7 @@ export function swingCause(run: EuropeRun, year: number): SwingCause | null {
       ? `${figure}. No one choice of yours makes half of it: it is how your choices combine in the model.`
       : // "14 points of it" read as score points beside "Better · 1957" (tester round 10): a share of output, in %,
         // and where the choice's score has the other sign, why (QUESTIONS #74).
-        `${figure}; your choice of ${found.stop.year} alone makes ${Math.abs(found.points)} % of it: ${found.label}.${
+        `${figure}; your choice of ${found.stop.year} alone makes ${Math.abs(found.points)}\u00a0% of it: ${found.label}.${
           wholePoints(found.score) !== 0 && Math.sign(found.score) !== Math.sign(rel)
             ? ` It still scores ${found.score > 0 ? '+' : '−'}${Math.abs(wholePoints(found.score))} on your final score: the score counts every year to 2040, jobs, prices and trade, not this year’s output alone.`
             : ''

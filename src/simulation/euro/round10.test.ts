@@ -23,7 +23,7 @@ describe('one sign convention: points are points, output is %', () => {
         expect(swing.text).not.toMatch(/points of it/)
         if (swing.cause === null) continue
         seen += 1
-        expect(swing.text).toMatch(/alone makes \d+ % of it/)
+        expect(swing.text).toMatch(/alone makes \d+\u00a0% of it/)
         if (Math.sign(swing.cause.score) !== Math.sign(swing.rel) && Math.round(swing.cause.score) !== 0) expect(swing.text).toMatch(/It still scores [+−]\d+ on your final score/)
       }
     }
