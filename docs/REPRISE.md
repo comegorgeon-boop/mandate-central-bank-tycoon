@@ -25,7 +25,7 @@ The plan, in order (JOURNAL 79 for what is done):
 5. **Tester rounds** by `docs/TESTERS.md` (four fresh profiles, marks defined in advance, exact words in JOURNAL) until every tester gives 9/10 on the interface AND on agency. Run the first after 2 and 3.
 6. **Friday's page** (thirty seconds): what changed, the variants to compare, the decisions waiting.
 
-- **Live: abda2223** (main c59c2ad; before: 5695cb06, fcf284bb): tester round 7's fix wave and the on-the-spot fixes (JOURNAL 89).
+- **Live: 085aeeaa** (main e564a6e; before: fb5572c7, abda2223): tester round 7's fix wave and the on-the-spot fixes (JOURNAL 89).
   - What it holds:
     - the mandate model, #66 (JOURNAL 90): the anchor answers the player; the forecast is the expected path and says what moved it; one measure everywhere; promises judged once;
     - Build Europe, #67 (JOURNAL 91): one arithmetic from the key to the final screen; stakes, not verdicts, on medium; forks that differ; texts for the Europe built.
@@ -54,6 +54,9 @@ The plan, in order (JOURNAL 79 for what is done):
   - **On the branch, held until round 11 closes (so the testers all play one version):** QUESTIONS #75, four untrue wordings from the round-11 novice (6d52005). Novice r11: interface 6, able to act 6. Designer 6/4, student 6/5; more #75 fixes on the branch (ordinals, plural verb, press on a cut against a priced rise, wings named by their ask).
   - **22 Dec:** Build Europe wave #76 started early (worktree agent, JOURNAL 103 reserved; 102 is round 11) on the three reports in; mandate wave #77 after the strategist reports.
   - **Round 11 done (JOURNAL 102): interface 6/6/6/7, able to act 6/4/5/6.** #75 deployed abda2223 (main c59c2ad; finish line green, contrast 1739/0, offline clean live). **Build Europe #76 merged on the branch (3a17fbb), not deployed** — waits for mandate #77 (worktree agent running), then one finish line and deploy, then round 12.
+  - **Deployed fb5572c7 (main 30e9892):** Build Europe #76 (JOURNAL 103) + the snake pressure line's ink. **Deployed 085aeeaa (main e564a6e, 22 Dec):** mandate #77 (JOURNAL 104). Finish line green on both: 1753 tests, words max 55, figures in cap, contrast 1735/1739 lines 0 FAIL, campaign clean, orderOnly and tutorHold 40/40. Offline against the site: the first run after each deploy fails, the rerun is clean (edge propagation; rerun once before calling it a failure). QUESTIONS #78: committee tolerance kept strict (measured). Lesson: a wait loop `pgrep -f contrast.mjs` matches itself; use `pgrep -f 'node tools/contrast'`.
+  - **Leftovers #76:** no 2016 card to keep Britain in; creditor-minded governments; the snake's floating rate and the exchange rate; the Single Act fails on half of history's seeds (#47); 'Let them float' shown with an upside and no risk. **#77:** crowded phone meeting; the room's look; a scale on the with-you bar; the hearing answer on the simple view; a second term with something to do; the ECB council as four votes; easy wins declared on the player's own move without seeing it land.
+  - **Now: tester round 12** on 085aeeaa, reports in `scratchpad/testers/r12/`.
   - **Friday's page:** https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449; file `scratchpad/friday/index.html`). Republish after each deploy or round.
   - **Open for the player:** listed on Friday's page.
     - the theme;
