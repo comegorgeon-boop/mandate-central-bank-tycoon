@@ -53,6 +53,7 @@ The plan, in order (JOURNAL 79 for what is done):
   - **Now: tester round 11** on 5695cb06, four new testers, two at a time, reports in `scratchpad/testers/r11/`.
   - **On the branch, held until round 11 closes (so the testers all play one version):** QUESTIONS #75, four untrue wordings from the round-11 novice (6d52005). Novice r11: interface 6, able to act 6. Designer 6/4, student 6/5; more #75 fixes on the branch (ordinals, plural verb, press on a cut against a priced rise, wings named by their ask).
   - **22 Dec:** Build Europe wave #76 started early (worktree agent, JOURNAL 103 reserved; 102 is round 11) on the three reports in; mandate wave #77 after the strategist reports.
+  - **Round 11 done (JOURNAL 102): interface 6/6/6/7, able to act 6/4/5/6.** #75 to deploy after a finish line; mandate wave #77 next.
   - **Friday's page:** https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449; file `scratchpad/friday/index.html`). Republish after each deploy or round.
   - **Open for the player:** listed on Friday's page.
     - the theme;
