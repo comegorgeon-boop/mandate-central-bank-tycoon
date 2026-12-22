@@ -224,8 +224,8 @@ function stands(run: EuropeRun, result: EuropeResult, index: number, card: Refor
   const stop = stopById(run.decisions[index]!.stop)!
   const own = stop.year < 1991 ? (foundingOf[index] ?? -1) : (proposalOf[index] ?? -1)
   if (own === -1) return false
-  const steps: ReadonlyArray<{ index: number; passed: boolean; parts?: readonly string[]; laws?: readonly string[] }> = stop.year < 1991 ? (result.founding?.steps ?? []) : result.steps
-  return steps.some((s) => s.index === own && ((s.passed && (s.parts === undefined || s.parts.includes(card.id))) || (s.laws?.includes(card.id) ?? false)))
+  const steps: ReadonlyArray<{ index: number; passed: boolean; parts?: readonly string[]; laws?: readonly string[]; decreed?: readonly string[] }> = stop.year < 1991 ? (result.founding?.steps ?? []) : result.steps
+  return steps.some((s) => s.index === own && ((s.passed && (s.parts === undefined || s.parts.includes(card.id))) || (s.laws?.includes(card.id) ?? false) || (s.decreed?.includes(card.id) ?? false)))
 }
 
 /**

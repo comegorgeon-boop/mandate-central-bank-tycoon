@@ -42,6 +42,7 @@ import {
   EXIT_LOW_YEARS,
   oddsFor,
   canOptOut,
+  canStayOut,
   concessionOf,
   restrictParts,
   crisisWindow,
@@ -86,7 +87,12 @@ export interface ReformCard {
   readonly adoptsMajority?: true
   /** A modest treaty: ratified by parliament where the constitution allows. */
   readonly parliamentary?: true
-  /** The card that is this reform as a modest treaty (the Constitution's Lisbon): a concession after a no. */
+  /**
+   * The card that is this reform as a modest treaty (the Constitution's Lisbon): a concession after a no. The single
+   * currency has one too, 'parliaments': where every no was a referendum a government chose to hold (France, the
+   * Netherlands, Denmark), the same treaty can go through the parliaments the year after, as Lisbon did in 2007
+   * (tester round 11: France's no to Maastricht offered only "Drop the treaty", QUESTIONS #76).
+   */
   readonly modest?: string
   /** Opt-outs negotiated before the vote. */
   readonly optOuts?: readonly PolityId[]
@@ -100,6 +106,11 @@ export interface ReformCard {
   readonly depart?: HistoryMemberId
   /** Cards of one group exclude each other. */
   readonly group?: string
+  /**
+   * The central bank's own decision (2010's and 2012's bond buying, 2022's spread shield): where one money stands,
+   * no government or people votes on it (`ProposalPart.decree`, QUESTIONS #76).
+   */
+  readonly centralBank?: true
   readonly kind?: 'union' | 'nothing'
   /** Before 1991: what it changes in the founding union (`foundingRoad.ts`). */
   readonly found?: FoundingMove
@@ -295,8 +306,9 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     when: (f) => !f.political,
     skippedOn: (f) => (f.political ? 'A European government already stands: there is no army to vote on.' : null),
     cards: [
-      { id: 'army', label: 'A European army and political community', brings: 'One army, one assembly, the start of a European government.', costs: 'The most sovereignty of all, nine years after the war.', history: true, failed: true, found: { political: true }, kind: 'union' },
-      { id: 'nato', label: 'Rearm Germany inside NATO', brings: 'Security from the Americans; no sovereignty given to Europe.', costs: 'Europe’s defence stays national, under an American umbrella.' },
+      { id: 'army', label: 'A European army and political community', brings: 'One army, one assembly, the start of a European government.', costs: 'The most sovereignty of all, nine years after the war.', history: true, failed: true, found: { political: true }, kind: 'union', group: 'defence' },
+      // One or the other (tester round 11: NATO read "No vote", then "Passes: 35 %" with the army ticked beside it).
+      { id: 'nato', label: 'Rearm Germany inside NATO', brings: 'Security from the Americans; no sovereignty given to Europe.', costs: 'Europe’s defence stays national, under an American umbrella.', group: 'defence' },
     ],
     adviser: [],
   },
@@ -318,7 +330,7 @@ export const FOUNDING_STOPS: readonly EuropeStop[] = [
     cards: [
       { id: 'common-market', label: 'A customs union and common market', brings: 'Trade created among the members, one external tariff, goods, people and capital moving in time.', costs: 'One trade policy for all; some trade diverted from outsiders.', history: true, found: { trade: 3 }, group: 'trade' },
       { id: 'free-trade', label: 'Free trade only', brings: 'The British choice: tariffs fall, each country keeps its own policy.', costs: 'Smaller gains; no common rules, no common institutions.', found: { trade: 2 }, group: 'trade' },
-      { id: 'with-britain', label: 'Bring Britain in now', brings: 'The largest European economy of the time joins the market from the start.', costs: 'London wants free trade, not a union: every later step gets harder.', admitAt: { uk: 1958 } },
+      { id: 'with-britain', label: 'Bring Britain in now', brings: 'The largest European economy of the time joins the market from the start.', costs: 'London wants free trade, not a union: inside, its veto weighs on every later treaty, and it will want opt-outs.', admitAt: { uk: 1958 } },
     ],
     adviser: ['common-market'],
   },
@@ -461,7 +473,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     crisis: false,
     effective: 1999,
     cards: [
-      { id: 'euro', label: 'A single currency', brings: 'No more devaluations inside the market; one money, one rate.', costs: 'Each country gives up its own currency and its own rate.', history: true, cap: { nationalCurrency: 0 } },
+      { id: 'euro', label: 'A single currency', brings: 'No more devaluations inside the market; one money, one rate.', costs: 'Each country gives up its own currency and its own rate.', history: true, cap: { nationalCurrency: 0 }, modest: 'parliaments' },
       { id: 'opt-outs', label: 'Opt-outs for London and Copenhagen', brings: 'The two most sceptical peoples keep their currencies.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['uk', 'dk'], when: (f) => noMoneyYet(f) && isIn(f, 'uk') && isIn(f, 'dk') },
       { id: 'opt-out-uk', label: 'An opt-out for London', brings: 'The most sceptical people keeps its currency.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['uk'], when: (f) => noMoneyYet(f) && isIn(f, 'uk') && !isIn(f, 'dk') },
       { id: 'opt-out-dk', label: 'An opt-out for Copenhagen', brings: 'The most sceptical people keeps its currency.', costs: 'A union with two speeds from the start.', history: true, optOuts: ['dk'], when: (f) => noMoneyYet(f) && isIn(f, 'dk') && !isIn(f, 'uk') },
@@ -497,7 +509,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     effective: 1999,
     cards: [
       { id: 'bands', label: 'Widen the bands', brings: 'Speculators have nothing left to attack.', costs: 'The fixed rates are fixed in name only.', history: true, when: (f) => f.money !== 'float' },
-      { id: 'euro-now', label: 'Sign the single currency now', brings: 'The crisis shows what fixed rates without one money cost.', costs: 'Each country gives up its currency.', cap: { nationalCurrency: 0 } },
+      { id: 'euro-now', label: 'Sign the single currency now', brings: 'The crisis shows what fixed rates without one money cost.', costs: 'Each country gives up its currency.', cap: { nationalCurrency: 0 }, modest: 'parliaments' },
       { id: 'give-up', label: 'Give up the single currency', brings: 'Each country keeps its money and its rate.', costs: 'Devaluations go on dividing the market.', raise: { nationalCurrency: 1 } },
     ],
     adviser: ['bands'],
@@ -526,7 +538,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
       { id: 'social', label: 'A social chapter', brings: 'Minimum standards at work, by majority: no member can undercut the others’ rules.', costs: 'Members below the floor lose part of their cost edge.', history: true, social: { out: [] }, group: 'social' },
       // Refused at Maastricht, the single currency may return five years on: the vote screen said
       // "It can return in 1997", and no later stop offered it (tester round 5, QUESTIONS #63).
-      { id: 'euro-late', label: 'A single currency, after all', brings: 'No more devaluations inside the market; one money from 1999.', costs: 'Each country gives up its own currency and its own rate.', cap: { nationalCurrency: 0 }, when: (f) => !f.euro && f.money !== 'single' },
+      { id: 'euro-late', label: 'A single currency, after all', brings: 'No more devaluations inside the market; one money from 1999.', costs: 'Each country gives up its own currency and its own rate.', cap: { nationalCurrency: 0 }, modest: 'parliaments', when: (f) => !f.euro && f.money !== 'single' },
       // Maastricht's protocol of 1992: Britain stays out (QUESTIONS #56).
       { id: 'social-protocol', label: 'A social chapter without London', brings: 'Minimum standards at work for all but Britain, which keeps its own labour law.', costs: 'One market, two sets of rules on work.', social: { out: ['uk'] }, group: 'social', when: (f) => isIn(f, 'uk') },
     ],
@@ -643,7 +655,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     cards: [
       { id: 'esm', label: 'Loans with conditions', brings: 'A member that loses its market can still borrow.', costs: 'The loans come with cuts the lenders write.', history: true, raise: { lastResort: 1 } },
       { id: 'eurobonds', label: 'Eurobonds', brings: 'New debt borrowed together, at a safer rate; each member’s old debt still pays its own.', costs: 'Each answers for the others’ debts — in a crisis blamed on some.', raise: { commonDebt: 2 }, noEuro: { label: 'Common bonds' } },
-      { id: 'ecb', label: 'The ECB buys the debt', brings: 'No panic can force a member out.', costs: 'The central bank carries governments’ risk.', raise: { lastResort: 2 }, when: (f) => f.euro },
+      { id: 'ecb', label: 'The ECB buys the debt', brings: 'No panic can force a member out.', costs: 'The central bank carries governments’ risk.', raise: { lastResort: 2 }, centralBank: true, when: (f) => f.euro },
       { id: 'reinsurance', label: 'Unemployment reinsurance in a crisis', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
       { id: 'banking', label: 'Banking union', brings: 'Failing banks no longer drag their state down.', costs: 'Every member answers for the others’ banks.', raise: { bankingUnion: 2 } },
     ],
@@ -669,14 +681,15 @@ const LATER_STOPS: readonly EuropeStop[] = [
     cards: [
       { id: 'rules', label: 'Tighter rules', brings: 'Creditors trust the debtors again.', costs: 'Austerity everywhere at once, in a slump.', history: true, raise: { fiscalRules: 2 } },
       { id: 'banking', label: 'Banking union', brings: 'Supervision and resolution in common.', costs: 'National banks lose their national shield.', history: true, raise: { bankingUnion: 2 } },
-      { id: 'backstop', label: 'A conditional backstop', brings: '“Whatever it takes”: the ECB stands behind a state in a programme.', costs: 'Governments may lean on the promise.', history: true, raise: { lastResort: 1 }, when: (f) => f.euro },
+      { id: 'backstop', label: 'A conditional backstop', brings: '“Whatever it takes”: the ECB stands behind a state in a programme.', costs: 'Governments may lean on the promise.', history: true, raise: { lastResort: 1 }, centralBank: true, when: (f) => f.euro },
       // No euro, no ECB: the same promise, made by the central banks there are.
       { id: 'backstop-national', label: 'A conditional backstop', brings: 'The central banks stand behind a state in a programme.', costs: 'Governments may lean on the promise.', history: true, raise: { lastResort: 1 }, when: (f) => !f.euro },
       // The central bank's own answer, where the conditional backstop already stands (the 2010 loans):
       // without it, "Whatever it takes?" had no central-bank card on a road that signed the loans (tester round 5).
-      { id: 'ecb', label: 'The ECB buys without conditions', brings: 'No panic can force a member out, programme or not.', costs: 'The central bank carries governments’ risk, and governments may lean on it.', raise: { lastResort: 2 }, when: (f) => f.euro },
+      { id: 'ecb', label: 'The ECB buys without conditions', brings: 'No panic can force a member out, programme or not.', costs: 'The central bank carries governments’ risk, and governments may lean on it.', raise: { lastResort: 2 }, centralBank: true, when: (f) => f.euro },
       { id: 'deposits', label: 'Common deposit insurance', brings: 'A euro in a bank is safe everywhere.', costs: 'Savers in the North insure banks in the South.', raise: { bankingUnion: 3 }, noEuro: { brings: 'Savings in any member’s bank are safe everywhere.' } },
-      { id: 'reinsurance', label: 'Unemployment reinsurance in a crisis', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 } },
+      // Offered once per crisis: the 2010 table had it (six cards at most on a table, the euro's road included).
+      { id: 'reinsurance', label: 'Unemployment reinsurance in a crisis', brings: 'The jobless are paid even where the budget is broke.', costs: 'Money flows from the North to the South.', raise: { unemploymentReinsurance: 1 }, when: (f) => f.signed.debt === undefined },
       // Named as what it adds, a budget: the gauge's "Fiscal union" is Balassa's rung, reached by the sovereignty
       // pooled (rules, banking union), and read "already there" beside a card called "A fiscal union" (tester round 8).
       { id: 'fiscal', label: 'A federal budget', brings: 'A federal budget that pays out in a slump.', costs: 'A tax power in Brussels, asked of the peoples.', raise: { federalBudget: 1 } },
@@ -747,7 +760,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     era: 'future',
     crisis: true,
     cards: [
-      { id: 'tpi', label: 'A spread shield', brings: 'Rates can rise without one member’s spread exploding.', costs: 'Another promise that the central bank stands behind states.', history: true, raise: { lastResort: 2 }, noEuro: { label: 'A common bond backstop', costs: 'Another promise that the central banks stand behind their states.' } },
+      { id: 'tpi', label: 'A spread shield', brings: 'Rates can rise without one member’s spread exploding.', costs: 'Another promise that the central bank stands behind states.', history: true, raise: { lastResort: 2 }, centralBank: true, noEuro: { label: 'A common bond backstop', costs: 'Another promise that the central banks stand behind their states.' } },
       { id: 'wage', label: 'Minimum-wage rules', brings: 'Low wages rise with prices everywhere.', costs: 'Wages can no longer fall where a member must catch up.', history: true, raise: { wageFloor: 1 } },
       { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'The next slump is cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 }, deepens: DEEPER_REINSURANCE },
     ],
@@ -1239,6 +1252,7 @@ export function partsOfCards(cards: readonly ReformCard[]): ProposalPart[] {
       move: (standing: Architecture) => applyCards(standing, [c]),
       ...(c.adoptsMajority === true ? { adoptsMajority: true } : {}),
       ...(c.social === undefined ? {} : { social: c.social }),
+      ...(c.centralBank === true ? { decree: true } : {}),
     }))
 }
 
@@ -1282,24 +1296,29 @@ export function previewOf(given: StopView, ids: readonly string[]): Preview {
     // The product of the odds read "<5 %" on laws a federal Europe then passed (QUESTIONS #58).
     return { to, foundingTo: after, treaty: kind.treaty, odds, passes: chanceOfPassing(view.state, odds, kind.treaty), gate, held }
   }
-  const allowed = openParts(view.state, partsOfCards(all), view.standing, { parliamentary, window: view.window, advance })
+  // The central bank decides its own cards, with no vote, where one money stands (QUESTIONS #76): the vote is read
+  // on the rest, from what the decision leaves.
+  const decree = view.standing.nationalCurrency === 0 ? all.filter((c) => c.centralBank === true) : []
+  const base = applyCards(view.standing, decree)
+  const voted = all.filter((c) => !decree.includes(c))
+  const allowed = openParts(view.state, partsOfCards(voted), base, { parliamentary, window: view.window, advance })
   const held = allowed.held.map((p) => p.id ?? '')
   const gate = allowed.gate
-  const cards = all.filter((c) => !held.includes(c.id))
-  const to = applyCards(view.standing, cards)
+  const cards = voted.filter((c) => !held.includes(c.id))
+  const to = applyCards(base, cards)
   const adoptsMajority = cards.some((c) => c.adoptsMajority === true)
   const state: PolityState = {
     ...view.state,
     optOuts: [
       ...view.state.optOuts,
-      ...advance.flatMap((id) => optOutLevers(view.standing, to).map((lever) => ({ polity: id, lever }))),
+      ...advance.flatMap((id) => optOutLevers(base, to).map((lever) => ({ polity: id, lever }))),
     ],
   }
   const social = cards.find((c) => c.social !== undefined)?.social ?? null
-  const unchanged = LEVERS.every((lever) => to[lever] === view.standing[lever]) && !adoptsMajority && social === null
+  const unchanged = LEVERS.every((lever) => to[lever] === base[lever]) && !adoptsMajority && social === null
   if (unchanged) return { to, treaty: false, odds: [], passes: held.length > 0 ? 0 : 1, gate, held }
-  const odds = ratificationOdds(state, view.standing, to, view.window, adoptsMajority, allowed.parts, parliamentary, social)
-  const treaty = isTreaty(view.standing, to, adoptsMajority)
+  const odds = ratificationOdds(state, base, to, view.window, adoptsMajority, allowed.parts, parliamentary, social)
+  const treaty = isTreaty(base, to, adoptsMajority)
   return { to, treaty, odds, passes: chanceOfPassing(state, odds, treaty), gate, held }
 }
 
@@ -1380,7 +1399,7 @@ export function reopeningOf(step: RoadStep): {
   const refusers = step.result.blockers.filter((id) => step.before.members.includes(id))
   return {
     opens: step.year + SUPPORT.cooldown,
-    optOut: refusers.length > 0 && refusers.every((id) => canOptOut(step.before, id)),
+    optOut: refusers.length > 0 && refusers.every((id) => (step.year < 1991 ? canOptOut : canStayOut)(step.before, id)),
     needs: refusers.map((id) => ({ polity: id, support: (step.before.support[id] ?? 0) + SUPPORT.reopening })),
   }
 }
@@ -1390,7 +1409,7 @@ export function reopeningOf(step: RoadStep): {
  * small enough; a second vote only where something changes (QUESTIONS #59).
  */
 export function remedies(step: RoadStep): readonly OnRefusal[] {
-  const optOut = step.result.blockers.length > 0 && step.result.blockers.every((id) => canOptOut(step.before, id))
+  const optOut = step.result.blockers.length > 0 && step.result.blockers.every((id) => (step.year < 1991 ? canOptOut : canStayOut)(step.before, id))
   const revote = revoteOffer(step) !== null
   return ['abandon', ...(revote ? (['revote'] as const) : []), ...(optOut ? (['optOut'] as const) : [])]
 }

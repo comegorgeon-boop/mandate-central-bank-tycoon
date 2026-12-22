@@ -33,6 +33,7 @@ import {
   revoteOffer,
   cardGate,
   SUPPORT,
+  canStayOut,
   EXIT_LOW_YEARS,
   rodrik,
   rodrikLine,
@@ -657,7 +658,13 @@ function cardOdds(view: StopView, seed: string, card: ReformCard, selected: read
   // Refused, and nothing changed since: it is not put (QUESTIONS #59). The card says until when, and what would open it.
   const gate = card.kind === 'nothing' ? null : cardGate(view, selected, card.id)
   if (gate !== null) return { share: null, figure: heldLine(gate), word: '' }
-  if (card.kind === 'nothing' || previewOf(view, ids).odds.length === 0) return { share: null, figure: 'No vote', word: '' }
+  // "Whatever it takes" and the spread shield went through every parliament (tester round 11): where one money stands,
+  // the central bank decides them, and no one votes (QUESTIONS #76).
+  if (card.centralBank === true && view.standing.nationalCurrency === 0) return { share: null, figure: 'No vote: the ECB decides', word: 'it stands whatever the vote on the rest' }
+  if (card.kind === 'nothing' || previewOf(view, ids).odds.length === 0)
+    // An opt-out alone read "No vote", then "Passes: 35 %" once the euro was ticked (tester round 11): it rides with
+    // the treaty it opts out of, said from the start (QUESTIONS #76).
+    return { share: null, figure: card.optOuts !== undefined ? 'No vote alone' : 'No vote', word: card.optOuts !== undefined ? 'it goes to the vote with the treaty it opts out of' : '' }
   if (difficulty === 'hard') {
     const polls = pollsOf(view, seed, ids)
     return { share: polls, figure: `Polls: about ${oddsFigure(polls)}`, word: unionWord(card, polls) ?? oddsWords(polls) }
@@ -673,6 +680,13 @@ function cardOdds(view: StopView, seed: string, card: ReformCard, selected: read
   // went from ">95 %" to "25 %" when political union was ticked, silently).
   const alone = ids.length > 1 ? previewOf(view, [card.id]).passes : share
   if (alone - share >= 0.2) return { share, figure: `Passes: ${oddsFigure(share)}`, word: `alone ${oddsFigure(alone)}; ${bundleBlocker(view, ids, card.id)}` }
+  // A no that an opt-out answers, said at the choice (tester round 11: Britain's no read "almost no chance", and
+  // nothing said the others could go ahead without it).
+  if (share < 0.05 && view.stop.year >= 1991 && card.kind !== 'union') {
+    const noes = previewOf(view, ids).odds.filter((o) => !o.government).map((o) => o.polity)
+    if (noes.length > 0 && noes.every((id) => canStayOut(view.state, id)))
+      return { share, figure: `Passes: ${oddsFigure(share)}`, word: `refused by ${listNames(noes.map((id) => `${polityName(id)}’s government`))}; answer with an opt-out and the rest go ahead` }
+  }
   return { share, figure: `Passes: ${oddsFigure(share)}`, word: unionWord(card, share) ?? oddsWords(share) }
 }
 
@@ -1066,7 +1080,11 @@ function CardsScreen({
         )}
         {blockedBy !== null && (
           <p data-blocked-note className="eu-draw-note">
-            {`Every reform here meets a no known in advance: ${listNames(blockedBy.map((id) => `${PolityName(id)}’s government`))}. A no costs support, and the reform then waits several years.`}
+            {view.stop.year >= 1991 && blockedBy.every((id) => canStayOut(view.state, id))
+              ? // Tester round 11: 2024 read "every reform <5 %" with no way round. A no from a member that may stay out is
+                // answered with an opt-out: the others go ahead, as they did without Britain in 1992 and 2012 (QUESTIONS #76).
+                `Every reform here meets a no known in advance: ${listNames(blockedBy.map((id) => `${PolityName(id)}’s government`))}. Propose it anyway and answer the no with an opt-out: the others go ahead, ${listNames(blockedBy.map(PolityName))} ${blockedBy.length === 1 ? 'stays' : 'stay'} out.`
+              : `Every reform here meets a no known in advance: ${listNames(blockedBy.map((id) => `${PolityName(id)}’s government`))}. A no costs support, and the reform then waits several years.`}
           </p>
         )}
         {shownGroups.map((group) => (
@@ -1462,6 +1480,11 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
         gains.push({ id: card.id, when: card.label.includes(String(from)) ? card.label : from > stop.year + 1 ? `${card.label}, from ${from}` : `${card.label}, in force`, brings: card.brings })
       }
     }
+    // The central bank's decisions stand whatever the vote on the rest (QUESTIONS #76).
+    if (!step.passed && step.decreed !== undefined) {
+      for (const card of signed.filter((c) => step.decreed!.includes(c.id))) gains.push({ id: card.id, when: `${card.label}, in force`, brings: card.brings })
+    }
+    if (step.decreed !== undefined && step.decreed.length > 0) lines.push('The ECB decided it: a central bank’s decision goes to no vote of governments or peoples, and each people still feels what it costs.')
     if (!step.passed && step.laws !== undefined && step.laws.length > 0 && !(decision?.onRefusal === 'revote' && revoteOffer(step) !== null)) {
       lines.push('The treaty falls; its laws stand in the Council.')
     } else if (step.passed) {

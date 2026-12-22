@@ -108,14 +108,14 @@ describe('a run, stop by stop', () => {
     expect(previewOf(view, ['nothing']).odds).toEqual([])
   })
 
-  it('a no at the vote offers the ways out, an opt-out only for a small country', () => {
+  it('a no at the vote offers the ways out, an opt-out only for a small country or one outside the currency model (QUESTIONS #76)', () => {
     let found = false
     for (const seed of SEEDS) {
       const run: EuropeRun = { seed, decisions: [{ stop: 'maastricht', cards: ['euro', 'cohesion'] }] }
       const vote = voteAt(run, 'maastricht')
       if (vote === null || vote.step.passed) continue
       found = true
-      const small = vote.step.result.blockers.every((id) => id === 'dk' || id === 'ie')
+      const small = vote.step.result.blockers.every((id) => id === 'dk' || id === 'ie' || id === 'uk')
       expect(remedies(vote.step).includes('optOut')).toBe(small)
       expect(remedies(vote.step)).toContain('revote')
     }

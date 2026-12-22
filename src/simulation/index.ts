@@ -440,6 +440,7 @@ export {
   EXIT_LOW_YEARS,
   BEFORE_MAASTRICHT,
   baseSupport,
+  canStayOut,
   crisisWindow,
   playRoad,
   ratificationOdds,
