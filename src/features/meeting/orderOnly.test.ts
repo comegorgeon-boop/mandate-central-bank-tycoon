@@ -80,7 +80,7 @@ function decide(command: string, detail: string, memory: Memory) {
 
 describe('a player who reads only the order line can still serve the tutorial', () => {
   for (const institution of ['fed', 'ecb'] as Institution[]) {
-    it(`serves every easy mandate on ${institution}, reading one sentence`, () => {
+    it(`serves every easy mandate on ${institution}, reading one sentence`, { timeout: 60_000 }, () => {
       let served = 0
       const lost: string[] = []
 

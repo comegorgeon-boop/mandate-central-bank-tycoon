@@ -229,3 +229,32 @@ export function supplyRegimePressure(latent: LatentState): number {
   const { floor, full } = SUPPLY_REGIME_BAND
   return clamp((latent.supplyShock - floor) / (full - floor), 0, 1)
 }
+
+/**
+ * The chair's own deviation from the markets' benchmark, as markets have
+ * learned it from the decided meetings (QUESTIONS #77,
+ * `MARKET_EXPECTATIONS.ruleMemory`). Zero at the first meeting; then the
+ * weighted mean of `policyRate − taylorBenchmark` over the last decided
+ * meetings, newest first, scaled by how much of a record there is
+ * (`1 − memory^n`), so a single decision teaches markets a little and eight
+ * teach them the rule.
+ */
+export function learnedRuleDeviation(
+  history: readonly { readonly meetingIndex: number; readonly latent: LatentState }[],
+  institution: Institution,
+  objective: number,
+): number {
+  const memory = MARKET_EXPECTATIONS.ruleMemory
+  if (memory <= 0) return 0
+  const decided = history.filter((snapshot) => snapshot.meetingIndex >= 1).slice(-MARKET_EXPECTATIONS.ruleWindow)
+  if (decided.length === 0) return 0
+  let sum = 0
+  let weights = 0
+  for (let k = 0; k < decided.length; k += 1) {
+    const snapshot = decided[decided.length - 1 - k]!
+    const w = memory ** k
+    sum += w * (snapshot.latent.policyRate - taylorBenchmark(snapshot.latent, institution, objective))
+    weights += w
+  }
+  return (sum / weights) * (1 - memory ** decided.length)
+}

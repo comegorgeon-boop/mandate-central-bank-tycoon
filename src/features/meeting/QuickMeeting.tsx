@@ -55,7 +55,7 @@ import { readDispatches } from './dispatches.ts'
 import { readConsequence } from './consequence.ts'
 import { projectsInFigures } from './TradeOff.tsx'
 import { TopicTabs } from './TopicTabs.tsx'
-import { alsoWords, policyVerdict, printedFigure, toward, type CounterfactualLine } from './counterfactualLine.ts'
+import { alsoWords, nothingPrinted, policyVerdict, printedFigure, toward, type CounterfactualLine } from './counterfactualLine.ts'
 import { RollingNumber, motion, useReducedMotion, useShake, SPRING } from '../../components/engraving/motion.tsx'
 import {
   Gauge,
@@ -177,6 +177,7 @@ const FAMILY: Readonly<Record<OfferId, string>> = {
   protect: 'crisis',
   buy: 'balance',
   guide: 'words',
+  explain: 'words',
 }
 
 /**
@@ -377,9 +378,17 @@ export function QuickMeeting({
   /* ── The projection: two years, with you and if you hold (#65). ── */
   const figures = projectsInFigures(session) && has('tradeoff')
   const now = useMemo(() => ({ inflation: seen.inflationCore, jobs: seen.unemployment }), [seen.inflationCore, seen.unemployment])
+  // The whole package, tools and promise included (QUESTIONS #77): "Lend
+  // freely · chosen" and "Buy bonds · chosen" left the two-year figures
+  // exactly where they were, though the card said "inflation higher in two
+  // years", because the forecast read the rate alone.
+  const chosenPackage = useMemo(
+    () => withExtras(ratePackage(move, armed.filter((action) => action.instrument !== 'policy_rate')), JSON.parse(extrasKey) as CockpitExtras),
+    [move, armed, extrasKey],
+  )
   const projection = useMemo(
-    () => (figures ? projectionOf(session, ratePackage(move), now) : null),
-    [figures, session, move, now],
+    () => (figures ? projectionOf(session, chosenPackage, now) : null),
+    [figures, session, chosenPackage, now],
   )
   // Where figures are withheld (hard, and every historical chair), the move's
   // own effect against holding still is not (QUESTIONS #68): the path's levels
@@ -387,9 +396,9 @@ export function QuickMeeting({
   // does — the confirmation screen already prints it at every difficulty. The
   // phone showed "A gesture, not a policy" at −25 and at −50 alike.
   const effect = useMemo(
-    () => (!figures && has('tradeoff') ? projectionOf(session, ratePackage(move), now) : null),
+    () => (!figures && has('tradeoff') ? projectionOf(session, chosenPackage, now) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [figures, session, move, now],
+    [figures, session, chosenPackage, now],
   )
   // What moved the hold figure since the last meeting (QUESTIONS #66).
   const shiftLine = useMemo(() => (figures ? holdShiftLine(session) : null), [figures, session])
@@ -416,6 +425,8 @@ export function QuickMeeting({
   const vote = likelyVote(session, move)
   // The last published figure when this meeting has none: the gauges came and went between meetings (tester round 6, #65).
   const credibility = session.observation.indicators.credibility_index?.value ?? session.previousObservation?.indicators.credibility_index?.value ?? null
+  // The energy shock explained in public, standing (QUESTIONS #77).
+  const explained = (session.state.lookThrough ?? null) !== null
   const trust = session.observation.indicators.public_approval?.value ?? session.previousObservation?.indicators.public_approval?.value ?? null
   const credibilityBefore = session.previousObservation?.indicators.credibility_index?.value ?? null
   // Every ending that can end this mandate, with its distance (QUESTIONS #70).
@@ -459,6 +470,8 @@ export function QuickMeeting({
         (action) => toolMoveWords(session, action) ?? [],
       ),
     ),
+    // A statement with no instrument behind it still goes with the key (QUESTIONS #77).
+    ...(extras.communication?.emphasis === 'energy' ? ['energy explained'] : []),
   ]
   const commitLabel =
     commitTools.length === 0
@@ -634,7 +647,7 @@ export function QuickMeeting({
                 // word says which way it moved since the last meeting: "fair"
                 // stood through "Credibility +6" all game (QUESTIONS #70).
                 colour={vote.credibilityCost > 0 ? 'var(--color-led-watch)' : reserveColour(credibility)}
-                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}${movedWord(credibility, credibilityBefore) === ', falling' ? credibilityWhy(seen, latestPublished(session.observation, 'expectations_anchor'), latestPublished(session.observation, 'bank_stress_proxy'), config) : ''}`} />}
+                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}${movedWord(credibility, credibilityBefore) === ', falling' ? credibilityWhy(seen, latestPublished(session.observation, 'expectations_anchor'), latestPublished(session.observation, 'bank_stress_proxy'), config, explained) : ''}`} />}
               />
             )}
             {voters > 0 && (
@@ -662,7 +675,7 @@ export function QuickMeeting({
               </details>
             )}
             {trust !== null && (
-              <Meter name="Public trust" value={trust} colour={reserveColour(trust)} read={<Reading figure={String(Math.round(trust))} word={trustWord(trust, seen, config)} />} />
+              <Meter name="Public trust" value={trust} colour={reserveColour(trust)} read={<Reading figure={String(Math.round(trust))} word={trustWord(trust, seen, config, explained)} />} />
             )}
             {hearing !== null && credibility !== null && (() => {
               // Words that warn before the last meeting (#65): "clears
@@ -814,6 +827,11 @@ export function QuickMeeting({
                       four presses of + stayed at +75 with no word beside
                       "markets expect +150 bp" (tester round 6). */}
                   {priced !== null && (priced > range.max || (priced < minBp && minBp < 0)) && <span> · more than a meeting can move</span>}
+                  {/* The surprise in words on a phone (QUESTIONS #77): the
+                      desktop's "Surprising markets 65 bp below them" sits in a
+                      fold the phone never shows, so every hold was "a decision
+                      they had not priced" with nothing on the knob saying so. */}
+                  {priced !== null && Math.abs(move - priced) >= 25 && !(priced > range.max || (priced < minBp && minBp < 0)) && <span data-surprise=""> · {move > priced ? 'more' : 'less'}: a surprise</span>}
                 </span>
               )}
               <span className="ck-steppers">
@@ -1110,7 +1128,8 @@ const ENDING_SHORT: Partial<Record<string, string>> = {
   banking_crisis: 'bank crisis',
   fragmentation_crisis: 'spreads',
   currency_dysfunction: 'markets',
-  dismissed: 'dismissal',
+  // The end condition's own name (QUESTIONS #77): no government removes an ECB president.
+  dismissed: 'forced out',
   gave_in: 'real rate',
 }
 
@@ -1145,6 +1164,7 @@ export function trustWord(
   trust: number,
   seen: { readonly inflationHeadline: number; readonly inflationCore: number; readonly unemployment: number; readonly policyRate: number },
   config: RunSession['state']['config'],
+  explained = false,
 ): string {
   const word = reserveWord(trust)
   if (trust >= 70) return word
@@ -1156,7 +1176,9 @@ export function trustWord(
   }
   const [cause, size] = (Object.entries(terms) as [keyof typeof terms, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))
   if (size < 1) return word
-  if (cause === 'prices') return `${word}: ${seen.inflationHeadline - seen.inflationCore >= 0.5 ? 'energy prices' : 'prices'}`
+  // Once the shock is explained (QUESTIONS #77) the word says so: the loss
+  // left is the energy the public still feels.
+  if (cause === 'prices') return `${word}: ${seen.inflationHeadline - seen.inflationCore >= 0.5 ? (explained ? 'energy, explained' : 'energy prices') : 'prices'}`
   return `${word}: ${cause === 'jobs' ? 'jobs' : 'the high rate'}`
 }
 
@@ -1173,6 +1195,7 @@ export function credibilityWhy(
   anchor: number | null,
   stress: number | null,
   config: RunSession['state']['config'],
+  explained = false,
 ): string {
   const cred = INSTITUTIONAL.credibility
   const target = inflationTargetFor(config)
@@ -1183,7 +1206,8 @@ export function credibilityWhy(
   }
   const [cause, size] = (Object.entries(terms) as [keyof typeof terms, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))
   if (size < 2) return ''
-  if (cause === 'prices') return Math.abs(seen.inflationCore - target) < 0.5 && Math.abs(seen.inflationHeadline - seen.inflationCore) >= 0.5 ? ': energy keeps inflation off target' : ': inflation off target'
+  // Unexplained, the word names the lever (QUESTIONS #77).
+  if (cause === 'prices') return Math.abs(seen.inflationCore - target) < 0.5 && Math.abs(seen.inflationHeadline - seen.inflationCore) >= 0.5 ? (explained ? ': energy, explained' : ': energy, unexplained') : ': inflation off target'
   return cause === 'belief' ? ': belief in the target' : ': bank stress'
 }
 
@@ -1349,7 +1373,7 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
             <p className="min-w-0 text-xs text-ink-soft" data-nothing-figure="">
               {nothing === undefined
                 ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(verdict)}${alsoWords(counterfactual)}`
-                : `${figure.series} against doing nothing: ${fmt(Math.round(figure.actual * 10 ** figure.decimals) / 10 ** figure.decimals - figure.value)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : alsoWords(counterfactual)}`}
+                : `${figure.series} against doing nothing: ${fmt(nothingPrinted(figure))} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : alsoWords(counterfactual)}`}
             </p>
           </>
         ) : (

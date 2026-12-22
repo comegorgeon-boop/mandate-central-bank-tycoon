@@ -66,7 +66,8 @@ describe('the crisis fork tells its answers apart (#73, item 3)', () => {
 describe('words that agreed with nothing (#73, items 5–7)', () => {
   it('names why credibility falls when energy keeps inflation off target', () => {
     const config = createRunConfig({ institution: 'fed', difficulty: 'medium', seed: 'c', simulationVersion: SIMULATION_VERSION })
-    expect(credibilityWhy({ inflationHeadline: 4.5, inflationCore: 2.1 }, 90, 10, config)).toBe(': energy keeps inflation off target')
+    expect(credibilityWhy({ inflationHeadline: 4.5, inflationCore: 2.1 }, 90, 10, config)).toBe(': energy, unexplained')
+    expect(credibilityWhy({ inflationHeadline: 4.5, inflationCore: 2.1 }, 90, 10, config, true)).toBe(': energy, explained')
     expect(credibilityWhy({ inflationHeadline: 2.0, inflationCore: 2.0 }, 60, 10, config)).toBe(': belief in the target')
     expect(credibilityWhy({ inflationHeadline: 2.0, inflationCore: 2.0 }, 99, 4, config)).toBe('')
   })

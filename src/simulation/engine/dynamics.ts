@@ -32,7 +32,7 @@ import { INSTRUMENT_EFFECTS } from '../config/instruments.ts'
 import { calmOf, pressureTarget, pressureTerms } from '../politics/pressure.ts'
 import { EFFECT_GAIN } from '../config/amplification.ts'
 import { FINANCIAL_CONDITIONS } from '../config/model.ts'
-import { RESERVE_TARGETING } from '../config/model.ts'
+import { LOOK_THROUGH, RESERVE_TARGETING } from '../config/model.ts'
 import { FISCAL_SHOCK, FX_SHOCK_VOLATILITY, SHOCK_PROCESSES } from '../config/shocks.ts'
 import { convolve, pushLag, tighteningSpeed } from './lags.ts'
 import {
@@ -137,6 +137,13 @@ export interface SubstepContext {
    * history's rate gets history's economy and only departures are amplified.
    */
   readonly rateReference: number | null
+  /**
+   * The chair's deviation from the benchmark as markets have learned it
+   * (`learnedRuleDeviation`, QUESTIONS #77). Absent: none learned.
+   */
+  readonly learnedDeviation?: number
+  /** The energy shock explained in public (`LOOK_THROUGH`, QUESTIONS #77). */
+  readonly explained?: boolean
   readonly dt: number
 }
 
@@ -721,7 +728,11 @@ export function advanceSubstep(
       Math.max(0, ctx.inheritedMiss - cred.inheritedDeductible),
     ) *
     (1 - ctx.mandateElapsed)
-  const rawMiss = Math.max(0, Math.abs(latent.inflationHeadline - target) - forgiven)
+  // What the judges read for headline (QUESTIONS #77): with the energy shock
+  // explained and believed, the energy on top counts as the model's anchored
+  // households already perceive it (`LOOK_THROUGH`).
+  const perceivedHeadline = latent.inflationHeadline - explainedEnergy(latent, target, ctx.explained === true)
+  const rawMiss = Math.max(0, Math.abs(perceivedHeadline - target) - forgiven)
   const chargedMiss =
     rawMiss <= cred.missKnee
       ? rawMiss
@@ -766,7 +777,7 @@ export function advanceSubstep(
   const pub = INSTITUTIONAL.publicTrust
   const publicTrustTarget =
     pub.ceiling -
-    pub.inflation * Math.max(0, latent.inflationHeadline - target) -
+    pub.inflation * Math.max(0, perceivedHeadline - target) -
     pub.unemployment * Math.max(0, unemploymentGap(latent)) -
     pub.policyRate * Math.max(0, latent.policyRate - pub.policyRateTolerance)
   next.publicTrust =
@@ -830,7 +841,8 @@ export function advanceSubstep(
       dt
 
   // ---- 16. Market-implied policy path -------------------------------------
-  const benchmark = taylorBenchmark(latent, inst.id, target)
+  // The textbook rule, moved by the rule the chair has shown (QUESTIONS #77).
+  const benchmark = taylorBenchmark(latent, inst.id, target) + (ctx.learnedDeviation ?? 0)
   const guided = ctx.guidance.impliedRatePath
   const commitmentShare =
     guided === null ? 0 : COMMUNICATION.commitmentWeight[ctx.guidance.commitment]
@@ -880,4 +892,18 @@ export function advanceSubstep(
   }
 
   return { latent: next, lags: nextLags }
+}
+
+/**
+ * The part of the energy on top of core that an explained, believed
+ * statement takes off what the public charges (QUESTIONS #77,
+ * `LOOK_THROUGH`): zero unless explained, unless core sits within
+ * `coreWithin` of the objective; otherwise the energy above
+ * `energyPassAnchored`'s share, times credibility / 100.
+ */
+export function explainedEnergy(latent: LatentState, target: number, explained: boolean): number {
+  if (!explained) return 0
+  if (Math.abs(latent.inflationCore - target) > LOOK_THROUGH.coreWithin) return 0
+  const energy = Math.max(0, latent.inflationHeadline - latent.inflationCore)
+  return energy * (1 - EXPECTATIONS.energyPassAnchored) * clamp(latent.credibility / 100, 0, 1)
 }

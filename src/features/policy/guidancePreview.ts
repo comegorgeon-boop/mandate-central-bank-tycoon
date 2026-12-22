@@ -99,7 +99,12 @@ export function guidancePreview({
       COMMUNICATION.guidanceInflationSensitivity *
       (credibility / 100) *
       commitmentWeight *
-      (announcedRate - priced),
+      // The engine's sign and reference (QUESTIONS #77, `dynamics.ts`): a
+      // path below today's rate *raises* one-year expectations. This read
+      // the gap to the priced path with the opposite sign, so a dovish
+      // promise "pulled expectations about −0.12 pp" (round 11).
+      ((observation.indicators.policy_rate?.value ?? priced) - announcedRate) +
+      0,
     binding,
     judgedAtMeeting: binding
       ? meetingIndex + promiseHorizon(difficulty) + 1

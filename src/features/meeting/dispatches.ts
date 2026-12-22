@@ -116,8 +116,8 @@ function guidance(session: RunSession, index: number): readonly Dispatch[] {
             session.state.meetingIndex,
           )} meetings away and it weighs your standing, not your luck.`
         : `Your term is ${tenure.term / MEETINGS_PER_YEAR} years and cannot be renewed or cut short. ` +
-          'Nobody can remove you — but a president who loses the Governing ' +
-          'Council is finished anyway.',
+          'No government can remove you — but a collapse of credibility can ' +
+          'force you out, and a president who loses the Governing Council is finished anyway.',
     })
   }
 

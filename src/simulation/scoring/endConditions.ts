@@ -929,18 +929,23 @@ export function endingGauges(state: SimulationState, result: Pick<EndConditionRe
   const natural = latent.naturalUnemployment
 
   // Each ending's readings, its rule for combining them, and where calm sits.
+  //
+  // The spirals read headline, energy included, and say so (QUESTIONS #77):
+  // "Inflation 7.9 %" stood under tiles reading 1.3 % without energy (round
+  // 11). These are the true figures the ending is tested on, not the
+  // published ones, which lag and are noisier.
   const table: Partial<Record<EndConditionId, { all: boolean; parts: { part: EndingPart; calm: number }[] }>> = {
     inflation_spiral: {
       all: false,
       parts: [
-        { part: { name: 'Inflation', value: latent.inflationHeadline, line: s(t.inflationSpiral.failInflation, 'high'), unit: '%', decimals: 1, direction: 'high' }, calm: target },
+        { part: { name: 'Inflation with energy', value: latent.inflationHeadline, line: s(t.inflationSpiral.failInflation, 'high'), unit: '%', decimals: 1, direction: 'high' }, calm: target },
         { part: { name: 'Long-run expectations', value: latent.expectedInflationLong, line: s(t.inflationSpiral.failExpectations, 'high'), unit: '%', decimals: 1, direction: 'high' }, calm: target },
       ],
     },
     deflation_spiral: {
       all: true,
       parts: [
-        { part: { name: 'Inflation', value: latent.inflationHeadline, line: s(t.deflationSpiral.failInflation, 'low'), unit: '%', decimals: 1, direction: 'low' }, calm: target },
+        { part: { name: 'Inflation with energy', value: latent.inflationHeadline, line: s(t.deflationSpiral.failInflation, 'low'), unit: '%', decimals: 1, direction: 'low' }, calm: target },
         { part: { name: 'Long-run expectations', value: latent.expectedInflationLong, line: s(t.deflationSpiral.failExpectations, 'low'), unit: '%', decimals: 1, direction: 'low' }, calm: target },
       ],
     },
@@ -976,6 +981,12 @@ export function endingGauges(state: SimulationState, result: Pick<EndConditionRe
             all: true,
             parts: [
               { part: { name: 'Real rate', value: latent.policyRate - latent.expectedInflationShort, line: t.capitulation.failRealRate, unit: 'pt', decimals: 1, direction: 'low' as const }, calm: 3 },
+              // The ending's other two tests (QUESTIONS #77): with the real
+              // rate alone the gauge read "Real rate −1.8 pt, ends below 0.0
+              // · nearing" — already past its line — because what had not yet
+              // happened was expectations coming loose (round 11).
+              { part: { name: 'Long-run expectations', value: latent.expectedInflationLong, line: target + t.capitulation.unanchoredBy, unit: '%', decimals: 1, direction: 'high' as const }, calm: target },
+              { part: { name: 'Inflation with energy', value: latent.inflationHeadline, line: target + t.capitulation.inflationStillAbove, unit: '%', decimals: 1, direction: 'high' as const }, calm: target },
             ],
           },
         }

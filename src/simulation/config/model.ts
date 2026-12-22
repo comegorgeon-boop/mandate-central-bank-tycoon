@@ -826,6 +826,31 @@ export const MARKET_EXPECTATIONS = {
    * is already in the rate.
    */
   surprisePassThrough: 0.65,
+  /**
+   * How fast markets learn the chair's own rule (QUESTIONS #77): the weight
+   * of each older decided meeting in the deviation they carry, 0 to 1.
+   *
+   * The benchmark is a textbook rule; a chair who keeps the rate a point
+   * under it, meeting after meeting (looking through energy, say), is not
+   * surprising anyone by the tenth time. Round 11 read "markets expect +72 /
+   * +55 / +67 / +68 / +71 bp" at meeting after meeting, so every hold was a
+   * surprise: measured (`dev/marketLean.ts`), the competent toolkit chair
+   * surprised markets by 25 bp or more at 60–65 % of meetings on medium,
+   * where FOMC surprises have been a few basis points since 1994 (Kuttner
+   * 2001; Gürkaynak, Sack and Swanson 2005). Markets estimate the rule the
+   * chair actually follows and revise it as the chair shows it (Hamilton,
+   * Pruitt and Borger 2011, "Estimating the market-perceived monetary policy
+   * rule", AEJ: Macroeconomics). So the priced path now aims at the
+   * benchmark plus the chair's recent deviation from it, each older meeting
+   * weighed by this factor, learned in full only as decided meetings
+   * accumulate (none at the first meeting: the inherited rate is not the
+   * chair's choice).
+   *
+   * *To reverse:* 0 turns the learning off (the deviation weighs nothing).
+   */
+  ruleMemory: 0.7,
+  /** The decided meetings markets read the chair's rule from. */
+  ruleWindow: 8,
 } as const
 
 /**
@@ -1043,6 +1068,9 @@ export const COMMUNICATION = {
     financial_stability: 0.005,
     uncertainty: 0,
     data_dependence: 0.01,
+    // Explaining energy is not a statement about the anchor; its effect is
+    // on what the public charges (`LOOK_THROUGH`, QUESTIONS #77).
+    energy: 0,
   },
   /** Reach of each channel, scaling every communication effect. */
   channelReach: {
@@ -1136,4 +1164,37 @@ export const FISCAL = {
      */
     pressurePerDebtPoint: 0.45,
   },
+} as const
+
+/**
+ * Explaining an energy shock (QUESTIONS #77).
+ *
+ * Round 11 (three testers of four): "Credibility · fair, falling: energy
+ * keeps inflation off target", "Public trust · critical: energy prices",
+ * then "Reappointment · below the bar" and "dismissal: watch" while
+ * inflation without energy sat on target, and nothing the chair could do
+ * touched it. The textbook answer to a supply shock is to look through its
+ * first round *and say so* (Bernanke, Gertler and Watson 1997; the ECB's and
+ * the Fed's practice since): the public that understands the shock judges
+ * the bank on what the bank can reach.
+ *
+ * No new coefficient. A statement explaining the shock makes the public's
+ * and the institution's judges read prices the way the model's anchored
+ * households already read them: core plus `EXPECTATIONS.energyPassAnchored`
+ * of the energy on top (Coibion and Gorodnichenko 2015), the rest of the
+ * energy taken off in proportion to how far the statement is believed
+ * (credibility / 100). Both judges, credibility's miss and public trust's,
+ * read that perceived inflation in place of headline.
+ * It holds only while inflation without energy stays within `coreWithin`
+ * points of the objective: once second-round effects show in core, the
+ * explanation is not believed and does nothing.
+ *
+ * *To reverse:* `coreWithin: -1` (never believed); the offer then never
+ * shows either.
+ */
+export const LOOK_THROUGH = {
+  /** Points of inflation without energy off the objective beyond which nobody believes it. */
+  coreWithin: 1,
+  /** Energy on top of core, in points, for there to be anything to explain. */
+  energyFrom: 0.5,
 } as const

@@ -35,6 +35,7 @@ import { startRun, submitMeeting, type RunSession } from '../replay/replayRun.ts
 import { projectPath } from '../policy/projection.ts'
 import { toolkitPackage } from '../policy/toolkitRule.ts'
 import { forecastDrift } from '../config/forecastBand.ts'
+import { drawnDrift } from '../policy/drawnDrift.ts'
 import type { Difficulty, Institution } from '../types/core.ts'
 import type { PolicyPackage } from '../types/policy.ts'
 import type { SimulationState } from '../types/state.ts'
@@ -48,6 +49,8 @@ const AHEAD = 16
 const SHOWN = [4, 8, 16]
 /** `raw`: the expected path alone, as before #70; otherwise with the events' mean drift, as the cockpit draws it. */
 const RAW = process.argv[5] === 'raw'
+/** `drawn`: the drift drawn from this state's own futures (QUESTIONS #77), not the pooled table. */
+const DRAWN = process.argv[5] === 'drawn'
 
 type World = 'hold' | 'quiet' | 'active'
 type Start = 'early' | 'mid'
@@ -101,7 +104,8 @@ export function measure(bucket: string, world: World, seeds: number): Record<Sta
           }
         } else {
           const paths = projectPath(session.state, HOLD, ['core_inflation', 'unemployment'], AHEAD)
-          const drifted = (xs: readonly number[], series: 'core' | 'jobs') => xs.map((x, h) => x + (RAW || world === 'quiet' ? 0 : forecastDrift(difficulty, series, h)))
+          const own = DRAWN ? drawnDrift(session.state, AHEAD) : null
+          const drifted = (xs: readonly number[], series: 'core' | 'jobs') => xs.map((x, h) => x + (RAW || world === 'quiet' ? 0 : own !== null ? own[series][h]! : forecastDrift(difficulty, series, h)))
           const core = drifted(paths?.core_inflation?.holding ?? [], 'core')
           const jobs = drifted(paths?.unemployment?.holding ?? [], 'jobs')
           if (world === 'hold') {
@@ -145,7 +149,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const cells = SHOWN.map((h) => {
           const c = err[start][h].core
           const j = err[start][h].jobs
-          return `${h}: core ${mean(c).toFixed(2).padStart(5)} ±${quantile(c.map(Math.abs), 0.68).toFixed(2)} jobs ${mean(j).toFixed(2).padStart(5)} ±${quantile(j.map(Math.abs), 0.68).toFixed(2)} (n ${c.length})`
+          return `${h}: core ${mean(c).toFixed(2).padStart(5)} rms ${Math.sqrt(mean(c.map((x) => x * x))).toFixed(2)} ±${quantile(c.map(Math.abs), 0.68).toFixed(2)} jobs ${mean(j).toFixed(2).padStart(5)} ±${quantile(j.map(Math.abs), 0.68).toFixed(2)} (n ${c.length})`
         })
         console.log(`${bucket.padEnd(11)} ${world.padEnd(6)} ${start.padEnd(5)} ${cells.join(' | ')}`)
       }

@@ -82,7 +82,10 @@ export function pledgeDue(
 ): 'kept' | 'missed' | null {
   if (state.meetingIndex <= pledge.issuedAt) return null
   const target = inflationTargetFor(state.config)
-  if (state.meetingIndex <= pledge.by && Math.abs(state.latent.inflationHeadline - target) <= pledge.within) return 'kept'
+  // Inflation without energy, as the question asked and `settlePledge` reads
+  // (QUESTIONS #77): the engine settled on headline, so "Promise missed: not
+  // halfway back" printed beside 2.7 % with halfway named as 2.8 % (round 11).
+  if (state.meetingIndex <= pledge.by && Math.abs(state.latent.inflationCore - target) <= pledge.within) return 'kept'
   if (state.meetingIndex >= pledge.by) return 'missed'
   return null
 }

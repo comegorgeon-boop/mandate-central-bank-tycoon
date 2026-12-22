@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { forecastDrift, getDifficulty, projectSeries, type PolicyPackage, type RunSession } from '../../simulation/index.ts'
+import { driftAt, getDifficulty, projectSeries, type PolicyPackage, type RunSession } from '../../simulation/index.ts'
 
 /**
  * What this move buys and costs, in figures, bending live under the dial
@@ -54,7 +54,7 @@ export function TradeOff({ session, move }: { readonly session: RunSession; read
               <span className="text-ink-soft">{name}</span>
               <span className="tabular-nums text-ink">
                 {/* The events' mean drift, as on the cockpit's lanes (QUESTIONS #70). */}
-                {(entry.withPackage + forecastDrift(session.state.config.difficulty, entry.seriesId === 'core_inflation' ? 'core' : 'jobs', HORIZON, session.state.config.scenario !== null)).toFixed(1)} %
+                {(entry.withPackage + driftAt(session.state, entry.seriesId === 'core_inflation' ? 'core' : 'jobs', HORIZON)).toFixed(1)} %
                 {move !== 0 && (
                   <span className={`ml-1.5 ${tone}`}>
                     {shown ? `${delta > 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)}` : 'same'}

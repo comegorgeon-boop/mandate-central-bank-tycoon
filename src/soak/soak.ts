@@ -274,6 +274,9 @@ function want(policy: PolicyName, session: RunSession, config: RunConfig, seed: 
           commitment: Math.abs(move) >= 50 ? 'conditional_path' : 'weak_bias',
           channel: 'statement',
         },
+        // The keeper keeps the institution too, out loud (QUESTIONS #77):
+        // "Held the line" needs a refusal made, and no chair here made one.
+        demandResponse: 'resist',
       }
     }
     case 'max_tight':

@@ -167,7 +167,10 @@ export function readTempo(session: RunSession): TempoReading {
     // closed box in front of a full room, twice in played ECB games, and the
     // answer was a tab away (the Policy Desk, where `DemandPanel` sits; it said
     // The Treasury, which has nothing to answer — naive tester, December 2026).
-    return { tempo: 'full', because: `${demand.from}: ${demand.title} — answer it on the Policy Desk.` }
+    // Named by the key that leads there (QUESTIONS #77): the simple view has
+    // no "Policy Desk"; the round-11 designer found it by guessing "Open the
+    // room".
+    return { tempo: 'full', because: `${demand.from}: ${demand.title} — Open the room to answer it.` }
   }
 
   // The meeting the objective moves, and not the ones after it. A cost-push

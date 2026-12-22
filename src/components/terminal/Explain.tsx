@@ -416,6 +416,10 @@ export function ShockPanel({
                     is unwinding it is negative, so "Energy price spike ·
                     prices −0.35" read as a spike that lowers prices (tester
                     round 7). The direction is what the player can use. */}
+                {/* Nothing on prices still to come, nothing said (QUESTIONS
+                    #77): a zero read "still pushing prices up" under a deficit
+                    reduction package and a property crash (round 11). */}
+                {(shock.fading || Math.abs(shock.onInflation) >= 0.05) && (
                 <span className={shock.fading ? 'text-ink-soft' : shock.onInflation >= 0 ? 'text-bad' : 'text-good'}>
                   {shock.fading
                     ? // Said from where it hit (QUESTIONS #70): "unwinding" on
@@ -428,9 +432,10 @@ export function ShockPanel({
                       ? 'still pushing prices up'
                       : 'still pulling prices down'}
                 </span>
+                )}
                 {Math.abs(shock.onJobs) >= 0.05 && (
-                  <span className={shock.onJobs >= 0 ? 'text-bad' : 'text-good'}>
-                    {shock.onJobs >= 0 ? 'costs jobs' : 'adds jobs'}
+                  <span className={shock.jobsFading ? 'text-ink-soft' : shock.onJobs >= 0 ? 'text-bad' : 'text-good'}>
+                    {shock.jobsFading ? (shock.onJobs < 0 ? 'jobs come back' : 'the jobs it added fade') : shock.onJobs >= 0 ? 'costs jobs' : 'adds jobs'}
                   </span>
                 )}
                 {/* The draining bar. Not a number: a bar a third full is a

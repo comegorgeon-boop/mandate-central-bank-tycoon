@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SIMULATION_VERSION, createRunConfig, projectPath, rehearseMeeting, startRun, submitMeeting, tutorAdvice, type RunSession } from '../../simulation/index.ts'
 import { tutorOrder } from './order.ts'
-import { FORECAST_DRIFT, forecastDrift } from '../../simulation/index.ts'
+import { FORECAST_DRIFT, drawnDrift, forecastDrift } from '../../simulation/index.ts'
 import { projectionOf, ratePackage } from './cockpit/readings.ts'
 import { policyVerdict, toward, type CounterfactualLine } from './counterfactualLine.ts'
 import { endingGauges, orientation, politicalDemand, rateInstrumentLabel, type EndingGauge } from '../../simulation/index.ts'
@@ -64,8 +64,9 @@ describe('the forecast carries the mean of the shocks to come (QUESTIONS #70, it
     const now = { inflation: session.state.latent.inflationCore, jobs: session.state.latent.unemployment }
     const proj = projectionOf(session, ratePackage(50), now)!
     const raw = projectPath(session.state, ratePackage(50), ['core_inflation', 'unemployment'], 16)!
-    const drift = forecastDrift('medium', 'jobs', 16)
-    expect(drift).toBeGreaterThan(0.3)
+    // Drawn from this economy's own futures since QUESTIONS #77.
+    const drift = drawnDrift(session.state, 16)!.jobs[16]!
+    expect(drift).toBeGreaterThan(0.1)
     expect(proj.jobs.without.at(-1)! - raw.unemployment!.holding[16]!).toBeCloseTo(drift, 9)
     expect(proj.jobs.withYou.at(-1)! - proj.jobs.without.at(-1)!).toBeCloseTo(raw.unemployment!.withPackage[16]! - raw.unemployment!.holding[16]!, 9)
   })

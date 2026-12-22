@@ -171,6 +171,7 @@ export {
   type ProjectedSeries,
 } from './policy/projection.ts'
 export { FORECAST_DRIFT, FORECAST_MISS, forecastDrift, forecastMiss } from './config/forecastBand.ts'
+export { drawnDrift, driftAt, DRAWN_HORIZON, type DrawnDrift } from './policy/drawnDrift.ts'
 export {
   projectInstrument,
   type InstrumentEffect,
