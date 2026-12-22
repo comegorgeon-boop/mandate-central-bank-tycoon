@@ -403,7 +403,9 @@ function ProjectionPlate({
     ? null
     : moved === undefined || Math.round(Math.abs(moved.yours - moved.other)) === 0
       ? // The long run is said on the keys, against history's choice (QUESTIONS #67): here, the slump alone.
-        'Your reforms do not change the worst slump.'
+        // "A common stimulus … do not change the worst slump" read as a dead card (tester round 10): what the model
+        // does with it is said, and where it shows (QUESTIONS #74).
+        `No jobless rate here moves by half a point to ${horizon}: in the model your reforms act through what they leave standing later (debt, borrowing costs, the next crisis), told under each card.`
       : moved.yours < moved.other
         ? `Your reforms spare ${memberName(moved.id)} the most.`
         : `Your reforms hurt ${memberName(moved.id)} the most.`
