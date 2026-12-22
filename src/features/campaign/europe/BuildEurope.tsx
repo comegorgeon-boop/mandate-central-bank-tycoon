@@ -910,6 +910,15 @@ function CardsScreen({
     const share = union === undefined ? null : (odds[union.id]?.share ?? null)
     return union !== undefined && share !== null && share < 0.05 ? union : null
   }, [cards, selected, odds])
+  // A table where every reform fails in advance (tester round 10: 2024 "every reform <5 %", "Propose nothing" the
+  // only move): who says no, named once above the keys, so the table reads as politics, not a broken menu.
+  const blockedBy = useMemo(() => {
+    const open = cards.filter((card) => card.kind !== 'nothing' && !held.has(card.id))
+    if (open.length < 2 || difficulty === 'hard' || !open.every((card) => (odds[card.id]?.share ?? 1) < 0.05)) return null
+    const noes = open.map((card) => new Set(previewOf(view, [card.id]).odds.filter((o) => !o.government).map((o) => o.polity)))
+    const every = [...(noes[0] ?? [])].filter((id) => noes.every((set) => set.has(id)))
+    return every.length === 0 ? null : every
+  }, [cards, held, difficulty, odds, view])
   const shownGroups = useMemo(
     () => groups.map((g) => ({ ...g, cards: g.cards.filter((c) => c.id !== longShot?.id) })).filter((g) => g.cards.length > 0),
     [groups, longShot],
@@ -1052,6 +1061,11 @@ function CardsScreen({
         {!onlyNothing && (
           <p data-draw-note className="eu-draw-note">
             A long shot can pass and a safe bet can fail.{projections !== null && ' The line under a card weighs your package with it against history’s choice.'}
+          </p>
+        )}
+        {blockedBy !== null && (
+          <p data-blocked-note className="eu-draw-note">
+            {`Every reform here meets a no known in advance: ${listNames(blockedBy.map((id) => `${PolityName(id)}’s government`))}. A no costs support, and the reform then waits several years.`}
           </p>
         )}
         {shownGroups.map((group) => (
