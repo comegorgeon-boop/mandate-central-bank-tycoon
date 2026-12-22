@@ -457,7 +457,8 @@ function gapWithin(
       if (Math.abs(jobs) >= BARS.jobs)
         offer({ series: 'jobs', id: m.id, who: euroName(m.id), year: year.year, yours: m.unemployment, theirs: a.unemployment, strength: Math.abs(jobs) / BARS.jobs, good: jobs < 0, floor: (HISTORY_MEMBERS.find((h) => h.id === m.id)?.naturalUnemployment ?? 4) / 2 })
       const spread = m.spread - a.spread
-      if (Math.abs(spread) >= BARS.spreadBp && Math.max(m.spread, a.spread) >= 200)
+      // Spreads are read over Germany: Germany's own figure is no gap (tester round 12: "Germany borrows at 3.1 points over Germany").
+      if (m.id !== 'de' && Math.abs(spread) >= BARS.spreadBp && Math.max(m.spread, a.spread) >= 200)
         offer({ series: 'spread', id: m.id, who: euroName(m.id), year: year.year, yours: m.spread, theirs: a.spread, strength: Math.abs(spread) / BARS.spreadBp, good: spread < 0 })
       const prices = Math.round(m.inflation) - Math.round(a.inflation)
       if (Math.abs(prices) >= BARS.inflation)

@@ -1786,7 +1786,7 @@ function RunScreen({
       // "In history" was the model fed history's choices, read as the record (tester round 7): each named for what it is.
       const jobs = worst === undefined ? '' : `${capital(memberName(worst.id))}: ${pct(worst.unemployment)} jobless in your Europe.${then !== undefined ? ` History’s choices, in the model: ${pct(then.unemployment)}.` : ''}${recordNote(worst.id, y)}`
       // Borrowing costs live in words, with their unit, and only when they matter (test round 4: a bare "+0.1").
-      const dear = [...inside].sort((a, b) => b.spread - a.spread)[0]
+      const dear = [...inside].filter((m) => m.id !== 'de').sort((a, b) => b.spread - a.spread)[0]
       const markets =
         dear === undefined || dear.spread < NERVOUS_BP
           ? ''
