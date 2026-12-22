@@ -2646,3 +2646,9 @@ Measured: 1734 tests; words max 55; figures 13 on the steady phone screens; offl
 - Odds measured (`dev/europeOdds.ts`, 1626 keys): 0 "sure" cards that fell, 0 governments misread. The package's odds now sit under the key; political union under 5 % is one line; a dead table names the government that blocks it (`dev/lateOdds.ts`).
 - Britain: the 2016 stop states support and the rule, the effect screen the vote and its reason; entry without a British vote said. Texts follow the road (opt-outs, 1993 under controls, "cheap money", stakes at the table, no spread shield without a euro); the chart labels what the model lacks.
 - The band game says what its adviser did and is carried back to its stop; desktop single-column screens use two columns. Left: the amplifier's Spain 2007–11 artefact, a vote called by the 2016 card, medium's "At stake" direction.
+
+## 103. Build Europe after tester round 11 (QUESTIONS #76)
+
+- "As history" now means history's card on this run's votes, said where those votes differ from the record (an army that passes, a euro that falls); the 1990 recap says one market gap and its badge names the choice behind it; small noes and ratification counts read as their figures.
+- Votes from the record: the ECB decides its own cards with no vote where one money stands; Britain and Denmark may stay out after a no; a euro refused by a chosen referendum can go through the parliaments the year after. History's road from 1950 builds the euro on 17/20 seeds (was 5/20); the adviser still beats it 20/20; part 6's order holds.
+- Texts and figures: wrong-road sentences (2010, 2012, 1993), no British result before its year, the amplifier's falling "worst" explained, France's model veto set against history's frugals, the snake's real rate and pressure said at the moment, medium's stake as a gamble with both sides, quiet years fast. Left: a 2016 card to keep Britain in, a creditor-minded government, the floating exchange-rate channel.
