@@ -585,6 +585,8 @@ main:has(.eu-wide) .eu-home {
 .eu-band-fader { display: grid; gap: 4px; font-size: 0.875rem; color: var(--color-on-deck); }
 .eu-band-fader strong { color: var(--color-sheet); font-size: 1.125rem; }
 .eu-band-soft { color: var(--color-on-deck-soft); }
+/* The pressure line sits on the deck: the deck's ink, not the sheet's (1.03:1 in after-hours otherwise, #76 at the merge). */
+.eu-band-why { color: var(--color-on-deck); }
 
 /* Capital controls: a deck key that stays down while they are on (your hand, in magenta). */
 .eu-band-switch {

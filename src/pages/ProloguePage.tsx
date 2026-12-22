@@ -337,7 +337,7 @@ function Play({ chapter }: { readonly chapter: BandChapter }) {
           </button>
         )}
         {!chapter.controlsAllowed && <p className="eu-band-soft text-xs">Capital is free: controls are no longer an option.</p>}
-        <p data-band-why className="text-sm text-ink">
+        <p data-band-why className="text-sm eu-band-why">
           {state.inBand ? pressureLine(state, premium) : realRateLine(Math.max(0, rate), state.inflation)}
         </p>
 
