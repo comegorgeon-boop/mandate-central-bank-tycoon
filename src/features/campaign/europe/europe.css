@@ -758,10 +758,11 @@ main:has(.eu-wide) .eu-home {
     gap: 14px;
     align-items: start;
   }
-  .eu-screen:not(.eu-wide):not(.eu-final) > .eu-top,
-  .eu-screen:not(.eu-wide):not(.eu-final) > .eu-primary,
-  .eu-screen:not(.eu-wide):not(.eu-final) > .eu-note,
-  .eu-screen:not(.eu-wide):not(.eu-final) > p.text-center { grid-column: 1 / -1; }
+  /* Everything spans both columns but the plates, which pair up; a plate with no partner (the last before the
+     main key) spans too, so no screen leaves a lone half. */
+  .eu-screen:not(.eu-wide):not(.eu-final) > * { grid-column: 1 / -1; }
+  .eu-screen:not(.eu-wide):not(.eu-final) > .in-plate:not(.eu-top) { grid-column: auto; }
+  .eu-screen:not(.eu-wide):not(.eu-final) > .in-plate:not(.eu-top):has(+ .eu-primary) { grid-column: 1 / -1; }
   main:has(.eu-screen:not(.eu-wide):not(.eu-final)) .eu-home {
     --eu-w: min(calc(100vw - 96px), 1120px);
     width: var(--eu-w);
