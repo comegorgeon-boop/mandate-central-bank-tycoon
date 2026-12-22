@@ -634,7 +634,7 @@ export function QuickMeeting({
                 // word says which way it moved since the last meeting: "fair"
                 // stood through "Credibility +6" all game (QUESTIONS #70).
                 colour={vote.credibilityCost > 0 ? 'var(--color-led-watch)' : reserveColour(credibility)}
-                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}`} />}
+                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}${movedWord(credibility, credibilityBefore) === ', falling' ? credibilityWhy(seen, latestPublished(session.observation, 'expectations_anchor'), latestPublished(session.observation, 'bank_stress_proxy'), config) : ''}`} />}
               />
             )}
             {voters > 0 && (
@@ -674,7 +674,15 @@ export function QuickMeeting({
                   name={hearingName(hearing.meetingsLeft)}
                   value={credibility}
                   colour={said.state === 'good' ? 'var(--color-led-good)' : said.state === 'watch' ? 'var(--color-led-watch)' : 'var(--color-led-bad)'}
-                  read={<Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={said.word} />}
+                  // The bar in the word (QUESTIONS #73): on a phone the figure
+                  // column is hidden, so "Hearing soon · below the bar" never
+                  // said which bar (tester round 10). Once the hearing is
+                  // near, the word carries both figures and the column none.
+                  read={
+                    hearing.meetingsLeft <= 8
+                      ? <Reading figure="" word={`${said.word}: credibility ${Math.round(credibility)} · bar ${Math.round(hearing.bar)}`} />
+                      : <Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={said.word} />
+                  }
                 />
               )
             })()}
@@ -1150,6 +1158,33 @@ export function trustWord(
   if (size < 1) return word
   if (cause === 'prices') return `${word}: ${seen.inflationHeadline - seen.inflationCore >= 0.5 ? 'energy prices' : 'prices'}`
   return `${word}: ${cause === 'jobs' ? 'jobs' : 'the high rate'}`
+}
+
+/**
+ * Why credibility is falling, in words (QUESTIONS #73): the largest term of
+ * the engine's credibility target (`dynamics.ts`, `INSTITUTIONAL.credibility`)
+ * read off the published figures with its own weights. Credibility is judged
+ * on inflation *with* energy, so it can fall while the gauge, which leaves
+ * energy out, reads on target (tester round 10: "Credibility fell while I was
+ * on target", with no word why). Empty below two points.
+ */
+export function credibilityWhy(
+  seen: { readonly inflationHeadline: number; readonly inflationCore: number },
+  anchor: number | null,
+  stress: number | null,
+  config: RunSession['state']['config'],
+): string {
+  const cred = INSTITUTIONAL.credibility
+  const target = inflationTargetFor(config)
+  const terms = {
+    prices: cred.inflationMiss * Math.abs(seen.inflationHeadline - target),
+    belief: anchor === null ? 0 : cred.anchoring * Math.max(0, 1 - anchor / 100),
+    banks: stress === null ? 0 : cred.bankingStress * stress,
+  }
+  const [cause, size] = (Object.entries(terms) as [keyof typeof terms, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))
+  if (size < 2) return ''
+  if (cause === 'prices') return Math.abs(seen.inflationCore - target) < 0.5 && Math.abs(seen.inflationHeadline - seen.inflationCore) >= 0.5 ? ': energy keeps inflation off target' : ': inflation off target'
+  return cause === 'belief' ? ': belief in the target' : ': bank stress'
 }
 
 /** Political pressure in a word: what the hearing's bar is being raised by. */
