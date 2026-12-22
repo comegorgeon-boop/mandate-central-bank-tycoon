@@ -112,13 +112,14 @@ export function foundingRecap(
   const output = outputAgainst(yours, record, 1990)
   const n = Number(output.toFixed(0))
   const head = n === 0 ? 'By 1990, output per head in your Europe is what history’s choices made it' : `By 1990, output per head in your Europe is ${Math.abs(n)}\u00a0% ${n > 0 ? 'above' : 'below'} history’s choices`
-  const market = sameGain(mine, past) ? `your market ${marketVerb(mine)}, as history’s did` : `your market ${marketVerb(mine)}, history’s ${marketVerb(past)}`
-  // "1 % below; your market raised it by 9 %, history's by 8 %" read as a contradiction (tester round 10): where the
-  // market's gap and output's point opposite ways, the rest is said — the model's other channels, slumps along the
-  // way and catching-up (QUESTIONS #74).
+  // Tester rounds 10 and 11: "1 % below … your market raised it by 9 %, history's raised it by 8 %" read as two
+  // verdicts that disagree. The pair is said as the one gap it is — what the market added against history's — and
+  // where that gap and output point opposite ways, the rest is named (QUESTIONS #76).
   const marketGap = Number(mine.toFixed(0)) - Number(past.toFixed(0))
-  const rest = n !== 0 && marketGap !== 0 && Math.sign(marketGap) !== Math.sign(n) ? `; slumps and catching-up along the way ${n < 0 ? 'took more than that back' : 'made up more than that'}` : ''
-  return { text: `${head}; ${market}${rest}.`, good: n >= 0, theory }
+  const market = marketGap === 0 ? 'your market added as much as history’s' : `your market added ${Math.abs(marketGap)} point${Math.abs(marketGap) === 1 ? '' : 's'} ${marketGap > 0 ? 'more' : 'less'} than history’s`
+  const opposite = marketGap !== 0 && Math.sign(marketGap) !== Math.sign(n)
+  const rest = opposite ? `, and slumps and catching-up along the way ${marketGap > 0 ? (n === 0 ? 'took that back' : 'took more than that back') : n === 0 ? 'made up for it' : 'made up more than that'}` : ''
+  return { text: `${head}: ${market}${rest}.`, good: n >= 0, theory }
 }
 
 export function polityName(id: PolityId): string {

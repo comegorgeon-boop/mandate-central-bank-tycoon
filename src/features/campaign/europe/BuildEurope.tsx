@@ -1243,6 +1243,8 @@ function VoteScreen({
   // Each vote counted in countries: the East is ten, Belgium carries Luxembourg (tester round 5: "12 of 12" after 2004).
   const yes = step.result.votes.filter((v) => v.yes).reduce((n, v) => n + seatsOf(v.polity), 0)
   const all = step.result.votes.reduce((n, v) => n + seatsOf(v.polity), 0)
+  const rows = step.result.votes.length
+  const yesRows = step.result.votes.filter((v) => v.yes).length
   // A treaty's two stages (QUESTIONS #59): every government signs, then every country ratifies.
   const refusedBy = step.result.votes.filter((v) => !v.government).length
   const stages = step.result.treaty
@@ -1250,8 +1252,9 @@ function VoteScreen({
       ? { council: `${refusedBy} government${refusedBy === 1 ? '' : 's'} refused to sign.`, ratification: 'Not reached.' }
       : {
           council: 'Every government signed.',
-          // Belgium's row carries Luxembourg (tester round 9: "6 of 6 countries ratified" over five rows).
-          ratification: `${yes} of ${all} countries ratified${step.result.votes.some((v) => v.polity === 'be') ? '; Belgium’s row counts Luxembourg' : ''}.`,
+          // Counted in the rows shown (tester rounds 9 and 11: "6 of 6 countries ratified" over five rows, even with
+          // "Belgium's row counts Luxembourg" beside it); the countries the rows carry are said after (QUESTIONS #76).
+          ratification: `${yesRows} of ${rows} ratified${all !== rows ? ` (${all} countries: ${step.result.votes.some((v) => v.polity === 'be') ? 'Belgium’s row carries Luxembourg' : ''}${step.result.votes.some((v) => v.polity === 'be') && step.result.votes.some((v) => v.polity === 'east') ? ', ' : ''}${step.result.votes.some((v) => v.polity === 'east') ? 'the East’s carries ten' : ''})` : ''}.`,
         }
     : null
   // A treaty a government would not sign never reached its peoples: the rows say who signed, not how
@@ -2064,6 +2067,19 @@ function eraTitle(era: EraId, euro: boolean, rung: number | null = null): string
   return ERAS[era].title
 }
 
+/**
+ * The recap badge's cause in words: the era's weightiest departure from history's choices, where it makes at least
+ * half the era's points and points the same way ("1957 · Bring Britain in now makes +55 of it"), or null.
+ */
+export function eraDriver(items: ReadonlyArray<{ readonly stop: { readonly year: number }; readonly label: string; readonly points: number }>, total: number): string | null {
+  if (total === 0 || items.length === 0) return null
+  const top = [...items].sort((a, b) => Math.abs(b.points) - Math.abs(a.points))[0]!
+  const points = wholePoints(top.points)
+  if (Math.sign(points) !== Math.sign(total) || Math.abs(points) * 2 < Math.abs(total)) return null
+  if (items.length === 1 || points === total) return `all of it from ${top.stop.year} · ${top.label}`
+  return `${top.stop.year} · ${top.label} makes ${signedWhole(points)} of it`
+}
+
 /** The no's plate title, by what the no did (tester round 10: "What the no cost" over "Better"). */
 export function refusalTitle(word: 'better' | 'worse' | 'same'): string {
   return word === 'better' ? 'What the no spared you' : word === 'worse' ? 'What the no cost' : 'What the no changed'
@@ -2115,9 +2131,13 @@ export function eraDecisions(run: EuropeRun, from: number, to: number): EraDecis
     const what = refusal !== null
       ? // A no history's choice met too counts 0 on the score: said, so "+68" in the recap and nothing in the final total
         // no longer read as two arithmetics (tester round 10).
-        `${refusal.refused.map((c) => `“${c.label}”`).join(', ')} refused${line.reading.same ? ', as history’s was: 0 on your score' : ''}${Math.abs(Math.round(refusal.points)) >= 1 ? `; ${refusalFigure(refusal.points)}` : ''}`
+        // "refused, as history's was" for a euro history passed (tester round 11): history's, on this run's votes.
+        `${refusal.refused.map((c) => `“${c.label}”`).join(', ')} refused${line.reading.same ? (line.reading.fates.failHere.length > 0 ? ', as history’s would be on this run’s votes (in history it passed): 0 on your score' : ', as history’s was: 0 on your score') : ''}${Math.abs(Math.round(refusal.points)) >= 1 ? `; ${refusalFigure(refusal.points)}` : ''}`
       : line.reading.same
-        ? 'as history'
+        ? // A ratified army "as history" (tester round 11): history's card, which this run's votes passed.
+          line.reading.fates.passHere.length > 0
+          ? 'history’s card, passed on this run’s votes (in history it fell): nothing to count'
+          : 'as history'
         : points === 0
           ? // A departure that moves no point is not "as history" (tester round 9: majority voting in 1966 "— as history").
             'no point against history’s choice'
@@ -2185,10 +2205,11 @@ function RecapScreen({
   const decided = useMemo(() => eraDecisions(run, from, to), [run, from, to])
   // The recap's verdict is the era's points, the final screen's "Era by era" row exactly (tester round 10: "Market
   // behind history" over every line positive, then +88 for the era at the end). Output and jobs are said as facts.
-  const eraPoints = useMemo(
-    () => departuresFromHistory(run).items.filter((d) => d.stop.year >= from && d.stop.year <= to).reduce((sum, d) => sum + wholePoints(d.points), 0),
-    [run, from, to],
-  )
+  const eraItems = useMemo(() => departuresFromHistory(run).items.filter((d) => d.stop.year >= from && d.stop.year <= to), [run, from, to])
+  const eraPoints = eraItems.reduce((sum, d) => sum + wholePoints(d.points), 0)
+  // What drove the badge, named (tester round 11: "Ahead of history +89" over "output per head 1 % below"): the
+  // era's weightiest departure, where it makes at least half the era's figure, with its own points (QUESTIONS #76).
+  const driver = eraDriver(eraItems, eraPoints)
   return (
     <section data-screen="recap" data-era={era} className="eu-screen">
       <Top
@@ -2206,7 +2227,7 @@ function RecapScreen({
             line is the support itself: the gauge says it. */}
         <p data-era-points={eraPoints} className="eu-era-points">
           <Verdict state={eraPoints > 0 ? 'good' : eraPoints < 0 ? 'bad' : 'watch'} word={eraPoints > 0 ? 'Ahead of history' : eraPoints < 0 ? 'Behind history' : 'Level with history'} />
-          <span className="text-ink-soft">{eraPoints === 0 ? 'Your choices of these years: no point on your final score.' : `Your choices of these years: ${signedWhole(eraPoints)} on your final score, every year to 2040 counted.`}</span>
+          <span className="text-ink-soft">{eraPoints === 0 ? 'Your choices of these years: no point on your final score.' : `Your choices of these years: ${signedWhole(eraPoints)} on your final score, every year to 2040 counted${driver === null ? '' : `; ${driver}`}.`}</span>
         </p>
         <SupportGauge value={support} />
         <SovereigntyGauge architecture={standing} founding={foundingStanding} />
@@ -2548,9 +2569,11 @@ function FinalScreen({
                   ))}
                   {lostByHistory.length > 0 && (
                     <li data-history-losses className="text-ink-soft">
-                      {`History’s own choices, on these votes, lose ${lostByHistory
+                      {/* "History's own choices, on these votes, lose 'The single market'" read as a fact about 1986
+                          (tester round 11): it is the yardstick's draw, said as one. */}
+                      {`On this run’s votes, history’s own choices would fail too: ${lostByHistory
                         .map((l) => `${l.cards.map((c) => `“${c.label}”`).join(', ')} (${l.year})`)
-                        .join('; ')}: a reform lost by both roads counts nothing against history.`}
+                        .join('; ')}, though in history they passed. A reform lost on both roads counts nothing against history.`}
                     </li>
                   )}
                 </ul>

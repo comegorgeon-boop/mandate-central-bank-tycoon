@@ -1342,6 +1342,12 @@ export interface AgainstHistory {
   readonly refused: readonly ReformCard[]
   /** History's own card here failed (the army of 1954): "as history ended", not "as history chose". */
   readonly historyFailed: boolean
+  /**
+   * History's cards whose fate on this run's votes is not the record's (tester round 11: a ratified army "as
+   * history ended", "refused, as history's was" for a euro history passed): the score's yardstick is history's
+   * choices through this run's votes, and where those votes differ from 1954's or 1992's, the screen says so.
+   */
+  readonly fates: { readonly passHere: readonly ReformCard[]; readonly failHere: readonly ReformCard[] }
 }
 
 const AGAINST = new Map<string, AgainstHistory | null>()
@@ -1374,10 +1380,29 @@ export function againstHistoryAt(run: EuropeRun, index: number): AgainstHistory 
     theirs,
     refused,
     historyFailed: record.cards.some((id) => cardsOf(stop).find((c) => c.id === id)?.failed === true),
+    fates: fatesOn(theirs, index, stop, record),
   }
   if (AGAINST.size > 400) AGAINST.delete(AGAINST.keys().next().value!)
   AGAINST.set(key, value)
   return value
+}
+
+/** History's cards at a stop whose fate on the yardstick (history's choices through this run's votes) is not the record's. */
+function fatesOn(theirs: EuropeRun, index: number, stop: EuropeStop, record: EuropeDecision): AgainstHistory['fates'] {
+  const result = played(theirs)
+  const cards = cardsOf(stop).filter((c) => record.cards.includes(c.id) && moves(c))
+  return {
+    passHere: cards.filter((c) => c.failed === true && stands(theirs, result, index, c)),
+    failHere: cards.filter((c) => c.failed !== true && c.history === true && !stands(theirs, result, index, c)),
+  }
+}
+
+/** "In history the French Assembly said no; on this run's votes history's own proposal passes." or null. */
+export function fateNote(fates: AgainstHistory['fates']): string | null {
+  const name = (cards: readonly ReformCard[]): string => cards.map((c) => `“${c.label}”`).join(', ')
+  if (fates.passHere.length > 0) return `On this run’s votes history’s own ${name(fates.passHere)} passes, though in history it fell`
+  if (fates.failHere.length > 0) return `On this run’s votes history’s own ${name(fates.failHere)} fails, though in history it passed`
+  return null
 }
 
 /** The word for a score against history's choice: what the run is judged on. */
@@ -1410,16 +1435,24 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   const reading = againstHistoryAt(run, index)
   if (reading === null) return null
   const lead = `${reading.stop.year} · ${reading.label}`
+  const note = fateNote(reading.fates)
   if (reading.same) {
-    const as = reading.historyFailed ? 'As history ended' : 'As history chose'
+    // "As history ended" over an army that passed (tester round 11): where this run's votes give history's own card
+    // another fate than the record's, the lead says it is history's card, not history's ending (QUESTIONS #76).
+    const as = note !== null ? 'History’s card' : reading.historyFailed ? 'As history ended' : 'As history chose'
     // A choice made as history made it, and refused as history's would have been on this run's votes: said,
     // not "your Europe stays on its road" after a no (tester round 8). What the no cost is `refusalLine`'s.
     const text =
-      reading.refused.length > 0
-        ? `History’s choice meets the same no on this run’s votes: nothing to count against history.`
-        : 'Nothing to count against history here: your Europe stays on its road.'
+      note !== null
+        ? `${note}: your choice and history’s leave the same road here, nothing to count against history.`
+        : reading.refused.length > 0
+          ? `History’s choice meets the same no on this run’s votes: nothing to count against history.`
+          : 'Nothing to count against history here: your Europe stays on its road.'
     return { reading, lead: `${reading.stop.year} · ${as}`, text, word: 'same', gap: null }
   }
+  // "Rearm Germany inside NATO … Against history's choice +24" (tester round 11): the yardstick is history's army as
+  // this run's votes treat it; said first where that is not how 1954 ended.
+  const lead2 = note === null ? '' : `${note}. `
   const word = historyWord(reading.points)
   const yours = played(reading.yours)
   const theirs = played(reading.theirs)
@@ -1433,7 +1466,7 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   const gap = word === 'same' ? null : strongestGap(yours, theirs, from, FUTURE_LAST, run.seed, word === 'better', accept)
   if (gap !== null) {
     const later = gap.year >= nextYear ? ', if history’s choices follow' : ''
-    return { reading, lead, text: `${capital(gapText(gap, OTHER, yours, theirs).replace(/\.$/, ''))}${later}.`, word, gap }
+    return { reading, lead, text: `${lead2}${capital(gapText(gap, OTHER, yours, theirs).replace(/\.$/, ''))}${later}.`, word, gap }
   }
   const clause = scoreClause(reading.yours, reading.theirs)
   // "+1 on your final score · Better" beside "About the same … on every reading" (tester round 10): a small figure
@@ -1443,7 +1476,7 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   const quiet = small === 0
     ? 'Less than a point either way on your final score, and no single reading moves past its bar.'
     : `A small difference: ${small > 0 ? '+' : '−'}${Math.abs(small)} on your final score, and no single reading moves past its bar.`
-  return { reading, lead, text: clause === null ? quiet : `${capital(clause)}.`, word, gap: null }
+  return { reading, lead, text: `${lead2}${clause === null ? quiet : `${capital(clause)}.`}`, word, gap: null }
 }
 
 /** The value a chart shows for a gap's member and year on the run as played (null where it shows none). */
@@ -1729,7 +1762,10 @@ export function refusalLine(run: EuropeRun, index: number): RefusalLine | null {
     gap !== null
       ? `${capital(gapText(gap, { other: 'had it passed' }, a, b))}${clause === null ? '' : ` ${capital(clause.replace(/^long run, /, 'Long run without it, '))}.`}`
       : clause === null
-        ? 'Had it passed, about the same: the model sees no change.'
+        ? // "had it passed, 1 point worse" beside "about the same: the model sees no change" (tester round 11).
+          wholePoints(points) === 0
+          ? 'Had it passed, about the same: the model sees no change.'
+          : `Had it passed, ${Math.abs(wholePoints(points))} point${Math.abs(wholePoints(points)) === 1 ? '' : 's'} ${points > 0 ? 'worse' : 'better'} on your final score, and no single reading moves past its bar.`
         : `${capital(clause.replace(/^long run, /, 'Long run without it, '))}.`
   return remember({ stop, index, refused, lead, text, points, word, gap })
 }
