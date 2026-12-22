@@ -3232,3 +3232,63 @@ The adviser beats history on 40/40 from both starts. The customs union gets wors
 **To reverse.** Drop the `why` prop at the `OrderBanner` call in `MeetingScreen.tsx` (the reason stays in the room's detail); restore the two-column grid in `between.css`.
 
 **Tests:** `src/components/terminal/orderWhy.test.tsx`; `round9.test.ts` checks `why` is set exactly where the detail gives the reason.
+
+
+## 73. Tester round 10, Mandate mode: a policy figure on what it moved most, bond buying read on the rate's horizon, a fork whose answers differ, tools on named and switchable, the hearing's bar said (APPLIED — each part reversible)
+
+**The complaint** (tester round 10 on fcf284bb; marks interface 6/6/6/6, able to act 6/5/4/6; JOURNAL 99). Agency first: "Your policy: 0.1 pt" for whole mandates, unemployment that never answers, bond buying that moves markets and not the economy, three crisis answers with one bar, tools running unseen for thirty meetings, a hearing decided by a bar never shown.
+
+### 1. "Your policy: 0.1 pt" — *measured: transmission is in line, the headline measured the wrong variable*
+
+- **Transmission** (`dev/policyResponse.ts`, 12 seeds, no events): a sustained +100 bp moves core −1.35 / u +1.11 at 16 meetings on fed/easy, −1.5 to −1.8 / +1.1 to +1.4 on medium (the ×2 gain of #54 and the tempo, by design), −0.44 / +0.28 on hard. Hard matches the benchmark: about 0.2–0.5 pt on inflation and unemployment over 1–2 years per 100 bp (Ramey 2016, *Handbook of Macroeconomics* 2; Brayton, Laubach & Reifschneider 2014, FRB/US). **No coefficient changed.**
+- **Why testers saw 0.1** (`dev/yourPolicy.ts`): a policy that comes back to the opening rate converges with doing nothing. The designer's m26 screen: core 2.9 against 3.0, rate back near the opening. On 2010–12 history's path (1.00 → 1.50 → 0.75, net about +25 bp for a year) core moves 0.10–0.11 at meeting 24 and unemployment 0.23–0.34: genuinely small, and unemployment the larger. But core **led whenever it had moved 0.05**, so the headline showed the smaller of the two.
+- **Fix** (`counterfactualLine.ts`): the mandate figure your policy moved most leads, compared as printed, inflation on a tie; the other is named in words when it moved 0.15 or more ("; unemployment higher than doing nothing's", `alsoWords`), on the desk recap and the effect screen. No extra figure. 2010–12 on history's path, meetings with a headline under 0.15: 168/168 → 124/168. With the competent toolkit rule the lead goes to unemployment on 32/424 fed/medium and 77/486 ecb/medium meetings (was 1 and 2).
+- *Reverse:* restore the `objective` line (core leads once ≥ `ARRIVED`) and drop `also`.
+
+### 2. Bond buying — *a horizon mismatch on screen, and a term-premium compression out of line with its benchmark*
+
+- **Measured** (`dev/qeVsRate.ts`, 6 seeds, engine only): 3 % of GDP in calm markets against −25 bp, at 16 meetings: core +0.57 vs +0.39 (medium), +0.09 vs +0.10 (hard). In the economy they are comparable, as Chung, Laforte, Reifschneider & Williams (2012, *JMCB*) find for the 2009–10 LSAPs in FRB/US (a programme of a few per cent of GDP about equal to a cut of a few tens of bp). The channel is not broken.
+- **The screen's cause:** the review panel read the rate two years out (#68) and bond buying at `max(4, lag)` = 5 meetings — where core is +0.01. Hence "10-year −0.92 → inflation +0.01" beside a cut's +0.05. Now `asset_purchases` and `balance_sheet_runoff` are read at two years too (`instrumentEffect.ts`, `TWO_YEARS`); the liquidity facilities keep their short declared lag (their effect is on bank stress within quarters).
+- **The calibration:** 3 % of GDP in calm markets compressed the ten-year by 0.54 pp at 16 meetings (0.87 on hard). Gagnon, Raskin, Remache & Sack (2011, *IJCB*) put about 12 % of GDP at 30–100 bp of term premium, i.e. 10–25 bp for 3 %. `SPREADS.termPurchaseSupport` 0.25 → 0.10: the ten-year now moves −0.12 / −0.25 (medium, at 16), −0.43 / −0.50 (hard), and core and unemployment are unchanged to ±0.03 (the demand effect runs mostly through the credit spread). Stressed markets still compress far more (state multiplier, Krishnamurthy & Vissing-Jorgensen 2011).
+- `instrumentLedger.test` follows the 16-meeting horizon.
+- *Reverse:* drop `asset_purchases` / `balance_sheet_runoff` from `TWO_YEARS`; `termPurchaseSupport: 0.25`.
+
+### 3. The crisis fork — *why lend = buy, and what tells them apart*
+
+- **Cause:** both rescues push the bank-stress target below zero, and `boundTarget` clamps it at 0, so both converge on the same six-month figure (18.3 / 18.3). The engine is right that both stop the run; the bar cannot show anything else.
+- **Fix** (`toolOffers.ts`): each answer carries `later`, its two-year difference in core and unemployment against no new tool, and `tradeOff`, words read off it (`tradeOffWords`). Measured (`dev/forkSpread.ts`, 6 seeds): lend ≈ 0 / 0 (targeted at banks, Bagehot), buy +0.6 to +0.9 core / −0.5 to −0.9 u (eases every borrowing cost), let −0.2 / +0.2 to +0.4 (losses squeeze lending). Each bar prints its figure at its end (`data-fork-figure`); when the two rescues print the same, the title says "Both rescues calm it as much; they differ in what else they do."
+- **Figures:** the three bar figures show by default on a fork meeting (beside the knob). `tools/figures.mjs` measures steady screens, which carry no fork; a fork meeting already ran near 14 on a phone (#60), so it now runs about three over the cap on those meetings only. Kept, because a bar without its figure was the complaint; *to fold:* hide `.ck-fork-figure` under the phone breakpoint.
+- *Reverse:* drop `later`/`tradeOff` and the figure span in `ForkKeys`.
+
+### 4. Tools on, unseen
+
+- `standingList` names what stands; a "Still on:" row on the cockpit gives each a switch ("discount window · switch off"), which adds `{instrument, 0}` to the package (words only, no figure).
+- The More tools handle shows both counts ("one armed · two on"), never one for the other; the desk's toolkit key reads "two on" rather than "untouched"; the fork's unchosen line names them ("discount window and swap lines stay on"); the commit key names up to two tools ("Hold + discount window + swap lines"), so one fork answer no longer reads as "two tools".
+- *Reverse:* remove `<StandingTools>` and `offTools`; the handle's old ternary.
+
+### 5. The hearing and credibility
+
+- On a phone the meter's figure column is hidden, so "Hearing soon · below the bar" never said which bar. Within eight meetings of the hearing the word carries both: "below the bar: credibility 52 · bar 55" (two figures on those meetings only; the figure column is emptied so desktop does not print them twice).
+- "How it ends" states the rule: "At the hearing your credibility must clear a bar: 42 when politics is calm, higher as political pressure rises." It replaces "Nobody hands you a target score", which sat beside points banked: "Every meeting banks points, more the closer inflation and jobs sit to their objectives".
+- **Why credibility fell on target:** its target charges the miss of inflation *with* energy, anchoring and bank stress (`dynamics.ts`). When the meter reads ", falling", `credibilityWhy` names the largest term from the published figures with the engine's weights: ": energy keeps inflation off target", ": belief in the target", ": bank stress".
+- *Not done:* political gauges previewing on the dial (the preview arms would need the pressure and credibility paths per knob position; cost and phone figures).
+- *Reverse:* the `meetingsLeft <= 8` branch; `hearingRule`; `credibilityWhy` returns ''.
+
+### 6. Labels against labels
+
+- The order no longer commands "Bring inflation back down." when a hold already carries core across the objective within half a year: "Let inflation come down on its own." with both figures (`order.ts`). orderOnly 40/40 both, tutorHold 40/40 both.
+- "This move closes about 173 % of that" → "On its own, this move would carry it past target: check the forecast with everything else that is coming."
+- "Political pressure · rising: quiet times" → "calls for cheaper credit" (the term is the government leaning when nothing justifies dear credit).
+- The desk's "doing nothing 3.4" vs the reveal's "3.3": the desk now prints the printed figure minus the printed gap, as the reveal does.
+- *Not reproduced:* "2.5 % a bit high then on target" (the chip judges the printed value; the zone itself moves with a live shock) and "held · closer" with inflation unchanged (`verdictWords` compares the same rounded prints). Left for round 11 with a seed.
+
+### 7. Repetition
+
+- A recurring event's headline says so: "…, again", "…, for a third time" (`repeatedTitle`); the body already did (#66).
+- "Markets more nervous" every meeting: the only same-day push on nerves is the surprise (`policySurprise`), and markets price a rise at most meetings when inflation runs above target. The line now names it: "a decision they had not priced unsettles them; calm is 11". *Not done:* the market path's lean toward rises itself (needs measuring against the Taylor benchmark it tracks).
+
+### 8. Not done
+- The end-of-term moment after a reappointment (Records "Nothing finished yet" after 32 meetings).
+- Political gauges on the dial; the zone that moves under the chip; the market path's lean.
+
+**Tests:** `src/features/meeting/round10.test.ts` (8): the lead on the larger mover and the tie, `alsoWords`, the fork's trade-off words and lend ≠ buy two years out, `credibilityWhy`, the hearing's rule in the orientation, the pressure word, `repeatedTitle`.
