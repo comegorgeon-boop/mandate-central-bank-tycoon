@@ -1321,6 +1321,19 @@ function TiedRow({
 }
 
 
+/**
+ * What the chart leaves out, said where the years show it (tester round 10: West Germany at 2 % jobless and France
+ * at 4 % inflation in 1951; Denmark and Ireland joining in 1973 and never in the table; Sweden missing from 1995).
+ * The model's misses, labelled, not bent (QUESTIONS #74).
+ */
+export function modelNote(from: number, to: number): string | null {
+  const covers = (year: number): boolean => from <= year && to >= year
+  if (from < 1956) return 'The model starts every economy in a calm 1950: West Germany’s post-war joblessness (near 10 %) and France’s 1951 inflation (above 15 %) are not in it.'
+  if (covers(1973)) return 'Denmark and Ireland vote and count in support; the chart draws Ireland inside “Belgium and the rest”, and the model has no Danish economy.'
+  if (covers(1995)) return 'Austria and Finland join in 1995; Sweden, which joined too, is not in the model.'
+  return null
+}
+
 /** What the British voted, between the 2016 stop and the next, with the model's reason (QUESTIONS #74). */
 function britishVerdict(run: EuropeRun, nextYear: number, from: number): string {
   const to = Math.min(nextYear - 1, LAST_YEAR)
@@ -1883,6 +1896,11 @@ function RunScreen({
               </ul>
               {britainUnseen && <p className="eu-note">Britain shares your money, but the euro years’ model does not follow its economy.</p>}
             </>
+          )}
+          {modelNote(from, to) !== null && (
+            <p data-model-note className="eu-note">
+              {modelNote(from, to)}
+            </p>
           )}
         </div>
         {say !== '' && (
