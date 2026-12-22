@@ -2629,3 +2629,12 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 6; able to act 6 
 
 **Waves:** mandate #73, Build Europe #74.
 
+
+## 101. Build Europe after tester round 10 (QUESTIONS #74)
+
+- One sign convention: "+/−" is points on the score only; a no reads "had it passed, 54 points worse" under "What the no spared you / cost", with its own pill; swing causes in % of output, saying why the score differs; small differences said as small.
+- The recap's verdict is the era's points, the final's row exactly; output stays as a fact, with what took the difference.
+- Phone +71 / desktop +65: the count-up caught mid-way, not two arithmetics; it now lands on its total.
+- Odds measured (`dev/europeOdds.ts`, 1626 keys): 0 "sure" cards that fell, 0 governments misread. The package's odds now sit under the key; political union under 5 % is one line; a dead table names the government that blocks it (`dev/lateOdds.ts`).
+- Britain: the 2016 stop states support and the rule, the effect screen the vote and its reason; entry without a British vote said. Texts follow the road (opt-outs, 1993 under controls, "cheap money", stakes at the table, no spread shield without a euro); the chart labels what the model lacks.
+- The band game says what its adviser did and is carried back to its stop; desktop single-column screens use two columns. Left: the amplifier's Spain 2007–11 artefact, a vote called by the 2016 card, medium's "At stake" direction.
