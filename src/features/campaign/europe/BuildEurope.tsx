@@ -934,6 +934,22 @@ function CardsScreen({
     const every = [...(noes[0] ?? [])].filter((id) => noes.every((set) => set.has(id)))
     return every.length === 0 ? null : every
   }, [cards, held, difficulty, odds, view])
+  const historyStands = useMemo(() => {
+    if (onlyNothing) return null
+    const names = cardsOn(view)
+      .filter((card) => card.history === true && card.failed !== true && card.kind === undefined && !cardAvailable(card, view.standing, view.founding, view.state))
+      .map((card) => card.label)
+    return names.length === 0 || cards.some((card) => card.history === true) ? null : names
+  }, [view, cards, onlyNothing])
+  const frugalNote = useMemo(() => {
+    if (difficulty === 'hard') return false
+    const franceAlone = (ids: readonly string[]): boolean => {
+      const odds = previewOf(view, ids).odds
+      return odds.some((o) => o.polity === 'fr' && !o.government) && !odds.some((o) => o.polity === 'de' && !o.government)
+    }
+    const debt = cards.filter((card) => (card.raise?.commonDebt ?? 0) > 0)
+    return debt.some((card) => franceAlone([card.id])) || (debt.some((card) => selected.includes(card.id)) && franceAlone(selected))
+  }, [difficulty, cards, view, selected])
   const shownGroups = useMemo(
     () => groups.map((g) => ({ ...g, cards: g.cards.filter((c) => c.id !== longShot?.id) })).filter((g) => g.cards.length > 0),
     [groups, longShot],
@@ -1076,6 +1092,19 @@ function CardsScreen({
         {!onlyNothing && (
           <p data-draw-note className="eu-draw-note">
             A long shot can pass and a safe bet can fail.{projections !== null && ' The line under a card weighs your package with it against history’s choice.'}
+          </p>
+        )}
+        {historyStands !== null && (
+          // 2020 with no "What history chose" card (tester round 11): history's recovery fund was off the table because
+          // the road's 2008 common stimulus already borrowed together. Said, with what stands (QUESTIONS #76).
+          <p data-history-stands className="eu-draw-note">
+            {`History’s choice here is already in force on your road: ${listNames(historyStands.map((name) => `“${name}”`))}.`}
+          </p>
+        )}
+        {frugalNote && (
+          // France refusing Eurobonds and common investment (tester round 11): the model's reason, and history's.
+          <p data-frugal-note className="eu-draw-note">
+            In history Germany, the Netherlands and the other “frugal” members refused common debt and France pushed for it. The model’s governments follow their peoples’ support, and France’s people are the warier of giving up sovereignty.
           </p>
         )}
         {blockedBy !== null && (
