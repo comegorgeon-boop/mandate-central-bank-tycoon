@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { ObservationSet, SeriesId } from '../../simulation/index.ts'
+import { latestPublished, type ObservationSet, type SeriesId } from '../../simulation/index.ts'
 
 /**
  * The big topics, each folded to a word, each unfolding its detail (BRIEF,
@@ -49,8 +49,14 @@ function reading(observation: ObservationSet, id: SeriesId, last: ObservationSet
   // and "4.0 down from 4.6" compare meeting to meeting, and a tab comparing
   // against the last monthly print said "Prices easing" beside a core figure
   // that had risen since the last meeting (tester round 6).
-  const then = last?.indicators[id]?.value
-  return { now: indicator.value, before: then ?? indicator.previous }
+  // The figures the tiles print (QUESTIONS #77): the latest published, this
+  // meeting's and the last's. Growth is quarterly, so at a meeting with no
+  // new print the tab said "unpublished" beside a tile reading 1.3 %, and
+  // compared a fresh print with the quarter before while the tile's arrow
+  // compared it with the last meeting ("quickening" over 2.2 → 1.7).
+  const now = latestPublished(observation, id)
+  const then = last === null ? null : latestPublished(last, id)
+  return { now, before: then ?? indicator.previous }
 }
 
 /** Which way a series moved since the last print, in a word. */

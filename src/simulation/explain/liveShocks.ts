@@ -58,6 +58,12 @@ export interface LiveShock {
   readonly onInflation: number
   /** Signed effect still to arrive, in points of unemployment. */
   readonly onJobs: number
+  /**
+   * What is still to come on jobs runs against the first hit: the shock's
+   * hit to jobs is unwinding, not a shock that "adds jobs" (QUESTIONS #77:
+   * a property crash read "costs jobs" and, a meeting later, "adds jobs").
+   */
+  readonly jobsFading: boolean
   /** What to do about it, from its character. */
   readonly treatment: string
 }
@@ -138,6 +144,10 @@ export function liveShocks(state: SimulationState, limit = 3): readonly LiveShoc
       .filter((effect) => TO_INFLATION.has(effect.variable))
       .reduce((sum, effect) => sum + effect.delta, 0)
     const fading = firstImpact * onInflation < 0
+    const firstJobs = record.immediate
+      .filter((effect) => TO_JOBS.has(effect.variable))
+      .reduce((sum, effect) => sum + (effect.variable === 'unemployment' ? effect.delta : -effect.delta), 0)
+    const jobsFading = firstJobs * onJobs < 0
 
     const stepsLeft = lastStep - state.stepIndex
     const stepsTotal = Math.max(1, lastStep - record.meetingIndex * SUBSTEPS_PER_MEETING)
@@ -151,6 +161,7 @@ export function liveShocks(state: SimulationState, limit = 3): readonly LiveShoc
       fading,
       onInflation,
       onJobs,
+      jobsFading,
       treatment: TREATMENT[definition.shockCharacter],
     })
   }

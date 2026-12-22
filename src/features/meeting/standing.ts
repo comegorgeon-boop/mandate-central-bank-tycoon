@@ -166,6 +166,13 @@ export function readStanding(
     }
   }
 
+  // A warning on the record itself is a concern (QUESTIONS #77): "The
+  // mandate is on an even keel." stood beside "Reappointment · below the
+  // bar" and "dismissal: watch" (round 11).
+  for (const warning of outcome.warnings) {
+    if (warning.severity === 'watch' && warning.id === 'dismissed') concern('standing', warning.message)
+  }
+
   // The tone. Severe warnings dominate everything — a mandate four meetings
   // from revocation is not "going well" because inflation happens to be on
   // target this quarter.

@@ -1123,7 +1123,8 @@ const ENDING_SHORT: Partial<Record<string, string>> = {
   banking_crisis: 'bank crisis',
   fragmentation_crisis: 'spreads',
   currency_dysfunction: 'markets',
-  dismissed: 'dismissal',
+  // The end condition's own name (QUESTIONS #77): no government removes an ECB president.
+  dismissed: 'forced out',
   gave_in: 'real rate',
 }
 

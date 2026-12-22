@@ -556,7 +556,16 @@ export function decisiveFork(session: RunSession, move: number): DecisiveFork | 
           : 'A banking crisis can end the mandate.'
         : draft.id === 'protect'
           ? 'Governments push back: political pressure rises.'
-          : 'Left on once calm returns, it makes markets nervous.'
+          : // Each tool's own price (QUESTIONS #77): "Left on once calm returns,
+            // it makes markets nervous" sat on bond buying and on swap lines,
+            // which calm markets in the engine; only the open window into calm
+            // banks unsettles them ("nerves 24, 21 without closing the swap
+            // lines", round 11).
+            draft.id === 'buy'
+            ? 'The balance sheet grows; it must be sold later.'
+            : institution === 'fed'
+              ? 'Left open once banks calm, the window makes markets nervous.'
+              : 'More credit now, more inflation later.'
     options.push({ ...draft, price: priceOf(draft.id, armed, plain, draft.actions, move, watch), outcome: now + (level - trueNow), later, tradeOff: tradeOffWords(draft.id, later) })
   }
   if (options.length < 2) return null
