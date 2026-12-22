@@ -110,7 +110,7 @@ import {
   type CountryNow,
   type PeakRow,
 } from './europeView.ts'
-import { loadEurope, saveEurope, type EuropePhase, type EuropeState } from './europeStorage.ts'
+import { loadBandResult, loadEurope, saveEurope, type EuropePhase, type EuropeState } from './europeStorage.ts'
 import { prefersReducedMotion } from '../../settings/settings.ts'
 import './europe.css'
 
@@ -442,6 +442,21 @@ function ProjectionPlate({
   )
 }
 
+/**
+ * The band game's result, carried back to the stop that offered it (tester round 10: "the snake's result is never
+ * carried back, and the card then penalises refusing the band"). What you did, what the adviser did, and why the
+ * cards may still read otherwise: the game is one currency against the mark, the cards weigh the whole union.
+ */
+function BandCarried({ chapter }: { readonly chapter: 'snake' | 'ems' }) {
+  const [result] = useState(() => loadBandResult(chapter))
+  if (result === null) return null
+  return (
+    <p data-band-carried={chapter} className="eu-note text-center">
+      {`Your band game: ${result.ending} ${result.adviserText} One currency against the mark; the cards weigh every member.`}
+    </p>
+  )
+}
+
 // ---------------------------------------------------------------- 1. the moment
 
 /** The band mini-game, optional, at the stops where the bands are chosen (CAMPAGNE part 8). */
@@ -511,6 +526,7 @@ function MomentScreen({
           </Link>
         </p>
       )}
+      {PROLOGUE[stop.id] !== undefined && <BandCarried chapter={PROLOGUE[stop.id]!.chapter} />}
       {/* Folded: shown before the cards, history's answer is the one a
           newcomer copies (test round 3), and the goal is "not necessarily
           history's". The cards still mark what history chose. */}
@@ -1094,6 +1110,7 @@ function CardsScreen({
               </Link>
             </p>
           )}
+          {PROLOGUE[stop.id] !== undefined && <BandCarried chapter={PROLOGUE[stop.id]!.chapter} />}
         </div>
       </section>
     </section>

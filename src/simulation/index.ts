@@ -405,6 +405,7 @@ export {
 export { readSeries } from './counterfactual/counterfactual.ts'
 export {
   BAND_CHAPTERS,
+  adviserStory,
   FORCED_PENALTY,
   SUSTAINABLE_UNEMPLOYMENT,
   bandAdvice,

@@ -123,3 +123,36 @@ export function europeInProgress(): EuropeInProgress | null {
     lastStop: at !== undefined ? `now at ${at.year}, ${at.title}` : last === undefined ? null : `last stop ${last.year}, ${last.title}`,
   }
 }
+
+/** The band game's last result, carried back to the stop that offered it (tester round 10, QUESTIONS #74). */
+export interface BandResult {
+  readonly chapter: 'snake' | 'ems'
+  /** What happened to your currency, in words ("You left the band, and took your rate back."). */
+  readonly ending: string
+  readonly cost: number
+  readonly adviser: number
+  /** What the adviser did, in one sentence. */
+  readonly adviserText: string
+}
+
+const BAND_KEY = 'mandate.campaign.band.v1'
+
+export function saveBandResult(result: BandResult): void {
+  try {
+    globalThis.localStorage?.setItem(BAND_KEY, JSON.stringify(result))
+  } catch {
+    // Not remembered.
+  }
+}
+
+export function loadBandResult(chapter: 'snake' | 'ems'): BandResult | null {
+  try {
+    const raw = globalThis.localStorage?.getItem(BAND_KEY)
+    if (raw === null || raw === undefined) return null
+    const parsed = JSON.parse(raw) as Partial<BandResult>
+    if (parsed.chapter !== chapter || typeof parsed.ending !== 'string' || typeof parsed.cost !== 'number' || typeof parsed.adviser !== 'number' || typeof parsed.adviserText !== 'string') return null
+    return parsed as BandResult
+  } catch {
+    return null
+  }
+}
