@@ -34,7 +34,7 @@ export function chairMoveOf(pkg: PolicyPackage): number {
  * is the opposite of the mechanic's point.
  *
  * It is *not* a judgement about whether the chair is right. A member who wanted
- * +50 dissents from a hold whether or not holding turns out to have been
+ * +75 dissents from a hold whether or not holding turns out to have been
  * correct, and the scoreboard that judges doctrines after the fact is a
  * separate thing — see `features/game/doctrineScoreboard.ts`.
  *
@@ -79,9 +79,11 @@ export interface CommitteeVote {
 /**
  * How far from their own position a member will follow the chair.
  *
- * Two detents. Wider than a rounding difference, narrower than a change of
- * direction — so a member who wanted +50 follows a +25 without comment and
- * dissents from a hold.
+ * Two detents, and a member dissents only *beyond* them: one who wanted +50
+ * follows a +25 and a hold without comment, and dissents from a cut. The
+ * comment here once said "dissents from a hold" while the test was strict;
+ * making the test `>=` was measured and refused (QUESTIONS #78): a competent
+ * ECB chair on hard would lose the Council on 47 % of mandates instead of 0 %.
  */
 const TOLERANCE = 50
 
