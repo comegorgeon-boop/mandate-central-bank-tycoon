@@ -493,11 +493,14 @@ const LATER_STOPS: readonly EuropeStop[] = [
     when: (f) => f.money !== 'single',
     skippedOn: (f) => (f.money === 'single' ? 'No band to attack: the members have shared one money since the 1970s.' : null),
     // Floating since 1979: no system to break, only a plan to doubt.
-    titleOn: (f) => (f.money === 'float' ? 'Speculators test the plan' : f.capitalFree === false ? 'The band under controls' : 'The EMS crisis'),
+    titleOn: (f) => (f.money === 'float' ? (f.euro ? 'Speculators test the plan' : 'Floating currencies') : f.capitalFree === false ? 'The band under controls' : 'The EMS crisis'),
     // "Speculators test the franc" after the player refused free capital (tester round 10, QUESTIONS #74).
     momentOn: (f) =>
       f.money === 'float'
-        ? 'The currencies float, and speculators bet against the single-currency plan.'
+        ? f.euro
+          ? 'The currencies float, and speculators bet against the single-currency plan.'
+          : // "Speculators bet against the single-currency plan" after it was refused (round-11 strategist).
+            'The currencies float, and the single currency was refused: each country keeps its own money and its own rate.'
         : f.capitalFree === false
           ? 'Your capital controls still stand: in the model, a band under controls realigns instead of being attacked. In history, free capital let speculators force the pound and the lira out in 1992.'
           : isIn(f, 'uk')
@@ -648,7 +651,12 @@ const LATER_STOPS: readonly EuropeStop[] = [
     title: 'The debt crisis',
     moment: 'A deficit is revised. Markets ask who is next.',
     momentOn: (f) =>
-      f.political ? 'A deficit is revised. The federal budget and its central bank already stand behind every member.' : 'A deficit is revised. Markets ask who is next.',
+      // Without one money there is no common central bank (tester round 11: "and its central bank" on a road of national currencies).
+      f.political && (f.euro || f.money === 'single')
+        ? 'A deficit is revised. The federal budget and its central bank already stand behind every member.'
+        : f.political
+          ? 'A deficit is revised. The federal budget stands behind every member, but each still borrows in its own currency: markets ask who is next.'
+          : 'A deficit is revised. Markets ask who is next.',
     record: 'History lent under conditions: the EFSF, then the ESM.',
     era: 'euro',
     crisis: true,
@@ -668,8 +676,10 @@ const LATER_STOPS: readonly EuropeStop[] = [
     titleOn: (f) => (f.euro || f.money === 'single' ? 'Whatever it takes?' : 'Can every state still borrow?'),
     moment: 'Spreads at records. The currency itself is in question.',
     momentOn: (f) =>
-      f.political
+      f.political && (f.euro || f.money === 'single')
         ? 'The slump drags on. The federal government carries its states’ debts.'
+        : f.political
+          ? 'The slump drags on. The federal budget pays out, but each state’s old debts are its own, in its own currency.'
         : f.euro && f.spreadsHigh === false
           ? 'The slump drags on, but no member has lost its market: what is left to build is chosen in calm.'
           : f.euro

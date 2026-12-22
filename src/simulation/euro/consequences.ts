@@ -542,9 +542,12 @@ function gapText(gap: Gap, kind: LedgerEntry['kind'] | { readonly other: string 
     case 'break': {
       // A road without the euro cannot "hold" it (tester round 7: "The euro holds; with it, it breaks apart in 2013"
       // on a road that refused it): it is the other road's euro that breaks, or holds.
-      if (gap.good && !money(yours)) return `There is no euro to break; ${other}, it breaks apart in ${firstYear(arm, gap)}.`
+      // "With history's choice, it breaks apart in 2022" (round-11 strategist): the euro held in history; a breakup on
+      // history's road is this run's votes and the model's, and said so (QUESTIONS #76).
+      const real = /history/.test(other) ? ' in the model (in history it held)' : ''
+      if (gap.good && !money(yours)) return `There is no euro to break; ${other}, it breaks apart in ${firstYear(arm, gap)}${real}.`
       if (!gap.good && !money(arm)) return `${capital(thing)} breaks apart in ${firstYear(yours, gap)}; ${other}, there is none to break.`
-      return gap.good ? `${thing} holds; ${other}, it breaks apart in ${firstYear(arm, gap)}.` : `${thing} breaks apart in ${firstYear(yours, gap)}; ${other}, it holds.`
+      return gap.good ? `${thing} holds; ${other}, it breaks apart in ${firstYear(arm, gap)}${real}.` : `${thing} breaks apart in ${firstYear(yours, gap)}; ${other}, it holds.`
     }
   }
 }
@@ -680,7 +683,9 @@ const PART_WORDS: Readonly<Record<keyof ScoreParts, readonly [string, string]>> 
   jobs: ['fewer out of work', 'more out of work'],
   prices: ['steadier prices', 'dearer prices'],
   trade: ['more gained from the market', 'less gained from the market'],
-  other: ['sovereignty kept', 'sovereignty given up'],
+  // "Long run, much worse: sovereignty given up" read as a tautology (round-11 strategist): the score's price on it,
+  // and that nothing in jobs, prices or trade made up for it (QUESTIONS #76). The part also holds exits and a breakup.
+  other: ['less sovereignty given up or fewer exits, which the score prices', 'the score’s price on sovereignty given up or exits, with no gain in jobs, prices or trade to match'],
   future: ['the shocks after 2024 cushioned', 'the shocks after 2024 harder'],
 }
 

@@ -789,11 +789,8 @@ export function oddsFor(
     const p = polity(id)
     const early = p.referendumFrom !== undefined && state.year < p.referendumFrom
     const asks = early ? 'never' : p.referendum
-    // Ireland asks its people on every European treaty (Crotty, 1987: the Single Act, Maastricht, Amsterdam, Nice, Lisbon,
-    // the Fiscal Compact all went to referendums). Tester round 11: "Referendum" in 1986, 1992 and 2020, "Parliament"
-    // in 2008 (QUESTIONS #76). Reverse: `constitutional &&` back in front of `asks === 'always'`.
     const method: Method =
-      asks === 'always' || (constitutional && asks === 'by choice' && !parliamentary) ? 'referendum' : 'parliament'
+      constitutional && (asks === 'always' || (asks === 'by choice' && !parliamentary)) ? 'referendum' : 'parliament'
     // A parliament with no stable majority votes the people's mood, not the government's whip: the
     // Fourth Republic's Assembly, where the EDC died for good in 1954 (`swayedParliament`).
     const swayed = method === 'parliament' && constitutional && early && p.swayedParliament === true

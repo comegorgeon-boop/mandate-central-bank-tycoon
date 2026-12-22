@@ -491,6 +491,14 @@ function MomentScreen({
     return shockRows(yours, historyOn(seed).outcome, stop.year, to).map((row) => ({ id: row.member, yours: row.yours, other: row.record }))
   }, [stop, view.road, seed, to])
   const worst = rows[0]
+  // "Spain would reach 9 %" a screen after "Spain 15 %" (tester round 11): a worst ahead below last year's reading
+  // is the screens' amplifier (#54) against a record that climbs in those years, not a clamp. Said (QUESTIONS #76).
+  const below = useMemo(() => {
+    if (worst === undefined) return null
+    const last = view.road.outcome.years.find((y) => y.year === stop.year - 1)?.members.find((m) => m.id === worst.id)
+    if (last === undefined || !last.inArea || Math.round(last.unemployment) <= Math.round(worst.yours)) return null
+    return `Below its ${pct(last.unemployment)} of ${stop.year - 1}: the screens show your road at twice its distance from history’s, and history’s jobless rates climb in these years, so that distance shrinks.`
+  }, [worst, view.road.outcome, stop.year])
   // At a crisis from 1999: what an earlier choice of yours does in the years ahead (QUESTIONS #61).
   const tie = useMemo(() => historyMomentTieBack(run, view), [run, view])
   return (
@@ -502,7 +510,7 @@ function MomentScreen({
           <h2 className="eu-plate-title">If you add nothing: worst jobless rate to {to}</h2>
           <PeakChart
             rows={rows}
-            line={`${capital(memberName(worst.id))} would reach ${pct(worst.yours)}. History’s choices, in the model: ${pct(worst.other)}.`}
+            line={`${capital(memberName(worst.id))} would reach ${pct(worst.yours)}. History’s choices, in the model: ${pct(worst.other)}.${below === null ? '' : ` ${below}`}`}
             bar="your Europe"
             tick="history"
             chip={false}
@@ -710,9 +718,11 @@ function unionWord(card: ReformCard, share: number): string | null {
 function bundleBlocker(view: StopView, ids: readonly string[], id: string): string {
   const together = previewOf(view, ids).odds
   const alone = previewOf(view, [id]).odds
+  // A government's no comes first (round-11 strategist: "likeliest no: Finland" while France, Denmark and Austria
+  // refused the package): a people's draw is named only where no government refuses (QUESTIONS #76).
   const worst = together
     .map((o) => ({ o, drop: (alone.find((a) => a.polity === o.polity)?.odds ?? 1) - o.odds }))
-    .sort((a, b) => b.drop - a.drop)[0]
+    .sort((a, b) => Number(a.o.government) - Number(b.o.government) || b.drop - a.drop)[0]
   if (worst === undefined) return 'the package costs more together'
   const name = PolityName(worst.o.polity)
   if (!worst.o.government) {
@@ -1444,6 +1454,12 @@ function britishVerdict(run: EuropeRun, nextYear: number, from: number): string 
   const road = playEurope(run, to)
   const voted = road.final.exitVoted.uk
   const supportIn = (year: number): number => Math.round(road.support.find((s) => s.year === year)?.support.uk ?? road.final.support.uk ?? 0)
+  // "2019: Britain votes to stay" on the 2016 screen (tester round 11): a result told before its year. A vote held in
+  // the stop's own year is told; one in the years ahead is announced, and the years' screen tells it in its year
+  // (QUESTIONS #76).
+  if (voted !== undefined && voted - 1 > from && voted - 1 <= to) {
+    return `The British vote comes in the years ahead: in the model a people votes on leaving once its support has stayed under ${SUPPORT.exitTrigger} for ${EXIT_LOW_YEARS} years (${supportIn(from)} in ${from}). The years show it.`
+  }
   if (voted !== undefined && voted - 1 >= from && voted - 1 <= to) {
     const year = voted - 1
     return road.final.left.includes('uk')
