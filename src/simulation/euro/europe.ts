@@ -700,7 +700,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     id: 'brexit',
     year: 2016,
     title: 'The British question',
-    moment: 'British support for the union has collapsed. London calls a referendum.',
+    moment: 'British support for the union is low. London promises a referendum.',
     record: 'History: Britain voted to leave, by 52 to 48.',
     era: 'euro',
     crisis: false,
@@ -800,9 +800,19 @@ export function titleOf(view: StopView): string {
  * exit is an event the player sees, not a name that drops from the lists.
  */
 export function momentOf(view: StopView): string {
-  const moment = view.stop.momentOn?.(view.facts) ?? view.stop.moment
+  const moment = view.stop.id === 'brexit' ? brexitMoment(view) : (view.stop.momentOn?.(view.facts) ?? view.stop.moment)
   const news = exitNews(view.facts)
   return news === null ? moment : `${news} ${moment}`
+}
+
+/**
+ * The 2016 stop on the road built: "British support has collapsed" read after "+4 … most in Britain" (tester round
+ * 10). It says the figure, and the model's rule for a vote on leaving, so the result can be looked for (QUESTIONS #74).
+ */
+export function brexitMoment(view: StopView): string {
+  const uk = Math.round(view.state.support.uk ?? 0)
+  const low = uk < SUPPORT.exitTrigger
+  return `British support for the union stands at ${uk}${low ? ', under' : ', close to'} the line of ${SUPPORT.exitTrigger}. London promises a referendum. In the model a people votes on leaving once its support has stayed under ${SUPPORT.exitTrigger} for two years; the years ahead show the vote in its year.`
 }
 
 /** "In 1987, Britain voted to leave the union." for exits since the last stop, or null. */

@@ -1321,6 +1321,21 @@ function TiedRow({
 }
 
 
+/** What the British voted, between the 2016 stop and the next, with the model's reason (QUESTIONS #74). */
+function britishVerdict(run: EuropeRun, nextYear: number, from: number): string {
+  const to = Math.min(nextYear - 1, LAST_YEAR)
+  const road = playEurope(run, to)
+  const voted = road.final.exitVoted.uk
+  const supportIn = (year: number): number => Math.round(road.support.find((s) => s.year === year)?.support.uk ?? road.final.support.uk ?? 0)
+  if (voted !== undefined && voted - 1 >= from && voted - 1 <= to) {
+    const year = voted - 1
+    return road.final.left.includes('uk')
+      ? `${year}: Britain votes to leave. Its support had stayed under ${SUPPORT.exitTrigger} for two years (${supportIn(year)} that year).`
+      : `${year}: Britain votes to stay. Its support had fallen under ${SUPPORT.exitTrigger}, but not far enough for leave to win (${supportIn(year)} that year).`
+  }
+  return `No British vote before ${to + 1}: support never stays under the model’s line of ${SUPPORT.exitTrigger} for two years running (${supportIn(to)} in ${to}).`
+}
+
 // ---------------------------------------------------------------- 4. the immediate effect
 
 /** The support the effect screen of a stop reads: before the vote and after it (or the year's, without one). */
@@ -1400,6 +1415,10 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
     if (card.optOuts !== undefined && step !== undefined && !step.passed) lines.push(`${card.label}: they fall with the treaty.`)
     else gains.push({ id: card.id, when: `${card.label}: decided`, brings: card.brings })
   }
+  // The British question answered on the screen after it (tester round 10: "Let the British decide", then no screen
+  // told the result). The years to the next stop depend on nothing decided later, so the vote is known now.
+  const british = useMemo(() => (stop.id === 'brexit' ? britishVerdict(run, nextStop(run)?.stop.year ?? LAST_YEAR + 1, stop.year) : null), [run, stop])
+  if (british !== null) lines.push(british)
   if (lines.length === 0 && gains.length === 0) lines.push('You proposed nothing: Europe meets what comes with what it has.')
   // What the decision made here is worth against history's choice, history after: the figure the final screen will
   // count for this stop, the same arithmetic as the key before the vote (QUESTIONS #67).
