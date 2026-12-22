@@ -1,6 +1,7 @@
 import {
   committeeViews,
   committeeVote,
+  drawnDrift,
   forecastDrift,
   forecastMiss,
   holdForecastShift,
@@ -103,12 +104,16 @@ export function projectionOf(session: RunSession, pkg: PolicyPackage, now: { rea
   // The events' mean drift rides on both paths (QUESTIONS #70): the forecast
   // is the expected road, events included on average, so holding is not read
   // as a promise that no shock will come. A move's gap to holding is unchanged.
-  const historical = session.state.config.scenario !== null
-  const drift = (series: 'core' | 'jobs', h: number) => forecastDrift(difficulty, series, h, historical)
+  // Since QUESTIONS #77 the drift and the band are drawn from this economy's
+  // own futures (`drawnDrift`): a stressed economy draws more and costlier
+  // shocks than the pooled mean, and its miss is wider. The pooled tables
+  // stay as the fallback (a historical mandate: zero drift, measured band).
+  const own = drawnDrift(session.state, HORIZON)
+  const drift = (series: 'core' | 'jobs', h: number) => (own === null ? forecastDrift(difficulty, series, h, true) : own[series][h] ?? 0)
   const at = (xs: readonly number[], shift: number, series: 'core' | 'jobs') => [xs[0]! + shift, ...Array.from({ length: HORIZON / STEP }, (_, i) => xs[(i + 1) * STEP]! + shift + drift(series, (i + 1) * STEP))]
   const ci = now.inflation - core.withPackage[0]!
   const cj = now.jobs - jobs.withPackage[0]!
-  const band = (series: 'core' | 'jobs') => [0, ...Array.from({ length: HORIZON / STEP }, (_, i) => forecastMiss(difficulty, series, (i + 1) * STEP))]
+  const band = (series: 'core' | 'jobs') => [0, ...Array.from({ length: HORIZON / STEP }, (_, i) => (own === null ? forecastMiss(difficulty, series, (i + 1) * STEP) : (series === 'core' ? own.coreBand : own.jobsBand)[(i + 1) * STEP] ?? 0))]
   return {
     inflation: { withYou: at(core.withPackage, ci, 'core'), without: at(core.holding, ci, 'core'), band: band('core') },
     jobs: { withYou: at(jobs.withPackage, cj, 'jobs'), without: at(jobs.holding, cj, 'jobs'), band: band('jobs') },

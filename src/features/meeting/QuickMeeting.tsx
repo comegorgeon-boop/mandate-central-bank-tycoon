@@ -377,9 +377,17 @@ export function QuickMeeting({
   /* ── The projection: two years, with you and if you hold (#65). ── */
   const figures = projectsInFigures(session) && has('tradeoff')
   const now = useMemo(() => ({ inflation: seen.inflationCore, jobs: seen.unemployment }), [seen.inflationCore, seen.unemployment])
+  // The whole package, tools and promise included (QUESTIONS #77): "Lend
+  // freely · chosen" and "Buy bonds · chosen" left the two-year figures
+  // exactly where they were, though the card said "inflation higher in two
+  // years", because the forecast read the rate alone.
+  const chosenPackage = useMemo(
+    () => withExtras(ratePackage(move, armed.filter((action) => action.instrument !== 'policy_rate')), JSON.parse(extrasKey) as CockpitExtras),
+    [move, armed, extrasKey],
+  )
   const projection = useMemo(
-    () => (figures ? projectionOf(session, ratePackage(move), now) : null),
-    [figures, session, move, now],
+    () => (figures ? projectionOf(session, chosenPackage, now) : null),
+    [figures, session, chosenPackage, now],
   )
   // Where figures are withheld (hard, and every historical chair), the move's
   // own effect against holding still is not (QUESTIONS #68): the path's levels
@@ -387,9 +395,9 @@ export function QuickMeeting({
   // does — the confirmation screen already prints it at every difficulty. The
   // phone showed "A gesture, not a policy" at −25 and at −50 alike.
   const effect = useMemo(
-    () => (!figures && has('tradeoff') ? projectionOf(session, ratePackage(move), now) : null),
+    () => (!figures && has('tradeoff') ? projectionOf(session, chosenPackage, now) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [figures, session, move, now],
+    [figures, session, chosenPackage, now],
   )
   // What moved the hold figure since the last meeting (QUESTIONS #66).
   const shiftLine = useMemo(() => (figures ? holdShiftLine(session) : null), [figures, session])
