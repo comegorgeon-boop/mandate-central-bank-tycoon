@@ -903,6 +903,17 @@ function CardsScreen({
     [cards, view, run.seed, selected, difficulty],
   )
   const preview = useMemo(() => previewOf(view, selected), [view, selected])
+  // Political union under 5 %, not ticked: one line under the keys instead of a card on every table (tester round
+  // 10: "Propose political union" at "<5 %" on every card 1957–2024; QUESTIONS #74). Reverse: `longShot = null`.
+  const longShot = useMemo(() => {
+    const union = cards.find((card) => card.kind === 'union' && !selected.includes(card.id))
+    const share = union === undefined ? null : (odds[union.id]?.share ?? null)
+    return union !== undefined && share !== null && share < 0.05 ? union : null
+  }, [cards, selected, odds])
+  const shownGroups = useMemo(
+    () => groups.map((g) => ({ ...g, cards: g.cards.filter((c) => c.id !== longShot?.id) })).filter((g) => g.cards.length > 0),
+    [groups, longShot],
+  )
   // Each key's price in support, in words, from the same preview as its odds (QUESTIONS #61).
   const optOutsTicked = useMemo(() => cards.filter((c) => c.optOuts !== undefined && selected.includes(c.id)).map((c) => c.id), [cards, selected])
   const prices = useMemo(
@@ -1043,9 +1054,9 @@ function CardsScreen({
             A long shot can pass and a safe bet can fail.{projections !== null && ' The line under a card weighs your package with it against history’s choice.'}
           </p>
         )}
-        {groups.map((group) => (
+        {shownGroups.map((group) => (
           <div key={group.id} className="eu-keygroup" data-pick={group.id === 'nothing' ? 'nothing' : exclusive.size === 0 ? undefined : group.pickOne ? 'one' : 'any'}>
-            {group.id === 'nothing' && groups.length > 1 && <p className="eu-keygroup-head">Or</p>}
+            {group.id === 'nothing' && shownGroups.length > 1 && <p className="eu-keygroup-head">Or</p>}
             {exclusive.size > 0 && group.id !== 'nothing' && (
               <p className="eu-keygroup-head">
                 {group.pickOne ? (
@@ -1081,6 +1092,15 @@ function CardsScreen({
             </div>
           </div>
         ))}
+        {longShot !== null && (
+          // The federal road stays open in one line, not a full card at "<5 %" on every table (tester round 10).
+          <p className="eu-draw-note" data-union-long-shot>
+            <button type="button" className="eu-link" onClick={() => onSelect(toggleCard(stop, selected, longShot.id))}>
+              {`Put “${longShot.label}” on the table anyway`}
+            </button>{' '}
+            (passes: {oddsFigure(odds[longShot.id]?.share ?? 0)}; every people must say yes)
+          </p>
+        )}
         {debate.length > 0 && (
           <ul className="eu-debate">
             {debate.map((line) => (
