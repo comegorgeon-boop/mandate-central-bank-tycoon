@@ -51,9 +51,9 @@ describe('the ledger counts what stood (tester round 8)', () => {
   })
 
   it('a refusal costs what the package would have done, and history losing the same reform is said', () => {
-    // From 1950 on p0, Maastricht falls to France's no on history's own road: the euro counts 0 against
-    // history, and the refusal line carries what it took.
-    const seed = 'p0'
+    // From 1950 on p12, Maastricht falls on history's own road (p0 until QUESTIONS #76 let France's no go through
+    // the parliaments the year after): the euro counts 0 against history, and the refusal line carries what it took.
+    const seed = 'p12'
     const run = historyRun(seed, 1950)
     const index = run.decisions.findIndex((d) => d.stop === 'maastricht')
     const refused = refusedCards(run, index).map((c) => c.id)
@@ -63,7 +63,8 @@ describe('the ledger counts what stood (tester round 8)', () => {
     expect(Math.abs(line.points)).toBeGreaterThan(1)
     expect(historyLosses(seed, 1950).some((l) => l.cards.some((c) => c.id === 'euro'))).toBe(true)
     // History's own choice met the same no: "As history chose" says so, not "stays on its road".
-    expect(choiceLine(run, index)!.text).toMatch(/same no/)
+    // QUESTIONS #76: and that in history it passed.
+    expect(choiceLine(run, index)!.text).toMatch(/same no|fails, though in history it passed/)
   }, 120_000)
 
   it('the laws of a fallen treaty stand in the Council, and count as standing', () => {

@@ -989,6 +989,18 @@ export function canOptOut(state: PolityState, id: PolityId): boolean {
   return polity(id).population <= SUPPORT.optOutCeiling * weightOf(state.members) + 1e-9
 }
 
+/**
+ * From Maastricht on, whether a country can stay out of a reform instead of sinking it: a small one (`canOptOut`),
+ * or one whose economy the currency model does not carry — Britain and Denmark, the two that history let stay out
+ * of the euro (1992), and Britain of the social chapter (1992–97) and the Fiscal Compact (2012). Tester round 11: a
+ * Britain that stayed in refused every pooled card to 2024, and "Let the British decide" or "Propose nothing" was
+ * all that was left. Their staying out changes no economy the model runs; their peoples feel nothing of the reform
+ * (QUESTIONS #76). Reverse: use `canOptOut` again in `playRoad`, `remedies` and `reopeningOf`.
+ */
+export function canStayOut(state: PolityState, id: PolityId): boolean {
+  return canOptOut(state, id) || polity(id).economy === null
+}
+
 /** The levers a country stays out of when it is granted an opt-out from this move. */
 export function optOutLevers(from: Architecture, to: Architecture): Lever[] {
   return LEVERS.filter((lever) => (lever === 'nationalCurrency' ? to[lever] < from[lever] : to[lever] > from[lever]))
@@ -1031,6 +1043,18 @@ export function signMove(
 }
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value))
+
+/**
+ * A central bank's decision (`ProposalPart.decree`): no one votes, every people that takes part feels what it costs,
+ * as it would a law it signed (no "outvoted" price: no government was asked).
+ */
+export function decide(state: PolityState, from: Architecture, to: Architecture, window: CrisisWindow): PolityState {
+  const support = { ...state.support }
+  for (const id of participants(state, from, to)) {
+    support[id] = clamp((support[id] ?? 0) - reformCost(state, id, from, to, { window, size: state.members.length }))
+  }
+  return { ...state, support }
+}
 
 /**
  * Sovereignty standing over a country, in support points: what it has given
@@ -1247,6 +1271,12 @@ export interface ProposalPart {
   readonly move: (standing: Architecture) => Architecture
   readonly adoptsMajority?: boolean
   readonly social?: SocialMove
+  /**
+   * A central bank's own decision ("whatever it takes", the spread shield): where the single currency stands, the
+   * ECB decides it, and no government or people votes on it (tester round 11, QUESTIONS #76). Each people still
+   * feels what it costs. Without one money there is no common central bank, and it goes to the vote as before.
+   */
+  readonly decree?: boolean
 }
 
 export interface Proposal {
@@ -1362,6 +1392,8 @@ export interface RoadStep {
    * signed, so the Council had them; only the parts that need a treaty waited for the countries.
    */
   readonly laws?: readonly string[]
+  /** The parts the central bank decided, with no vote (`ProposalPart.decree`): they stand whatever the vote did. */
+  readonly decreed?: readonly string[]
 }
 
 /**
@@ -1528,17 +1560,34 @@ export function playRoad(
       // What this year's crisis does to your Europe, before the answer.
       const window = crisisWindow(economyThrough(year), year)
       for (const { proposal, index, attempt } of due) {
-        const from = standing
         const opened = state
+        // The central bank's own decisions first, with no vote, where one money stands (QUESTIONS #76).
+        const all = partsOf(proposal, standing)
+        const decreeParts = standing.nationalCurrency === 0 ? all.filter((p) => p.decree === true) : []
+        const decreed = decreeParts.length === 0 ? {} : { decreed: decreeParts.map((p) => p.id ?? 'whole') }
+        if (decreeParts.length > 0) {
+          const decreeTo = composed(decreeParts, standing)
+          state = decide(state, standing, decreeTo, window)
+          const latest = Math.max(...timeline.map((entry) => entry.from))
+          timeline = [...timeline, { from: Math.max(proposal.effective ?? year, year, latest), architecture: decreeTo }]
+          standing = decreeTo
+        }
+        const from = standing
         const advance = proposal.optOuts ?? []
         const parliamentary = proposal.parliamentary ?? false
+        const voted = all.filter((p) => !decreeParts.includes(p))
+        if (voted.length === 0) {
+          const result: Ratification = { year, treaty: false, votes: [], blockers: [], passed: true }
+          steps.push({ index, year, attempt, before: opened, from, to: from, window, result, granted: [], passed: true, after: state, parts: decreeParts.map((p) => p.id ?? 'whole'), ...decreed })
+          continue
+        }
         // A refused measure comes back only if something changed (QUESTIONS #59).
-        const allowed = openParts(state, partsOf(proposal, from), from, { parliamentary, window, advance })
+        const allowed = openParts(state, voted, from, { parliamentary, window, advance })
         const parts = allowed.parts
         const barred = allowed.gate === null ? {} : { barred: allowed.gate, barredParts: allowed.held.map((p) => p.id ?? 'whole') }
         if (parts.length === 0) {
           const result: Ratification = { year, treaty: false, votes: [], blockers: [], passed: false }
-          steps.push({ index, year, attempt, before: opened, from, to: from, window, result, granted: [], passed: false, after: state, parts: [], ...barred })
+          steps.push({ index, year, attempt, before: opened, from, to: from, window, result, granted: [], passed: false, after: state, parts: [], ...barred, ...decreed })
           continue
         }
         const to = composed(parts, from)
@@ -1558,7 +1607,7 @@ export function playRoad(
         let passes = result.passed
         // An opt-out asked for, or the guarantees of a second vote (Edinburgh,
         // 1992: Denmark's were opt-outs) for countries small enough to stay out.
-        const smallBlockers = result.blockers.length > 0 && result.blockers.every((id) => canOptOut(withAdvance, id))
+        const smallBlockers = result.blockers.length > 0 && result.blockers.every((id) => canStayOut(withAdvance, id))
         let revote: RoadStep['revote']
         let laws: ProposalPart[] = []
         if (!passes && smallBlockers && (proposal.onRefusal === 'optOut' || attempt === 1)) {
@@ -1624,6 +1673,7 @@ export function playRoad(
           ...barred,
           ...(revote === undefined ? {} : { revote }),
           ...(laws.length === 0 ? {} : { laws: laws.map((p) => p.id ?? 'whole') }),
+          ...decreed,
         })
       }
     }

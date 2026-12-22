@@ -89,8 +89,11 @@ function sovereigntyWord(share: number): string {
   if (share < 0.08) return 'Little'
   // "Most" over a bar at seven twelfths read wrong (tester round 6): the word follows the bar.
   // The word follows the twelve segments, in thirds (tester round 7: "A lot" over three or four segments of twelve).
-  if (share < 1 / 3) return 'Some'
-  if (share < 2 / 3) return 'A lot'
+  // Read from the segments lit, as the support's word is (tester round 11: the same four segments read "Some", then
+  // "A lot" after the euro fell, at 32 % and 34 %; QUESTIONS #76).
+  const lit = Math.round(Math.max(share, 1 / 12) * 12)
+  if (lit <= 4) return 'Some'
+  if (lit <= 8) return 'A lot'
   return 'Most'
 }
 

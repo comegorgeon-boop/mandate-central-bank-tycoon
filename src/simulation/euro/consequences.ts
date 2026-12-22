@@ -224,8 +224,8 @@ function stands(run: EuropeRun, result: EuropeResult, index: number, card: Refor
   const stop = stopById(run.decisions[index]!.stop)!
   const own = stop.year < 1991 ? (foundingOf[index] ?? -1) : (proposalOf[index] ?? -1)
   if (own === -1) return false
-  const steps: ReadonlyArray<{ index: number; passed: boolean; parts?: readonly string[]; laws?: readonly string[] }> = stop.year < 1991 ? (result.founding?.steps ?? []) : result.steps
-  return steps.some((s) => s.index === own && ((s.passed && (s.parts === undefined || s.parts.includes(card.id))) || (s.laws?.includes(card.id) ?? false)))
+  const steps: ReadonlyArray<{ index: number; passed: boolean; parts?: readonly string[]; laws?: readonly string[]; decreed?: readonly string[] }> = stop.year < 1991 ? (result.founding?.steps ?? []) : result.steps
+  return steps.some((s) => s.index === own && ((s.passed && (s.parts === undefined || s.parts.includes(card.id))) || (s.laws?.includes(card.id) ?? false) || (s.decreed?.includes(card.id) ?? false)))
 }
 
 /**
@@ -542,9 +542,12 @@ function gapText(gap: Gap, kind: LedgerEntry['kind'] | { readonly other: string 
     case 'break': {
       // A road without the euro cannot "hold" it (tester round 7: "The euro holds; with it, it breaks apart in 2013"
       // on a road that refused it): it is the other road's euro that breaks, or holds.
-      if (gap.good && !money(yours)) return `There is no euro to break; ${other}, it breaks apart in ${firstYear(arm, gap)}.`
+      // "With history's choice, it breaks apart in 2022" (round-11 strategist): the euro held in history; a breakup on
+      // history's road is this run's votes and the model's, and said so (QUESTIONS #76).
+      const real = /history/.test(other) ? ' in the model (in history it held)' : ''
+      if (gap.good && !money(yours)) return `There is no euro to break; ${other}, it breaks apart in ${firstYear(arm, gap)}${real}.`
       if (!gap.good && !money(arm)) return `${capital(thing)} breaks apart in ${firstYear(yours, gap)}; ${other}, there is none to break.`
-      return gap.good ? `${thing} holds; ${other}, it breaks apart in ${firstYear(arm, gap)}.` : `${thing} breaks apart in ${firstYear(yours, gap)}; ${other}, it holds.`
+      return gap.good ? `${thing} holds; ${other}, it breaks apart in ${firstYear(arm, gap)}${real}.` : `${thing} breaks apart in ${firstYear(yours, gap)}; ${other}, it holds.`
     }
   }
 }
@@ -680,7 +683,9 @@ const PART_WORDS: Readonly<Record<keyof ScoreParts, readonly [string, string]>> 
   jobs: ['fewer out of work', 'more out of work'],
   prices: ['steadier prices', 'dearer prices'],
   trade: ['more gained from the market', 'less gained from the market'],
-  other: ['sovereignty kept', 'sovereignty given up'],
+  // "Long run, much worse: sovereignty given up" read as a tautology (round-11 strategist): the score's price on it,
+  // and that nothing in jobs, prices or trade made up for it (QUESTIONS #76). The part also holds exits and a breakup.
+  other: ['less sovereignty given up or fewer exits, which the score prices', 'the score’s price on sovereignty given up or exits, with no gain in jobs, prices or trade to match'],
   future: ['the shocks after 2024 cushioned', 'the shocks after 2024 harder'],
 }
 
@@ -1342,6 +1347,12 @@ export interface AgainstHistory {
   readonly refused: readonly ReformCard[]
   /** History's own card here failed (the army of 1954): "as history ended", not "as history chose". */
   readonly historyFailed: boolean
+  /**
+   * History's cards whose fate on this run's votes is not the record's (tester round 11: a ratified army "as
+   * history ended", "refused, as history's was" for a euro history passed): the score's yardstick is history's
+   * choices through this run's votes, and where those votes differ from 1954's or 1992's, the screen says so.
+   */
+  readonly fates: { readonly passHere: readonly ReformCard[]; readonly failHere: readonly ReformCard[] }
 }
 
 const AGAINST = new Map<string, AgainstHistory | null>()
@@ -1374,10 +1385,29 @@ export function againstHistoryAt(run: EuropeRun, index: number): AgainstHistory 
     theirs,
     refused,
     historyFailed: record.cards.some((id) => cardsOf(stop).find((c) => c.id === id)?.failed === true),
+    fates: fatesOn(theirs, index, stop, record),
   }
   if (AGAINST.size > 400) AGAINST.delete(AGAINST.keys().next().value!)
   AGAINST.set(key, value)
   return value
+}
+
+/** History's cards at a stop whose fate on the yardstick (history's choices through this run's votes) is not the record's. */
+function fatesOn(theirs: EuropeRun, index: number, stop: EuropeStop, record: EuropeDecision): AgainstHistory['fates'] {
+  const result = played(theirs)
+  const cards = cardsOf(stop).filter((c) => record.cards.includes(c.id) && moves(c))
+  return {
+    passHere: cards.filter((c) => c.failed === true && stands(theirs, result, index, c)),
+    failHere: cards.filter((c) => c.failed !== true && c.history === true && !stands(theirs, result, index, c)),
+  }
+}
+
+/** "In history the French Assembly said no; on this run's votes history's own proposal passes." or null. */
+export function fateNote(fates: AgainstHistory['fates']): string | null {
+  const name = (cards: readonly ReformCard[]): string => cards.map((c) => `“${c.label}”`).join(', ')
+  if (fates.passHere.length > 0) return `On this run’s votes history’s own ${name(fates.passHere)} passes, though in history it fell`
+  if (fates.failHere.length > 0) return `On this run’s votes history’s own ${name(fates.failHere)} fails, though in history it passed`
+  return null
 }
 
 /** The word for a score against history's choice: what the run is judged on. */
@@ -1410,16 +1440,24 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   const reading = againstHistoryAt(run, index)
   if (reading === null) return null
   const lead = `${reading.stop.year} · ${reading.label}`
+  const note = fateNote(reading.fates)
   if (reading.same) {
-    const as = reading.historyFailed ? 'As history ended' : 'As history chose'
+    // "As history ended" over an army that passed (tester round 11): where this run's votes give history's own card
+    // another fate than the record's, the lead says it is history's card, not history's ending (QUESTIONS #76).
+    const as = note !== null ? 'History’s card' : reading.historyFailed ? 'As history ended' : 'As history chose'
     // A choice made as history made it, and refused as history's would have been on this run's votes: said,
     // not "your Europe stays on its road" after a no (tester round 8). What the no cost is `refusalLine`'s.
     const text =
-      reading.refused.length > 0
-        ? `History’s choice meets the same no on this run’s votes: nothing to count against history.`
-        : 'Nothing to count against history here: your Europe stays on its road.'
+      note !== null
+        ? `${note}: your choice and history’s leave the same road here, nothing to count against history.`
+        : reading.refused.length > 0
+          ? `History’s choice meets the same no on this run’s votes: nothing to count against history.`
+          : 'Nothing to count against history here: your Europe stays on its road.'
     return { reading, lead: `${reading.stop.year} · ${as}`, text, word: 'same', gap: null }
   }
+  // "Rearm Germany inside NATO … Against history's choice +24" (tester round 11): the yardstick is history's army as
+  // this run's votes treat it; said first where that is not how 1954 ended.
+  const lead2 = note === null ? '' : `${note}. `
   const word = historyWord(reading.points)
   const yours = played(reading.yours)
   const theirs = played(reading.theirs)
@@ -1433,7 +1471,7 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   const gap = word === 'same' ? null : strongestGap(yours, theirs, from, FUTURE_LAST, run.seed, word === 'better', accept)
   if (gap !== null) {
     const later = gap.year >= nextYear ? ', if history’s choices follow' : ''
-    return { reading, lead, text: `${capital(gapText(gap, OTHER, yours, theirs).replace(/\.$/, ''))}${later}.`, word, gap }
+    return { reading, lead, text: `${lead2}${capital(gapText(gap, OTHER, yours, theirs).replace(/\.$/, ''))}${later}.`, word, gap }
   }
   const clause = scoreClause(reading.yours, reading.theirs)
   // "+1 on your final score · Better" beside "About the same … on every reading" (tester round 10): a small figure
@@ -1443,7 +1481,7 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   const quiet = small === 0
     ? 'Less than a point either way on your final score, and no single reading moves past its bar.'
     : `A small difference: ${small > 0 ? '+' : '−'}${Math.abs(small)} on your final score, and no single reading moves past its bar.`
-  return { reading, lead, text: clause === null ? quiet : `${capital(clause)}.`, word, gap: null }
+  return { reading, lead, text: `${lead2}${clause === null ? quiet : `${capital(clause)}.`}`, word, gap: null }
 }
 
 /** The value a chart shows for a gap's member and year on the run as played (null where it shows none). */
@@ -1622,8 +1660,9 @@ export function keyLine(outlook: Outlook | null, difficulty: 'easy' | 'medium' |
   // Say what is at stake, for whom, never which way (tester round 9: "At stake: a lot, against history's choice"
   // on almost every card said nothing). The reading is the package's strongest gap either way.
   const gaps = [outlook.risk, outlook.upside].filter((g): g is Gap => g !== null).sort((a, b) => b.strength - a.strength)
+  // "Good or bad?" (testers, rounds 9 to 11): still no verdict (#67), but the gamble said with both its sides.
   const what = gaps[0] === undefined ? 'against history’s choice' : `mostly ${stakeOf(gaps[0])}`
-  return `At stake: ${size >= SCORE_WORD.much ? 'a lot' : 'some'}, ${what}`
+  return `At stake: ${size >= SCORE_WORD.much ? 'a lot' : 'some'} either way, ${what}`
 }
 
 /** What a gap puts at stake, without its direction: "Spain’s jobs", "whether the union holds". */
@@ -1631,17 +1670,17 @@ function stakeOf(gap: Gap): string {
   const own = possessive(midSentence(gap.who))
   switch (gap.series) {
     case 'jobs':
-      return `${own} jobs`
+      return `${own} jobs, more or fewer`
     case 'inflation':
-      return `${own} prices`
+      return `${own} prices, steadier or dearer`
     case 'spread':
-      return `${own} borrowing costs`
+      return `${own} borrowing costs, lower or higher`
     case 'output':
-      return `${own} output`
+      return `${own} output, higher or lower`
     case 'exit':
-      return `${own} place in the union`
+      return `${own} place in the union, kept or lost`
     case 'break':
-      return 'whether the union holds'
+      return 'whether the union holds or breaks'
   }
 }
 
@@ -1729,7 +1768,10 @@ export function refusalLine(run: EuropeRun, index: number): RefusalLine | null {
     gap !== null
       ? `${capital(gapText(gap, { other: 'had it passed' }, a, b))}${clause === null ? '' : ` ${capital(clause.replace(/^long run, /, 'Long run without it, '))}.`}`
       : clause === null
-        ? 'Had it passed, about the same: the model sees no change.'
+        ? // "had it passed, 1 point worse" beside "about the same: the model sees no change" (tester round 11).
+          wholePoints(points) === 0
+          ? 'Had it passed, about the same: the model sees no change.'
+          : `Had it passed, ${Math.abs(wholePoints(points))} point${Math.abs(wholePoints(points)) === 1 ? '' : 's'} ${points > 0 ? 'worse' : 'better'} on your final score, and no single reading moves past its bar.`
         : `${capital(clause.replace(/^long run, /, 'Long run without it, '))}.`
   return remember({ stop, index, refused, lead, text, points, word, gap })
 }
