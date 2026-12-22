@@ -2691,3 +2691,26 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 7; able to act 6 
 **Measured, not changed:** event cadence, which is the person's own target; the committee's tolerance test (`>` against its own doc); the easy win that ends at the move.
 
 **Finish line:** see the report for this wave.
+
+
+## 105. Tester round 12, on 085aeeaa (2026-12-22): a step back — tools that change by themselves, a forecast that lurches, verdicts against their cards
+
+Four new testers, TESTERS.md verbatim. **Interface 6 / 7 / 6 / 5; able to act 5 / 5 / 5 / 5** (novice, designer, student, strategist). Round 11 gave 6/6/6/7 and 6/4/5/6. Reports: `scratchpad/testers/r12/<profile>/REPORT.md`.
+
+**Their words:**
+- Novice: "In the mandate I won by pressing "Do it" seven times. In Europe, a card's "Upside" line told me one thing and the verdict right after told me the opposite, three times. So I stopped trusting the cards and felt I was guessing."
+- Designer: ""Your policy −x pt … against doing nothing" is the best feedback device in the game. But… inflation sat at 2.6–3.2 % for 23 meetings whatever I did, while the two-year forecast swung wildly after every 25 bp step."
+- Student: "Several labels say the opposite of the number next to them, and that wore down my trust faster than the density did."
+- Strategist: "Build Europe makes choices land… The Fed half does not… I was finally forced out for a stance I could not loosen at the 0 % floor."
+
+**The roots, named by three or four:**
+- the tools' state: armed on the simple desk and lost when confirmed from the room; a dial step that closes a tool; "Lend freely" adding dollar loans; "Buy bonds" becoming "less bond buying"; "Arm it, rate held" keeping a move; the order asking to arm a tool already on;
+- the forecast from #77's seeded futures lurching about a point per 25 bp step, while published inflation barely moves for twenty meetings;
+- labels against their own numbers (on target / off target; growth shrinking / quickening; an empty gauge on "watch");
+- the end report lost when the page closes; the full-screen between-meetings page 64 times; the decision below the fold on a phone;
+- Build Europe: a card's upside or missing risk followed by "Worse"; recaps against their badges (again); opt-outs promised and not offered; crises shown with no answer; most verdicts "Same".
+
+**Best moments:** "with you / doing nothing"; the end chart "You against doing nothing" ("the most rewarding screen in the game, and it is thrown away"); Build Europe's what-ifs and the ECB chair with the euro you built; the designer's 7 ("looks like a finished product").
+
+**On the spot:** QUESTIONS #79. **Waves:** Build Europe #80 (JOURNAL 106, started before the round closed), mandate #81 (JOURNAL 107).
+

@@ -3479,3 +3479,13 @@ Fed/hard has one exception: a gradual Taylor chair goes 49 % → 68 %, because m
 - The hearing's answer echoed on the simple view's commit key.
 - A second term with more to do.
 - The ECB's 25-member council shown as 4 votes.
+
+## 78. The committee's tolerance: strict, as it was; the comment corrected (DECIDED — reversible)
+
+The #77 wave found the committee note saying a member who wants +50 "dissents from a hold" while the test was `> 50`, so he follows; testers of rounds 10 and 11 saw "4–0, all with you" at every meeting. Measured `>=` with `dev/councilProbe.ts` (60 ECB mandates a cell): the Council-loss ending moves from 0 % to **47 %** for a *competent* chair on ecb/hard (bloc meetings 14.8 % → 63.7 %), ecb/medium passive 88 → 95 %, stubborn 62 → 92 %, ecb/hard stubborn 67 → 93 %; easy unchanged; orderOnly and tutorHold still 40/40. A competent chair losing the Council half the time would be a new difficulty, not a fix, and the bar (a third against for six meetings) was set against the strict rule; re-setting it to make `>=` survive would be bending a number to a result. **Kept strict; the comment now says what the code does** (`policy/committeeVote.ts`). The unanimity testers see is the wings asking within 50 bp of a chair who follows the forecast, which is what a committee of three weights on one model does; dissent stays for moves of 75 bp or more against a wing. *Reverse:* `>=` in `committeeVote`, then re-run `councilProbe.ts` and loosen `round9.test.ts`'s rehearsal check to three decimals (the committee's dissent cost is not in the projection: about 1e-4 of a point by the third meeting).
+
+
+## 79. Tester round 12, on the spot (APPLIED — reversible)
+
+- "Germany borrows at 3.1 points over Germany" (strategist): spreads are read over Germany, so Germany's own figure is never offered as a gap nor named as the dearest borrower in a year's line (`euro/consequences.ts`, `BuildEurope.tsx`). *Reverse:* drop the two `'de'` guards.
+- "below the bar: credibility 62 · bar 62" read as a misprint: a tie, which loses (#65's rule, unchanged), now reads "level with the bar: a tie loses" (`explain/hearing.ts`). *Reverse:* drop the `margin === 0` line.

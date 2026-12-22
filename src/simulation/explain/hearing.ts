@@ -41,6 +41,8 @@ export function hearingWord(credibility: number, bar: number): { readonly word: 
   if (margin >= 8) return { word: 'clears the bar', state: 'good' }
   if (margin >= 3) return { word: 'clears narrowly', state: 'watch' }
   if (margin >= 1) return { word: 'on the edge', state: 'watch' }
+  // "below the bar: credibility 62 · bar 62" read as a misprint (tester round 12): a tie is said as one, and that it loses.
+  if (margin === 0) return { word: 'level with the bar: a tie loses', state: 'bad' }
   return { word: 'below the bar', state: 'bad' }
 }
 
