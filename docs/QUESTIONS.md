@@ -3329,3 +3329,11 @@ The adviser beats history on 40/40 from both starts. The customs union gets wors
 **Shared files touched:** `src/pages/ProloguePage.tsx` (the band recap), `src/simulation/index.ts` (exports `adviserStory`, `EXIT_LOW_YEARS`), `src/simulation/euro/support.ts` (the named constant), `src/pages/campaign.test.tsx` and `src/pages/round8Followup.test.tsx` (tests read the new lines).
 
 **Tests:** `src/simulation/euro/round10.test.ts`, `src/features/campaign/europe/round10View.test.ts`.
+
+## 75. Tester round 11, on the spot: four wordings that said something untrue (APPLIED — reversible)
+
+From the round-11 novice's report, before the round closes; text only, no model change.
+- "A small difference: −0 on your final score" (2022, 2024): under half a point now reads "Less than a point either way on your final score" (`euro/consequences.ts`). *Reverse:* drop the `small === 0` branch.
+- "This crisis is blamed on some members" printed on "The East asks to join" (2003), which is not a crisis: the window note now reads "Blamed on some members: money pooled here costs more support." / "No one is blamed here: pooled answers cost less support." (`BuildEurope.tsx`). *Reverse:* restore the two sentences.
+- Build Europe's final scale said "easy's adviser … scores +24" on a medium run: now "the game's adviser" (the snake already said so). *Reverse:* one word in `BuildEurope.tsx`.
+- The result page's charts fold said "inflation ended at 3.2 %" (headline) on a mandate won on inflation without energy below 3.0 % (core 2.83): it now reads "inflation without energy ended at 2.8 %" (`ResultPage.tsx`; `gameLoop.test.tsx` follows). *Reverse:* `inflationHeadline` and the old words.

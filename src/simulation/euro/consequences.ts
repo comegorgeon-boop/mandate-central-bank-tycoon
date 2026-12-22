@@ -1439,7 +1439,10 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
   // "+1 on your final score · Better" beside "About the same … on every reading" (tester round 10): a small figure
   // is said as small, with its sign, not as "the same" (QUESTIONS #74).
   const small = wholePoints(reading.points)
-  const quiet = `A small difference: ${small > 0 ? '+' : '−'}${Math.abs(small)} on your final score, and no single reading moves past its bar.`
+  // "−0 on your final score" (tester round 11): under half a point is said as such, with no sign on a zero.
+  const quiet = small === 0
+    ? 'Less than a point either way on your final score, and no single reading moves past its bar.'
+    : `A small difference: ${small > 0 ? '+' : '−'}${Math.abs(small)} on your final score, and no single reading moves past its bar.`
   return { reading, lead, text: clause === null ? quiet : `${capital(clause)}.`, word, gap: null }
 }
 

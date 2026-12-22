@@ -1040,7 +1040,7 @@ function CardsScreen({
         {!onlyNothing && view.window.kinds.length > 0 && (
           // Why the same card is cheap in one crisis and dear in the next (tester round 8: reinsurance ">95 %" in 2020, "<5 %" in 2022).
           <p className="eu-res-note" data-window-note>
-            {view.window.blamed ? 'This crisis is blamed on some members: money pooled for it costs more support.' : 'A crisis no one is blamed for: answers to it cost less support.'}
+            {view.window.blamed ? 'Blamed on some members: money pooled here costs more support.' : 'No one is blamed here: pooled answers cost less support.'}
           </p>
         )}
         {!onlyNothing && (
@@ -2402,7 +2402,7 @@ function FinalScreen({
   }, [run.seed, start, history.score])
   // On this seed: the adviser's votes are drawn like yours, so its score changes from run to run (tester round 7:
   // "about +15" on one run, "+136" on another).
-  const scale = `0 is history’s road; easy’s adviser, on this run’s draws, scores +${adviserGap}.`
+  const scale = `0 is history’s road; the game’s adviser, on this run’s draws, scores +${adviserGap}.`
   // "As good as the adviser" beside +130 against the adviser's +47 undersold the run (test round 4).
   const band =
     gap > adviserGap * 1.1
