@@ -42,6 +42,18 @@ export function repeatedWire(newswire: string, before: number): string {
   return `${newswire.replace(/[.!]$/, '')}, the ${nth} time this mandate.`
 }
 
+/**
+ * And the headline too (QUESTIONS #73): the wire's body said "the second time
+ * this mandate", but the urgent banner's title ran word for word at meetings
+ * 8, 16 and 24 (tester round 10).
+ */
+export function repeatedTitle(title: string, before: number): string {
+  if (before <= 0) return title
+  if (before === 1) return `${title}, again`
+  const nth = ['third', 'fourth', 'fifth'][before - 2] ?? `${before + 1}th`
+  return `${title}, for a ${nth} time`
+}
+
 /** Assembles the read-only view handed to event predicates. */
 export function buildEventContext(state: SimulationState): EventContext {
   const occurrences: Record<string, number> = {}
@@ -419,7 +431,7 @@ export function resolveEvent(
     eventId: event.id,
     family: event.family,
     meetingIndex: state.meetingIndex,
-    title: event.title,
+    title: repeatedTitle(event.title, state.eventLog.filter((entry) => entry.eventId === event.id).length),
     newswire: repeatedWire(event.newswire, state.eventLog.filter((entry) => entry.eventId === event.id).length),
     immediate: [...asymmetric.aggregate, ...immediate],
     delayedStepDelays: delayed.map((spec) => spec.delaySteps),
