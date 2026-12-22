@@ -33,6 +33,7 @@ import {
   revoteOffer,
   cardGate,
   SUPPORT,
+  EXIT_LOW_YEARS,
   rodrik,
   rodrikLine,
   runHistory,
@@ -1396,10 +1397,10 @@ function britishVerdict(run: EuropeRun, nextYear: number, from: number): string 
   if (voted !== undefined && voted - 1 >= from && voted - 1 <= to) {
     const year = voted - 1
     return road.final.left.includes('uk')
-      ? `${year}: Britain votes to leave. Its support had stayed under ${SUPPORT.exitTrigger} for two years (${supportIn(year)} that year).`
+      ? `${year}: Britain votes to leave. Its support had stayed under ${SUPPORT.exitTrigger} for ${EXIT_LOW_YEARS} years (${supportIn(year)} that year).`
       : `${year}: Britain votes to stay. Its support had fallen under ${SUPPORT.exitTrigger}, but not far enough for leave to win (${supportIn(year)} that year).`
   }
-  return `No British vote before ${to + 1}: support never stays under the model’s line of ${SUPPORT.exitTrigger} for two years running (${supportIn(to)} in ${to}).`
+  return `No British vote before ${to + 1}: support never stays under the model’s line of ${SUPPORT.exitTrigger} for ${EXIT_LOW_YEARS} years running (${supportIn(to)} in ${to}).`
 }
 
 // ---------------------------------------------------------------- 4. the immediate effect

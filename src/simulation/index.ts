@@ -437,6 +437,7 @@ export type { CoreReading } from './euro/core.ts'
 export {
   POLITIES,
   SUPPORT,
+  EXIT_LOW_YEARS,
   BEFORE_MAASTRICHT,
   baseSupport,
   crisisWindow,

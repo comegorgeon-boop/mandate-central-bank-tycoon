@@ -39,6 +39,7 @@ import {
   POLITIES,
   QUALIFIED_SHARE,
   SUPPORT,
+  EXIT_LOW_YEARS,
   oddsFor,
   canOptOut,
   concessionOf,
@@ -817,7 +818,7 @@ export function momentOf(view: StopView): string {
 export function brexitMoment(view: StopView): string {
   const uk = Math.round(view.state.support.uk ?? 0)
   const low = uk < SUPPORT.exitTrigger
-  return `British support for the union stands at ${uk}${low ? ', under' : ', close to'} the line of ${SUPPORT.exitTrigger}. London promises a referendum. In the model a people votes on leaving once its support has stayed under ${SUPPORT.exitTrigger} for two years; the years ahead show the vote in its year.`
+  return `British support for the union stands at ${uk}${low ? ', under' : ', close to'} the line of ${SUPPORT.exitTrigger}. London promises a referendum. In the model a people votes on leaving once its support has stayed under ${SUPPORT.exitTrigger} for ${EXIT_LOW_YEARS} years; the years ahead show the vote in its year.`
 }
 
 /** "In 1987, Britain voted to leave the union." for exits since the last stop, or null. */
