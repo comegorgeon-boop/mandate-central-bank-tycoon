@@ -114,13 +114,8 @@ describe('the instrument ledger', () => {
   })
 
   it('reports the contribution beside what the series actually did', () => {
-    const { session, ledger } = play([
-      RAISE_PURCHASES,
-      HOLD,
-      HOLD,
-      HOLD,
-      HOLD,
-    ])
+    // Bond buying is read two years out, as the rate is (QUESTIONS #73).
+    const { session, ledger } = play([RAISE_PURCHASES, ...Array.from({ length: 15 }, () => HOLD)])
     const realised = realiseDue(
       ledger,
       session.state.meetingIndex,
@@ -128,7 +123,7 @@ describe('the instrument ledger', () => {
     )
     expect(realised).toHaveLength(1)
     const [entry] = realised
-    expect(entry.meetingsElapsed).toBe(5)
+    expect(entry.meetingsElapsed).toBe(16)
     for (const line of entry.lines) {
       // Both numbers are present, and they are different questions: the first
       // is the counterfactual, the second is everything that happened.
@@ -140,9 +135,9 @@ describe('the instrument ledger', () => {
 
   it('prunes an entry once it has been reported, and never before', () => {
     const { ledger } = play([RAISE_PURCHASES, HOLD, HOLD])
-    // Three meetings played, horizon is five: still held.
+    // Three meetings played, horizon is sixteen (QUESTIONS #73): still held.
     expect(ledger).toHaveLength(1)
-    expect(pruneLedger(ledger, 5)).toHaveLength(1)
-    expect(pruneLedger(ledger, 6)).toHaveLength(0)
+    expect(pruneLedger(ledger, 16)).toHaveLength(1)
+    expect(pruneLedger(ledger, 17)).toHaveLength(0)
   })
 })
