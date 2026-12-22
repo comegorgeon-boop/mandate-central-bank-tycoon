@@ -899,6 +899,10 @@
 .ck-fork-row { display: flex; align-items: center; gap: 8px; }
 .ck-fork-row .ck-fork-bar { flex: 1 1 auto; min-width: 0; }
 .ck-fork-figure { flex: none; min-width: 3ch; text-align: right; font-family: var(--font-display); font-weight: 800; font-size: 0.9375rem; color: var(--color-sheet); }
+/* On a phone the fork meeting was already at 16 figures before these three:
+   the bar's length and its trade-off sentence carry the comparison there, and
+   the figure stays in the bar's aria label (QUESTIONS #73, finish line). */
+@media (max-width: 767px) { .ck-fork-figure { display: none; } }
 .ck-offer-price { font-size: 0.75rem; line-height: 1.25; color: var(--color-on-deck-soft); }
 
 .ck-deckfolds { border: 2px solid #000; border-radius: var(--radius-md); overflow: hidden; }
