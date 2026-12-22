@@ -27,7 +27,7 @@ for (const [institution, difficulty] of [['fed', 'easy'], ['fed', 'medium'], ['e
         const outs = fork.options.map((o) => o.outcome)
         const spread = Math.max(...outs) - Math.min(...outs)
         if (spread < 10 ** -fork.decimals) flat += 1
-        if (lines.length < 6) lines.push(`  ${fork.eventId} now ${fork.now.toFixed(2)} → ${fork.options.map((o) => `${o.id} ${o.outcome.toFixed(fork.decimals + 1)}`).join(' · ')}`)
+        if (lines.length < 6) lines.push(`  ${fork.eventId} now ${fork.now.toFixed(2)} → ${fork.options.map((o) => `${o.id} ${o.outcome.toFixed(fork.decimals + 1)} (core ${o.later.core.toFixed(2)}, u ${o.later.unemployment.toFixed(2)})`).join(' · ')}`)
       }
       const r = submitMeeting(session, toolkitPackage(session, institution, difficulty))
       if (!r.ok) break

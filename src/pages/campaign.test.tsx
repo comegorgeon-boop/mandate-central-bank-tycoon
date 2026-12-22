@@ -105,7 +105,7 @@ describe('a stop, screen by screen (part 3)', () => {
     expect(primary()).toBeDisabled()
     expect(primary().textContent).toBe('Pick a card, or Propose nothing')
     expect(all('[data-history-mark]').length).toBeGreaterThan(0)
-    expect(q('[data-option="union"]')).not.toBeNull()
+    expect(q('[data-option="union"]') ?? q('[data-union-long-shot]')).not.toBeNull()
     expect(q('[data-option="nothing"]')).not.toBeNull()
     expect((q('[data-by-country]') as HTMLDetailsElement).open).toBe(false)
     const before = q('[data-gauge="Support of the peoples"]')?.getAttribute('aria-label')
@@ -175,7 +175,7 @@ describe('a stop, screen by screen (part 3)', () => {
     expect(phase()).toBe('effect')
     expect(q('[data-effect-line]')?.textContent).toMatch(/^Support/)
     // What was won comes first, in the card's own words.
-    expect(q('[data-effects]')?.textContent).toMatch(/A single currency, from \d{4}\. \+ No more devaluations|second vote|dropped/)
+    expect(q('[data-effects]')?.textContent).toMatch(/A single currency, from \d{4}\. No more devaluations|second vote|dropped/)
     expect(primary().textContent).toBe('Let the years pass')
     click('[data-primary]')
     expect(phase()).toBe('run')

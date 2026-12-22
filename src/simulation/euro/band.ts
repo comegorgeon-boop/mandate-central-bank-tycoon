@@ -370,6 +370,34 @@ export function bandAdvice(chapter: BandChapter, state: BandState): BandDecision
   return best
 }
 
+/**
+ * What the adviser did through the same years, in one sentence (tester round 10: "4 times what the game's adviser
+ * paid", and never what the adviser did; QUESTIONS #74). Its road: `bandAdvice` at every period.
+ */
+export function adviserStory(chapter: BandChapter): { readonly score: number; readonly text: string; readonly left: string | null } {
+  const decisions: BandDecision[] = []
+  const run = runBand(chapter, (state) => {
+    const d = bandAdvice(chapter, state)
+    decisions.push(d)
+    return d
+  })
+  const leftAt = run.states.findIndex((s, i) => i > 0 && !s.inBand)
+  const left = leftAt > 0 ? (chapter.periods[leftAt - 1] ?? null) : null
+  const realign = run.final.realignments
+  const inBand = decisions.filter((d, i) => run.states[i]?.inBand === true && d.action !== 'leave')
+  const premium = inBand.length === 0 ? 0 : inBand.reduce((a, d) => a + d.premium, 0) / inBand.length
+  const controls = chapter.controlsAllowed && decisions.some((d) => d.controls)
+  const how =
+    run.final.ended === 'left'
+      ? `it left the band in ${left ?? 'the end'}, and set its own rate after`
+      : realign > 0
+        ? `it held the band and realigned ${realign === 1 ? 'once' : realign === 2 ? 'twice' : `${realign} times`}`
+        : 'it held the band without a realignment'
+  const rate = inBand.length === 0 ? '' : `, its rate about ${Math.abs(premium).toFixed(1)} points ${premium >= 0 ? 'over' : 'under'} the anchor’s while in it`
+  const text = `The adviser: ${how}${rate}${controls ? ', capital controls kept' : ''}.`
+  return { score: bandScore(run, chapter), text, left }
+}
+
 /** What each difficulty shows in the prologue (the campaign's scale). */
 export function bandHelp(difficulty: Difficulty): 'adviser' | 'preview' | 'nothing' {
   return difficulty === 'easy' ? 'adviser' : difficulty === 'medium' ? 'preview' : 'nothing'

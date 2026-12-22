@@ -85,7 +85,13 @@ export function biggestMoves(before: ObservationSet, onTheDay: ObservationSet, i
     if (market.kind === 'stress' && fmt(then) === fmt(now)) continue
     const reference =
       market.kind === 'stress'
-        ? `on the day, against ${VOLATILITY.base} when calm`
+        ? // The cause (QUESTIONS #73): the only same-day push on nerves is the
+          // size of the surprise (`applyPolicyPackage`, `policySurprise`), so
+          // "Markets more nervous" after every hold priced as a rise read as
+          // noise (tester round 10). Said once, with where calm is.
+          change > 0
+          ? `a decision they had not priced unsettles them; calm is ${VOLATILITY.base}`
+          : `on the day, against ${VOLATILITY.base} when calm`
         : market.kind === 'currency'
           ? 'against its trading partners'
           : market.id === 'market_expected_rate'

@@ -236,6 +236,16 @@ export function readOrder(session: RunSession): MeetingOrder {
         severity: 'calm',
       }
     }
+    // A hold already carries it past the objective within half a year
+    // (QUESTIONS #73): "Bring inflation back down." beside "0.9 % = if you
+    // hold" told the player to tighten into an undershoot (tester round 10).
+    if (rising ? priceAhead <= 0 : priceAhead >= 0) {
+      return {
+        command: rising ? 'Let inflation come down on its own.' : 'Let inflation come back up on its own.',
+        detail: `Without energy, ${absPrice.toFixed(1)} points ${rising ? 'above' : 'below'} the ${target.toFixed(1)} % objective; ${Math.abs(priceAhead).toFixed(1)} ${priceAhead > 0 ? 'above' : 'below'} in half a year if you hold.`,
+        severity: 'calm',
+      }
+    }
     const command = rising
       ? 'Bring inflation back down.'
       : 'Get inflation back up to target.'

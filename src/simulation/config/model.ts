@@ -354,7 +354,7 @@ export const SPREADS = {
   adjustment: 2.6,
   /** Term premium block. */
   termBase: 0.9,
-  termPurchaseSupport: 0.25,
+  termPurchaseSupport: 0.1,
   termVolatility: 0.35,
   termAdjustment: 2.0,
 } as const

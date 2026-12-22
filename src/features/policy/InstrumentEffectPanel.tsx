@@ -97,6 +97,9 @@ function scaleLine(effect: InstrumentEffect, target: number, published: number |
   if (percent < 1) return null
 
   const gap = `${Math.abs(miss).toFixed(1)} pt ${miss > 0 ? 'above' : 'below'} target`
+  // Past the whole gap it overshoots (QUESTIONS #73): "closes about 173 % of
+  // that" beside a forecast still 2.9 above target (tester round 10).
+  if (closes > 1) return `Inflation without energy is ${gap}. On its own, this move would carry it past target: check the forecast with everything else that is coming.`
   return closes > 0
     ? `Inflation without energy is ${gap}. This move closes about ${percent} % of that. A mandate is a run of these, not one of them.`
     : `Inflation without energy is ${gap}, and this move widens it by about ${percent} % — check that is what you meant.`

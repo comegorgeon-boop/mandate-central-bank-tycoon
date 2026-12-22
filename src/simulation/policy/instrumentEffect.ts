@@ -69,12 +69,21 @@ const MAX_CHANNEL_SERIES = 3
  * is the question the panel is there to answer. The rate declares a 3-8 meeting
  * lag; asked at eight, it says something a player can act on.
  */
+const TWO_YEARS: ReadonlySet<InstrumentId> = new Set<InstrumentId>(['policy_rate', 'asset_purchases', 'balance_sheet_runoff'])
+
 function horizonFor(instrument: InstrumentDefinition): number {
   // The rate is read two years out, as the desk and the cockpit read it
   // (QUESTIONS #68): at eight meetings the review screen said "+0.02 pp" for
   // a 50 bp cut while the desk said "−0.4 vs holding" for +25 at sixteen —
   // the same lever, two horizons, read as two different models.
-  if (instrument.id === 'policy_rate') return 2 * MEETINGS_PER_YEAR
+  //
+  // The balance sheet too (QUESTIONS #73): read at eight meetings beside the
+  // rate's sixteen, bond buying printed "−0.92 pp on the ten-year, +0.01 on
+  // inflation" while a 25 bp cut printed +0.05 (tester round 10) — the same
+  // demand channel cut off halfway through its lag. Both reach prices and jobs
+  // through demand over two years; the liquidity facilities, which act on
+  // bank stress within quarters and fade, keep their own declared lag.
+  if (TWO_YEARS.has(instrument.id)) return 2 * MEETINGS_PER_YEAR
   return Math.max(PROJECTION_HORIZON, instrument.lagMeetings[1])
 }
 

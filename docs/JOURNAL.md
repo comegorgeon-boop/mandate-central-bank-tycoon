@@ -2629,3 +2629,20 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 6; able to act 6 
 
 **Waves:** mandate #73, Build Europe #74.
 
+
+## 100. Mandate after tester round 10 (QUESTIONS #73)
+
+"Your policy: 0.1 pt" was a measurement fault, not transmission. A sustained 100 bp still moves core and unemployment 0.3–0.4 pt on hard, as in the literature, and more on easy and medium by design. But core led the headline once it had moved 0.05, so a policy that came back to the opening rate showed the smaller figure. Now the figure that moved most leads, and the other is named in words: on 2010–12 history's path, headlines under 0.15 went from 168/168 to 124/168. Bond buying was read at 5 meetings against the rate's 16, so the screen cut off its demand effect. Both are now read two years out; 3 % of GDP does about what a 25 bp cut does. Its ten-year compression came down to Gagnon et al. (2011): −0.54 to −0.12 pp at 16 meetings on medium, with the macro effect unchanged.
+
+The crisis fork printed lend = buy because both clamp bank stress at zero. Each answer now carries its two-year trade-off from the engine, with a figure at each bar: lend ≈ 0, buy about +0.8 core, let about +0.3 unemployment. Tools on from before are named and can be switched off on the cockpit, and every count shows them. The hearing's bar is in the meter's word, its rule is in "How it ends", and credibility says why it falls (energy, belief, banks). The order no longer says "bring it down" when a hold crosses the objective. Repeated headlines say "again", and the nerves line names the surprise.
+
+Measured: 1734 tests; words max 55; figures 13 on the steady phone screens; offline clean; campaign clean; orderOnly and tutorHold 40/40 on easy. Not done: the end-of-term moment, political gauges on the dial, a fork meeting about three figures over the cap on a phone, the zone moving under the chip, the market path's lean toward rises.
+
+## 101. Build Europe after tester round 10 (QUESTIONS #74)
+
+- One sign convention: "+/−" is points on the score only; a no reads "had it passed, 54 points worse" under "What the no spared you / cost", with its own pill; swing causes in % of output, saying why the score differs; small differences said as small.
+- The recap's verdict is the era's points, the final's row exactly; output stays as a fact, with what took the difference.
+- Phone +71 / desktop +65: the count-up caught mid-way, not two arithmetics; it now lands on its total.
+- Odds measured (`dev/europeOdds.ts`, 1626 keys): 0 "sure" cards that fell, 0 governments misread. The package's odds now sit under the key; political union under 5 % is one line; a dead table names the government that blocks it (`dev/lateOdds.ts`).
+- Britain: the 2016 stop states support and the rule, the effect screen the vote and its reason; entry without a British vote said. Texts follow the road (opt-outs, 1993 under controls, "cheap money", stakes at the table, no spread shield without a euro); the chart labels what the model lacks.
+- The band game says what its adviser did and is carried back to its stop; desktop single-column screens use two columns. Left: the amplifier's Spain 2007–11 artefact, a vote called by the 2016 card, medium's "At stake" direction.

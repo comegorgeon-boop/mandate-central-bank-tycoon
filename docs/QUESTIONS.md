@@ -3232,3 +3232,100 @@ The adviser beats history on 40/40 from both starts. The customs union gets wors
 **To reverse.** Drop the `why` prop at the `OrderBanner` call in `MeetingScreen.tsx` (the reason stays in the room's detail); restore the two-column grid in `between.css`.
 
 **Tests:** `src/components/terminal/orderWhy.test.tsx`; `round9.test.ts` checks `why` is set exactly where the detail gives the reason.
+
+
+## 73. Tester round 10, Mandate mode: a policy figure on what it moved most, bond buying read on the rate's horizon, a fork whose answers differ, tools on named and switchable, the hearing's bar said (APPLIED — each part reversible)
+
+**The complaint** (tester round 10 on fcf284bb; marks interface 6/6/6/6, able to act 6/5/4/6; JOURNAL 99). Agency first: "Your policy: 0.1 pt" for whole mandates, unemployment that never answers, bond buying that moves markets and not the economy, three crisis answers with one bar, tools running unseen for thirty meetings, a hearing decided by a bar never shown.
+
+### 1. "Your policy: 0.1 pt" — *measured: transmission is in line, the headline measured the wrong variable*
+
+- **Transmission** (`dev/policyResponse.ts`, 12 seeds, no events): a sustained +100 bp moves core −1.35 / u +1.11 at 16 meetings on fed/easy, −1.5 to −1.8 / +1.1 to +1.4 on medium (the ×2 gain of #54 and the tempo, by design), −0.44 / +0.28 on hard. Hard matches the benchmark: about 0.2–0.5 pt on inflation and unemployment over 1–2 years per 100 bp (Ramey 2016, *Handbook of Macroeconomics* 2; Brayton, Laubach & Reifschneider 2014, FRB/US). **No coefficient changed.**
+- **Why testers saw 0.1** (`dev/yourPolicy.ts`): a policy that comes back to the opening rate converges with doing nothing. The designer's m26 screen: core 2.9 against 3.0, rate back near the opening. On 2010–12 history's path (1.00 → 1.50 → 0.75, net about +25 bp for a year) core moves 0.10–0.11 at meeting 24 and unemployment 0.23–0.34: genuinely small, and unemployment the larger. But core **led whenever it had moved 0.05**, so the headline showed the smaller of the two.
+- **Fix** (`counterfactualLine.ts`): the mandate figure your policy moved most leads, compared as printed, inflation on a tie; the other is named in words when it moved 0.15 or more ("; unemployment higher than doing nothing's", `alsoWords`), on the desk recap and the effect screen. No extra figure. 2010–12 on history's path, meetings with a headline under 0.15: 168/168 → 124/168. With the competent toolkit rule the lead goes to unemployment on 32/424 fed/medium and 77/486 ecb/medium meetings (was 1 and 2).
+- *Reverse:* restore the `objective` line (core leads once ≥ `ARRIVED`) and drop `also`.
+
+### 2. Bond buying — *a horizon mismatch on screen, and a term-premium compression out of line with its benchmark*
+
+- **Measured** (`dev/qeVsRate.ts`, 6 seeds, engine only): 3 % of GDP in calm markets against −25 bp, at 16 meetings: core +0.57 vs +0.39 (medium), +0.09 vs +0.10 (hard). In the economy they are comparable, as Chung, Laforte, Reifschneider & Williams (2012, *JMCB*) find for the 2009–10 LSAPs in FRB/US (a programme of a few per cent of GDP about equal to a cut of a few tens of bp). The channel is not broken.
+- **The screen's cause:** the review panel read the rate two years out (#68) and bond buying at `max(4, lag)` = 5 meetings — where core is +0.01. Hence "10-year −0.92 → inflation +0.01" beside a cut's +0.05. Now `asset_purchases` and `balance_sheet_runoff` are read at two years too (`instrumentEffect.ts`, `TWO_YEARS`); the liquidity facilities keep their short declared lag (their effect is on bank stress within quarters).
+- **The calibration:** 3 % of GDP in calm markets compressed the ten-year by 0.54 pp at 16 meetings (0.87 on hard). Gagnon, Raskin, Remache & Sack (2011, *IJCB*) put about 12 % of GDP at 30–100 bp of term premium, i.e. 10–25 bp for 3 %. `SPREADS.termPurchaseSupport` 0.25 → 0.10: the ten-year now moves −0.12 / −0.25 (medium, at 16), −0.43 / −0.50 (hard), and core and unemployment are unchanged to ±0.03 (the demand effect runs mostly through the credit spread). Stressed markets still compress far more (state multiplier, Krishnamurthy & Vissing-Jorgensen 2011).
+- `instrumentLedger.test` follows the 16-meeting horizon.
+- *Reverse:* drop `asset_purchases` / `balance_sheet_runoff` from `TWO_YEARS`; `termPurchaseSupport: 0.25`.
+
+### 3. The crisis fork — *why lend = buy, and what tells them apart*
+
+- **Cause:** both rescues push the bank-stress target below zero, and `boundTarget` clamps it at 0, so both converge on the same six-month figure (18.3 / 18.3). The engine is right that both stop the run; the bar cannot show anything else.
+- **Fix** (`toolOffers.ts`): each answer carries `later`, its two-year difference in core and unemployment against no new tool, and `tradeOff`, words read off it (`tradeOffWords`). Measured (`dev/forkSpread.ts`, 6 seeds): lend ≈ 0 / 0 (targeted at banks, Bagehot), buy +0.6 to +0.9 core / −0.5 to −0.9 u (eases every borrowing cost), let −0.2 / +0.2 to +0.4 (losses squeeze lending). Each bar prints its figure at its end (`data-fork-figure`); when the two rescues print the same, the title says "Both rescues calm it as much; they differ in what else they do."
+- **Figures:** the three bar figures show by default on a fork meeting (beside the knob). `tools/figures.mjs` measures steady screens, which carry no fork; a fork meeting already ran near 14 on a phone (#60), so it now runs about three over the cap on those meetings only. Kept, because a bar without its figure was the complaint; *to fold:* hide `.ck-fork-figure` under the phone breakpoint.
+- **At the merge (22 Dec), folded on phones.** Measured on the designer's seed (ecb/medium 9VV5-FYLY, m9): 16 figures before the three bar figures, 19 with them. CLAUDE.md's cap is not negotiable, so under 768 px the figure hides (`instrument.css`); the bar's length, the title ("Both rescues calm it as much…") and each answer's trade-off sentence carry the comparison; desktop keeps the figures. The 16 that were there before are a leftover (the fork meeting is not in `figures.mjs`'s buckets). *Reverse:* delete the `@media (max-width: 767px)` rule under `.ck-fork-figure`.
+- *Reverse:* drop `later`/`tradeOff` and the figure span in `ForkKeys`.
+
+### 4. Tools on, unseen
+
+- `standingList` names what stands; a "Still on:" row on the cockpit gives each a switch ("discount window · switch off"), which adds `{instrument, 0}` to the package (words only, no figure).
+- The More tools handle shows both counts ("one armed · two on"), never one for the other; the desk's toolkit key reads "two on" rather than "untouched"; the fork's unchosen line names them ("discount window and swap lines stay on"); the commit key names up to two tools ("Hold + discount window + swap lines"), so one fork answer no longer reads as "two tools".
+- *Reverse:* remove `<StandingTools>` and `offTools`; the handle's old ternary.
+
+### 5. The hearing and credibility
+
+- On a phone the meter's figure column is hidden, so "Hearing soon · below the bar" never said which bar. Within eight meetings of the hearing the word carries both: "below the bar: credibility 52 · bar 55" (two figures on those meetings only; the figure column is emptied so desktop does not print them twice).
+- "How it ends" states the rule: "At the hearing your credibility must clear a bar: 42 when politics is calm, higher as political pressure rises." It replaces "Nobody hands you a target score", which sat beside points banked: "Every meeting banks points, more the closer inflation and jobs sit to their objectives".
+- **Why credibility fell on target:** its target charges the miss of inflation *with* energy, anchoring and bank stress (`dynamics.ts`). When the meter reads ", falling", `credibilityWhy` names the largest term from the published figures with the engine's weights: ": energy keeps inflation off target", ": belief in the target", ": bank stress".
+- *Not done:* political gauges previewing on the dial (the preview arms would need the pressure and credibility paths per knob position; cost and phone figures).
+- *Reverse:* the `meetingsLeft <= 8` branch; `hearingRule`; `credibilityWhy` returns ''.
+
+### 6. Labels against labels
+
+- The order no longer commands "Bring inflation back down." when a hold already carries core across the objective within half a year: "Let inflation come down on its own." with both figures (`order.ts`). orderOnly 40/40 both, tutorHold 40/40 both.
+- "This move closes about 173 % of that" → "On its own, this move would carry it past target: check the forecast with everything else that is coming."
+- "Political pressure · rising: quiet times" → "calls for cheaper credit" (the term is the government leaning when nothing justifies dear credit).
+- The desk's "doing nothing 3.4" vs the reveal's "3.3": the desk now prints the printed figure minus the printed gap, as the reveal does.
+- *Not reproduced:* "2.5 % a bit high then on target" (the chip judges the printed value; the zone itself moves with a live shock) and "held · closer" with inflation unchanged (`verdictWords` compares the same rounded prints). Left for round 11 with a seed.
+
+### 7. Repetition
+
+- A recurring event's headline says so: "…, again", "…, for a third time" (`repeatedTitle`); the body already did (#66).
+- "Markets more nervous" every meeting: the only same-day push on nerves is the surprise (`policySurprise`), and markets price a rise at most meetings when inflation runs above target. The line now names it: "a decision they had not priced unsettles them; calm is 11". *Not done:* the market path's lean toward rises itself (needs measuring against the Taylor benchmark it tracks).
+
+### 8. Not done
+- The end-of-term moment after a reappointment (Records "Nothing finished yet" after 32 meetings).
+- Political gauges on the dial; the zone that moves under the chip; the market path's lean.
+
+**Tests:** `src/features/meeting/round10.test.ts` (8): the lead on the larger mover and the tie, `alsoWords`, the fork's trade-off words and lend ≠ buy two years out, `credibilityWhy`, the hearing's rule in the orientation, the pressure word, `repeatedTitle`.
+
+## 74. Build Europe after tester round 10: one sign for a no, the recap on the final's arithmetic, the British vote shown, texts for the road built, a desktop that uses its width (APPLIED — each part reversible)
+
+**The complaint** (tester round 10, reports in `scratchpad/testers/r10/`; marks interface 6/6/6/6, able to act 6/5/4/6). Verdicts against their own tables: the 1990 recap "1 % below … your market raised it by 9 %, history's by 8 %" under "Market behind history", every line positive, then +88 for the era; "What the no cost · Better"; a failed treaty "+54 against passing"; "Better · 1957 · Bring Britain in now" beside "14 points of it come from your choice of 1957"; "+ A panic cannot push a solvent state out" then "Worse"; "+1 · Better" beside "About the same … on every reading". Phone +71, desktop +65 for one save. Packages "almost sure" card by card that failed. The 2016 result never shown; Britain in at Rome with no vote. A fallen treaty's opt-outs "decided"; "speculators test the franc" under capital controls; "British support has collapsed" after "+4 … most in Britain"; "cheap money" for a Greece at 7 points; Greece's and Spain's stakes before they were at the table; a spread shield without a euro. 1950s figures, Denmark, Ireland, Sweden. "Do not change the worst slump". The snake's result never carried back. A third of a 1440 px screen.
+
+**Rule kept.** No coefficient, cost or effect of either model moved. One engine constant was named (`EXIT_LOW_YEARS = 2`, the value it had) and one story fact added (`StoryFacts.capitalFree`, read by texts only); the rest are readings and screens, so every road plays as before.
+
+**A. One sign convention** (BuildEurope.tsx, consequences.ts).
+- A "+" or "−" is only ever points on the final score. A no is said as the road that did not happen, "had it passed, 54 points worse" (`refusalFigure`), in the effect plate, the era recap and the final fold. Its plate is titled by what it did ("What the no spared you" / "What the no cost" / "What the no changed", `refusalTitle`) and its pill reads "Spared you / Cost you / Little" (`REFUSAL_WORDS`), never Better/Worse, which stay for "against history's choice". A no that history's choice met too says "as history's was: 0 on your score" in the recap (why +68 there and nothing in the total). *Reverse:* `refusalFigure` back to `signedWhole(points) against passing`; drop the `words` prop.
+- The swing line says output in %: "your choice of 1957 alone makes 14 % of it", and where that choice scores the other way, "It still scores +55 on your final score: the score counts every year to 2040, jobs, prices and trade, not this year's output alone" (`swingCause`). *Reverse:* the old template.
+- A decision worth a point or two with no reading past its bar: "A small difference: +1 on your final score, and no single reading moves past its bar." *Reverse:* the old sentence in `choiceLine`.
+- A card's promise on the effect screen is plain ink, not a green "+" (it read as a verdict above "Worse").
+
+**B. The recap's verdict is the final's era row.** `RecapScreen` sums `departuresFromHistory(run)` over the era's stops, rounded by `wholePoints` as the final rounds them (`data-era-points`): "Ahead of history · Your choices of these years: +88 on your final score, every year to 2040 counted." The 1950–1990 output sentence stays, as a fact in ink; where the market's gap and output's point opposite ways it adds "slumps and catching-up along the way took more than that back" (`foundingRecap`). Later eras keep their jobs line as text. *Reverse:* the old `Verdict` on `striking.good`.
+
+**C. Phone +71, desktop +65.** Same save, same rows: the desktop shot caught the final's count-up mid-way (cubic ease from 0 to 71; a frame the browser does not paint leaves it there). `CountUp` now lands on its total after one second whatever the frames do, and carries the total as its label. No arithmetic differed. *Reverse:* drop the `setTimeout`.
+
+**D. Odds.** Measured (`npx tsx src/simulation/dev/europeOdds.ts 20`: every pair of cards at every stop on 20 random roads from 1950, 1626 keys): a key reading ">95 %" whose card then did not stand, **0**; a government read as signing in the preview that refused in the vote, **0**. Ticked, a key already read the package's odds ("Passes: <5 % · alone 92 %; Britain's government refuses …", novice 73_pkg.png); what the testers missed was the package figure where the decision is made. The caption under "Propose the treaty" now opens "The package passes: <5 %." (plus "its laws stand if only the treaty falls" where they would). Political union under 5 % is no longer a card on every table: one line under the keys, "Put “Propose political union” on the table anyway (passes: <5 %; every people must say yes)", which ticks it (`data-union-long-shot`; #69's "to hide it instead", the road kept one tap away). A table where every open card meets a government's no names who, once. `dev/lateOdds.ts` shows why late tables die: a Britain that never voted itself out refusing every pooled card under unanimity, or Denmark and Austria on the funds; "permanent common debt" <5 % in 2020 and 93 % in 2024 is the crisis window (blamed in 2020) and who sits at the table, both said on the table. *Reverse:* `packageOdds = ''`; `longShot = null`; `blockedBy = null`.
+
+**E. Britain.** The 2016 moment reads British support as it stands and the model's rule (support "stands at N, close to the line of 36 … a people votes on leaving once its support has stayed under 36 for 2 years", `brexitMoment`), not "collapsed". The effect screen states the vote before the next stop, with its reason (`britishVerdict`): "YEAR: Britain votes to leave. Its support had stayed under 36 for 2 years (N that year)", or "votes to stay", or "No British vote before YEAR". "Bring Britain in now" says on its effect screen that the model takes Britain's entry without a British vote (Parliament's 1972 entry and the 1975 referendum named). *Not done:* a vote called by the 2016 card itself (a forced exit referendum that year) — it would change history's road on every seed. *Reverse:* `momentOf`'s `brexit` branch; drop `british`.
+
+**F. Texts for the road built.** Opt-outs fall with their treaty. 1993 under capital controls: "The band under controls … in the model, a band under controls realigns instead of being attacked" (`StoryFacts.capitalFree`). The credit-boom lesson says "credit at home went bad, though borrowing was never cheap (N points over Germany in 2003–07)" where the member's 2003–07 spread averaged over 2 points (`boomSpread`). A key's stake names only economies at the table or named by the cards (`packageOutlook`'s `accept`, as `cardOwnOutlook` and `refusalLine` already did): no Greece in 1950, no Spain in 1965. "A spread shield" reads "A common bond backstop" on a road without the euro. *Not changed:* "At stake: a lot" still does not say which way on medium (#67: medium shows the stakes, the upside and the risk, never the verdict).
+
+**G. Figures, labelled, not bent** (`modelNote`, under the years' chart): before 1956, "The model starts every economy in a calm 1950: West Germany's post-war joblessness (near 10 %) and France's 1951 inflation (above 15 %) are not in it"; across 1973, Denmark and Ireland vote and count in support, Ireland drawn inside "Belgium and the rest", no Danish economy; across 1995, Sweden is not in the model. *Documented, not changed:*
+- Spain 16 % (2007), then 10 % "if you add nothing" (2008–11), then 5 % and 4 %: the amplifier (#54) prints history's level plus twice the distance above it, or history's times the ratio squared below it. On that road Spain's model rate rises (about 12 % to 15 %) while history's crosses from 8 % to 22 %, so the printed level falls. An artefact of amplifying against a moving record; the fix is a different amplifier (open, with #54).
+- Italy ratifying the EDC: the model's vote (support and temperament), not the record (Italy never ratified).
+
+**H. Choices that move nothing visible.** A projection that moves no jobless rate by half a point says where the reforms act instead. The 2008 common stimulus has a channel (the euro model's common impulse, 0.35 per level against a negative area gap), too small to move a worst rate by half a point; 1962's income aids move output through the CAP's waste and transfers, under the chips' bar. *Reverse:* the old line in `ProjectionPlate`.
+
+**I. The band game.** Its recap says what the adviser did (`adviserStory`): "The adviser: it held the band and realigned twice, its rate about 2.8 points over the anchor's while in it, capital controls kept." (snake); "it left the band in 1992 Q1, and set its own rate after." (1992). The result is stored (`saveBandResult`) and shown at the stop that offered it, on its moment and cards screens (`BandCarried`). The snake's adviser holds the band, so the 1972 card that costs a refused band no longer reads against the game. *Reverse:* drop `BandCarried` and the `useEffect` in `ProloguePage`.
+
+**J. Desktop.** From 1024 px the single-column screens (difficulty, arrival, moment, vote, effect, recap) break out of the page column to 1120 px in two columns; the year plate, the main key and the notes span both (europe.css, last block). *Reverse:* delete that block.
+
+**Shared files touched:** `src/pages/ProloguePage.tsx` (the band recap), `src/simulation/index.ts` (exports `adviserStory`, `EXIT_LOW_YEARS`), `src/simulation/euro/support.ts` (the named constant), `src/pages/campaign.test.tsx` and `src/pages/round8Followup.test.tsx` (tests read the new lines).
+
+**Tests:** `src/simulation/euro/round10.test.ts`, `src/features/campaign/europe/round10View.test.ts`.

@@ -1436,7 +1436,11 @@ export function choiceLine(run: EuropeRun, index: number, nextYear: number = Num
     return { reading, lead, text: `${capital(gapText(gap, OTHER, yours, theirs).replace(/\.$/, ''))}${later}.`, word, gap }
   }
   const clause = scoreClause(reading.yours, reading.theirs)
-  return { reading, lead, text: clause === null ? 'About the same as history’s choice, on every reading.' : `${capital(clause)}.`, word, gap: null }
+  // "+1 on your final score · Better" beside "About the same … on every reading" (tester round 10): a small figure
+  // is said as small, with its sign, not as "the same" (QUESTIONS #74).
+  const small = wholePoints(reading.points)
+  const quiet = `A small difference: ${small > 0 ? '+' : '−'}${Math.abs(small)} on your final score, and no single reading moves past its bar.`
+  return { reading, lead, text: clause === null ? quiet : `${capital(clause)}.`, word, gap: null }
 }
 
 /** The value a chart shows for a gap's member and year on the run as played (null where it shows none). */
@@ -1569,8 +1573,12 @@ export function packageOutlook(view: StopView, run: EuropeRun, ids: readonly str
   const a = played(onHistory(run, mine))
   const b = same ? a : played(onHistory(run, theirs))
   const from = stop.effective ?? stop.year
-  const risk = same ? null : strongestGap(a, b, from, LAST_YEAR, null, false)
-  const upside = same ? null : strongestGap(a, b, from, LAST_YEAR, null, true)
+  // Only economies at the table, or named by the cards (tester round 10: "At stake: … Greece's borrowing costs" in
+  // 1950, Spain's in 1965 before it joined; QUESTIONS #74). Reverse: pass no `accept`.
+  const table = new Set([...(cards.length === 0 ? [all[0]!] : all.filter((c) => cards.includes(c.id)))].flatMap((c) => [...economiesAtTable(view, c)]))
+  const accept = (g: Gap): boolean => g.id === undefined || table.has(g.id)
+  const risk = same ? null : strongestGap(a, b, from, LAST_YEAR, null, false, accept)
+  const upside = same ? null : strongestGap(a, b, from, LAST_YEAR, null, true, accept)
   const value: Outlook = {
     same,
     score: same ? 0 : scoreOfResult(b, run.seed) - scoreOfResult(a, run.seed),
@@ -1756,7 +1764,7 @@ export interface SwingCause {
   /** The chip's figure: output per head against history's choices on this run's votes, whole %. */
   readonly rel: number
   /** The choice that makes most of it, and how many points of it; null where no one choice makes half. */
-  readonly cause: { readonly stop: EuropeStop; readonly label: string; readonly points: number } | null
+  readonly cause: { readonly stop: EuropeStop; readonly label: string; readonly points: number; readonly score: number } | null
   readonly text: string
 }
 
@@ -1796,7 +1804,7 @@ export function swingCause(run: EuropeRun, year: number): SwingCause | null {
     if (a === undefined || b === undefined || b.income <= 0) return
     const points = Math.round((a.income / b.income - 1) * 100)
     if (Math.sign(points) !== Math.sign(rel) || Math.abs(points) * 2 < Math.abs(rel)) return
-    if (best === null || Math.abs(points) > Math.abs(best.points)) best = { stop, label: reading.label, points }
+    if (best === null || Math.abs(points) > Math.abs(best.points)) best = { stop, label: reading.label, points, score: reading.points }
   })
   const who = foundingName(top.id)
   const figure = `${who}: output per head ${Math.abs(rel)}\u00a0% ${rel > 0 ? 'above' : 'below'} history’s choices in ${year}`
@@ -1804,7 +1812,13 @@ export function swingCause(run: EuropeRun, year: number): SwingCause | null {
   const text =
     found === null
       ? `${figure}. No one choice of yours makes half of it: it is how your choices combine in the model.`
-      : `${figure}; ${Math.abs(found.points)} points of it come from your choice of ${found.stop.year}: ${found.label}.`
+      : // "14 points of it" read as score points beside "Better · 1957" (tester round 10): a share of output, in %,
+        // and where the choice's score has the other sign, why (QUESTIONS #74).
+        `${figure}; your choice of ${found.stop.year} alone makes ${Math.abs(found.points)}\u00a0% of it: ${found.label}.${
+          wholePoints(found.score) !== 0 && Math.sign(found.score) !== Math.sign(rel)
+            ? ` It still scores ${found.score > 0 ? '+' : '−'}${Math.abs(wholePoints(found.score))} on your final score: the score counts every year to 2040, jobs, prices and trade, not this year’s output alone.`
+            : ''
+        }`
   return { id: top.id, who, year, rel, cause: found, text }
 }
 
