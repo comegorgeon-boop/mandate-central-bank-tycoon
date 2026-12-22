@@ -1573,8 +1573,12 @@ export function packageOutlook(view: StopView, run: EuropeRun, ids: readonly str
   const a = played(onHistory(run, mine))
   const b = same ? a : played(onHistory(run, theirs))
   const from = stop.effective ?? stop.year
-  const risk = same ? null : strongestGap(a, b, from, LAST_YEAR, null, false)
-  const upside = same ? null : strongestGap(a, b, from, LAST_YEAR, null, true)
+  // Only economies at the table, or named by the cards (tester round 10: "At stake: … Greece's borrowing costs" in
+  // 1950, Spain's in 1965 before it joined; QUESTIONS #74). Reverse: pass no `accept`.
+  const table = new Set([...(cards.length === 0 ? [all[0]!] : all.filter((c) => cards.includes(c.id)))].flatMap((c) => [...economiesAtTable(view, c)]))
+  const accept = (g: Gap): boolean => g.id === undefined || table.has(g.id)
+  const risk = same ? null : strongestGap(a, b, from, LAST_YEAR, null, false, accept)
+  const upside = same ? null : strongestGap(a, b, from, LAST_YEAR, null, true, accept)
   const value: Outlook = {
     same,
     score: same ? 0 : scoreOfResult(b, run.seed) - scoreOfResult(a, run.seed),

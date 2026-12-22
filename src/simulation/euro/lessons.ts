@@ -114,7 +114,11 @@ export function lessonsOf(
     found.push({
       id: 'credit_boom',
       name: 'A boom paid for later — credit, housing and the banks',
-      line: `${nameOf(top.m.id)}'s banks reached a stress of ${Math.round(top.m.bankStress * 100)} % in ${top.y}: the cheap money of the boom years came due.`,
+      // "The cheap money of the boom years" for a Greece borrowing at 7 points over Germany (tester round 10): said
+      // only where borrowing was cheap before the crash (QUESTIONS #74).
+      line: boomSpread(outcome, top.m.id) > 200
+        ? `${nameOf(top.m.id)}'s banks reached a stress of ${Math.round(top.m.bankStress * 100)} % in ${top.y}: credit at home went bad, though borrowing was never cheap (${(boomSpread(outcome, top.m.id) / 100).toFixed(1)} points over Germany in 2003–07).`
+        : `${nameOf(top.m.id)}'s banks reached a stress of ${Math.round(top.m.bankStress * 100)} % in ${top.y}: the cheap money of the boom years came due.`,
       weight: 2 + top.m.bankStress * 3,
     })
   }
@@ -232,4 +236,10 @@ export function lessonsOf(
     .sort((a, b) => b.weight - a.weight)
     .slice(0, 3)
     .map(({ id, name, line }) => ({ id, name, line }))
+}
+
+/** A member's average borrowing cost over Germany before the crash, 2003–07, in basis points (0 outside the currency). */
+function boomSpread(outcome: HistoryOutcome, id: HistoryMemberId): number {
+  const values = outcome.years.filter((y) => y.year >= 2003 && y.year <= 2007).flatMap((y) => y.members.filter((m) => m.id === id && m.inArea).map((m) => m.spread))
+  return values.length === 0 ? 0 : values.reduce((a, b) => a + b, 0) / values.length
 }

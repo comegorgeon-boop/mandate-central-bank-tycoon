@@ -161,6 +161,8 @@ export interface StoryFacts {
   readonly greeceStrained?: boolean
   /** Some member of the currency borrowed 4 points over Germany the year before: the record's 2012 (tester round 6). */
   readonly spreadsHigh?: boolean
+  /** Capital moves freely (the founding road's last word; history's from 1990). Optional: true when absent. */
+  readonly capitalFree?: boolean
 }
 
 export type EraId = 'founding' | 'maastricht' | 'euro' | 'future'
@@ -478,11 +480,14 @@ const LATER_STOPS: readonly EuropeStop[] = [
     when: (f) => f.money !== 'single',
     skippedOn: (f) => (f.money === 'single' ? 'No band to attack: the members have shared one money since the 1970s.' : null),
     // Floating since 1979: no system to break, only a plan to doubt.
-    titleOn: (f) => (f.money === 'float' ? 'Speculators test the plan' : 'The EMS crisis'),
+    titleOn: (f) => (f.money === 'float' ? 'Speculators test the plan' : f.capitalFree === false ? 'The band under controls' : 'The EMS crisis'),
+    // "Speculators test the franc" after the player refused free capital (tester round 10, QUESTIONS #74).
     momentOn: (f) =>
       f.money === 'float'
         ? 'The currencies float, and speculators bet against the single-currency plan.'
-        : isIn(f, 'uk')
+        : f.capitalFree === false
+          ? 'Your capital controls still stand: in the model, a band under controls realigns instead of being attacked. In history, free capital let speculators force the pound and the lira out in 1992.'
+          : isIn(f, 'uk')
           ? 'The pound and the lira were forced out of the band in 1992. Now speculators test the franc.'
           : 'The lira was forced out of the band in 1992. Now speculators test the franc.',
     record: 'History widened the bands to ±15 % and kept the single currency for 1999.',
@@ -741,7 +746,7 @@ const LATER_STOPS: readonly EuropeStop[] = [
     era: 'future',
     crisis: true,
     cards: [
-      { id: 'tpi', label: 'A spread shield', brings: 'Rates can rise without one member’s spread exploding.', costs: 'Another promise that the central bank stands behind states.', history: true, raise: { lastResort: 2 }, noEuro: { costs: 'Another promise that the central banks stand behind their states.' } },
+      { id: 'tpi', label: 'A spread shield', brings: 'Rates can rise without one member’s spread exploding.', costs: 'Another promise that the central bank stands behind states.', history: true, raise: { lastResort: 2 }, noEuro: { label: 'A common bond backstop', costs: 'Another promise that the central banks stand behind their states.' } },
       { id: 'wage', label: 'Minimum-wage rules', brings: 'Low wages rise with prices everywhere.', costs: 'Wages can no longer fall where a member must catch up.', history: true, raise: { wageFloor: 1 } },
       { id: 'reinsurance', label: 'Permanent unemployment reinsurance', brings: 'The next slump is cushioned automatically.', costs: 'A standing transfer from North to South.', raise: { unemploymentReinsurance: 2 }, deepens: DEEPER_REINSURANCE },
     ],
@@ -1116,6 +1121,7 @@ function factsOf(run: EuropeRun, road: EuropeResult, state: PolityState, standin
     // An exit is voted at the end of a year and takes effect on 1 January: `exitVoted` holds the new year.
     departed: state.left.map((polity) => ({ polity, year: (state.exitVoted[polity] ?? state.year) - 1 })),
     lastStop: last === undefined ? null : (stopById(last.stop)?.year ?? null),
+    ...(founding?.policy.capitalFree === false ? { capitalFree: false } : {}),
     ...greeceOf(road),
   }
 }
