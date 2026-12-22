@@ -1419,6 +1419,9 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
   // told the result). The years to the next stop depend on nothing decided later, so the vote is known now.
   const british = useMemo(() => (stop.id === 'brexit' ? britishVerdict(run, nextStop(run)?.stop.year ?? LAST_YEAR + 1, stop.year) : null), [run, stop])
   if (british !== null) lines.push(british)
+  // "Britain joined with no British vote" (tester round 10): the model's simplification, said where it happens.
+  if (signed.some((card) => card.admitAt?.uk !== undefined))
+    lines.push('In the model, Britain’s entry goes to no British vote: its government’s yes is taken as given. In history, Parliament voted the 1972 entry and a 1975 referendum kept it.')
   if (lines.length === 0 && gains.length === 0) lines.push('You proposed nothing: Europe meets what comes with what it has.')
   // What the decision made here is worth against history's choice, history after: the figure the final screen will
   // count for this stop, the same arithmetic as the key before the vote (QUESTIONS #67).
