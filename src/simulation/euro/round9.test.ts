@@ -74,7 +74,7 @@ describe('keys and lines', () => {
 
   it('medium says what is at stake and for whom, never which way', () => {
     const line = keyLine({ same: false, score: -12, risk: gap('Spain', 'jobs'), upside: null }, 'medium')
-    expect(line).toBe('At stake: a lot, mostly Spain’s jobs')
+    expect(line).toBe('At stake: a lot either way, mostly Spain’s jobs, more or fewer')
     expect(line).not.toMatch(/better|worse/)
   })
 

@@ -217,6 +217,35 @@ function realignedLine(state: BandState): string {
   return `Realigned ${REALIGNMENT}\u00a0% lower, and the selling goes on: ${why}.`
 }
 
+/**
+ * The rate in real terms, once floating (tester round 11: the rate raised from 5.50 to 11.50 % and inflation still
+ * rose, unemployment falling to 1 %): a nominal rate below inflation is still cheap money, and the model's demand
+ * answers the real rate. Said at the moment, beside the fader (QUESTIONS #76).
+ */
+function realRateLine(rate: number, inflation: number): string {
+  const real = rate - inflation
+  return real < 0
+    ? `In real terms: ${fmt(rate, { decimals: 2 })} % minus inflation ${fmt(inflation)} % is ${fmt(real)} %. Money is still cheap, so demand, jobs and prices keep rising; the rate bites once it is above inflation.`
+    : `In real terms: ${fmt(rate, { decimals: 2 })} % minus inflation ${fmt(inflation)} % is +${fmt(real)} %. Money is dear: demand cools, and prices follow with a lag.`
+}
+
+/**
+ * Why the market sells this period, inside the band (tester round 11: a premium of 8 points still lost, and the
+ * adviser held at about 2.8): the largest part of the pressure, and what a high premium does to it (QUESTIONS #76).
+ */
+function pressureLine(state: BandState, premium: number): string | null {
+  if (!state.inBand) return null
+  const parts = pressureParts(state)
+  const why =
+    parts.slump >= parts.doubt && parts.slump >= parts.overvaluation
+      ? `the slump: ${fmt(state.unemployment)} % jobless, and the market doubts you will keep paying for the band`
+      : parts.doubt >= parts.overvaluation
+        ? 'doubt: the market is not sure the band will last'
+        : 'prices that outran the anchor’s, so the currency is dear'
+  const high = premium >= 5 ? ' A premium this high holds the reserves, but it deepens the slump, and the jobless feed the doubt and the cost.' : ''
+  return `The market’s pressure now comes most from ${why}.${high}`
+}
+
 function describeMove(decision: BandDecision, state: BandState, chapter: BandChapter): string {
   const anchor = chapter.anchorRate[state.period] ?? 0
   if (!state.inBand) return `Set your rate at ${fmt(anchor + decision.premium)}\u00a0%.`
@@ -246,7 +275,9 @@ function Play({ chapter }: { readonly chapter: BandChapter }) {
   const rate = anchor + premium
   // A realignment that did not end the attack says why (tester round 5: "6 % lower" and the band still fell).
   const before = states[states.length - 2]
-  const realignedWhy = before !== undefined && state.realignments > before.realignments && state.inBand && state.pressure > 0.5 ? realignedLine(state) : null
+  const realigned = before !== undefined && state.realignments > before.realignments && state.inBand
+  // "Realign, 6 % lower" and nothing seemed to change (round-11 strategist): the realignment is said either way.
+  const realignedWhy = realigned && state.pressure > 0.5 ? realignedLine(state) : realigned ? `Realigned ${REALIGNMENT}\u00a0% lower: your goods are ${REALIGNMENT}\u00a0% cheaper against the anchor’s, and the market trusts the band a little less.` : null
   return (
     <section data-band-period={chapter.periods[state.period]} className="eu-screen">
       <div className="in-plate eu-plate">
@@ -306,6 +337,9 @@ function Play({ chapter }: { readonly chapter: BandChapter }) {
           </button>
         )}
         {!chapter.controlsAllowed && <p className="eu-band-soft text-xs">Capital is free: controls are no longer an option.</p>}
+        <p data-band-why className="text-sm eu-band-why">
+          {state.inBand ? pressureLine(state, premium) : realRateLine(Math.max(0, rate), state.inflation)}
+        </p>
 
         {advice !== null && (
           <div data-band-adviser className="eu-band-adviser">
@@ -359,7 +393,8 @@ export default function ProloguePage() {
           <Top
             year={chapter.title}
             kicker="Mini-game"
-            line={`Your currency lives inside a band around the anchor’s. Keep it there with your rate${chapter.controlsAllowed ? ' and your controls' : ''}, realign it, or leave.`}
+            // "Which currency is mine?" (tester round 11): named, a franc against the mark (QUESTIONS #76).
+            line={`You run the French franc, inside a band around the anchor, the German mark. Keep it there with your rate${chapter.controlsAllowed ? ' and your controls' : ''}, realign it, or leave.`}
           />
           <details data-band-before className="in-plate ck-fold eu-fold--plate">
             <summary>

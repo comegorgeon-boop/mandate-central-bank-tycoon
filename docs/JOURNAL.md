@@ -2670,3 +2670,8 @@ Four new testers, TESTERS.md verbatim. **Interface 6 / 6 / 6 / 7; able to act 6 
 
 **On the spot:** QUESTIONS #75 (eight wordings and the committee's wings named by their ask). **Waves:** Build Europe #76 (JOURNAL 103, started before the round closed), mandate #77 (JOURNAL 104).
 
+## 103. Build Europe after tester round 11 (QUESTIONS #76)
+
+- "As history" now means history's card on this run's votes, said where those votes differ from the record (an army that passes, a euro that falls); the 1990 recap says one market gap and its badge names the choice behind it; small noes and ratification counts read as their figures.
+- Votes from the record: the ECB decides its own cards with no vote where one money stands; Britain and Denmark may stay out after a no; a euro refused by a chosen referendum can go through the parliaments the year after. History's road from 1950 builds the euro on 17/20 seeds (was 5/20); the adviser still beats it 20/20; part 6's order holds.
+- Texts and figures: wrong-road sentences (2010, 2012, 1993), no British result before its year, the amplifier's falling "worst" explained, France's model veto set against history's frugals, the snake's real rate and pressure said at the moment, medium's stake as a gamble with both sides, quiet years fast. Left: a 2016 card to keep Britain in, a creditor-minded government, the floating exchange-rate channel.

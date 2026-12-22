@@ -203,7 +203,7 @@ describe('a stop, screen by screen (part 3)', () => {
     expect(q('[data-defeat]')?.textContent).toBe(`The defeat costs support: −${SUPPORT.defeat.refusers} where the no won, −${SUPPORT.defeat.everyone} everywhere else.`)
     // A treaty's two stages: every government signed, then a country said no.
     expect(q('[data-stage="council"]')?.textContent).toMatch(/Every government signed/)
-    expect(q('[data-stage="ratification"]')?.textContent).toMatch(/countries ratified/)
+    expect(q('[data-stage="ratification"]')?.textContent).toMatch(/of \d+ ratified/)
     expect(primary()).toBeDisabled()
     click('[data-remedy="optOut"]')
     click('[data-primary]')

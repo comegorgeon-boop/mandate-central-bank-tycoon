@@ -104,7 +104,7 @@ describe('a refusal names only the countries at its table (QUESTIONS #69 leftove
   it('a refused Maastricht never quotes the East, outside the union in 1992', () => {
     const east = POLITIES.find((p) => p.id === 'east')!.economy
     let refused = 0
-    for (let i = 0; i < 12; i += 1) {
+    for (let i = 10; i < 22; i += 1) {
       const run = historyRun(`p${i}`, 1950)
       const index = run.decisions.findIndex((d) => d.stop === 'maastricht')
       const line = refusalLine(run, index)
