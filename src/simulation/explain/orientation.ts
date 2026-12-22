@@ -2,7 +2,8 @@ import type { RunConfig } from '../types/core.ts'
 import { getInstitution } from '../config/institutions.ts'
 import { SUBSTEPS_PER_MEETING } from '../config/time.ts'
 import { buildLagKernel } from '../engine/lags.ts'
-import { tenureSentence } from './tenureCopy.ts'
+import { tenureSentence, termOfOffice } from './tenureCopy.ts'
+import { HEARING } from '../config/tenure.ts'
 import { getDifficulty } from '../config/difficulty.ts'
 import { inflationTargetFor, scenarioOf } from '../scenarios/scenarios.ts'
 
@@ -152,9 +153,12 @@ export function orientation(config: RunConfig): readonly OrientationPoint[] {
       body:
         getDifficulty(config.difficulty).tutorialGoal !== null && config.scenario === null
           ? `${tenureSentence(config)} The sooner you get there, the better: the meetings left are banked too.`
-          : `${tenureSentence(config)} Nobody hands you a target score — what ` +
-            'you are playing for is to still be here, having held the objectives, ' +
-            'for as long as you can.',
+          : // Not "Nobody hands you a target score" beside "+188 points
+            // banked toward your score" (tester round 10, QUESTIONS #73); and
+            // the hearing's rule said before it is faced, not after.
+            `${tenureSentence(config)}${hearingRule(config)} Every meeting banks points, more the closer ` +
+            'inflation and jobs sit to their objectives; what you are playing for is to still be here, ' +
+            'having held them, for as long as you can.',
     },
     {
       /*
@@ -196,4 +200,17 @@ export function aimLine(config: RunConfig): string {
   return config.institution === 'fed'
     ? `Inflation to ${target} % and people in work, equally.`
     : `Price stability first: inflation to ${target} %.`
+}
+
+/**
+ * The hearing's rule, for a mandate that faces one (QUESTIONS #73): the round-10
+ * strategist saw "Hearing soon · below the bar" for eight meetings and learnt
+ * the rule ("Credibility of 55 cleared a bar of 45") only once it was over.
+ */
+function hearingRule(config: RunConfig): string {
+  if (config.scenario !== null || !termOfOffice(config.institution).renewable) return ''
+  return (
+    ` At the hearing your credibility must clear a bar: ${HEARING.baseCredibility} when politics is calm, ` +
+    'higher as political pressure rises.'
+  )
 }

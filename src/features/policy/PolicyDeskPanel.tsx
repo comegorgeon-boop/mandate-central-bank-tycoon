@@ -580,6 +580,8 @@ export function PolicyDeskPanel({
 
   // The benches as tool keys: what each does, and its state in a word.
   const changedCount = levelActions.length
+  const st = session.state.stance
+  const standingCount = [st.discountWindowLevel, st.swapLinesLevel, st.assetPurchasePace, st.targetedRefinancing, st.transmissionProtection].filter((level) => (level ?? 0) > 0).length
   const benchCopy: Readonly<Record<BenchId, { readonly does: string; readonly state: string }>> = {
     advice: {
       does: 'Hear the committee argue.',
@@ -591,7 +593,14 @@ export function PolicyDeskPanel({
     },
     toolkit: {
       does: 'Bonds, loans, corridors, reserves.',
-      state: changedCount === 0 ? 'untouched' : `${COUNT_WORD[changedCount] ?? changedCount} changed`,
+      // What stands counts too (QUESTIONS #73): "untouched" sat over bond
+      // buying and the discount window on for thirty meetings.
+      state:
+        changedCount > 0
+          ? `${COUNT_WORD[changedCount] ?? changedCount} changed`
+          : standingCount > 0
+            ? `${COUNT_WORD[standingCount] ?? standingCount} on`
+            : 'untouched',
     },
   }
 

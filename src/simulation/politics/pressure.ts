@@ -77,7 +77,10 @@ export type PressureDriver = keyof PressureTerms
 
 /** What each cause is called on a phone meter, and what eases it. */
 export const DRIVER: Readonly<Record<PressureDriver, { readonly word: string; readonly eases: string }>> = {
-  calm: { word: 'quiet times', eases: 'Nothing a rate does: calm itself draws it. Credibility is your defence at the hearing.' },
+  // Not "quiet times" (QUESTIONS #73): "Political pressure · rising: quiet
+  // times" read as a contradiction (tester round 10). The term is the
+  // government leaning for cheaper credit when nothing justifies dear credit.
+  calm: { word: 'calls for cheaper credit', eases: 'Nothing a rate does: calm itself draws it. Credibility is your defence at the hearing.' },
   jobs: { word: 'jobs', eases: 'Unemployment back toward its sustainable rate: an easier rate, in time.' },
   credit: { word: 'dear credit', eases: 'A lower real rate: a cut, or inflation catching up with the rate.' },
   trust: { word: 'low trust', eases: 'Public trust over 60: inflation people feel coming down, and no surprises.' },

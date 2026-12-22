@@ -881,6 +881,24 @@
 .ck-fork-bar-fill { fill: var(--color-led-good); }
 .ck-fork-bar-fill.is-worse { fill: var(--color-led-bad); }
 .ck-fork-bar-now { fill: var(--color-on-deck); }
+/* The tools on from before, each with its switch (QUESTIONS #73). */
+.ck-standing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ck-standing-title { font-size: 0.75rem; font-weight: 700; color: var(--color-on-deck); }
+.ck-standing-key {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 3px 8px;
+  border: 1.5px solid var(--color-deck-line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-on-deck);
+  cursor: pointer;
+}
+.ck-standing-key[aria-pressed='true'] { background: var(--color-you); border-color: var(--color-you); color: var(--color-ink-black); }
+/* The bar and its figure on one row (QUESTIONS #73). */
+.ck-fork-row { display: flex; align-items: center; gap: 8px; }
+.ck-fork-row .ck-fork-bar { flex: 1 1 auto; min-width: 0; }
+.ck-fork-figure { flex: none; min-width: 3ch; text-align: right; font-family: var(--font-display); font-weight: 800; font-size: 0.9375rem; color: var(--color-sheet); }
 .ck-offer-price { font-size: 0.75rem; line-height: 1.25; color: var(--color-on-deck-soft); }
 
 .ck-deckfolds { border: 2px solid #000; border-radius: var(--radius-md); overflow: hidden; }

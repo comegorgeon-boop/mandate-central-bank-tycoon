@@ -405,6 +405,19 @@ export interface ForkOption {
   readonly actions: readonly PolicyAction[]
   /** Where the crisis's own reading stands in six months: published now plus the engine's change. */
   readonly outcome: number
+  /**
+   * What else the answer does, two years out, against no new tool (QUESTIONS
+   * #73): inflation without energy and unemployment, in points. Lending and
+   * buying both take bank stress to the floor within six months at most
+   * crises (the stress target is bounded at zero, so the bar cannot tell them
+   * apart); they differ in what they do to demand. Lending is targeted at
+   * banks (Bagehot); buying bonds eases every borrowing cost, so it also
+   * stimulates demand and prices; no rescue leaves the losses on lending and
+   * jobs.
+   */
+  readonly later: { readonly core: number; readonly unemployment: number }
+  /** The trade-off, in words, from `later`. */
+  readonly tradeOff: string
 }
 
 export interface DecisiveFork {
@@ -437,6 +450,32 @@ function liquidity(institution: Institution, on: boolean): readonly PolicyAction
     : [{ instrument: 'targeted_refinancing', magnitude: on ? 6 : 0 }]
 }
 
+/** How far out a fork answer's side effects are read: two years, as the forecast. */
+const FORK_LATER_MEETINGS = 16
+
+/** Below this, in points, a side effect two years out is "barely". */
+const FORK_SIDE = 0.05
+
+/**
+ * What else an answer does, in words (QUESTIONS #73), read off the engine's
+ * own two-year difference so the words can never claim what it did not do.
+ */
+export function tradeOffWords(id: ForkOptionId, later: ForkOption['later']): string {
+  const core = later.core
+  const jobs = later.unemployment
+  if (id === 'buy' || id === 'protect') {
+    if (core >= FORK_SIDE) return id === 'buy' ? 'Also cheapens every loan: inflation higher in two years.' : 'Eases the member’s borrowing: inflation a little higher in two years.'
+    return 'Prices and jobs barely move in two years.'
+  }
+  if (id === 'lend') {
+    if (Math.abs(core) < FORK_SIDE && Math.abs(jobs) < FORK_SIDE) return 'Aimed at banks only: prices and jobs barely move.'
+    return core > 0 ? 'Banks lend on: inflation a little higher in two years.' : 'Aimed at banks: prices barely move.'
+  }
+  if (jobs >= FORK_SIDE) return 'Losses squeeze lending: more people out of work in two years.'
+  if (core <= -FORK_SIDE) return 'Losses squeeze lending: inflation lower in two years.'
+  return 'Prices and jobs barely move in two years.'
+}
+
 /**
  * At the meeting a financial crisis lands, three answers whose outcomes the
  * engine tells apart: lend freely, buy bonds, or let markets sort it out (at
@@ -460,7 +499,7 @@ export function decisiveFork(session: RunSession, move: number): DecisiveFork | 
   if (face === undefined || now === null || trueNow === null) return null
 
   const sovereign = series === 'fragmentation_spread'
-  const drafts: readonly Omit<ForkOption, 'outcome' | 'price'>[] = [
+  const drafts: readonly Omit<ForkOption, 'outcome' | 'price' | 'later' | 'tradeOff'>[] = [
     sovereign
       ? { id: 'protect', name: 'Protect transmission', does: 'Buy the bonds of the member under attack.', actions: [{ instrument: 'transmission_protection', magnitude: 3 }] }
       : { id: 'lend', name: 'Lend freely', does: 'Any sound bank can borrow against collateral.', actions: liquidity(institution, true) },
@@ -475,6 +514,7 @@ export function decisiveFork(session: RunSession, move: number): DecisiveFork | 
 
   const base = rateOnly(move)
   const plain = coastFrom(session, base)
+  const plainLater = coastFrom(session, base, FORK_LATER_MEETINGS)
   const options: ForkOption[] = []
   for (const draft of drafts) {
     const pkg = withActions(base, draft.actions, null)
@@ -482,6 +522,11 @@ export function decisiveFork(session: RunSession, move: number): DecisiveFork | 
     const armed = coastFrom(session, pkg)
     const level = readSeries(armed, series)
     if (level === null) continue
+    const armedLater = coastFrom(session, pkg, FORK_LATER_MEETINGS)
+    const later = {
+      core: armedLater.latent.inflationCore - plainLater.latent.inflationCore,
+      unemployment: armedLater.latent.unemployment - plainLater.latent.unemployment,
+    }
     const watch =
       draft.id === 'let'
         ? sovereign
@@ -490,7 +535,7 @@ export function decisiveFork(session: RunSession, move: number): DecisiveFork | 
         : draft.id === 'protect'
           ? 'Governments push back: political pressure rises.'
           : 'Left on once calm returns, it makes markets nervous.'
-    options.push({ ...draft, price: priceOf(draft.id, armed, plain, draft.actions, move, watch), outcome: now + (level - trueNow) })
+    options.push({ ...draft, price: priceOf(draft.id, armed, plain, draft.actions, move, watch), outcome: now + (level - trueNow), later, tradeOff: tradeOffWords(draft.id, later) })
   }
   if (options.length < 2) return null
   return { event: event.title, eventId: event.eventId, series, reading: face.name, now, decimals: face.decimals, unit: face.unit, options }

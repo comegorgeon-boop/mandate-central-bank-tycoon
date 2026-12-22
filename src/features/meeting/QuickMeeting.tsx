@@ -45,7 +45,7 @@ import {
 } from '../../simulation/index.ts'
 import { pricedMoveBp, surpriseStake } from './surprise.ts'
 import { countInWords } from '../result/firstScreen.ts'
-import { toolMoveWords } from '../game/moveLedger.ts'
+import { toolMoveWords, toolName } from '../game/moveLedger.ts'
 import { pledgeQuestion, pressQuestion, type PressQuestion } from './pressConference.ts'
 import { CallPanel } from './CallPanel.tsx'
 import { FoldedPanel } from '../../components/terminal/FoldedPanel.tsx'
@@ -55,7 +55,7 @@ import { readDispatches } from './dispatches.ts'
 import { readConsequence } from './consequence.ts'
 import { projectsInFigures } from './TradeOff.tsx'
 import { TopicTabs } from './TopicTabs.tsx'
-import { policyVerdict, printedFigure, toward, type CounterfactualLine } from './counterfactualLine.ts'
+import { alsoWords, policyVerdict, printedFigure, toward, type CounterfactualLine } from './counterfactualLine.ts'
 import { RollingNumber, motion, useReducedMotion, useShake, SPRING } from '../../components/engraving/motion.tsx'
 import {
   Gauge,
@@ -299,6 +299,8 @@ export function QuickMeeting({
   // The keys the player has armed or un-armed, by offer; the rest follow the tutor.
   const [keyed, setKeyed] = useState<Partial<Record<OfferId, boolean>>>({})
   const [forkChoice, setForkChoice] = useState<ForkOptionId | null>(null)
+  // Standing tools the player switches off at this meeting (QUESTIONS #73).
+  const [offTools, setOffTools] = useState<readonly InstrumentId[]>([])
   const pressRef = useRef<HTMLElement>(null)
   useEffect(() => {
     if (press !== null) pressRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
@@ -348,15 +350,18 @@ export function QuickMeeting({
     offer.actions.every((action) => carried.some((entry) => entry.instrument === action.instrument && Math.abs(entry.magnitude - action.magnitude) < 1e-9))
   const chosenOption = fork?.options.find((option) => option.id === forkChoice) ?? null
   const armedOffers = offers.filter(isArmed)
+  const standingOn = standingList(session)
+  const chosenActions = [...armedOffers.flatMap((offer) => offer.actions), ...(chosenOption?.actions ?? [])]
+  const switchedOff = offTools.filter((instrument) => standingOn.some((tool) => tool.instrument === instrument) && !chosenActions.some((action) => action.instrument === instrument))
   const extras: CockpitExtras = {
-    actions: [...armedOffers.flatMap((offer) => offer.actions), ...(chosenOption?.actions ?? [])],
+    actions: [...chosenActions, ...switchedOff.map((instrument) => ({ instrument, magnitude: 0 }))],
     drop: offers
       .filter((offer) => !isArmed(offer))
       .flatMap((offer) => offer.actions.map((action) => action.instrument))
       .filter((instrument) => carried.some((entry) => entry.instrument === instrument)),
     communication: armedOffers.find((offer) => offer.communication !== null)?.communication ?? null,
-    count: armedOffers.length + (chosenOption === null ? 0 : 1),
-    offered: [...offers.flatMap((offer) => offer.actions), ...(fork?.options.flatMap((option) => option.actions) ?? [])].map((action) => action.instrument),
+    count: armedOffers.length + (chosenOption === null ? 0 : 1) + switchedOff.length,
+    offered: [...offers.flatMap((offer) => offer.actions), ...(fork?.options.flatMap((option) => option.actions) ?? []), ...switchedOff.map((instrument) => ({ instrument }))].map((action) => action.instrument),
     forkOpen: fork !== null && chosenOption === null,
   }
   const extrasKey = JSON.stringify(extras)
@@ -458,7 +463,9 @@ export function QuickMeeting({
   const commitLabel =
     commitTools.length === 0
       ? move === 0 ? 'Hold' : 'Take it'
-      : `${move === 0 ? 'Hold' : 'Take it'} + ${commitTools.length === 1 ? commitTools[0] : `${counted(commitTools.length, 'tool', 'tools')}`}`
+      : // Named up to two (QUESTIONS #73): "Take it + two tools" after one
+        // key that moves two instruments read as a miscount.
+        `${move === 0 ? 'Hold' : 'Take it'} + ${commitTools.length <= 2 ? commitTools.join(' + ') : `${counted(commitTools.length, 'tool', 'tools')}`}`
   const zoneOf = (id: ReadingId) => {
     const z = fullBoard.readings.find((r) => r.id === id)?.zone ?? { low: 0, high: 0 }
     return { low: z.low, high: z.high ?? z.low }
@@ -627,7 +634,7 @@ export function QuickMeeting({
                 // word says which way it moved since the last meeting: "fair"
                 // stood through "Credibility +6" all game (QUESTIONS #70).
                 colour={vote.credibilityCost > 0 ? 'var(--color-led-watch)' : reserveColour(credibility)}
-                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}`} />}
+                read={<Reading figure={String(Math.round(credibility - vote.credibilityCost))} word={vote.credibilityCost > 0 ? 'at risk' : `${reserveWord(credibility)}${movedWord(credibility, credibilityBefore)}${movedWord(credibility, credibilityBefore) === ', falling' ? credibilityWhy(seen, latestPublished(session.observation, 'expectations_anchor'), latestPublished(session.observation, 'bank_stress_proxy'), config) : ''}`} />}
               />
             )}
             {voters > 0 && (
@@ -667,7 +674,15 @@ export function QuickMeeting({
                   name={hearingName(hearing.meetingsLeft)}
                   value={credibility}
                   colour={said.state === 'good' ? 'var(--color-led-good)' : said.state === 'watch' ? 'var(--color-led-watch)' : 'var(--color-led-bad)'}
-                  read={<Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={said.word} />}
+                  // The bar in the word (QUESTIONS #73): on a phone the figure
+                  // column is hidden, so "Hearing soon · below the bar" never
+                  // said which bar (tester round 10). Once the hearing is
+                  // near, the word carries both figures and the column none.
+                  read={
+                    hearing.meetingsLeft <= 8
+                      ? <Reading figure="" word={`${said.word}: credibility ${Math.round(credibility)} · bar ${Math.round(hearing.bar)}`} />
+                      : <Reading figure={`${Math.round(credibility)} vs ${Math.round(hearing.bar)}`} word={said.word} />
+                  }
                 />
               )
             })()}
@@ -754,11 +769,12 @@ export function QuickMeeting({
                 "rate only" beside a swap-lines key on screen, and over a
                 window left open since a fork (tester round 6). */}
             <b>
-              {armedLabel !== null || extras.count > 0
-                ? `${counted((armedLabel !== null ? 1 : 0) + extras.count, 'armed', 'armed').replace(/ armed$/, '')} armed`
-                : standingTools(session) > 0
-                  ? `${counted(standingTools(session), 'on', 'on').replace(/ on$/, '')} on from before`
-                  : 'none armed'}
+              {/* Both counts, never one for the other (QUESTIONS #73): "one
+                  armed" hid the window and swap lines on since a fork. */}
+              {[
+                armedLabel !== null || extras.count > 0 ? `${counted((armedLabel !== null ? 1 : 0) + extras.count, 'armed', 'armed').replace(/ armed$/, '')} armed` : null,
+                standingOn.length - switchedOff.length > 0 ? `${counted(standingOn.length - switchedOff.length, 'on', 'on').replace(/ on$/, '')} on` : null,
+              ].filter((part) => part !== null).join(' · ') || 'none on'}
             </b>
           </button>
 
@@ -812,8 +828,13 @@ export function QuickMeeting({
           </div>
           {!touched && !has('desk') && <p className="in-caption text-on-deck-soft">Turn the knob, or press − and +.</p>}
 
+          <StandingTools
+            tools={standingOn.filter((tool) => !chosenActions.some((action) => action.instrument === tool.instrument))}
+            off={switchedOff}
+            onToggle={(instrument) => setOffTools((now) => (now.includes(instrument) ? now.filter((id) => id !== instrument) : [...now, instrument]))}
+          />
           {fork !== null ? (
-            <ForkKeys fork={fork} choice={forkChoice} standing={standingTools(session)} onChoose={(id) => setForkChoice((now) => (now === id ? null : id))} />
+            <ForkKeys fork={fork} choice={forkChoice} standing={standingOn.map((tool) => tool.name)} onChoose={(id) => setForkChoice((now) => (now === id ? null : id))} />
           ) : (
             offers.length > 0 && (
               <OfferKeys offers={offers} isArmed={isArmed} onToggle={(offer) => setKeyed((now) => ({ ...now, [offer.id]: !isArmed(offer) }))} />
@@ -967,10 +988,78 @@ export function QuickMeeting({
   )
 }
 
-/** Crisis tools still standing from earlier meetings: the window, swap lines, bond buying, lending, protection. */
-function standingTools(session: RunSession): number {
+/** Crisis tools still standing from earlier meetings, named: the window, swap lines, bond buying, lending, protection. */
+export function standingList(session: RunSession): readonly { readonly instrument: InstrumentId; readonly name: string; readonly since: number | null }[] {
   const s = session.state.stance
-  return [s.discountWindowLevel, s.swapLinesLevel, s.assetPurchasePace, s.targetedRefinancing, s.transmissionProtection].filter((level) => (level ?? 0) > 0).length
+  const levels: readonly [InstrumentId, number][] = [
+    ['discount_window', s.discountWindowLevel],
+    ['swap_lines', s.swapLinesLevel],
+    ['asset_purchases', s.assetPurchasePace],
+    ['targeted_refinancing', s.targetedRefinancing],
+    ['transmission_protection', s.transmissionProtection],
+  ]
+  return levels
+    .filter(([, level]) => (level ?? 0) > 0)
+    .map(([instrument]) => ({ instrument, name: toolName(instrument) ?? instrument, since: switchedOnAt(session, instrument) }))
+}
+
+/** The meeting (from 1) the tool was last switched on from zero, from the decision log; null if unknown. */
+function switchedOnAt(session: RunSession, instrument: InstrumentId): number | null {
+  const log = session.decisions
+  let level = 0
+  let since: number | null = null
+  log.forEach((entry, i) => {
+    const action = entry.package.actions.find((a) => a.instrument === instrument)
+    if (action === undefined) return
+    if (level <= 0 && action.magnitude > 0) since = i + 1
+    level = action.magnitude
+  })
+  return since
+}
+
+/**
+ * The tools on from before, named, each with its switch (QUESTIONS #73):
+ * the discount window, swap lines and bond buying ran for thirty meetings
+ * behind "More tools · one armed" and "The toolkit · untouched" (tester round
+ * 10), and the only way to close them was the room. One line, words only: the
+ * figure budget is untouched.
+ */
+function StandingTools({
+  tools,
+  off,
+  onToggle,
+}: {
+  readonly tools: readonly { readonly instrument: InstrumentId; readonly name: string; readonly since: number | null }[]
+  readonly off: readonly InstrumentId[]
+  readonly onToggle: (instrument: InstrumentId) => void
+}) {
+  if (tools.length === 0) return null
+  return (
+    <div className="ck-standing" data-standing-tools="">
+      <span className="ck-standing-title">Still on:</span>
+      {tools.map((tool) => {
+        const closing = off.includes(tool.instrument)
+        return (
+          <button
+            key={tool.instrument}
+            type="button"
+            className="ck-standing-key"
+            aria-pressed={closing}
+            data-standing={tool.instrument}
+            onClick={() => onToggle(tool.instrument)}
+            aria-label={closing ? `${tool.name}: switched off at this meeting; press to keep it on` : `${tool.name}: on${tool.since === null ? '' : ` since meeting ${tool.since}`}; press to switch it off`}
+          >
+            {tool.name} · {closing ? 'switching off' : 'switch off'}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** "a", "a and b", "a, b and c". */
+function joinNames(names: readonly string[]): string {
+  return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }
 
 /** Your path and the hold's, printing the same at every step. */
@@ -1069,6 +1158,33 @@ export function trustWord(
   if (size < 1) return word
   if (cause === 'prices') return `${word}: ${seen.inflationHeadline - seen.inflationCore >= 0.5 ? 'energy prices' : 'prices'}`
   return `${word}: ${cause === 'jobs' ? 'jobs' : 'the high rate'}`
+}
+
+/**
+ * Why credibility is falling, in words (QUESTIONS #73): the largest term of
+ * the engine's credibility target (`dynamics.ts`, `INSTITUTIONAL.credibility`)
+ * read off the published figures with its own weights. Credibility is judged
+ * on inflation *with* energy, so it can fall while the gauge, which leaves
+ * energy out, reads on target (tester round 10: "Credibility fell while I was
+ * on target", with no word why). Empty below two points.
+ */
+export function credibilityWhy(
+  seen: { readonly inflationHeadline: number; readonly inflationCore: number },
+  anchor: number | null,
+  stress: number | null,
+  config: RunSession['state']['config'],
+): string {
+  const cred = INSTITUTIONAL.credibility
+  const target = inflationTargetFor(config)
+  const terms = {
+    prices: cred.inflationMiss * Math.abs(seen.inflationHeadline - target),
+    belief: anchor === null ? 0 : cred.anchoring * Math.max(0, 1 - anchor / 100),
+    banks: stress === null ? 0 : cred.bankingStress * stress,
+  }
+  const [cause, size] = (Object.entries(terms) as [keyof typeof terms, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))
+  if (size < 2) return ''
+  if (cause === 'prices') return Math.abs(seen.inflationCore - target) < 0.5 && Math.abs(seen.inflationHeadline - seen.inflationCore) >= 0.5 ? ': energy keeps inflation off target' : ': inflation off target'
+  return cause === 'belief' ? ': belief in the target' : ': bank stress'
 }
 
 /** Political pressure in a word: what the hearing's bar is being raised by. */
@@ -1232,8 +1348,8 @@ function Recap({ session, counterfactual }: { readonly session: RunSession; read
                 (#70), not today's policy. */}
             <p className="min-w-0 text-xs text-ink-soft" data-nothing-figure="">
               {nothing === undefined
-                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(verdict)}`
-                : `${figure.series} against doing nothing: ${fmt(figure.counterfactual)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : ''}`}
+                ? `${figure.series} ${figure.value > 0 ? 'higher' : 'lower'} than doing nothing${toward(verdict)}${alsoWords(counterfactual)}`
+                : `${figure.series} against doing nothing: ${fmt(Math.round(figure.actual * 10 ** figure.decimals) / 10 ** figure.decimals - figure.value)} %${toward(verdict)}${verdict?.residue === true ? '; left by earlier moves' : alsoWords(counterfactual)}`}
             </p>
           </>
         ) : (
@@ -1383,10 +1499,10 @@ function ForkKeys({
   fork,
   choice,
   onChoose,
-  standing = 0,
+  standing = [],
 }: {
-  /** Tools still on from earlier meetings (QUESTIONS #70). */
-  readonly standing?: number
+  /** Tools still on from earlier meetings, named (QUESTIONS #70, #73). */
+  readonly standing?: readonly string[]
   readonly fork: DecisiveFork
   readonly choice: ForkOptionId | null
   readonly onChoose: (id: ForkOptionId) => void
@@ -1395,10 +1511,15 @@ function ForkKeys({
   const top = Math.max(fork.now, ...fork.options.map((option) => option.outcome), 1)
   // Every reading a fork is read on is a trouble: the highest bar is the worst answer.
   const worst = Math.max(...fork.options.map((option) => option.outcome))
+  const shown = (x: number) => fmt(x, { decimals: fork.decimals })
+  // Two rescues landing on the same figure (QUESTIONS #73): both take the
+  // reading to its floor, so the title says where they differ.
+  const rescues = fork.options.filter((option) => option.id !== 'let').map((option) => shown(option.outcome))
+  const alike = rescues.length === 2 && rescues[0] === rescues[1]
   return (
     <div className="ck-fork" role="radiogroup" aria-label={`Your answer to: ${fork.event}`} data-fork-keys="">
       <span className="ck-fork-title">
-        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{choice === null ? (standing > 0 ? ' None chosen yet: the tools on from before stay on.' : ' None chosen yet: tools stay as they are.') : ''}
+        Your call: {fork.event.charAt(0).toLowerCase() + fork.event.slice(1)}. The tick marks {fork.reading.toLowerCase()} now.{alike ? ' Both rescues calm it as much; they differ in what else they do.' : ''}{choice === null ? (standing.length > 0 ? ` None chosen yet: ${joinNames(standing)} stay${standing.length === 1 ? 's' : ''} on.` : ' None chosen yet: tools stay as they are.') : ''}
       </span>
       {fork.options.map((option) => (
         <button
@@ -1418,7 +1539,13 @@ function ForkKeys({
           <span className="ck-offer-effect">
             {fork.reading} {AHEAD}
           </span>
-          <ForkBar value={option.outcome} now={fork.now} top={top} worst={option.outcome === worst} label={`${fork.reading} ${AHEAD}: ${fmt(option.outcome, { decimals: fork.decimals })}${fork.unit === '' ? '' : ` ${fork.unit}`}`} />
+          <span className="ck-fork-row">
+            <ForkBar value={option.outcome} now={fork.now} top={top} worst={option.outcome === worst} label={`${fork.reading} ${AHEAD}: ${shown(option.outcome)}${fork.unit === '' ? '' : ` ${fork.unit}`}`} />
+            {/* The figure at the bar's end (QUESTIONS #73): two bars of one
+                length read as "the same answer" with nothing to check. */}
+            <b className="ck-fork-figure in-num tabular-nums" data-fork-figure="">{shown(option.outcome)}</b>
+          </span>
+          <span className="ck-offer-does" data-fork-tradeoff="">{option.tradeOff}</span>
           <span className="ck-offer-price">{option.price}</span>
         </button>
       ))}

@@ -17,7 +17,7 @@ describe('the day after names what a move is measured against', () => {
     const [move] = biggestMoves(set({ market_volatility: 11 }), set({ market_volatility: 13.9 }), 'ecb')
     expect(move?.name).toBe('Markets more nervous')
     expect(move?.text).toBe('11.0 → 13.9')
-    expect(move?.reference).toBe(`on the day, against ${VOLATILITY.base} when calm`)
+    expect(move?.reference).toBe(`a decision they had not priced unsettles them; calm is ${VOLATILITY.base}`)
     // The word follows the two ends printed beside it (round 5).
     const [calmer] = biggestMoves(set({ market_volatility: 54.4 }), set({ market_volatility: 50.4 }), 'ecb')
     expect(calmer?.name).toBe('Markets calmer')
