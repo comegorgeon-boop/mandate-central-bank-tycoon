@@ -932,6 +932,14 @@ function CardsScreen({
   // "Confirm" said nothing of what it did (tester round 7): a card that goes to no vote is decided at once.
   // "The law" for a treaty's stop read wrong (tester round 7): only a treaty is named; the rest goes to the Council.
   const label = selected.length === 0 ? 'Pick a card, or Propose nothing' : proposesNothing ? 'Propose nothing' : !moves ? 'Decide it: no vote' : preview.treaty ? 'Propose the treaty' : 'Put it to the Council'
+  // The package's own odds beside the key that proposes it (tester round 10: each card read ">95 %" alone, the
+  // package "<5 %" in a small meter, and the vote failed): said where the decision is made (QUESTIONS #74).
+  const packageShare = difficulty === 'hard' ? pollsOf(view, run.seed, selected) : preview.passes
+  const lawsStand = preview.treaty && preview.odds.length > 0 && preview.odds.every((o) => o.government) && selected.some((id) => odds[id]?.word.startsWith('a law') === true)
+  const packageOdds =
+    selected.filter((id) => id !== 'nothing').length < 2
+      ? ''
+      : `The package ${difficulty === 'hard' ? `polls about ${oddsFigure(packageShare)}` : `passes: ${oddsFigure(packageShare)}`}${lawsStand ? '; its laws stand if only the treaty falls' : ''}. `
   const caption = onlyNothing
     ? `Nothing else is on the table in ${stop.year}.`
     : selected.length === 0
@@ -940,9 +948,7 @@ function CardsScreen({
         ? 'No vote to lose.'
         : !moves
           ? 'Nothing to ratify.'
-          : preview.treaty
-            ? 'Then every country ratifies it, or not.'
-            : 'Then the Council votes.'
+          : `${packageOdds}${preview.treaty ? 'Then every country ratifies it, or not.' : 'Then the Council votes.'}`
   const advisedNames = cardsOf(stop)
     .filter((card) => advised.includes(card.id))
     .map((card) => (POLITIES.some((p) => card.label.startsWith(p.name)) ? card.label : card.label.charAt(0).toLowerCase() + card.label.slice(1)))
