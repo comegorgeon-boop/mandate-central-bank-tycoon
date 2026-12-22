@@ -58,6 +58,7 @@ The plan, in order (JOURNAL 79 for what is done):
   - **Leftovers #76:** no 2016 card to keep Britain in; creditor-minded governments; the snake's floating rate and the exchange rate; the Single Act fails on half of history's seeds (#47); 'Let them float' shown with an upside and no risk. **#77:** crowded phone meeting; the room's look; a scale on the with-you bar; the hearing answer on the simple view; a second term with something to do; the ECB council as four votes; easy wins declared on the player's own move without seeing it land.
   - **Now: tester round 12** on 085aeeaa, reports in `scratchpad/testers/r12/`.
   - **Round 12 so far:** strategist 5/5, student 6/5; novice and designer playing. On the branch, held until the round closes: QUESTIONS #78 (comment only), #79 (Germany over Germany; a tie at the hearing). For the next mandate wave, first: tools armed on the simple desk vanish when confirmed from the room (strategist r12, m33).
+  - **Round 12 done (JOURNAL 105): interface 6/7/6/5, able to act 5/5/5/5.** Waves: Build Europe #80 (worktree agent, JOURNAL 106), mandate #81 (JOURNAL 107). Deploy #78/#79 now (round closed).
   - **Friday's page:** https://claude.ai/artifact/NhMdFm9x2PQiLYoKYM2L2U (slug afb25f91-9abf-4c78-897b-1918e87b7449; file `scratchpad/friday/index.html`). Republish after each deploy or round.
   - **Open for the player:** listed on Friday's page.
     - the theme;
