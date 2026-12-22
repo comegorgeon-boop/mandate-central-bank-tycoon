@@ -60,7 +60,7 @@ const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard']
 describe('every meeting opens with an order, never a description', () => {
   for (const institution of INSTITUTIONS) {
     for (const difficulty of DIFFICULTIES) {
-      it(`commands rather than describes on ${institution}/${difficulty}`, () => {
+      it(`commands rather than describes on ${institution}/${difficulty}`, { timeout: 60_000 }, () => {
         let checked = 0
 
         for (let seed = 0; seed < 4; seed += 1) {

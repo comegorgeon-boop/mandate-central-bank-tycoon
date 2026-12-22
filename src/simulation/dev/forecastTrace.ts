@@ -38,33 +38,38 @@ function play(s: RunSession): PolicyPackage {
   return who === 'taylor' ? ratePackage(taylorMove(s)) : toolkitPackage(s, institution, difficulty)
 }
 
-const config = createRunConfig({ institution, difficulty, seed, simulationVersion: SIMULATION_VERSION })
-let session = startRun(config)
-const sessions: RunSession[] = [session]
-const forecasts: { hold: number; mine: number }[] = []
-for (let m = 0; m < 64 && session.outcome.status === 'active'; m += 1) {
-  const pkg = play(session)
-  const core = latestPublished(session.observation, 'core_inflation') ?? NaN
-  const jobs = latestPublished(session.observation, 'unemployment') ?? NaN
-  const p = projectionOf(session, pkg, { inflation: core, jobs })
-  forecasts.push({ hold: p?.inflation.without.at(-1) ?? NaN, mine: p?.inflation.withYou.at(-1) ?? NaN })
-  const r = submitMeeting(session, pkg)
-  if (!r.ok) break
-  session = r.session
-  sessions.push(session)
-}
-const pub = (s: RunSession) => latestPublished(s.observation, 'core_inflation') ?? NaN
-console.log(`${institution}/${difficulty} ${seed} ${who}: m, rate, core pub, latent, exp long, anchoring, hold16, mine16, core@m+16 played, core@m+16 held`)
-for (let m = 0; m < forecasts.length; m += 1) {
-  const s = sessions[m]!
-  let held = s
-  for (let h = 0; h < 16 && held.outcome.status === 'active'; h += 1) {
-    const r = submitMeeting(held, HOLD)
+function main(): void {
+  const config = createRunConfig({ institution, difficulty, seed, simulationVersion: SIMULATION_VERSION })
+  let session = startRun(config)
+  const sessions: RunSession[] = [session]
+  const forecasts: { hold: number; mine: number }[] = []
+  for (let m = 0; m < 64 && session.outcome.status === 'active'; m += 1) {
+    const pkg = play(session)
+    const core = latestPublished(session.observation, 'core_inflation') ?? NaN
+    const jobs = latestPublished(session.observation, 'unemployment') ?? NaN
+    const p = projectionOf(session, pkg, { inflation: core, jobs })
+    forecasts.push({ hold: p?.inflation.without.at(-1) ?? NaN, mine: p?.inflation.withYou.at(-1) ?? NaN })
+    const r = submitMeeting(session, pkg)
     if (!r.ok) break
-    held = r.session
+    session = r.session
+    sessions.push(session)
   }
-  const later = sessions[m + 16]
-  const f = forecasts[m]!
-  const reached = held.state.meetingIndex - s.state.meetingIndex
-  console.log([reached < 16 ? `${m}!${reached}` : m, s.state.latent.policyRate.toFixed(2), pub(s).toFixed(2), s.state.latent.inflationCore.toFixed(2), s.state.latent.expectedInflationLong.toFixed(2), s.state.latent.anchoring.toFixed(2), f.hold.toFixed(2), f.mine.toFixed(2), later === undefined ? '' : pub(later).toFixed(2), pub(held).toFixed(2)].join('\t'))
+  const pub = (s: RunSession) => latestPublished(s.observation, 'core_inflation') ?? NaN
+  console.log(`${institution}/${difficulty} ${seed} ${who}: m, rate, core pub, latent, exp long, anchoring, hold16, mine16, core@m+16 played, core@m+16 held`)
+  for (let m = 0; m < forecasts.length; m += 1) {
+    const s = sessions[m]!
+    let held = s
+    for (let h = 0; h < 16 && held.outcome.status === 'active'; h += 1) {
+      const r = submitMeeting(held, HOLD)
+      if (!r.ok) break
+      held = r.session
+    }
+    const later = sessions[m + 16]
+    const f = forecasts[m]!
+    const reached = held.state.meetingIndex - s.state.meetingIndex
+    console.log([reached < 16 ? `${m}!${reached}` : m, s.state.latent.policyRate.toFixed(2), pub(s).toFixed(2), s.state.latent.inflationCore.toFixed(2), s.state.latent.expectedInflationLong.toFixed(2), s.state.latent.anchoring.toFixed(2), f.hold.toFixed(2), f.mine.toFixed(2), later === undefined ? '' : pub(later).toFixed(2), pub(held).toFixed(2)].join('\t'))
+  }
 }
+
+const entry = (globalThis as unknown as { process: { argv: string[] } }).process.argv[1]
+if (import.meta.url === `file://${entry}`) main()
