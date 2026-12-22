@@ -249,7 +249,7 @@ function candidates(session: RunSession): readonly Candidate[] {
   if (institution === 'fed' && stress !== null && stress < BANKS_CALM && stance.discountWindowLevel > 0) {
     out.push({
       id: 'close-window',
-      name: 'Close the window',
+      name: 'End emergency loans',
       does: 'Banks are calm: end the emergency lending.',
       fallback: 'If stress returns, banks have no backstop.',
       actions: [{ instrument: 'discount_window', magnitude: 0 }],
@@ -564,7 +564,7 @@ export function decisiveFork(session: RunSession, move: number): DecisiveFork | 
             draft.id === 'buy'
             ? 'The balance sheet grows; it must be sold later.'
             : institution === 'fed'
-              ? 'Left open once banks calm, the window makes markets nervous.'
+              ? 'Kept on once banks calm, emergency loans make markets nervous.'
               : 'More credit now, more inflation later.'
     options.push({ ...draft, price: priceOf(draft.id, armed, plain, draft.actions, move, watch), outcome: now + (level - trueNow), later, tradeOff: tradeOffWords(draft.id, later) })
   }

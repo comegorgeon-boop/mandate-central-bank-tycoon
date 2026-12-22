@@ -827,6 +827,11 @@ export function QuickMeeting({
                       four presses of + stayed at +75 with no word beside
                       "markets expect +150 bp" (tester round 6). */}
                   {priced !== null && (priced > range.max || (priced < minBp && minBp < 0)) && <span> · more than a meeting can move</span>}
+                  {/* The surprise in words on a phone (QUESTIONS #77): the
+                      desktop's "Surprising markets 65 bp below them" sits in a
+                      fold the phone never shows, so every hold was "a decision
+                      they had not priced" with nothing on the knob saying so. */}
+                  {priced !== null && Math.abs(move - priced) >= 25 && !(priced > range.max || (priced < minBp && minBp < 0)) && <span data-surprise=""> · {move > priced ? 'more' : 'less'}: a surprise</span>}
                 </span>
               )}
               <span className="ck-steppers">

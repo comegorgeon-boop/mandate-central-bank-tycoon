@@ -139,7 +139,8 @@ export function RateSlider({
   // note, which is what every caller got before this prop existed. `null`
   // means the caller has decided there should be no line at all.
   const hintLine =
-    hint === undefined ? `Moves in ${step} bp steps — arrow keys work.` : hint
+    // "bp" glossed once where it is first met (QUESTIONS #77).
+    hint === undefined ? `Moves in steps of ${(step / 100).toFixed(2)} points (${step} bp, basis points) — arrow keys work.` : hint
 
   const id = useId()
   const resulting = currentRate + value / 100
