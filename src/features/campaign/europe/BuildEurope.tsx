@@ -434,7 +434,9 @@ function ProjectionPlate({
       <details className="ck-fold eu-fold--inner">
         <summary>
           <span className="ck-fold-title">Country by country</span>
-          <span className="ck-fold-state">{ticked ? state : 'unchanged'}</span>
+          {/* "Country by country: better", then −70 on the final score (round-11 strategist): the fold reads the slump
+              to its horizon, said, not the long run (QUESTIONS #76). */}
+          <span className="ck-fold-state">{ticked ? (state === 'same' || state === 'mixed' ? state : `${state} to ${horizon}`) : 'unchanged'}</span>
         </summary>
         <div className="ck-fold-body grid gap-2">
           <PeakChart rows={rows} line={null} bar="with your reforms" tick="if you sign nothing" chip />

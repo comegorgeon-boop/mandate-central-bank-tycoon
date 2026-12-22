@@ -1660,8 +1660,9 @@ export function keyLine(outlook: Outlook | null, difficulty: 'easy' | 'medium' |
   // Say what is at stake, for whom, never which way (tester round 9: "At stake: a lot, against history's choice"
   // on almost every card said nothing). The reading is the package's strongest gap either way.
   const gaps = [outlook.risk, outlook.upside].filter((g): g is Gap => g !== null).sort((a, b) => b.strength - a.strength)
+  // "Good or bad?" (testers, rounds 9 to 11): still no verdict (#67), but the gamble said with both its sides.
   const what = gaps[0] === undefined ? 'against history’s choice' : `mostly ${stakeOf(gaps[0])}`
-  return `At stake: ${size >= SCORE_WORD.much ? 'a lot' : 'some'}, ${what}`
+  return `At stake: ${size >= SCORE_WORD.much ? 'a lot' : 'some'} either way, ${what}`
 }
 
 /** What a gap puts at stake, without its direction: "Spain’s jobs", "whether the union holds". */
@@ -1669,17 +1670,17 @@ function stakeOf(gap: Gap): string {
   const own = possessive(midSentence(gap.who))
   switch (gap.series) {
     case 'jobs':
-      return `${own} jobs`
+      return `${own} jobs, more or fewer`
     case 'inflation':
-      return `${own} prices`
+      return `${own} prices, steadier or dearer`
     case 'spread':
-      return `${own} borrowing costs`
+      return `${own} borrowing costs, lower or higher`
     case 'output':
-      return `${own} output`
+      return `${own} output, higher or lower`
     case 'exit':
-      return `${own} place in the union`
+      return `${own} place in the union, kept or lost`
     case 'break':
-      return 'whether the union holds'
+      return 'whether the union holds or breaks'
   }
 }
 
