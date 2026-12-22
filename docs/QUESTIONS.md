@@ -3337,3 +3337,8 @@ From the round-11 novice's report, before the round closes; text only, no model 
 - "This crisis is blamed on some members" printed on "The East asks to join" (2003), which is not a crisis: the window note now reads "Blamed on some members: money pooled here costs more support." / "No one is blamed here: pooled answers cost less support." (`BuildEurope.tsx`). *Reverse:* restore the two sentences.
 - Build Europe's final scale said "easy's adviser … scores +24" on a medium run: now "the game's adviser" (the snake already said so). *Reverse:* one word in `BuildEurope.tsx`.
 - The result page's charts fold said "inflation ended at 3.2 %" (headline) on a mandate won on inflation without energy below 3.0 % (core 2.83): it now reads "inflation without energy ended at 2.8 %" (`ResultPage.tsx`; `gameLoop.test.tsx` follows). *Reverse:* `inflationHeadline` and the old words.
+- From the round-11 designer: a recurring headline said "for a 6th time", "for a 8th time" after "for a fifth time"; ordinals are words to the tenth, then "once more" (`events/resolveEvent.ts`, `round10.test.ts`). *Reverse:* the old three-word list.
+- "The Baltic states borrows at 4.8 points": the spread line takes a plural verb for a plural member (`BuildEurope.tsx`). *Reverse:* the fixed "borrows".
+- The press asked "you cut 70 basis points deeper than priced" when markets priced a rise of 45 and the chair cut 25: a cut against a priced rise now has its own questions ("Markets priced a rise of 45 basis points and you cut…", `pressConference.ts`). *Reverse:* drop the `move < 0 && priced > 0` branch.
+- Not changed: "Belgium & co." (the chart's row: Belgium, Luxembourg, Ireland…) and "Belgium & Lux." (a vote row: the people it carries) name different groups; both are true.
+

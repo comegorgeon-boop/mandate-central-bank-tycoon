@@ -83,5 +83,7 @@ describe('words that agreed with nothing (#73, items 5–7)', () => {
     expect(repeatedTitle('A rout', 0)).toBe('A rout')
     expect(repeatedTitle('A rout', 1)).toBe('A rout, again')
     expect(repeatedTitle('A rout', 2)).toBe('A rout, for a third time')
+    expect(repeatedTitle('A rout', 6)).toBe('A rout, for a seventh time')
+    expect(repeatedTitle('A rout', 12)).toBe('A rout, once more')
   })
 })

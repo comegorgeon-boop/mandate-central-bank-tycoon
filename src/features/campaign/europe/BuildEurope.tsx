@@ -1715,8 +1715,8 @@ function RunScreen({
         dear === undefined || dear.spread < NERVOUS_BP
           ? ''
           : spreadPastRecord(dear.id, dear.spread)
-            ? ` ${capital(memberName(dear.id))} borrows at more than twice its worst on record over Germany: the game enlarges your departure.`
-            : ` ${capital(memberName(dear.id))} borrows at ${(dear.spread / 100).toFixed(1)} points over Germany.`
+            ? ` ${capital(memberName(dear.id))} ${/states$/i.test(memberName(dear.id)) ? 'borrow' : 'borrows'} at more than twice ${/states$/i.test(memberName(dear.id)) ? 'their' : 'its'} worst on record over Germany: the game enlarges your departure.`
+            : ` ${capital(memberName(dear.id))} ${/states$/i.test(memberName(dear.id)) ? 'borrow' : 'borrows'} at ${(dear.spread / 100).toFixed(1)} points over Germany.`
       return `${jobs}${markets}`
     }
     // The founding economy is shown to 1990, its calibrated span and the founding era's end: from

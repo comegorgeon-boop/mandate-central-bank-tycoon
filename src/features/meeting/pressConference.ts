@@ -177,6 +177,13 @@ export function pressQuestion(session: RunSession, move: number): PressQuestion 
         `Inflation without energy is ${core.toFixed(1)} %. The market expected ${gap} more from you: are you doing enough against deflation?`,
         `Prices are barely rising, at ${core.toFixed(1)} % without energy, and you did ${gap} less than priced. Why the caution?`,
       ])
+    : move < 0 && priced > 0
+      // "you cut 70 basis points deeper than priced" when markets had priced a rise of 45 and the cut was 25 (tester round 11).
+      ? pick([
+          `Markets priced a rise of ${Math.round(priced)} basis points and you cut. Have you gone soft on inflation?`,
+          coreSaid === null ? `A rise was priced and you cut instead. What are you seeing that markets are not?` : `Inflation without energy is ${coreSaid}, markets priced a rise, and you cut. What are you seeing that they are not?`,
+          `A rise was priced and you cut instead: is the economy worse than you are saying?`,
+        ])
     : move < 0
       ? pick([
           `You cut ${gap} more than the market expected. Have you gone soft on inflation?`,
