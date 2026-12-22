@@ -1673,6 +1673,8 @@ function EffectScreen({ stop, run, onNext }: { readonly stop: EuropeStop; readon
  * year for the player.
  */
 const YEAR_MS = 1000
+/** A year with nothing new to read (QUESTIONS #76). */
+const QUIET_MS = 350
 const LAST_MS = 2600
 const readingMs = (text: string): number => Math.max(2000, text.split(/\s+/).filter(Boolean).length * 280)
 /** A sentence's words without its figures: a new member worst hit is news, a figure rolling is not. */
@@ -1768,6 +1770,7 @@ function RunScreen({
   }, [onDone])
 
   const record = useMemo(() => historyOn(run.seed, startOf(run)), [run])
+  const skippedYears = useMemo(() => new Set(quietYears(run, from, to).map((q) => q.year)), [run, from, to])
   const second = useMemo(() => {
     const vote = secondVoteOf(run, stopId)
     return vote !== null && vote.year <= to ? vote : null
@@ -1833,7 +1836,10 @@ function RunScreen({
   const tiedNow = useMemo(() => historyTieBacks(run, year, year), [run, year])
   const fresh = tiedNow
   // How long this year stays: a new sentence or the second vote holds for its reading time, and so does the last year.
-  let hold = YEAR_MS
+  // A year that says nothing new (the same sentence, no tied line, no vote, no exit) passes quickly (tester round 11:
+  // "years advance on their own over five near-identical rows 'same'"; QUESTIONS #76).
+  const nothingNew = year !== from && year < to && gist(say) === gist(sayAt(year - 1)) && fresh.length === 0 && second?.year !== year && !skippedYears.has(year)
+  let hold = nothingNew ? QUIET_MS : YEAR_MS
   if (year === from || gist(say) !== gist(sayAt(year - 1))) hold = Math.max(hold, readingMs(say))
   if (second?.year === year) hold = Math.max(hold, readingMs(secondVoteLine(second)) + 600)
   for (const line of fresh) hold = Math.max(hold, readingMs(`${line.lead} ${line.text}`) + 600)
