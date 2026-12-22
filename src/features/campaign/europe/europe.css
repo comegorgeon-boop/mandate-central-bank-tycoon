@@ -360,6 +360,8 @@
 .eu-commit-read b { color: var(--color-on-deck); }
 /* The band game's link under the cards sits on the deck: the deck's ink, not the sheet's (contrast 1.03:1 in the dark themes, round 9 wave). */
 .eu-commit .eu-link { color: var(--color-on-deck); }
+/* The long-shot line sits on the note's ground; the link takes the note's ink (1.03:1 in after-hours otherwise). */
+.eu-draw-note .eu-link { color: inherit; }
 .eu-commit .in-key.eu-primary:disabled { background: var(--color-deck-raised); color: var(--color-on-deck-soft); border-color: #000; }
 
 @media (min-width: 560px) {
